@@ -942,6 +942,27 @@
     }
   }
 
+  /* ---------- Filtres d'une page ville ---------- */
+  function initFiltresVille() {
+    var form = $("#filtres-ville");
+    if (!form) return;
+    form.hidden = false;
+    var lignes = $all(".ranking-city > li[data-labels]");
+    var cases = $all("#filtres-ville input[data-label]");
+    function appliquer() {
+      var voulus = cases.filter(function (c) { return c.checked; }).map(function (c) { return c.getAttribute("data-label"); });
+      var nb = 0;
+      lignes.forEach(function (li) {
+        var labels = (li.getAttribute("data-labels") || "").split(" ");
+        var ok = voulus.every(function (v) { return labels.indexOf(v) !== -1; });
+        li.hidden = !ok;
+        if (ok) nb++;
+      });
+      $("#ville-vide").hidden = nb > 0;
+    }
+    cases.forEach(function (c) { c.addEventListener("change", appliquer); });
+  }
+
   /* ---------- Classement d'un département ---------- */
   function initRanking() {
     var ol = $("#ranking[data-dynamic]");
@@ -2509,6 +2530,7 @@
     initCompte();
     $all("form[data-finder]").forEach(initFinder);
     initRanking();
+    initFiltresVille();
     initCalc();
     initForms();
     initChecklist();

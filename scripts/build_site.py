@@ -473,6 +473,29 @@ def chips(e):
     return out
 
 
+FILTRES_VILLE = [("aac", "La conduite accompagnée"), ("cs", "La conduite supervisée"), ("bea", "Le permis en boîte automatique"),
+                 ("accelere", "La formation accélérée"), ("passerelle", "La passerelle boîte auto → boîte manuelle"),
+                 ("qualite", "Le label qualité"), ("permis1euro", "Le permis à 1 € par jour")]
+
+
+def filtres_ville(cl):
+    """Cases à cocher d'une page ville : seulement les critères qu'au moins une auto-école de la ville propose."""
+    if len(cl) < 2:
+        return ""
+    compte = {}
+    for r in cl:
+        for l in labels_de(r["e"]):
+            compte[l] = compte.get(l, 0) + 1
+    cases = "".join(
+        f'<label class="check-inline" for="fv-{cle}"><input id="fv-{cle}" type="checkbox" data-label="{cle}"> {txt} ({compte[cle]})</label>'
+        for cle, txt in FILTRES_VILLE if compte.get(cle))
+    if not cases:
+        return ""
+    return (f'<form class="filters filters-ville" id="filtres-ville" onsubmit="return false" data-js-only hidden>'
+            f'<fieldset class="crit"><legend>Seulement les auto-écoles qui proposent</legend>{cases}</fieldset></form>'
+            f'<p class="small" id="ville-vide" hidden>Aucune auto-école de la ville ne coche toutes ces cases. Retire un filtre.</p>')
+
+
 def ligne(r, moyenne, mode, nb_dep=None, code=None, avec_prix=True, href=None, decl_href="#declarer"):
     """mode : 'complet' (page département), 'ville' (page ville), 'compact' (accueil).
     avec_prix=False : aucun prix déclaré dans le département, la colonne coût n'est pas affichée.
@@ -484,7 +507,8 @@ def ligne(r, moyenne, mode, nb_dep=None, code=None, avec_prix=True, href=None, d
     q = norm(f'{e["nom"]} {ville} {e["cp"]} {e.get("adresse", "")}')
     attrs = (f' id="ae-{esc(e["id"])}" data-rang="{r["rang"]}" data-indice="{r["indice"]}"'
              f' data-taux="{e["taux"]}" data-cout="{"" if r["cout"] is None else r["cout"]}"'
-             f' data-labels="{esc(labels)}" data-q="{esc(q)}"') if mode == "complet" else ""
+             f' data-labels="{esc(labels)}" data-q="{esc(q)}"') if mode == "complet" else (
+             f' data-labels="{esc(labels)}"' if mode == "ville" else "")
     place = esc(ville) if mode == "compact" else esc((e.get("adresse") + ", ") if e.get("adresse") else "") + esc(ville)
     contact = "" if mode == "compact" else panneau_contact(e, decl_href)
     extra = ""
@@ -1183,6 +1207,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   </header>
   <p class="rank-hint">Touche une auto-école pour la contacter : téléphone, itinéraire ou message tout prêt. Le permis demande au moins 20 heures de conduite (13 h en boîte automatique) : c'est souvent ce que comprend le forfait, les heures en plus se paient à l'unité.</p>
   {mises_en_avant(LV, cl, nb, d["code"], path, v)}
+  {filtres_ville(cl)}
   <ol class="ranking ranking-city">
     {"".join(ligne(r, res["moyenne"], "ville", nb, d["code"], res["avec_prix"], decl_href=f'{LV(path)}?ae={esc(r["e"]["id"])}#declarer') for r in cl)}
   </ol>

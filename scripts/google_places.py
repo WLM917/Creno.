@@ -116,9 +116,10 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
         nom_ok = ressemblance(nom, e["nom"])
         # Même numéro et même rue que l'adresse officielle ?
         num_p, rue_p = adresse_cle(adr.split(",")[0])
-        meme_adresse = bool(num_e) and num_p == num_e and memes_rues(rue_p, rue_e)
         ville = norm(e.get("ville"))
         meme_lieu = (bool(cp) and cp in adr) or (bool(ville) and ville in norm(adr))
+        # Même numéro, même rue ET même ville : « 12 avenue du Général Leclerc » existe dans beaucoup de villes.
+        meme_adresse = bool(num_e) and num_p == num_e and memes_rues(rue_p, rue_e) and meme_lieu
         ecole = "driving_school" in types or bool(NOM_AUTO_ECOLE.search(norm(nom)))
         rue_proche = bool(num_e) and num_p == num_e and SequenceMatcher(None, rue_p, rue_e).ratio() >= 0.75
         if meme_adresse and (nom_ok >= 0.5 or ecole):

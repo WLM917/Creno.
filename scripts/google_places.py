@@ -120,8 +120,11 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
         ville = norm(e.get("ville"))
         meme_lieu = (bool(cp) and cp in adr) or (bool(ville) and ville in norm(adr))
         ecole = "driving_school" in types or bool(NOM_AUTO_ECOLE.search(norm(nom)))
+        rue_proche = bool(num_e) and num_p == num_e and SequenceMatcher(None, rue_p, rue_e).ratio() >= 0.75
         if meme_adresse and (nom_ok >= 0.5 or ecole):
             note = 1.0 + nom_ok
+        elif rue_proche and ecole and bool(cp) and cp in adr:  # « Av. du Gal Leclerc » / « avenue Leclerc »…
+            note = 0.9 + nom_ok
         elif nom_ok >= 0.8 and meme_lieu and ecole:
             note = nom_ok
         else:
@@ -153,7 +156,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dep", default="91", help="départements séparés par des virgules (ex. 91,75)")
     ap.add_argument("--limite", type=int, default=10)
-    ap.add_argument("--reessayer", default="", help="« tout » : rechercher aussi les auto-écoles déjà non trouvées")
+    ap.add_argument("--reessayer", default="", help="« tout » : rechercher aussi les auto-écoles déjà non trouvées ; « meme » : seulement celles "
+                    "refusées pour « même numéro » ou sans raison notée")
     args = ap.parse_args()
     cle = os.environ.get("GOOGLE_PLACES_KEY", "").strip()
     if not cle:
@@ -182,7 +186,9 @@ def main() -> None:
             continue
         nt = d["non_trouvees"].get(e["id"])
         quand = nt.get("date") if isinstance(nt, dict) else nt
-        if quand and args.reessayer != "tout" and (aujourd_hui - date.fromisoformat(quand)).days < REVOIR_APRES_JOURS:
+        raison = nt.get("raison", "") if isinstance(nt, dict) else ""
+        encore = args.reessayer == "tout" or (args.reessayer == "meme" and (not raison or raison.startswith("même numéro")))
+        if quand and not encore and (aujourd_hui - date.fromisoformat(quand)).days < REVOIR_APRES_JOURS:
             continue
         a_faire.append(e)
     a_faire = a_faire[:budget]

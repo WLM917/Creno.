@@ -17,7 +17,7 @@ on:
         required: true
         default: "10"
       reessayer:
-        description: "Écrire « tout » pour rechercher aussi les auto-écoles déjà non trouvées (sinon laisser vide)"
+        description: "« tout » : rechercher aussi les auto-écoles déjà non trouvées ; « meme » : seulement celles refusées pour « même numéro » (sinon laisser vide)"
         required: false
         default: ""
 

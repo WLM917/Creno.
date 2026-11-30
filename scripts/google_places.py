@@ -84,8 +84,18 @@ def chercher(cle: str, e: dict) -> list[dict]:
         return json.loads(r.read().decode()).get("places") or []
 
 
+RAISONS: dict[str, int] = {}
+
+
+def refus(raison: str) -> None:
+    RAISONS[raison] = RAISONS.get(raison, 0) + 1
+
+
 def choisir(e: dict, places: list[dict]) -> dict | None:
     """La bonne fiche, ou None. Mieux vaut aucun lien qu'un lien vers une autre auto-école."""
+    if not places:
+        refus("aucun résultat")
+        return None
     num_e, rue_e = adresse_cle(e.get("adresse"))
     cp = e.get("cp") or ""
     meilleur, note_max = None, 0.0
@@ -108,6 +118,13 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
             continue
         if note > note_max:
             meilleur, note_max = p, note
+    if meilleur is None:
+        if not num_e:
+            refus("adresse officielle sans numéro, nom trop différent")
+        elif any(adresse_cle((p.get("formattedAddress") or "").split(",")[0])[0] == num_e for p in places):
+            refus("même numéro, mais rue ou nom différents")
+        else:
+            refus("autre adresse (déménagement ?)")
     return meilleur
 
 
@@ -181,6 +198,8 @@ def main() -> None:
               f"- Demandes ce passage : **{faites}** (ce mois-ci : {deja + faites} sur {MAX_PAR_MOIS} gratuites)",
               f"- Bonne fiche trouvée : **{trouvees}** · pas trouvée (ou pas sûre) : {non}",
               f"- Total des auto-écoles avec leur fiche exacte : **{len(d['ecoles'])}**"]
+    if RAISONS:
+        lignes.append("- Pas retenues : " + " · ".join(f"{r} : {n}" for r, n in sorted(RAISONS.items(), key=lambda x: -x[1])))
     if a_verifier:
         lignes += ["", "**Peut-être fermées : à vérifier à la main sur Google Maps** (rien n'est retiré tout seul) :"]
         for e in a_verifier:

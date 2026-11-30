@@ -212,7 +212,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   par mois). On garde SEULEMENT le place_id (data/google_places.json) : les conditions Google interdisent de stocker le reste
   (site, téléphone…), le place_id est permis sans limite. lien_maps de build_site.py ajoute &query_place_id=… : le bouton
   « Téléphone et itinéraire » ouvre la bonne fiche (site, téléphone, horaires). Fiche acceptée seulement si même numéro +
-  même rue (et nom proche ou type driving_school), ou nom très proche + même ville + type driving_school. Plafonds : 950 par
+  même rue (et nom proche, ou nom Google d'auto-école : « auto-école », « conduite », « permis », CER, ECF…), ou nom très
+  proche + même ville + nom Google d'auto-école. Google ne renvoie jamais le type driving_school (vu le 30 novembre).
+  Non trouvées : data/google_places.json non_trouvees {date, raison}, recherchées de nouveau après 180 jours ou avec
+  l'option « reessayer : tout ». 30 novembre : test 10 (6 trouvées), puis 3 × 950 -> 1 550 fiches exactes. Plafonds : 950 par
   lancement, 4 900 par mois (mois à l'heure de la Californie, comme Google) -> 0 €. « Peut-être fermées » (businessStatus) :
   liste dans le Summary, à vérifier à la main par William, jamais retirées automatiquement. Secret GitHub GOOGLE_PLACES_KEY
   (clé limitée à Places API (New)). Essai Google Cloud de William : 300 $ / 90 jours, pas de débit sans passage manuel en

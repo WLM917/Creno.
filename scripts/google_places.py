@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -87,6 +88,9 @@ def chercher(cle: str, e: dict) -> list[dict]:
 
 RAISONS: dict[str, int] = {}
 STATS: dict[str, int] = {}
+# Google ne renvoie pas de type « auto-école » (aucun des 554 cas « même numéro » du 30 novembre) :
+# on reconnaît une auto-école à son nom sur Google.
+NOM_AUTO_ECOLE = re.compile(r"\b(auto ?ecoles?|auto ?moto|ecole de conduite|conduite|permis|driving|drive|cer|ecf|stych)\b")
 
 
 DERNIERE = {"raison": ""}
@@ -115,7 +119,7 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
         meme_adresse = bool(num_e) and num_p == num_e and memes_rues(rue_p, rue_e)
         ville = norm(e.get("ville"))
         meme_lieu = (bool(cp) and cp in adr) or (bool(ville) and ville in norm(adr))
-        ecole = "driving_school" in types
+        ecole = "driving_school" in types or bool(NOM_AUTO_ECOLE.search(norm(nom)))
         if meme_adresse and (nom_ok >= 0.5 or ecole):
             note = 1.0 + nom_ok
         elif nom_ok >= 0.8 and meme_lieu and ecole:
@@ -136,7 +140,7 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
                     continue
                 r = SequenceMatcher(None, rue_p, rue_e).ratio()
                 cle = (f"rue {'>=0.8' if r >= 0.8 else '0.6-0.8' if r >= 0.6 else '<0.6'}"
-                       f", {'type auto-école' if 'driving_school' in (p.get('types') or []) else 'autre type'}"
+                       f", {'auto-école' if 'driving_school' in (p.get('types') or []) or NOM_AUTO_ECOLE.search(norm((p.get('displayName') or {}).get('text'))) else 'autre commerce'}"
                        f", nom {'>=0.5' if ressemblance((p.get('displayName') or {}).get('text'), e['nom']) >= 0.5 else '<0.5'}"
                        f", {'même CP' if cp and cp in (p.get('formattedAddress') or '') else 'autre CP'}")
                 STATS[cle] = STATS.get(cle, 0) + 1

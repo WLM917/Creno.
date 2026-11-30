@@ -61,7 +61,9 @@ COMMUNES = "https://geo.api.gouv.fr/communes?fields=nom,codesPostaux,centre,code
 DOMAINES_EXCLUS = ("facebook.", "fb.com", "fb.me", "instagram.", "tiktok.", "twitter.", "x.com", "linkedin.",
                    "youtube.", "youtu.be", "pagesjaunes.", "vroomvroom.", "mappy.", "yelp.", "google.", "goo.gl",
                    "linktr.ee", "waze.", "tripadvisor.", "118000.", "118712.", "cylex.", "cylex-locale.",
-                   "societe.com", "pappers.", "justacote.", "hoodspot.", "lepetitpermis.")
+                   "societe.com", "pappers.", "justacote.", "hoodspot.", "lepetitpermis.",
+                   "auto-ecole.codesrousseau.fr",  # annuaire de l'éditeur Codes Rousseau, pas le site de l'auto-école
+                   "business.site")  # sites Google Business Profile, fermés par Google en 2024
 
 
 def domaine_exclu(host: str) -> bool:

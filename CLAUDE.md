@@ -244,7 +244,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   d'où ce robot. Étape --acceslibre (30 novembre 2026, toujours lancée par le workflow) : sites déclarés dans acceslibre
   (base publique des ERP, data.gouv.fr, Licence Ouverte, attribution sur /methode/), toute la France d'un coup, reliés
   seulement si même numéro + même rue + même code postal (une seule auto-école officielle à cette adresse) ou nom presque
-  identique dans le même code postal (preuve « acceslibre »). William a demandé de copier les sites avec la clé Google :
+  identique dans le même code postal (preuve « acceslibre »). 1er passage (30 novembre 2026) : 2 562 sites, puis 189 retirés
+  (annuaire auto-ecole.codesrousseau.fr et sites *.business.site fermés par Google : exclus dans DOMAINES_EXCLUS). Bilan du
+  30 novembre au soir : 872 auto-écoles sur 1 813 avec un site en Île-de-France, 4 927 sur 11 057 en France. William a demandé de copier les sites avec la clé Google :
   pas fait (conditions Google : seul le place_id se garde) ; lui peut envoyer des listes vues sur Google Maps, vérifiées sur
   le site de l'auto-école avant d'être ajoutées.
 - **Robot des auto-écoles** (scripts/explorer_auto_ecoles.py, workflow explorer-auto-ecoles.yml) : **EN PAUSE depuis le

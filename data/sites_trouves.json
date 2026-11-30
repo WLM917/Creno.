@@ -2,21 +2,9 @@
  "meta": {
   "description": "Sites web trouvés par scripts/deviner_sites.py : adresse probable tirée du nom, puis preuve sur le site (numéro d'agrément, ou même numéro + même rue + même code postal). essais : auto-écoles sans résultat (date), recherchées de nouveau après 120 jours.",
   "mis_a_jour": "2026-11-30T16:32:32+00:00",
-  "nb": 3900
+  "nb": 3711
  },
  "ecoles": {
-  "E0104502120": {
-   "site": "https://auto-ecole-espace-conduite.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0104502570": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-chapelle-st-mesmin/auto-ecole-casella/3257",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0104502640": {
    "site": "http://www.autoecolelestroisrois.com/",
    "preuve": "acceslibre",
@@ -71,12 +59,6 @@
    "page": "https://autoecolecaravelle.com/",
    "date": "2026-11-30"
   },
-  "E0200601180": {
-   "site": "https://auto-ecole-genia.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0200604670": {
    "site": "https://www.autoecolemistral.fr/",
    "preuve": "agrement",
@@ -125,12 +107,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0201001440": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/arcis-sur-aube/conduite-2000/2286/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0201001510": {
    "site": "https://www.auto-ecole-du-perrey.fr/",
    "preuve": "adresse",
@@ -141,12 +117,6 @@
    "site": "https://auto-ecole-marty.com/",
    "preuve": "adresse",
    "page": "https://auto-ecole-marty.com/",
-   "date": "2026-11-30"
-  },
-  "E0201410300": {
-   "site": "http://auto-ecole.codesrousseau.fr/annuaire-auto-ecole/lisieux/auto-ecole-victor-hugo-4841",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E0201500910": {
@@ -317,12 +287,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0202801390": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/dreux/auto-moto-ecole-du-lievre-d-or/6943",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0202900010": {
    "site": "http://autoecolemarzin.fr/",
    "preuve": "acceslibre",
@@ -347,12 +311,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0202900370": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/rosporden/ecole-de-conduite-le-gall-rosporden/22328",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0202903320": {
    "site": "https://www.auto-ecole-kermorgant.com/",
    "preuve": "adresse",
@@ -373,12 +331,6 @@
   },
   "E0202905230": {
    "site": "http://www.auto-ecole-taule.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0202905790": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/brest/campus-conduite-brest/20307",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -443,12 +395,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0203108360": {
-   "site": "http://auto-ecole-bonne-route.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0203108390": {
    "site": "https://www.feeling-conduite.com/",
    "preuve": "agrement",
@@ -499,12 +445,6 @@
   },
   "E0203309560": {
    "site": "http://autoecoleletriangle.free.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0203309810": {
-   "site": "https://auto-ecole-rauzannaise.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -701,12 +641,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0203807020": {
-   "site": "http://auto-ecole.codesrousseau.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0203807250": {
    "site": "http://www.auto-ecole-cotoise.fr/",
    "preuve": "acceslibre",
@@ -753,12 +687,6 @@
    "site": "https://www.auto-ecole-mably.fr/",
    "preuve": "adresse",
    "page": "https://www.auto-ecole-mably.fr/",
-   "date": "2026-11-30"
-  },
-  "E0204201750": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/maclas/auto-ecole-de-la-tour/21915",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E0204201970": {
@@ -809,18 +737,6 @@
    "page": "https://autoecoledes3rivieres.fr/",
    "date": "2026-11-30"
   },
-  "E0204907890": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/cholet/ecca-cholet/1195",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0204907930": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/brissac-quince/auto-ecole-de-l-aubance/5225",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0204908130": {
    "site": "https://derouet-formation.com/",
    "preuve": "agrement",
@@ -831,12 +747,6 @@
    "site": "https://derouet-formation.com/",
    "preuve": "agrement",
    "page": "https://derouet-formation.com/",
-   "date": "2026-11-30"
-  },
-  "E0205003280": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/villedieu-les-poeles/auto-ecole-eric-bourdin/53",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E0205003340": {
@@ -1919,12 +1829,6 @@
    "page": "https://autoecoleporras.com/",
    "date": "2026-11-30"
   },
-  "E0307715400": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/donnemarie-dontilly/auto-ecole-du-montois/2411",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0307812480": {
    "site": "http://www.motoecole-steph-anne.fr/",
    "preuve": "acceslibre",
@@ -1957,12 +1861,6 @@
   },
   "E0308002050": {
    "site": "https://www.ecf.asso.fr/Auto-ecole/Avenir-Peronne/ECF-AVENIR-PERONNE",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0308002120": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montdidier/e-c-a-m/3895",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -2029,12 +1927,6 @@
   },
   "E0308901310": {
    "site": "http://www.autoecole-aillant.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0308901500": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/auxerre/auto-ecole-d-en-haut/1107",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -2159,12 +2051,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0402404510": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/perigueux/la-clautre-l-auto-ecole-mobile-et-citoyenne/2262/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0402505610": {
    "site": "http://www.autoecole-stbenigne.com/",
    "preuve": "acceslibre",
@@ -2279,12 +2165,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0406003570": {
-   "site": "https://autoecoledepont.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0406003680": {
    "site": "https://www.gilformations.fr/",
    "preuve": "adresse",
@@ -2293,18 +2173,6 @@
   },
   "E0406038100": {
    "site": "http://www.sudoiseconduite.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0406038500": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/liancourt/berascein-auto-ecole-liancourt/30485",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0406214740": {
-   "site": "https://cpermis-hersin.business.site/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -2603,12 +2471,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0505919280": {
-   "site": "https://euroconduite.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0506003900": {
    "site": "https://www.cdfaautoecole.com/",
    "preuve": "agrement",
@@ -2761,12 +2623,6 @@
   },
   "E0603807780": {
    "site": "http://www.auto-ecole-martinet.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0604100020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montrichard/auto-ecole-bruneval/5053",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -3191,12 +3047,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E0707717490": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-ferte-gaucher/auto-ecole-jean-pierre/8040",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0707813100": {
    "site": "https://www.cer-elancourt.com/",
    "preuve": "adresse",
@@ -3431,12 +3281,6 @@
    "page": "https://auto-ecole-pascal.fr/",
    "date": "2026-11-30"
   },
-  "E0804203360": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-talaudiere/auto-ecole-jean-michel/28065",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0804203440": {
    "site": "https://www.s-permis.fr/",
    "preuve": "adresse",
@@ -3481,12 +3325,6 @@
   },
   "E0805408160": {
    "site": "https://www.ecf.asso.fr/Auto-ecole/Nancy-centre-Vandoeuvre-et-Pont-a-Mousson/ECF-VANDOEUVRE-VANDOEUVRE-LES-NANCY",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0805606400": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/lorient/auto-ecole-donval/3297",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -3595,12 +3433,6 @@
   },
   "E0809508790": {
    "site": "http://autoecolemd-stbrice.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0809508840": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/argenteuil/ecole-de-conduite-belin/15782",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -3743,12 +3575,6 @@
    "page": "https://www.auto-ecole-de-belfort.fr/",
    "date": "2026-11-30"
   },
-  "E0903507360": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/janze/gwen-conduite/8789/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0903731700": {
    "site": "https://auto-ecole-wil.fr/",
    "preuve": "adresse",
@@ -3763,12 +3589,6 @@
   },
   "E0903903060": {
    "site": "https://autoecolehorizon39.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E0904102610": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/onzain/auto-ecole-route-41-onzain/8250",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -4025,12 +3845,6 @@
    "page": "https://autoecolezohra.fr/",
    "date": "2026-11-30"
   },
-  "E0908916810": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/sens/auto-ecole-du-square/5075",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E0908916870": {
    "site": "https://www.cfi-ecy.fr/",
    "preuve": "acceslibre",
@@ -4217,18 +4031,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1004102700": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/salbris/plaisir-de-conduire-mennetou-sur-cher/31172",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1004102710": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/salbris/plaisir-de-conduire-salbris/31171",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1004102720": {
    "site": "http://www.ecepyramide.fr/",
    "preuve": "acceslibre",
@@ -4251,12 +4053,6 @@
    "site": "https://autoecolechristopher.fr/",
    "preuve": "adresse",
    "page": "https://autoecolechristopher.fr/",
-   "date": "2026-11-30"
-  },
-  "E1004408060": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-nazaire/ecole-de-conduite-metais/1481",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1004408070": {
@@ -4283,22 +4079,10 @@
    "page": "https://www.stop-conduite.fr/",
    "date": "2026-11-30"
   },
-  "E1005005420": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/tourlaville/destination-permis/2873/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1005408300": {
    "site": "https://auto-ecole-prudence.com/",
    "preuve": "agrement",
    "page": "https://auto-ecole-prudence.com/agence/",
-   "date": "2026-11-30"
-  },
-  "E1005501470": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/verdun/auto-ecole-groshens/1772/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1005606630": {
@@ -4739,12 +4523,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1103903170": {
-   "site": "https://auto-ecole-pedroletti.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1104039410": {
    "site": "http://autoecoledelachalosse.com/",
    "preuve": "acceslibre",
@@ -4939,12 +4717,6 @@
   },
   "E1107204570": {
    "site": "http://www.francoisformations.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1107304740": {
-   "site": "https://auto-ecole-lignes-de-myr.business.site/%3Futm_source%3Dgmb%26utm_medium%3Dreferral",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -5147,12 +4919,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1201102770": {
-   "site": "https://auto-ecole-villemoustaussou.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1201102780": {
    "site": "https://autoecolesabinecesco.fr/",
    "preuve": "agrement",
@@ -5173,12 +4939,6 @@
   },
   "E1201362830": {
    "site": "http://www.automotoecolevip.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1201363100": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-bouilladisse/auto-ecole-les-3-b/7209",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -5219,12 +4979,6 @@
    "page": "https://rouvierformation.com/",
    "date": "2026-11-30"
   },
-  "E1201412160": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/mezidon-canon/ecole-de-conduite-gaelle-v/5109/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1201501410": {
    "site": "https://www.cer-mealet.com/",
    "preuve": "acceslibre",
@@ -5239,18 +4993,6 @@
   },
   "E1201802080": {
    "site": "https://contact38672.wixsite.com/danslemille18",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1202104920": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/saulieu/a-b-c-driver-auto-moto/3911",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1202104970": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/dijon/aeb-auto-ecole-de-bourgogne/8178",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -5425,12 +5167,6 @@
   },
   "E1203732040": {
    "site": "http://ecole-evasion.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1203732140": {
-   "site": "https://ecole-de-conduite-pleins-phares.business.site/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -5789,12 +5525,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1208224100": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montauban/j-m-conduire/5786/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1208311260": {
    "site": "http://www.tour-de-mare-cerceron.fr/",
    "preuve": "acceslibre",
@@ -5821,12 +5551,6 @@
   },
   "E1208311570": {
    "site": "http://www.autoecoledelavenir.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1208407170": {
-   "site": "https://cool-conduite-auto-ecole-lisle-sur-la-sorgue.business.site/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -5897,12 +5621,6 @@
    "page": "https://www.autoecolegambetta.com/",
    "date": "2026-11-30"
   },
-  "E1209327160": {
-   "site": "http://auto-ecole-des-sablons.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1209333090": {
    "site": "http://www.sospermisb.com/",
    "preuve": "adresse",
@@ -5955,12 +5673,6 @@
    "site": "https://brpconduite.com/",
    "preuve": "adresse",
    "page": "https://brpconduite.com/",
-   "date": "2026-11-30"
-  },
-  "E1300100020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/belley/chris-conduite/7041/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1300200020": {
@@ -6149,12 +5861,6 @@
    "page": "https://autoecole-3c.fr/",
    "date": "2026-11-30"
   },
-  "E1302700140": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/evreux/l-as-de-caro-auto-moto-ecole/32316",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1302700170": {
    "site": "http://www.auto-ecole-milon.fr/",
    "preuve": "acceslibre",
@@ -6341,12 +6047,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1304100090": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/romorantin-lanthenay/plaisirs-de-conduire/9990",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1304200060": {
    "site": "https://www.auto-ecole-la-lyceenne42.fr/",
    "preuve": "acceslibre",
@@ -6381,12 +6081,6 @@
    "site": "https://www.gs-conduite.fr/",
    "preuve": "agrement",
    "page": "https://www.gs-conduite.fr/mentions-legales.html",
-   "date": "2026-11-30"
-  },
-  "E1304400260": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/suce-sur-erdre/auto-ecole-de-l-erdre/1486",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1304500070": {
@@ -6515,12 +6209,6 @@
    "page": "https://www.autoecole-fabrice.com/",
    "date": "2026-11-30"
   },
-  "E1305900440": {
-   "site": "https://autoecolelinne.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1305900510": {
    "site": "http://auto-ecole-icf.com/",
    "preuve": "acceslibre",
@@ -6599,20 +6287,8 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1306300120": {
-   "site": "https://auto-ecole-label-conduite.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1306300150": {
    "site": "https://www.autoecole-bellonte.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1306400050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/pau/auto-moto-ecole-start-2000-pau/616/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -6869,12 +6545,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1308500100": {
-   "site": "http://auto-ecole.codesrousseau.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1308600010": {
    "site": "https://www.auto-ecole-chatellerault.fr/",
    "preuve": "agrement",
@@ -6897,12 +6567,6 @@
    "site": "https://www.cersaintgermain.com/",
    "preuve": "adresse",
    "page": "https://www.cersaintgermain.com/nos-coordonnees.html",
-   "date": "2026-11-30"
-  },
-  "E1309100340": {
-   "site": "https://conduite-de-l-avenir.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1309200010": {
@@ -7025,20 +6689,8 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1401300130": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/salon-de-provence/c-permis/5653/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1401300170": {
    "site": "http://cpermis-rognonas.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1401300320": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/venelles/pays-d-aix-auto-ecole/940",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -7047,12 +6699,6 @@
    "site": "https://automotoecole.com/",
    "preuve": "adresse",
    "page": "https://automotoecole.com/",
-   "date": "2026-11-30"
-  },
-  "E1401400070": {
-   "site": "https://ecoledeconduiteorbecquoise-school.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1401500010": {
@@ -7155,12 +6801,6 @@
    "site": "https://www.autoecole-blavia.com/",
    "preuve": "adresse",
    "page": "https://www.autoecole-blavia.com/agence/",
-   "date": "2026-11-30"
-  },
-  "E1403400200": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/lodeve/auto-ecole-des-halles/1264",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1403500080": {
@@ -7295,12 +6935,6 @@
    "page": "https://auto-ecole-bruno.com/",
    "date": "2026-11-30"
   },
-  "E1404300040": {
-   "site": "https://ecsrmichele.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1404300060": {
    "site": "http://ecoledeconduitegoyon.e-monsite.com/",
    "preuve": "acceslibre",
@@ -7309,12 +6943,6 @@
   },
   "E1404400120": {
    "site": "https://www.bj-auto-ecole.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1404400170": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/getigne/auto-ecole-sevre-et-moine/2375",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -7339,12 +6967,6 @@
   },
   "E1404500080": {
    "site": "https://ecducentre.com/contact/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1404500090": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-ferte-st-aubin/bokreno-la-ferte/6812",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -7565,12 +7187,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1406700320": {
-   "site": "https://auto-ecole.codesrousseau.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1406800010": {
    "site": "http://www.autoecole-numberone.fr/",
    "preuve": "acceslibre",
@@ -7669,12 +7285,6 @@
   },
   "E1407100060": {
    "site": "https://www.auto-ecole-chalon-71.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1407100080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/chalon-sur-saone/auto-ecole-de-chalon/12080",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -8087,12 +7697,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1500500070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/gap/latil-formations-gap/4273/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1500600070": {
    "site": "https://auto-ecole-massena.com/",
    "preuve": "agrement",
@@ -8203,12 +7807,6 @@
   },
   "E1501700020": {
    "site": "https://www.ecf.asso.fr/Auto-ecole/CERCA/Auto-ecole-ECF-SURGERES?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1501700030": {
-   "site": "https://jcautomotoecole.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -8459,12 +8057,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1504500030": {
-   "site": "https://coda-conduite-sully.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1504500050": {
    "site": "https://autoecole-gilles.com/",
    "preuve": "acceslibre",
@@ -8549,12 +8141,6 @@
    "page": "https://www.bretagne-conduite.fr/",
    "date": "2026-11-30"
   },
-  "E1505300130": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/laval/auto-ecole-lebreton/26306",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1505400030": {
    "site": "https://www.auto-ecole-vauban.fr/auto-ecole-commanderie/",
    "preuve": "acceslibre",
@@ -8567,22 +8153,10 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1505600030": {
-   "site": "https://auto-ecole.codesrousseau.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1505600070": {
    "site": "https://af2r-autoecole.com/",
    "preuve": "adresse",
    "page": "https://af2r-autoecole.com/",
-   "date": "2026-11-30"
-  },
-  "E1505600110": {
-   "site": "https://auto-ecole-le-glouet-herve.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1505600130": {
@@ -8831,12 +8405,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1508000110": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/amiens/auto-ecole-des-augustins/29149",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1508100070": {
    "site": "http://www.aecontact81.fr/",
    "preuve": "acceslibre",
@@ -8917,12 +8485,6 @@
   },
   "E1508900030": {
    "site": "http://www.cer89.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1509100140": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/corbeil-essonnes/ecole-de-conduite-abc-mg/11519",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -9185,12 +8747,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1602800110": {
-   "site": "https://autoecolesecuroute28.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1602800120": {
    "site": "http://www.lautoecole.fr/",
    "preuve": "acceslibre",
@@ -9221,12 +8777,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1602900040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/chateaulin/auto-ecole-du-bout-du-monde-chateaulin/3319/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1602900090": {
    "site": "https://acces-conduite.com/",
    "preuve": "agrement",
@@ -9235,12 +8785,6 @@
   },
   "E1602900150": {
    "site": "https://www.captainconduite.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1602900160": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/plougastel-daoulas/ae-plougastel-conduite/8602",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -9267,12 +8811,6 @@
    "site": "https://enodrive.fr/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1603100190": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-elix-le-chateau/auto-ecole-efac/8298",
-   "preuve": "agrement",
-   "page": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-elix-le-chateau/auto-ecole-efac/8298",
    "date": "2026-11-30"
   },
   "E1603100200": {
@@ -9395,12 +8933,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1604200040": {
-   "site": "https://auto-ecole-roannaise.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1604400010": {
    "site": "https://concept-conduite.fr/",
    "preuve": "adresse",
@@ -9427,12 +8959,6 @@
   },
   "E1604700030": {
    "site": "https://www.autoecolethierryetfabienne.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1604900090": {
-   "site": "https://anjou-permis.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -9667,12 +9193,6 @@
   },
   "E1606500040": {
    "site": "http://www.asr-tarbes.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1606600050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/canet-en-roussillon/auto-ecole-canet-team/28381",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -9917,22 +9437,10 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1607700130": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/champs-sur-marne/auto-ecole-makadam/29652",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1607700190": {
    "site": "https://bsautoecole.com/",
    "preuve": "adresse",
    "page": "https://bsautoecole.com/",
-   "date": "2026-11-30"
-  },
-  "E1607700240": {
-   "site": "https://automotoecolekimlay.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1607700300": {
@@ -9949,12 +9457,6 @@
   },
   "E1607700360": {
    "site": "http://www.auto-ecoledevarennes.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1607800120": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/verneuil-sur-seine/auto-ecole-de-verneuil-sur-seine/7287",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -10307,12 +9809,6 @@
    "page": "https://agspermis.com/",
    "date": "2026-11-30"
   },
-  "E1701400080": {
-   "site": "https://my-way-ecole-de-conduite.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1701600050": {
    "site": "http://www.auto-ecole-gallois.com/",
    "preuve": "acceslibre",
@@ -10409,12 +9905,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1702800040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/luce/luce-auto-ecole/2677/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1702900010": {
    "site": "http://www.edccornouaille.fr/",
    "preuve": "acceslibre",
@@ -10465,12 +9955,6 @@
   },
   "E1703000010": {
    "site": "http://auto-elit.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1703000020": {
-   "site": "https://auto-ecole-des-lycees-drivers-license-training-school.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -10661,12 +10145,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1704400020": {
-   "site": "https://auto-ecole-mic-drive.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1704400030": {
    "site": "http://www.lespritconduite.fr/",
    "preuve": "acceslibre",
@@ -10715,12 +10193,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1704500020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/ingre/ecole-de-conduite-montagne-stephane/9142",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1704500080": {
    "site": "https://www.autoecole-checy.fr/",
    "preuve": "acceslibre",
@@ -10741,12 +10213,6 @@
   },
   "E1704500160": {
    "site": "http://www.ceraeb.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1704500190": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/olivet/easy-conduite/12023",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -10789,12 +10255,6 @@
   },
   "E1704900240": {
    "site": "https://www.ecoledeconduitesabolienne.com/fr",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1705000080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/periers/auto-ecole-des-marais/18857/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -10939,12 +10399,6 @@
   },
   "E1706200020": {
    "site": "http://ae-acam.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1706200040": {
-   "site": "https://auto-ecole-frederic.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -11213,12 +10667,6 @@
    "page": "https://autoecoledaumesnil.com/",
    "date": "2026-11-30"
   },
-  "E1707500210": {
-   "site": "https://auto-ecole-nivert.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1707500230": {
    "site": "https://www.driving-school-paris.com/",
    "preuve": "adresse",
@@ -11295,12 +10743,6 @@
    "site": "https://www.auto-ecole-ecam.com/",
    "preuve": "adresse",
    "page": "https://www.auto-ecole-ecam.com/nos-coordonnees.html",
-   "date": "2026-11-30"
-  },
-  "E1708000050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/conty/auto-ecole-de-conty/17057",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1708100040": {
@@ -11489,12 +10931,6 @@
    "page": "https://autoecoledulittoral.com/",
    "date": "2026-11-30"
   },
-  "E1800100030": {
-   "site": "https://ecole-de-conduite-polytechnique.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1800100070": {
    "site": "https://klaxo.fr/marketplace/auto-ecole/adam-formations",
    "preuve": "acceslibre",
@@ -11509,12 +10945,6 @@
   },
   "E1800100140": {
    "site": "https://www.auto-moto-ecole-passerelle.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1800100170": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/arbent/auto-ecole-arbent-marchon/23614/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -11603,12 +11033,6 @@
    "page": "https://rider12.com/",
    "date": "2026-11-30"
   },
-  "E1801200040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/villefranche-de-rouergue/auto-ecole-de-la-liberte/3379",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1801300010": {
    "site": "http://www.simply-permis.net/",
    "preuve": "acceslibre",
@@ -11677,12 +11101,6 @@
   },
   "E1801400080": {
    "site": "https://www.viking-auto-moto-ecole.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1801400180": {
-   "site": "https://ecoledeconduitevillers.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -11791,12 +11209,6 @@
   },
   "E1802700050": {
    "site": "https://www.autoecole-aef.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1802800060": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/courville-sur-eure/ecole-de-conduite-courvilloise/8104",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -11951,12 +11363,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1803100120": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/muret/auto-ecole-jeanine/2531",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1803100190": {
    "site": "http://www.docteurconduite.fr/",
    "preuve": "acceslibre",
@@ -11989,12 +11395,6 @@
   },
   "E1803400020": {
    "site": "https://www.auto-ecole-castelnau.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1803400040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/beziers/ecole-de-conduite-magdan/10767",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -12101,12 +11501,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1804100010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/vendome/auto-ecole-rapid-permis/10739",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1804100020": {
    "site": "https://reference41.fr/",
    "preuve": "adresse",
@@ -12127,12 +11521,6 @@
   },
   "E1804200020": {
    "site": "https://www.drive-innov.com/saint-etienne/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1804200070": {
-   "site": "https://auto-ecole-saint-jeandaire.business.site/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -12221,12 +11609,6 @@
    "page": "https://www.autoecole-general-duez.com/",
    "date": "2026-11-30"
   },
-  "E1804500070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montargis/espace-conduite-montargis/2137",
-   "preuve": "agrement",
-   "page": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montargis/espace-conduite-montargis/2137",
-   "date": "2026-11-30"
-  },
   "E1804500110": {
    "site": "http://www.orleansconduite.com/",
    "preuve": "acceslibre",
@@ -12259,12 +11641,6 @@
   },
   "E1804900010": {
    "site": "http://happy-drive.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1804900040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/la-pommeraye/cool-conduite/11048/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -12341,12 +11717,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1805300050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/bais/auto-ecole-nord-mayenne-conduite-bais/22154",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1805300080": {
    "site": "http://www.orionconduite.fr/",
    "preuve": "acceslibre",
@@ -12413,12 +11783,6 @@
    "page": "https://www.auto-didacte.fr/",
    "date": "2026-11-30"
   },
-  "E1806000020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-just-en-chaussee/drive-ta-route-saint-just/29107",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1806000170": {
    "site": "https://expresspermis-oise.fr/",
    "preuve": "acceslibre",
@@ -12433,12 +11797,6 @@
   },
   "E1806000210": {
    "site": "http://autoecolecadet.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1806000230": {
-   "site": "https://website-6770305391025823301221-drivingschool.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -12761,12 +12119,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1807900070": {
-   "site": "https://route79.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1808100010": {
    "site": "https://ect81.fr/",
    "preuve": "acceslibre",
@@ -12909,12 +12261,6 @@
    "site": "https://www.quickpermis.fr/",
    "preuve": "agrement",
    "page": "https://www.quickpermis.fr/",
-   "date": "2026-11-30"
-  },
-  "E1809200120": {
-   "site": "https://power-conduite-auto-ecole-pwc.business.site/?m=true",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1809200130": {
@@ -13085,20 +12431,8 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1900700020": {
-   "site": "https://joyeuse-conduite.business.site/%3Futm_source%3Dgmb%26utm_medium%3Dreferral",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1900800040": {
    "site": "https://www.auto-ecole-patrick-carignan-douzy.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1900900010": {
-   "site": "http://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-girons/auto-ecole-pujol/1890/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -13235,12 +12569,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1902700130": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/pont-audemer/auto-ecole-cm-formation-pont-audemer/27929/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1902700150": {
    "site": "http://www.auto-ecoleverdunevreux.com/",
    "preuve": "acceslibre",
@@ -13279,12 +12607,6 @@
   },
   "E1902900100": {
    "site": "https://www.autoecolemear.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1902900160": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/bannalec/ecole-de-conduite-le-gall-bannalec/27222",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -13451,18 +12773,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1904200040": {
-   "site": "https://auto-ecole-chez-fifinad.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1904200070": {
-   "site": "https://auto-ecole-first-conduite.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1904200090": {
    "site": "https://www.centre-de-conduite-roannais.com/",
    "preuve": "agrement",
@@ -13501,12 +12811,6 @@
   },
   "E1904400020": {
    "site": "https://autoecolevincent.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1904400040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/herbignac/romain-conduite/25857",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -13697,12 +13001,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E1905900120": {
-   "site": "https://auto-ecole-yanis.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1905900140": {
    "site": "http://www.auto-moto-ecole-dominique-formation/",
    "preuve": "acceslibre",
@@ -13795,12 +13093,6 @@
   },
   "E1906500030": {
    "site": "https://ibosautoecole.wixsite.com/auto-ecole-ibos-cond",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1906600020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/argeles-sur-mer/auto-ecole-argeles-team/3137",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -13925,12 +13217,6 @@
    "page": "https://autoecole2000.com/",
    "date": "2026-11-30"
   },
-  "E1907100140": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/le-creusot/start-permis-le-creusot/4745",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E1907100180": {
    "site": "https://www.bs-autoecole.fr/",
    "preuve": "acceslibre",
@@ -14029,12 +13315,6 @@
   },
   "E1907700150": {
    "site": "https://ecc-bussy.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E1907700380": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/provins/ecole-de-conduite-provinoise/29004",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -14193,12 +13473,6 @@
    "site": "https://basse-marche-conduite.fr/",
    "preuve": "agrement",
    "page": "https://basse-marche-conduite.fr/",
-   "date": "2026-11-30"
-  },
-  "E1908700030": {
-   "site": "https://auto-ecole-gambetta.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E1908800020": {
@@ -14441,18 +13715,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2002800030": {
-   "site": "https://sas-giga-conduite.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2002800040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/gellainville/auto-ecole-de-bonville/28059/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2002900050": {
    "site": "https://www.elge-conduite.fr/",
    "preuve": "adresse",
@@ -14473,12 +13735,6 @@
   },
   "E2002900110": {
    "site": "http://www.harecheconduite.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2002900120": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/landerneau/auto-ecole-bartege/1813/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -14627,18 +13883,6 @@
    "page": "https://www.biscarrat-conduite.com/",
    "date": "2026-11-30"
   },
-  "E2004400010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/ancenis/abs-conduite-ancenis/410/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2004400030": {
-   "site": "http://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-mars-la-jaille/abs-conduite-saint-mars-la-jaille/21890/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2004400060": {
    "site": "http://opconduite.fr/",
    "preuve": "acceslibre",
@@ -14653,12 +13897,6 @@
   },
   "E2004500050": {
    "site": "https://www.coco-autoecole.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2004700020": {
-   "site": "https://ecole-de-conduite-jb.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -14801,12 +14039,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2006300040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/les-martres-de-veyre/pass-permis/29302/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2006400060": {
    "site": "https://www.auto-ecole-mendiboure.fr/",
    "preuve": "acceslibre",
@@ -14879,18 +14111,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2006900070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/lyon/auto-ecole-recamier/28090",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2006900080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/belleville/ecole-de-conduite-l-etoile/30594",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2006900160": {
    "site": "https://www.autoecole-topdepart.fr/",
    "preuve": "acceslibre",
@@ -14899,12 +14119,6 @@
   },
   "E2007100010": {
    "site": "https://www.automotoecoleponcet.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2007100050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/macon/auto-ecole-le-saint-antoine/679",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -14953,12 +14167,6 @@
   },
   "E2007600160": {
    "site": "http://www.autoecoledelascie.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2007700030": {
-   "site": "https://auto-ecole-gclem.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -15119,18 +14327,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2008900010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/auxerre/jbmf-formations/28811",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2009100090": {
-   "site": "https://auto-ecole-la-parisienne.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2009100160": {
    "site": "https://vlbconduite.com/",
    "preuve": "agrement",
@@ -15205,12 +14401,6 @@
   },
   "E2009500180": {
    "site": "https://aepermis.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2009500190": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/garges-les-gonesse/ae-de-la-mairie/4659/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -15299,12 +14489,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2100800030": {
-   "site": "https://auto-ecole-mehdi-conduite.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2101300030": {
    "site": "https://autoecolerichard.fr/",
    "preuve": "adresse",
@@ -15319,12 +14503,6 @@
   },
   "E2101300070": {
    "site": "https://www.ecphoenix.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2101300100": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/marseille/saint-jerome/325",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -15479,18 +14657,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2102900140": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/plouzane/auto-ecole-d-arvor/4103",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2102900150": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/landunvez/iroise-conduite-sarl/30408",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2103000020": {
    "site": "https://autoecolefirstcar.fr/",
    "preuve": "adresse",
@@ -15571,12 +14737,6 @@
   },
   "E2103400150": {
    "site": "https://autoecole-asr.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2103500070": {
-   "site": "https://atelier-de-la-conduite.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -15727,12 +14887,6 @@
   },
   "E2104500050": {
    "site": "http://www.pithiviersconduite.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2104700010": {
-   "site": "https://automoto-fred.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -15955,12 +15109,6 @@
   },
   "E2106100010": {
    "site": "http://www.acces-conduite.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2106100040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/le-theil/auto-ecole/3033",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -16295,18 +15443,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2107600140": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/caudebec-en-caux/ecs-caudebec/30335",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2107600150": {
-   "site": "https://auto-ecole-asphalte76.business.site/%3Futm_source%3Dgmb%26utm_medium%3Dreferral",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2107700080": {
    "site": "http://www.esrlieusaint.fr/",
    "preuve": "acceslibre",
@@ -16447,12 +15583,6 @@
   },
   "E2108800030": {
    "site": "http://autoeci.cluster031.hosting.ovh.net/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2108900070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/sens/ecole-de-conduite-pivin-legrand/5981",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -16757,12 +15887,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2200600020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/nice/auto-ecole-imperial/31793",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2200600040": {
    "site": "https://www.ecf.asso.fr/Auto-ecole/Grasse/ECF-AMIRAL-GRASSE",
    "preuve": "acceslibre",
@@ -16979,12 +16103,6 @@
    "page": "https://www.ecb29.fr/",
    "date": "2026-11-30"
   },
-  "E2202900080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/ergue-gaberic/auto-ecole-qg-formations/30772",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2202900100": {
    "site": "https://www.ludoconduite.com/",
    "preuve": "acceslibre",
@@ -17089,12 +16207,6 @@
   },
   "E2203300220": {
    "site": "http://www.auto-ecole-33.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2203400010": {
-   "site": "https://ecoledeconduitedu34.business.site/?utm_source=gmb",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -17231,28 +16343,10 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2204100060": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/mur-de-sologne/sologne-conduite/31356",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2204100080": {
    "site": "https://rivegaucheblois.fr/",
    "preuve": "agrement",
    "page": "https://rivegaucheblois.fr/?page_id=7",
-   "date": "2026-11-30"
-  },
-  "E2204200010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-etienne/auto-ecole-elite/30472",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2204200040": {
-   "site": "https://auto-ecole-coteau-retro.business.site/%3Fm%3Dtrue",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2204300010": {
@@ -17477,12 +16571,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2206000060": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/lamorlaye/myconduite-l-auto-ecole/30750/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2206000130": {
    "site": "https://www.cfam-compiegne.com/",
    "preuve": "acceslibre",
@@ -17603,12 +16691,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2206600010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/perpignan/auto-moto-ecole-patrick-polygone/22295",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2206600050": {
    "site": "https://www.easyconduite.com/",
    "preuve": "agrement",
@@ -17677,18 +16759,6 @@
   },
   "E2206800050": {
    "site": "https://www.stych.fr/cours-de-conduite/68000/colmar/1291",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2206800070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/guebwiller/ecol-auto-lamm/31664/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2206800080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/ensisheim/ecol-auto-lamm-ensisheim/31666/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -17905,12 +16975,6 @@
   },
   "E2207700170": {
    "site": "https://www.cer-vulaines.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2207700180": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/nemours/asa-conduite/30744",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -18335,12 +17399,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2300200010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-quentin/mc-pro-conduite/31620",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2300200070": {
    "site": "https://www.autoecolephile.fr/",
    "preuve": "acceslibre",
@@ -18449,12 +17507,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2301300050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/simiane-collongue/sabrina-conduite/31817/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2301300080": {
    "site": "http://oscarpermis.fr/",
    "preuve": "acceslibre",
@@ -18489,12 +17541,6 @@
    "site": "https://acticonduite.fr/",
    "preuve": "adresse",
    "page": "https://acticonduite.fr/mentions-legales/",
-   "date": "2026-11-30"
-  },
-  "E2301500010": {
-   "site": "https://ecole-de-conduite-du-viaduc.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2301500020": {
@@ -18557,12 +17603,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2302100010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/brazey-en-plaine/ecole-de-conduite-rose-d-or/31831",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2302100020": {
    "site": "https://www.ecf.asso.fr/Auto-ecole/LLERENA/ECF-LLERENA-DIJON-LONGVIC",
    "preuve": "acceslibre",
@@ -18609,12 +17649,6 @@
    "site": "https://amev.fr:443/v2/",
    "preuve": "agrement",
    "page": "https://amev.fr:443/v2/",
-   "date": "2026-11-30"
-  },
-  "E2302700010": {
-   "site": "https://ecole-de-conduite-le-goff.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2302700020": {
@@ -18681,12 +17715,6 @@
    "site": "https://auto-ecole-guers.fr/",
    "preuve": "adresse",
    "page": "https://auto-ecole-guers.fr/infos-pratiques",
-   "date": "2026-11-30"
-  },
-  "E2303100050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/rieumes/auto-ecole-adishatz/32259",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2303100060": {
@@ -18971,12 +17999,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2304700050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/agen/albret-conduite-agen/32251",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2304700060": {
    "site": "https://www.agen-auto-ecole.com/",
    "preuve": "acceslibre",
@@ -18999,18 +18021,6 @@
    "site": "https://www.auto-ecole-carole-conduite.com/",
    "preuve": "agrement",
    "page": "https://www.auto-ecole-carole-conduite.com/",
-   "date": "2026-11-30"
-  },
-  "E2305200030": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/montier-en-der/ecole-de-conduite-d-weber/1308/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2305400030": {
-   "site": "https://auto-ecole-vincent.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2305400050": {
@@ -19179,12 +18189,6 @@
    "site": "https://zepermis.com/",
    "preuve": "adresse",
    "page": "https://zepermis.com/",
-   "date": "2026-11-30"
-  },
-  "E2306400020": {
-   "site": "http://autoecoledujaialai.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2306400080": {
@@ -19385,12 +18389,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2306900160": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/caluire-et-cuire/ecole-de-conduite-jean-moulin/4297",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2306900180": {
    "site": "http://www.autoecolepatrick69.fr/",
    "preuve": "acceslibre",
@@ -19451,12 +18449,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2307400090": {
-   "site": "https://ecole-de-conduite-genevoise.business.site/?utm_source=gmb",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2307500010": {
    "site": "https://www.generationpermis.fr/",
    "preuve": "acceslibre",
@@ -19479,12 +18471,6 @@
    "site": "https://www.autoecolestalingrad.fr/",
    "preuve": "adresse",
    "page": "https://www.autoecolestalingrad.fr/agences/",
-   "date": "2026-11-30"
-  },
-  "E2307600080": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/le-havre/so-permis/32228/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2307600090": {
@@ -20213,12 +19199,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2402200040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/beaussais-sur-mer/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2402500010": {
    "site": "https://www.groupe-ecamel.fr/",
    "preuve": "acceslibre",
@@ -20331,12 +19311,6 @@
    "site": "https://mz-auto-ecole.fr/",
    "preuve": "adresse",
    "page": "https://mz-auto-ecole.fr/",
-   "date": "2026-11-30"
-  },
-  "E2403200040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/l-isle-jourdain/auto-ecole-captain-conduite-32/33353",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2403300020": {
@@ -20549,18 +19523,6 @@
    "page": "https://phenixconduite.fr/contact/",
    "date": "2026-11-30"
   },
-  "E2404100070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/contres/zen-attitude-contres/33630",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2404200010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/chevrieres/mon-auto-et-code/20345",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2404400030": {
    "site": "http://goudconduite.com/",
    "preuve": "acceslibre",
@@ -20735,12 +19697,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2405900050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/caudry/trefle-conduite/9207/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2405900100": {
    "site": "https://www.hopsomer-flandres.fr/",
    "preuve": "agrement",
@@ -20797,12 +19753,6 @@
   },
   "E2406300030": {
    "site": "http://www.ttr-conduite.com/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2406400010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/serres-castet/auto-moto-ecole-start-2000-serres-castet/11272/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -20937,12 +19887,6 @@
    "site": "https://www.heloformations.fr/",
    "preuve": "adresse",
    "page": "https://www.heloformations.fr/",
-   "date": "2026-11-30"
-  },
-  "E2407100060": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/louhans/auto-ecole-louhans-premium/22460/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2407100070": {
@@ -21221,12 +20165,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2407800120": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/croissy-sur-seine/croissy/6427",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2407800130": {
    "site": "https://www.leclercconduitetriel.fr/contact-2/",
    "preuve": "acceslibre",
@@ -21253,12 +20191,6 @@
   },
   "E2407900030": {
    "site": "https://www.konduiteformation.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2407900040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/aiffres/auto-ecole-bernard-herve/27636/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -21569,12 +20501,6 @@
    "page": "https://autoecole-in.fr/",
    "date": "2026-11-30"
   },
-  "E2409400150": {
-   "site": "https://eco-conduite.business.site/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2409400170": {
    "site": "http://sucyconduites.com/",
    "preuve": "acceslibre",
@@ -21601,12 +20527,6 @@
   },
   "E2409400280": {
    "site": "https://www.boissyautoecole.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2409500040": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/villiers-le-bel/auto-ecole-vlb/30322",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -21677,12 +20597,6 @@
    "page": "https://www.sbc-autoecole.fr/Liens-a-telecharger-et-Mentions-legales.v.htm",
    "date": "2026-11-30"
   },
-  "E2500300010": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/cosne-d-allier/auto-ecole-axe-conduite/26734",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2500600010": {
    "site": "https://www.auto-ecole-nice-flore.com/",
    "preuve": "agrement",
@@ -21697,12 +20611,6 @@
   },
   "E2500600040": {
    "site": "http://www.pilotepermis.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2500700020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/boulieu-les-annonay/auto-ecole-de-la-tour/2875",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -21747,12 +20655,6 @@
    "site": "https://amfconduite.com/",
    "preuve": "adresse",
    "page": "https://amfconduite.com/",
-   "date": "2026-11-30"
-  },
-  "E2501300220": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/ensues-la-redonne/auto-ecole-myconduite/16742/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2501300250": {
@@ -21869,12 +20771,6 @@
    "page": "https://www.roadarmor.fr/",
    "date": "2026-11-30"
   },
-  "E2502200110": {
-   "site": "http://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/merdrignac/auto-ecole-andre-de-merdrignac/20223",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2502200120": {
    "site": "https://www.auto-ecole-brunet.com/",
    "preuve": "acceslibre",
@@ -21957,12 +20853,6 @@
    "site": "https://legendconduite.fr/",
    "preuve": "adresse",
    "page": "https://legendconduite.fr/",
-   "date": "2026-11-30"
-  },
-  "E2503100050": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/st-jean/ecole-de-conduite-saint-jean/2287",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2503100070": {
@@ -22147,12 +21037,6 @@
   },
   "E2504200010": {
    "site": "http://www.ecole-conduite-alliance.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2504200020": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/sury-le-comtal/auto-ecole-berger-suzanne/5973",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
@@ -22521,12 +21405,6 @@
    "site": "https://vikingconduite.com/",
    "preuve": "adresse",
    "page": "https://vikingconduite.com/",
-   "date": "2026-11-30"
-  },
-  "E2506600030": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/bompas/auto-ecole-jonathan/33691",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
   "E2506700020": {
@@ -22907,12 +21785,6 @@
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"
   },
-  "E2508500070": {
-   "site": "https://auto-ecole.codesrousseau.fr/annuaire-auto-ecoles/aizenay/auto-ecole-joussemet/22167",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
   "E2508500080": {
    "site": "https://turpeauformation.com/",
    "preuve": "acceslibre",
@@ -22951,12 +21823,6 @@
   },
   "E2508900030": {
    "site": "http://www.babc-autoecole-villeneuve-guyard.fr/",
-   "preuve": "acceslibre",
-   "page": "https://acceslibre.beta.gouv.fr/",
-   "date": "2026-11-30"
-  },
-  "E2509000010": {
-   "site": "https://go-permis.business.site/",
    "preuve": "acceslibre",
    "page": "https://acceslibre.beta.gouv.fr/",
    "date": "2026-11-30"

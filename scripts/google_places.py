@@ -25,6 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -85,10 +86,15 @@ def chercher(cle: str, e: dict) -> list[dict]:
 
 
 RAISONS: dict[str, int] = {}
+STATS: dict[str, int] = {}
+
+
+DERNIERE = {"raison": ""}
 
 
 def refus(raison: str) -> None:
     RAISONS[raison] = RAISONS.get(raison, 0) + 1
+    DERNIERE["raison"] = raison
 
 
 def choisir(e: dict, places: list[dict]) -> dict | None:
@@ -123,6 +129,17 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
             refus("adresse officielle sans numéro, nom trop différent")
         elif any(adresse_cle((p.get("formattedAddress") or "").split(",")[0])[0] == num_e for p in places):
             refus("même numéro, mais rue ou nom différents")
+            # Statistiques pour régler la règle plus tard (des nombres seulement, aucun contenu Google gardé).
+            for p in places:
+                num_p, rue_p = adresse_cle((p.get("formattedAddress") or "").split(",")[0])
+                if num_p != num_e:
+                    continue
+                r = SequenceMatcher(None, rue_p, rue_e).ratio()
+                cle = (f"rue {'>=0.8' if r >= 0.8 else '0.6-0.8' if r >= 0.6 else '<0.6'}"
+                       f", {'type auto-école' if 'driving_school' in (p.get('types') or []) else 'autre type'}"
+                       f", nom {'>=0.5' if ressemblance((p.get('displayName') or {}).get('text'), e['nom']) >= 0.5 else '<0.5'}"
+                       f", {'même CP' if cp and cp in (p.get('formattedAddress') or '') else 'autre CP'}")
+                STATS[cle] = STATS.get(cle, 0) + 1
         else:
             refus("autre adresse (déménagement ?)")
     return meilleur
@@ -132,6 +149,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dep", default="91", help="départements séparés par des virgules (ex. 91,75)")
     ap.add_argument("--limite", type=int, default=10)
+    ap.add_argument("--reessayer", default="", help="« tout » : rechercher aussi les auto-écoles déjà non trouvées")
     args = ap.parse_args()
     cle = os.environ.get("GOOGLE_PLACES_KEY", "").strip()
     if not cle:
@@ -159,7 +177,8 @@ def main() -> None:
         if e["id"] in d["ecoles"]:
             continue
         nt = d["non_trouvees"].get(e["id"])
-        if nt and (aujourd_hui - date.fromisoformat(nt)).days < REVOIR_APRES_JOURS:
+        quand = nt.get("date") if isinstance(nt, dict) else nt
+        if quand and args.reessayer != "tout" and (aujourd_hui - date.fromisoformat(quand)).days < REVOIR_APRES_JOURS:
             continue
         a_faire.append(e)
     a_faire = a_faire[:budget]
@@ -186,7 +205,7 @@ def main() -> None:
             if p.get("businessStatus") == "CLOSED_PERMANENTLY":
                 a_verifier.append(e)
         else:
-            d["non_trouvees"][e["id"]] = aujourd_hui.isoformat()
+            d["non_trouvees"][e["id"]] = {"date": aujourd_hui.isoformat(), "raison": DERNIERE["raison"]}
             non += 1
         time.sleep(0.15)
 
@@ -200,6 +219,8 @@ def main() -> None:
               f"- Total des auto-écoles avec leur fiche exacte : **{len(d['ecoles'])}**"]
     if RAISONS:
         lignes.append("- Pas retenues : " + " · ".join(f"{r} : {n}" for r, n in sorted(RAISONS.items(), key=lambda x: -x[1])))
+    if STATS:
+        lignes.append("- Détail « même numéro » : " + " · ".join(f"{k} : {n}" for k, n in sorted(STATS.items(), key=lambda x: -x[1])))
     if a_verifier:
         lignes += ["", "**Peut-être fermées : à vérifier à la main sur Google Maps** (rien n'est retiré tout seul) :"]
         for e in a_verifier:

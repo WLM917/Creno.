@@ -241,7 +241,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   (dernière source) et par le robot explorer, que le workflow lance ensuite 25 min sur les nouveaux sites (passerelle,
   accélérée). Lancement à la main (Run workflow), « idf » par défaut, « tout » = Île-de-France puis les plus gros. Le DNS ne
   marche pas dans le bac à sable de Claude : seulement sur GitHub Actions. Google interdit de stocker le site de ses fiches :
-  d'où ce robot.
+  d'où ce robot. Étape --acceslibre (30 novembre 2026, toujours lancée par le workflow) : sites déclarés dans acceslibre
+  (base publique des ERP, data.gouv.fr, Licence Ouverte, attribution sur /methode/), toute la France d'un coup, reliés
+  seulement si même numéro + même rue + même code postal (une seule auto-école officielle à cette adresse) ou nom presque
+  identique dans le même code postal (preuve « acceslibre »). William a demandé de copier les sites avec la clé Google :
+  pas fait (conditions Google : seul le place_id se garde) ; lui peut envoyer des listes vues sur Google Maps, vérifiées sur
+  le site de l'auto-école avant d'être ajoutées.
 - **Robot des auto-écoles** (scripts/explorer_auto_ecoles.py, workflow explorer-auto-ecoles.yml) : **EN PAUSE depuis le
   26 novembre 2026** (choix de William) : plus de passage mensuel ni automatique, seulement Run workflow s'il le demande.
   William envoie le lien du site (ou des captures), on recopie à la main dans data/tarifs.json. Relancé à la main le

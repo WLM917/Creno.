@@ -23,7 +23,9 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures as cf
+import csv
 import html
+import io
 import json
 import os
 import re
@@ -35,8 +37,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from explorer_auto_ecoles import (MOTS_VIDES, Lecteur, adresse_cle, autorise, domaine_exclu, lire,  # noqa: E402
-                                  norm, rue_norm)
+from explorer_auto_ecoles import (MOTS_VIDES, UA, Lecteur, adresse_cle, autorise, domaine_exclu, lire,  # noqa: E402
+                                  memes_rues, norm, ressemblance, rue_norm, site_propre)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -288,6 +290,77 @@ def chercher_une(e: dict) -> dict | None:
     return None
 
 
+# ---------------------------------------------------------------- acceslibre (données publiques)
+ACCESLIBRE = "https://www.data.gouv.fr/api/1/datasets/60a528e8b656ce01b4c0c0a6/"
+
+
+def acceslibre(d: dict) -> dict:
+    """Sites web déclarés dans acceslibre (base publique des établissements recevant du public, data.gouv.fr,
+    Licence Ouverte 2.0). Une auto-école officielle reçoit le site seulement si acceslibre la place au MÊME
+    numéro, dans la MÊME rue et le MÊME code postal (et qu'une seule auto-école officielle est à cette adresse),
+    ou si le nom est presque le même dans le même code postal."""
+    officielles: dict[str, list[dict]] = {}
+    avec_site = deja_un_site() | set(d["ecoles"])
+    fermees = set((json.loads((DATA / "fermees.json").read_text(encoding="utf-8")).get("ecoles") or {})
+                  if (DATA / "fermees.json").exists() else ())
+    for f in sorted((DATA / "departements").glob("*.json")):
+        for e in json.loads(f.read_text(encoding="utf-8")).get("ecoles") or []:
+            if e["id"] in fermees or re.search(r"_\w+$", e["id"]):
+                continue  # doublons « _75 » : l'auto-école est rangée ailleurs
+            officielles.setdefault((e.get("cp") or "").strip(), []).append(e)
+    _, texte = lire(ACCESLIBRE, timeout=60)
+    ressources = [r for r in json.loads(texte).get("resources") or [] if (r.get("format") or "").lower() == "csv"]
+    ressources.sort(key=lambda r: r.get("filesize") or 0)
+    stats = {"lignes": 0, "auto_ecoles": 0, "avec_site": 0, "reliees": 0, "nouveaux": 0}
+    for r in ressources:
+        req = urllib.request.Request(r["url"], headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=120) as rep:
+            lecteur = csv.reader(io.TextIOWrapper(rep, encoding="utf-8", errors="replace", newline=""))
+            entete = [h.strip().lower() for h in next(lecteur)]
+            print("acceslibre :", r.get("title"), "colonnes :", ", ".join(entete[:25]), flush=True)
+            col = {k: entete.index(k) for k in ("name", "postal_code", "commune", "numero", "voie", "activite",
+                                                 "site_internet", "contact_url", "web_url") if k in entete}
+            if "site_internet" not in col or "postal_code" not in col:
+                continue  # l'autre fichier n'a pas ces colonnes
+            for ligne in lecteur:
+                stats["lignes"] += 1
+                val = lambda k: (ligne[col[k]] if k in col and col[k] < len(ligne) else "").strip()
+                activite, nom = norm(val("activite")), val("name")
+                if not ("auto ecole" in activite or "conduite" in activite
+                        or re.search(r"\bauto ?(moto )?ecole|ecole de conduite", norm(nom))):
+                    continue
+                stats["auto_ecoles"] += 1
+                site = site_propre(val("site_internet"))
+                if not site or "acceslibre" in site:
+                    continue
+                stats["avec_site"] += 1
+                cp = val("postal_code").zfill(5)
+                num = re.sub(r"\D.*$", "", val("numero")).lstrip("0")
+                rue = rue_norm(val("voie"))
+                choix = []
+                for e in officielles.get(cp, []):
+                    n2, r2 = adresse_cle(e.get("adresse"))
+                    if num and n2.lstrip("0") == num and memes_rues(rue, r2):
+                        choix.append(e)
+                if len(choix) != 1:
+                    proches = [e for e in officielles.get(cp, []) if ressemblance(nom, e["nom"]) >= 0.8]
+                    choix = proches if len(proches) == 1 else []
+                if not choix:
+                    continue
+                stats["reliees"] += 1
+                e = choix[0]
+                if e["id"] in avec_site:
+                    continue
+                d["ecoles"][e["id"]] = {"site": site, "preuve": "acceslibre", "page": val("web_url") or "https://acceslibre.beta.gouv.fr/",
+                                        "date": date.today().isoformat()}
+                d["essais"].pop(e["id"], None)
+                avec_site.add(e["id"])
+                stats["nouveaux"] += 1
+        break
+    print(f"acceslibre : {stats}", flush=True)
+    return stats
+
+
 # ---------------------------------------------------------------- données
 def charger() -> dict:
     if SORTIE.exists():
@@ -353,7 +426,16 @@ def main() -> None:
     ap.add_argument("--dep", default=",".join(IDF), help="départements séparés par des virgules, ou « tout »")
     ap.add_argument("--minutes", type=float, default=float(os.environ.get("MINUTES_MAX") or 60))
     ap.add_argument("--reessayer", action="store_true", help="chercher aussi les auto-écoles déjà essayées")
+    ap.add_argument("--acceslibre", action="store_true", help="d'abord les sites déclarés dans acceslibre (data.gouv.fr)")
     args = ap.parse_args()
+    stats_al = None
+    if args.acceslibre:
+        d0 = charger()
+        try:
+            stats_al = acceslibre(d0)
+            enregistrer(d0)
+        except Exception as err:  # la suite (adresses devinées) se fait quand même
+            print(f"::warning::acceslibre indisponible : {err}")
 
     if args.dep.strip() == "tout":
         deps = json.loads((DATA / "index.json").read_text(encoding="utf-8"))["departements"]
@@ -408,7 +490,11 @@ def main() -> None:
           f"{preuves['adresse']} par l'adresse). Reste {reste}. Total dans le fichier : {len(d['ecoles'])}.")
     resume = os.environ.get("GITHUB_STEP_SUMMARY")
     if resume:
-        lignes = ["## Sites des auto-écoles devinés puis vérifiés", "",
+        lignes = ["## Sites des auto-écoles devinés puis vérifiés", ""]
+        if stats_al:
+            lignes += [f"- acceslibre (data.gouv.fr) : **{stats_al['nouveaux']}** nouveaux sites "
+                       f"({stats_al['avec_site']} auto-écoles avec un site dans acceslibre, {stats_al['reliees']} reliées à une auto-école officielle)"]
+        lignes += [
                   f"- Auto-écoles cherchées : **{faits}** sur {len(liste)} sans site" + (f" (reste {reste} pour le prochain lancement)" if reste else ""),
                   f"- Sites trouvés et vérifiés : **{trouves}** ({preuves['agrement']} par le numéro d'agrément, "
                   f"{preuves['adresse']} par l'adresse : même numéro, même rue, même code postal)",

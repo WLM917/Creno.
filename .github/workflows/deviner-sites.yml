@@ -1,6 +1,7 @@
 # Créno : trouve gratuitement le site web des auto-écoles qui n'en ont pas (lancement à la main seulement).
 #
-# 1. scripts/deviner_sites.py : adresses probables tirées du nom (autoecole-voltaire.fr...), puis preuve sur le site
+# 1. scripts/deviner_sites.py : d'abord les sites déclarés dans acceslibre (data.gouv.fr, toute la France, même adresse),
+#    puis adresses probables tirées du nom (autoecole-voltaire.fr...), puis preuve sur le site
 #    (numéro d'agrément, ou même numéro + même rue + même code postal). Sinon rien n'est gardé.
 # 2. scripts/explorer_auto_ecoles.py explorer : lit les nouveaux sites (passerelle, formation accélérée).
 # 3. Régénère le site et publie : Vercel met le site à jour.
@@ -48,7 +49,7 @@ jobs:
           if [ -z "$deps" ] || [ "$deps" = "idf" ]; then deps="91,75,92,93,94,77,78,95"; fi
           opt=""
           if [ "$REESSAYER" = "oui" ]; then opt="--reessayer"; fi
-          python3 scripts/deviner_sites.py --dep "$deps" --minutes "${MINUTES:-90}" $opt
+          python3 scripts/deviner_sites.py --acceslibre --dep "$deps" --minutes "${MINUTES:-90}" $opt
       - name: Lire les nouveaux sites (passerelle, formation accélérée)
         env:
           MINUTES_MAX: "25"

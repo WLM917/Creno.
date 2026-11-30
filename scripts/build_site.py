@@ -89,6 +89,9 @@ PLACES = ((json.loads((ROOT / "data" / "google_places.json").read_text(encoding=
           if (ROOT / "data" / "google_places.json").exists() else {})
 SITES_AE = ((json.loads((ROOT / "data" / "sites_auto_ecoles.json").read_text(encoding="utf-8")).get("ecoles") or {})
             if (ROOT / "data" / "sites_auto_ecoles.json").exists() else {})
+# Sites devinés à partir du nom puis vérifiés sur le site (agrément, ou même numéro + même rue + même code postal).
+SITES_TROUVES = ((json.loads((ROOT / "data" / "sites_trouves.json").read_text(encoding="utf-8")).get("ecoles") or {})
+                 if (ROOT / "data" / "sites_trouves.json").exists() else {})
 EXPLO = ((json.loads((ROOT / "data" / "explorations.json").read_text(encoding="utf-8")).get("ecoles") or {})
          if (ROOT / "data" / "explorations.json").exists() else {})
 AUTO_TXT = "vue sur son site (relevé automatique, à confirmer avec l'auto-école)"
@@ -195,9 +198,10 @@ MESSAGE_CONTACT = ("Bonjour, j'ai trouvé votre auto-école sur Créno. Je voudr
 
 
 def site_de(e):
-    """Site web de l'auto-école : celui du fichier officiel, sinon celui recopié dans data/tarifs.json (champ site)."""
+    """Site web de l'auto-école : fichier officiel, sinon data/tarifs.json (champ site), sinon OpenStreetMap
+    (data/sites_auto_ecoles.json), sinon le robot qui devine et vérifie (data/sites_trouves.json)."""
     return (e.get("site") or (TARIFS.get(e["id"]) or {}).get("site")
-            or (SITES_AE.get(e["id"]) or {}).get("site") or "")
+            or (SITES_AE.get(e["id"]) or {}).get("site") or (SITES_TROUVES.get(e["id"]) or {}).get("site") or "")
 
 
 def domaine(url):

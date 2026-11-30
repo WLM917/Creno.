@@ -599,6 +599,11 @@ def explorer_une(eid: str, site: str, reseau: bool = False) -> dict:
 
 def etape_explorer(minutes_max: float) -> dict:
     sites = (json.loads(SITES.read_text(encoding="utf-8")).get("ecoles") or {}) if SITES.exists() else {}
+    trouves = DATA / "sites_trouves.json"  # sites devinés puis vérifiés (scripts/deviner_sites.py)
+    if trouves.exists():
+        for eid, t in (json.loads(trouves.read_text(encoding="utf-8")).get("ecoles") or {}).items():
+            if t.get("site") and eid not in sites:
+                sites[eid] = {"site": t["site"], "source": "deviné"}
     tarifs = (json.loads((DATA / "tarifs.json").read_text(encoding="utf-8")).get("ecoles") or {})
     for eid, t in tarifs.items():  # un site corrigé à la main passe en priorité
         if t.get("site"):

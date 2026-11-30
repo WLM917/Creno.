@@ -224,6 +224,16 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   (clé limitée à Places API (New)). Essai Google Cloud de William : 300 $ / 90 jours, pas de débit sans passage manuel en
   compte payant. Pas de script Node ni de .env.local (proposés par Gemini) : William n'a pas d'ordinateur, et pas de table
   auto_ecoles dans Supabase (les auto-écoles sont dans data/departements/).
+- **Sites devinés puis vérifiés** (scripts/deviner_sites.py, workflow deviner-sites.yml, 30 novembre 2026, gratuit, sans clé) :
+  pour chaque auto-école sans site, adresses probables tirées du nom (autoecole-<nom>.fr/.com, auto-ecole-<nom>, <nom>-conduite,
+  + domaine de l'e-mail s'il n'est pas une messagerie), DNS, puis lecture polie (robots.txt, accueil + 3 pages contact /
+  mentions / agence). Gardé SEULEMENT avec une preuve : numéro d'agrément sur le site, ou même numéro + même rue + même code
+  postal (page avec plus de 8 codes postaux = annuaire ou réseau : agrément obligatoire). Résultat data/sites_trouves.json
+  (ecoles : site, preuve, page, date ; essais : sans résultat, recherchées de nouveau après 120 jours). Lu par site_de
+  (dernière source) et par le robot explorer, que le workflow lance ensuite 25 min sur les nouveaux sites (passerelle,
+  accélérée). Lancement à la main (Run workflow), « idf » par défaut, « tout » = Île-de-France puis les plus gros. Le DNS ne
+  marche pas dans le bac à sable de Claude : seulement sur GitHub Actions. Google interdit de stocker le site de ses fiches :
+  d'où ce robot.
 - **Robot des auto-écoles** (scripts/explorer_auto_ecoles.py, workflow explorer-auto-ecoles.yml) : **EN PAUSE depuis le
   26 novembre 2026** (choix de William) : plus de passage mensuel ni automatique, seulement Run workflow s'il le demande.
   William envoie le lien du site (ou des captures), on recopie à la main dans data/tarifs.json. Relancé à la main le

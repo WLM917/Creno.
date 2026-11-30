@@ -1,0 +1,76 @@
+# Créno : trouve gratuitement le site web des auto-écoles qui n'en ont pas (lancement à la main seulement).
+#
+# 1. scripts/deviner_sites.py : adresses probables tirées du nom (autoecole-voltaire.fr...), puis preuve sur le site
+#    (numéro d'agrément, ou même numéro + même rue + même code postal). Sinon rien n'est gardé.
+# 2. scripts/explorer_auto_ecoles.py explorer : lit les nouveaux sites (passerelle, formation accélérée).
+# 3. Régénère le site et publie : Vercel met le site à jour.
+#
+# Aucun secret, aucun service payant. Onglet Actions > « Trouver les sites des auto-écoles » > Run workflow.
+# Le résultat est sur la page Summary du lancement.
+name: Trouver les sites des auto-écoles
+
+on:
+  workflow_dispatch:
+    inputs:
+      departements:
+        description: "Départements (ex. 91,75), ou « idf », ou « tout » (Île-de-France d'abord)"
+        default: "idf"
+      minutes:
+        description: "Durée maximale de la recherche, en minutes (le reste sera fait au lancement suivant)"
+        default: "90"
+      reessayer:
+        description: "« oui » : chercher aussi les auto-écoles déjà essayées sans résultat"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: explorer-auto-ecoles
+  cancel-in-progress: false
+
+jobs:
+  deviner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Deviner puis vérifier les sites
+        env:
+          DEPARTEMENTS: ${{ inputs.departements }}
+          MINUTES: ${{ inputs.minutes }}
+          REESSAYER: ${{ inputs.reessayer }}
+        run: |
+          deps="$DEPARTEMENTS"
+          if [ -z "$deps" ] || [ "$deps" = "idf" ]; then deps="91,75,92,93,94,77,78,95"; fi
+          opt=""
+          if [ "$REESSAYER" = "oui" ]; then opt="--reessayer"; fi
+          python3 scripts/deviner_sites.py --dep "$deps" --minutes "${MINUTES:-90}" $opt
+      - name: Lire les nouveaux sites (passerelle, formation accélérée)
+        env:
+          MINUTES_MAX: "25"
+        run: python3 scripts/explorer_auto_ecoles.py explorer
+      - name: Régénérer le site et publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/sites_trouves.json data/explorations.json "$RUNNER_TEMP"/
+          for essai in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp "$RUNNER_TEMP"/sites_trouves.json "$RUNNER_TEMP"/explorations.json data/
+            python3 scripts/build_site.py
+            rm -rf scripts/__pycache__
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Rien de nouveau."
+              exit 0
+            fi
+            git commit -q -m "Robot : sites web trouvés et vérifiés des auto-écoles"
+            git push -q origin HEAD:main && exit 0
+            sleep 15
+          done
+          exit 1

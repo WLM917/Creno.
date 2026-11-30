@@ -70,6 +70,10 @@ def coeur(nom: str) -> tuple[list[str], list[str]]:
             if tuple(w[:len(p)]) == p and len(w) > len(p):
                 w = w[len(p):]
                 change = True
+    for p in PREFIXES:  # « EAY Auto Moto École » -> « eay »
+        if tuple(w[-len(p):]) == p and len(w) > len(p):
+            w = w[:-len(p)]
+            break
     complet = w
     utile = [m for m in w if m not in MOTS_VIDES and (len(m) > 1 or m.isdigit())]
     return complet, utile
@@ -86,10 +90,12 @@ def ville_slug(ville: str) -> list[str]:
 def domaines_probables(e: dict) -> list[str]:
     vus: list[str] = []
 
+    tlds = ("fr", "com", "net") + (("paris",) if (e.get("cp") or "").startswith("75") else ())
+
     def ajouter(label: str):
         label = re.sub(r"-{2,}", "-", label).strip("-")
         if 4 <= len(label) <= 63 and re.fullmatch(r"[a-z0-9-]+", label):
-            for tld in ("fr", "com"):
+            for tld in tlds:
                 d = f"{label}.{tld}"
                 if d not in vus:
                     vus.append(d)
@@ -123,6 +129,36 @@ def domaines_probables(e: dict) -> list[str]:
         for j in ("-", ""):
             ajouter(f"autoecole{j}{j.join(utile)}{j}{j.join(ville)}")
             ajouter(f"{j.join(utile)}{j}{j.join(ville)}")
+    # 2e série (30 novembre 2026) : autres formes courantes, essayées après les premières.
+    arr = re.search(r"\b(\d{1,2})(?:e|er|eme)?\b", norm(e.get("ville") or "")) if (e.get("cp") or "").startswith(("75", "69013")) else None
+    for c in coeurs:
+        for j in ("-", ""):
+            x = j.join(c)
+            ajouter(f"ae{j}{x}")
+            ajouter(f"automotoecole{j}{x}")
+            ajouter(f"{x}{j}automotoecole")
+            ajouter(f"ecole{j}de{j}conduite{j}{x}")
+            ajouter(f"permis{j}{x}")
+            if "formation" not in x:
+                ajouter(f"{x}{j}formation")
+            if j:
+                ajouter(f"auto-moto-ecole-{x}")
+                ajouter(f"{x}-auto-moto-ecole")
+            if arr:
+                n = arr.group(1)
+                ajouter(f"{x}{j}paris{j}{n}")
+                ajouter(f"{x}{j}paris{n}")
+                ajouter(f"autoecole{j}{x}{j}paris{n}")
+    if ville and len("".join(ville)) >= 4 and not arr:
+        v = "-".join(ville)
+        for j in ("-", ""):
+            vj = v.replace("-", j)
+            ajouter(f"autoecole{j}{vj}")
+            ajouter(f"{vj}{j}conduite")
+            ajouter(f"{vj}{j}permis")
+            ajouter(f"{vj}{j}autoecole")
+        ajouter(f"auto-ecole-{v}")
+        ajouter(f"ecole-de-conduite-{v}")
     return vus
 
 

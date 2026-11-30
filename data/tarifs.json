@@ -3447,6 +3447,37 @@
   },
   "E1909300330": {
    "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-frenc-permis-villemomble/"
+  },
+  "E1507500140": {
+   "nom": "ACF Nation",
+   "site": "https://acfnation.fr/",
+   "forfait": 1077,
+   "heures_forfait": 20,
+   "forfait_auto": 980,
+   "heures_forfait_auto": 13,
+   "prix_heure": null,
+   "frais_examen": null,
+   "forfait_note": "code et 1 examen compris",
+   "precision": "Accès aux cours de code, heures de conduite et une présentation à l'examen compris dans chaque forfait. Heure en plus non indiquée sur le site.",
+   "formules": [
+    {
+     "nom": "Forfait 30 h boîte manuelle",
+     "prix": 1542
+    },
+    {
+     "nom": "Conduite accompagnée, forfait 20 h",
+     "prix": 1200
+    },
+    {
+     "nom": "Formation post-permis (2 jours, en groupe)",
+     "prix": 150
+    }
+   ],
+   "aac": true,
+   "cs": true,
+   "lien": "https://acfnation.fr/",
+   "mis_a_jour": "2026-11-30",
+   "source": "site"
   }
  }
 }

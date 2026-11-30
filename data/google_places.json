@@ -1,0 +1,42 @@
+{
+ "meta": {
+  "demandes_par_mois": {
+   "2026-11": 10
+  },
+  "mis_a_jour": "2026-11-30",
+  "description": "Identifiant Google Maps (place_id) de chaque auto-école, par numéro d'agrément. Seul contenu Google qu'on a le droit de garder (conditions Google Maps Platform). Généré par scripts/google_places.py, ne pas modifier à la main.",
+  "nb": 6
+ },
+ "ecoles": {
+  "E1309100120": {
+   "place_id": "ChIJS7wtODDh5UcRgSnOo_sNQgs",
+   "verifie": "2026-11-30"
+  },
+  "E1509100260": {
+   "place_id": "ChIJhy-xuat55kcRV-5eBHN14V0",
+   "verifie": "2026-11-30"
+  },
+  "E1709100100": {
+   "place_id": "ChIJq6pm_ZgK5kcRLsK5rHPVDxU",
+   "verifie": "2026-11-30"
+  },
+  "E2209100300": {
+   "place_id": "ChIJR0SnhYF45kcR93lbAw1vNr4",
+   "verifie": "2026-11-30"
+  },
+  "E2409100310": {
+   "place_id": "ChIJXR6WcoDY5UcREU1j3io2mKk",
+   "verifie": "2026-11-30"
+  },
+  "E2509100040": {
+   "place_id": "ChIJ2SmErPAL5kcR8w34mhfx-hc",
+   "verifie": "2026-11-30"
+  }
+ },
+ "non_trouvees": {
+  "E1109108190": "2026-11-30",
+  "E1209108350": "2026-11-30",
+  "E1909100290": "2026-11-30",
+  "E2209100110": "2026-11-30"
+ }
+}

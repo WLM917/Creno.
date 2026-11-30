@@ -3478,6 +3478,20 @@
    "lien": "https://acfnation.fr/",
    "mis_a_jour": "2026-11-30",
    "source": "site"
+  },
+  "E2207500070": {
+   "site": "http://ecparipermis.fr/"
+  },
+  "E2407500070": {
+   "nom": "Govo Auto-Moto École",
+   "site": "https://www.govo.fr/"
+  },
+  "E2407500050": {
+   "nom": "CIR+ Avron",
+   "site": "https://www.cir-avron.fr/"
+  },
+  "E2507500020": {
+   "site": "https://www.automotoecolebizot.com/"
   }
  }
 }

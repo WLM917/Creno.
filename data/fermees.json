@@ -9,6 +9,20 @@
    "adresse": "122, rue Jean Raynal",
    "source": "Google Maps : « Définitivement fermé » (capture de William)",
    "date": "2026-11-26"
+  },
+  "E2507500080": {
+   "nom": "FP Paris 12",
+   "ville": "Paris 12e",
+   "adresse": "80 avenue du Docteur Arnold Netter",
+   "source": "William + Google Maps (« fermé définitivement ») ; les autres agences French Permis restent ouvertes",
+   "date": "2026-11-30"
+  },
+  "E0107530760": {
+   "nom": "Tour Eiffel Permis",
+   "ville": "Paris 15e",
+   "adresse": "28 rue du Laos",
+   "source": "William + Google Maps (« fermé définitivement »)",
+   "date": "2026-11-30"
   }
  }
 }

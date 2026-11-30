@@ -508,7 +508,7 @@ def ligne(r, moyenne, mode, nb_dep=None, code=None, avec_prix=True, href=None, d
     e = r["e"]
     ville = ville_affichee(e["ville"])
     labels = " ".join(labels_de(e))
-    q = norm(f'{e["nom"]} {ville} {e["cp"]} {e.get("adresse", "")}')
+    q = norm(f'{e["nom"]} {e.get("nom_officiel", "")} {ville} {e["cp"]} {e.get("adresse", "")}')
     attrs = (f' id="ae-{esc(e["id"])}" data-rang="{r["rang"]}" data-indice="{r["indice"]}"'
              f' data-taux="{e["taux"]}" data-cout="{"" if r["cout"] is None else r["cout"]}"'
              f' data-labels="{esc(labels)}" data-q="{esc(q)}"') if mode == "complet" else (
@@ -536,6 +536,8 @@ def ligne(r, moyenne, mode, nb_dep=None, code=None, avec_prix=True, href=None, d
     nom_html = f'<a class="rank-link" href="{href}">{esc(e["nom"])}</a>' if href else esc(e["nom"])
     prix_html = "" if mode == "compact" else ligne_prix(prix_connus(e))
     web_html = "" if mode == "compact" else lien_site(e)
+    if e.get("nom_officiel") and mode != "compact":
+        web_html = f'<p class="rank-officiel">Nom dans le fichier officiel : {esc(e["nom_officiel"])}</p>' + web_html
     return (
         f'<li class="rank-row{" is-first" if r["rang"] == 1 else ""}{"" if avec_prix else " no-cost"}"{attrs}>'
         f'<span class="rank-plate{" is-long" if r["rang"] >= 100 else ""}"><span class="visually-hidden">Rang </span>{r["rang"]}</span>'
@@ -996,6 +998,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
             # Adresse corrigée à la main (data/tarifs.json, champ adresse) : déménagement plus récent que le fichier officiel
             if (TARIFS.get(e["id"]) or {}).get("adresse"):
                 e["adresse"] = TARIFS[e["id"]]["adresse"]
+            # Nom d'usage (enseigne) quand le fichier officiel donne la raison sociale ou un ancien nom (data/tarifs.json, champ nom)
+            if (TARIFS.get(e["id"]) or {}).get("nom") and TARIFS[e["id"]]["nom"] != e["nom"]:
+                e["nom_officiel"], e["nom"] = e["nom"], TARIFS[e["id"]]["nom"]
             pa = PARTENAIRES.get(e["id"])
             if pa:
                 e["partenaire"] = True

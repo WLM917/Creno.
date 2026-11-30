@@ -203,6 +203,14 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   l'auto-école ; jamais de prix si la page est contradictoire ou datée (Route 91, Drive School, La Verville). Réseaux : un
   site commun pour toutes leurs agences (CER Révolution Permis, ECF Pro Conduite, Bil's, Driving Center, Point Conduite…).
   heures_forfait: 0 = nombre d'heures non précisé (la ligne n'affiche pas d'heures).
+- Nom d'usage (data/tarifs.json, champ nom, 30 novembre 2026) : quand le fichier officiel donne la raison sociale ou un ancien
+  nom (Soukaem = Friedland Conduite, SL Conduite = CFR+ Guy Môquet...), build_site.py affiche le nom d'usage et, en petit,
+  « Nom dans le fichier officiel : ... » (recherche par les deux noms). Même soirée : 16 auto-écoles de Paris envoyées par
+  William (sites, noms, prix quand le site les affiche ; CAR 18 : forfait écarté, page contradictoire sur les frais) +
+  agences des réseaux French Permis, A One Permis, My Auto-École, Master Class reliées par la MÊME adresse sur le site du
+  réseau (prix du réseau seulement pour les agences que le site liste). Fermées : FP Paris 12 et Tour Eiffel Permis (William
+  + Google « fermé définitivement »). French Permis Tremblay et FP Argenteuil absentes du site du réseau mais agréments de
+  2025 et pas « fermées » pour Google : gardées.
 - Site web : lien discret sous l'adresse de chaque fiche (fonction lien_site : icône globe + nom de domaine sans « www »,
   une ligne coupée par « … », utm_source=creno, compté comme le bouton « Son site web » : data-clic ae-<agrément>-site).
   Source : colonne site du fichier officiel, sinon champ site de data/tarifs.json, sinon data/sites_auto_ecoles.json

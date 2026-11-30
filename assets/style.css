@@ -374,6 +374,7 @@ a { color: var(--link); text-underline-offset: 0.18em; }
   align-items: baseline;
 }
 .rank-place { color: var(--muted); font-size: 0.95rem; overflow-wrap: anywhere; }
+.rank-officiel { color: var(--muted); font-size: 0.85rem; overflow-wrap: anywhere; }
 /* Site web de l'auto-école, discret sous l'adresse : une seule ligne, coupée par « … » si l'adresse est longue */
 .rank-web { margin-top: 0.15rem; font-size: 0.9rem; min-width: 0; }
 .rank-web a {

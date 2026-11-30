@@ -1,6 +1,6 @@
 {
  "meta": {
-  "description": "Prix annoncés par les auto-écoles, par numéro d'agrément. Rempli par scripts/sync_prix.py à partir des tarifs que les auto-écoles envoient depuis l'espace pros (après vérification : valide = true dans Supabase). On peut aussi en ajouter à la main, en recopiant la page de tarifs de l'auto-école : mettre alors source = \"site\", le lien de la page et la date. Champs : forfait (€), heures_forfait (souvent 20, le minimum légal en boîte manuelle), prix_heure (€, heure en plus), frais_examen (€, présentation à l'examen), accelere (true/false), accelere_details (texte court), lien, mis_a_jour (AAAA-MM-JJ), source (auto-ecole ou site). Ne jamais inventer de prix. Champs facultatifs pour les tarifs recopiés : forfait_auto et heures_forfait_auto (forfait boîte automatique, souvent 13 h, affiché à côté de la boîte manuelle), forfait_note (texte court en fin de ligne, ex. « code en plus »), precision (phrase sous les prix : ce qui est compris ou en plus), formules (liste de { nom, prix } : les autres formules de la page de tarifs). Aussi : site (adresse du site de l'auto-école, affichée sous son adresse quand le fichier officiel n'en a pas), passerelle (true si l'auto-école propose la passerelle boîte auto vers boîte manuelle de 7 h) et passerelle_details (texte court). Aussi : aac et cs (true si la page de tarifs montre la conduite accompagnée / supervisée et que le fichier officiel ne le dit pas). Aussi : bea (true si l'auto-école propose le permis en boîte automatique ; déjà vrai quand forfait_auto est connu) et adresse (adresse à afficher à la place de celle du fichier officiel, après un déménagement)."
+  "description": "Prix annoncés par les auto-écoles, par numéro d'agrément. Rempli par scripts/sync_prix.py à partir des tarifs que les auto-écoles envoient depuis l'espace pros (après vérification : valide = true dans Supabase). On peut aussi en ajouter à la main, en recopiant la page de tarifs de l'auto-école : mettre alors source = \"site\", le lien de la page et la date. Champs : forfait (€), heures_forfait (souvent 20, le minimum légal en boîte manuelle), prix_heure (€, heure en plus), frais_examen (€, présentation à l'examen), accelere (true/false), accelere_details (texte court), lien, mis_a_jour (AAAA-MM-JJ), source (auto-ecole ou site). Ne jamais inventer de prix. Champs facultatifs pour les tarifs recopiés : forfait_auto et heures_forfait_auto (forfait boîte automatique, souvent 13 h, affiché à côté de la boîte manuelle), forfait_note (texte court en fin de ligne, ex. « code en plus »), precision (phrase sous les prix : ce qui est compris ou en plus), formules (liste de { nom, prix } : les autres formules de la page de tarifs). Aussi : site (adresse du site de l'auto-école, affichée sous son adresse quand le fichier officiel n'en a pas), passerelle (true si l'auto-école propose la passerelle boîte auto vers boîte manuelle de 7 h) et passerelle_details (texte court). Aussi : aac et cs (true si la page de tarifs montre la conduite accompagnée / supervisée et que le fichier officiel ne le dit pas). Aussi : bea (true si l'auto-école propose le permis en boîte automatique ; déjà vrai quand forfait_auto est connu) et adresse (adresse à afficher à la place de celle du fichier officiel, après un déménagement). Aussi : nom (nom d'usage de l'auto-école quand le fichier officiel donne sa raison sociale ou un ancien nom ; le nom officiel reste affiché en petit)."
  },
  "ecoles": {
   "E1007813460": {
@@ -2921,6 +2921,532 @@
    "precision": "Loue aussi des voitures à double commande (boîte auto et manuelle). Les prix du site datent de 2024 : demande les tarifs à jour.",
    "mis_a_jour": "2026-11-27",
    "source": "site"
+  },
+  "E2207500200": {
+   "site": "https://autoecole-mortier.vercel.app/",
+   "forfait": 1099,
+   "heures_forfait": 20,
+   "forfait_auto": 949,
+   "heures_forfait_auto": 13,
+   "prix_heure": 60,
+   "frais_examen": null,
+   "forfait_note": "code en salle compris",
+   "precision": "Code en salle et numéro NEPH compris. Heure en plus : 60 € en boîte manuelle, 65 € en boîte auto. Frais d'examen non indiqués sur le site.",
+   "formules": [
+    {
+     "nom": "Forfait 25 h boîte manuelle",
+     "prix": 1399
+    },
+    {
+     "nom": "Forfait 30 h boîte manuelle",
+     "prix": 1699
+    },
+    {
+     "nom": "Forfait 20 h boîte auto",
+     "prix": 1349
+    },
+    {
+     "nom": "Perfectionnement 10 h boîte manuelle",
+     "prix": 600
+    },
+    {
+     "nom": "Code en ligne",
+     "prix": 50
+    }
+   ],
+   "accelere": true,
+   "accelere_details": "formule accélérée : code et conduite en 2 à 4 semaines",
+   "aac": true,
+   "lien": "https://autoecole-mortier.vercel.app/tarifs",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E1207533200": {
+   "nom": "Fati École de Conduite"
+  },
+  "E2507500270": {
+   "site": "https://aonepermis.com/auto-ecole-paris-12/",
+   "forfait": 950,
+   "heures_forfait": 20,
+   "forfait_auto": 790,
+   "heures_forfait_auto": 13,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix du réseau A One Permis. Paiement en 3 fois sans frais. Code, heure en plus et frais d'examen non indiqués sur le site.",
+   "formules": [
+    {
+     "nom": "Formule Premium 30 h boîte manuelle",
+     "prix": 1390
+    },
+    {
+     "nom": "Formule accélérée 20 h boîte manuelle",
+     "prix": 1190
+    },
+    {
+     "nom": "Passerelle boîte auto vers boîte manuelle (7 h)",
+     "prix": 490
+    }
+   ],
+   "accelere": true,
+   "accelere_details": "formule accélérée de 20 h (1 190 €)",
+   "passerelle": true,
+   "passerelle_details": "7 h, 490 €",
+   "lien": "https://aonepermis.com/permis-b-manuel-paris-saint-denis/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2507500060": {
+   "site": "https://aonepermis.com/auto-ecole-paris-19/",
+   "forfait": 950,
+   "heures_forfait": 20,
+   "forfait_auto": 790,
+   "heures_forfait_auto": 13,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix du réseau A One Permis. Paiement en 3 fois sans frais. Code, heure en plus et frais d'examen non indiqués sur le site.",
+   "formules": [
+    {
+     "nom": "Formule Premium 30 h boîte manuelle",
+     "prix": 1390
+    },
+    {
+     "nom": "Formule accélérée 20 h boîte manuelle",
+     "prix": 1190
+    },
+    {
+     "nom": "Passerelle boîte auto vers boîte manuelle (7 h)",
+     "prix": 490
+    }
+   ],
+   "accelere": true,
+   "accelere_details": "formule accélérée de 20 h (1 190 €)",
+   "passerelle": true,
+   "passerelle_details": "7 h, 490 €",
+   "lien": "https://aonepermis.com/permis-b-manuel-paris-saint-denis/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2209300160": {
+   "site": "https://aonepermis.com/auto-ecole-saint-denis/",
+   "forfait": 950,
+   "heures_forfait": 20,
+   "forfait_auto": 790,
+   "heures_forfait_auto": 13,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix du réseau A One Permis. Paiement en 3 fois sans frais. Code, heure en plus et frais d'examen non indiqués sur le site.",
+   "formules": [
+    {
+     "nom": "Formule Premium 30 h boîte manuelle",
+     "prix": 1390
+    },
+    {
+     "nom": "Formule accélérée 20 h boîte manuelle",
+     "prix": 1190
+    },
+    {
+     "nom": "Passerelle boîte auto vers boîte manuelle (7 h)",
+     "prix": 490
+    }
+   ],
+   "accelere": true,
+   "accelere_details": "formule accélérée de 20 h (1 190 €)",
+   "passerelle": true,
+   "passerelle_details": "7 h, 490 €",
+   "lien": "https://aonepermis.com/permis-b-manuel-paris-saint-denis/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2407500030": {
+   "site": "https://aonepermis.com/",
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "formule accélérée de 20 h sur le site du réseau",
+   "passerelle": true,
+   "passerelle_details": "7 h, sur le site du réseau"
+  },
+  "E1707500280": {
+   "nom": "Friedland Conduite",
+   "site": "https://www.friedlandconduite.com/"
+  },
+  "E1507500060": {
+   "nom": "CER Bobillot",
+   "site": "https://www.cerbobillot.fr/",
+   "aac": true,
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "permis B accéléré, en boîte manuelle ou automatique",
+   "passerelle": true,
+   "passerelle_details": "passerelle B78 vers B"
+  },
+  "E2207500040": {
+   "site": "https://drive-paris.fr/",
+   "forfait": 1149,
+   "heures_forfait": 20,
+   "forfait_note": "dont 4 h sur simulateur",
+   "forfait_auto": 1349,
+   "heures_forfait_auto": 20,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "16 leçons en voiture et 4 h sur simulateur, forfait valable 1 an. Heure en plus et frais d'examen non indiqués sur le site. Paiement en 3 fois sans frais.",
+   "formules": [
+    {
+     "nom": "Forfait 25 h boîte manuelle",
+     "prix": 1399
+    },
+    {
+     "nom": "Forfait 30 h boîte manuelle",
+     "prix": 1649
+    },
+    {
+     "nom": "Forfait 25 h boîte auto",
+     "prix": 1599
+    },
+    {
+     "nom": "Forfait 30 h boîte auto",
+     "prix": 1849
+    }
+   ],
+   "aac": true,
+   "accelere": true,
+   "accelere_details": "permis accéléré (prix sur demande)",
+   "passerelle": true,
+   "passerelle_details": "7 h",
+   "lien": "https://drive-paris.fr/forfait-permis-b/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E1307500110": {
+   "nom": "Permis Denfert",
+   "site": "https://www.permisdenfert.com/",
+   "prix_heure": 65,
+   "frais_examen": 65,
+   "precision": "Même prix en boîte manuelle et en boîte auto. Évaluation de départ : 65 €. Les forfaits ne sont pas affichés sur le site : demande-les à l'auto-école. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "permis accéléré (stage de 30 leçons)",
+   "passerelle": true,
+   "passerelle_details": "passerelle BEA vers B",
+   "lien": "https://www.permisdenfert.com/tarifs-a-lunite/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2307500140": {
+   "nom": "Auto-École Master Class",
+   "site": "https://autoecolemasterclass.fr/",
+   "aac": true,
+   "cs": true,
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "stages accélérés"
+  },
+  "E2309200050": {
+   "site": "https://autoecolemasterclass.fr/",
+   "forfait": null,
+   "forfait_auto": 850,
+   "heures_forfait_auto": 13,
+   "prix_heure": 60,
+   "frais_examen": null,
+   "forfait_note": "code compris",
+   "precision": "Forfaits boîte auto avec le code (sans le code : 750 € pour 13 h). Évaluation de départ en plus (40 €). Pas de forfait boîte manuelle affiché, sauf en formule accélérée (conduite seule, prix de départ).",
+   "formules": [
+    {
+     "nom": "Boîte auto 20 h avec le code",
+     "prix": 1150
+    },
+    {
+     "nom": "Boîte auto 30 h avec le code",
+     "prix": 1450
+    },
+    {
+     "nom": "Accéléré boîte manuelle 20 h, conduite seule (dès)",
+     "prix": 1350
+    },
+    {
+     "nom": "Accéléré boîte manuelle 30 h, conduite seule (dès)",
+     "prix": 1750
+    },
+    {
+     "nom": "Accéléré boîte auto 13 h, conduite seule (dès)",
+     "prix": 1150
+    }
+   ],
+   "aac": true,
+   "cs": true,
+   "accelere": true,
+   "accelere_details": "stages accélérés, dès 1 350 € pour 20 h en boîte manuelle (conduite seule)",
+   "lien": "https://autoecolemasterclass.fr/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2109200120": {
+   "nom": "Auto-École Master Class (agence MCL)",
+   "site": "https://autoecolemasterclass.fr/",
+   "forfait": null,
+   "forfait_auto": 850,
+   "heures_forfait_auto": 13,
+   "prix_heure": 60,
+   "frais_examen": null,
+   "forfait_note": "code compris",
+   "precision": "Forfaits boîte auto avec le code (sans le code : 750 € pour 13 h). Évaluation de départ en plus (40 €). Pas de forfait boîte manuelle affiché, sauf en formule accélérée (conduite seule, prix de départ).",
+   "formules": [
+    {
+     "nom": "Boîte auto 20 h avec le code",
+     "prix": 1150
+    },
+    {
+     "nom": "Boîte auto 30 h avec le code",
+     "prix": 1450
+    },
+    {
+     "nom": "Accéléré boîte manuelle 20 h, conduite seule (dès)",
+     "prix": 1350
+    },
+    {
+     "nom": "Accéléré boîte manuelle 30 h, conduite seule (dès)",
+     "prix": 1750
+    },
+    {
+     "nom": "Accéléré boîte auto 13 h, conduite seule (dès)",
+     "prix": 1150
+    }
+   ],
+   "aac": true,
+   "cs": true,
+   "accelere": true,
+   "accelere_details": "stages accélérés, dès 1 350 € pour 20 h en boîte manuelle (conduite seule)",
+   "lien": "https://autoecolemasterclass.fr/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2107500090": {
+   "nom": "CFR+ Guy Môquet",
+   "site": "https://www.autoecole-cfrplus.fr/",
+   "prix_heure": 60,
+   "frais_examen": 60,
+   "precision": "Leçon en voiture : 60 € (50 € sur simulateur). Frais de dossier 100 €, évaluation de départ 50 €. Les forfaits ne sont pas affichés sur le site. Tarifs valables jusqu'au 31 décembre 2026.",
+   "formules": [
+    {
+     "nom": "Option conduite accompagnée (rendez-vous préalable et 2 rendez-vous pédagogiques)",
+     "prix": 390
+    },
+    {
+     "nom": "Pack 13 leçons boîte auto",
+     "prix": 799
+    },
+    {
+     "nom": "Formule préparation : 10 leçons boîte auto + accompagnement à l'examen",
+     "prix": 660
+    }
+   ],
+   "aac": true,
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "permis B accéléré (stages CFR Fast Drive)",
+   "lien": "https://www.autoecole-cfrplus.fr/tarifs-a-lunite/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2107500040": {
+   "site": "https://car-18.fr/",
+   "prix_heure": 65,
+   "frais_examen": 70,
+   "precision": "Heure en boîte auto : 70 €. Évaluation de départ 50 €. Le site annonce le permis B « dès 1 225 € » sans dire combien d'heures il contient, ni clairement si les frais administratifs (200 €) sont compris : demande-le à l'auto-école.",
+   "aac": true,
+   "bea": true,
+   "lien": "https://car-18.fr/#tarifs",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2507500150": {
+   "nom": "Best Permis Buttes-Chaumont",
+   "site": "https://bestpermis.fr/",
+   "forfait": 1100,
+   "heures_forfait": 20,
+   "forfait_auto": 750,
+   "heures_forfait_auto": 13,
+   "prix_heure": null,
+   "frais_examen": null,
+   "forfait_note": "leçons de 55 min",
+   "precision": "Leçons de 55 min, packs valables 8 mois, paiement en 4 fois possible. Évaluation de départ et accompagnement à l'examen payés à l'agence (montants non indiqués).",
+   "formules": [
+    {
+     "nom": "Express (accéléré) 26 h boîte manuelle",
+     "prix": 1700
+    },
+    {
+     "nom": "Max 40 h boîte manuelle",
+     "prix": 2200
+    },
+    {
+     "nom": "Confort 20 h boîte auto",
+     "prix": 1200
+    },
+    {
+     "nom": "Express (accéléré) 26 h boîte auto",
+     "prix": 1800
+    },
+    {
+     "nom": "Conduite accompagnée 20 h",
+     "prix": 1400
+    },
+    {
+     "nom": "Passerelle boîte auto vers boîte manuelle (7 h)",
+     "prix": 450
+    }
+   ],
+   "aac": true,
+   "accelere": true,
+   "accelere_details": "formules Express de 26 h (1 700 € en manuelle, 1 800 € en auto)",
+   "passerelle": true,
+   "passerelle_details": "7 h, 450 €",
+   "lien": "https://bestpermis.fr/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2507500260": {
+   "nom": "My Auto-École Paris 19",
+   "site": "https://www.myautoecole.com/",
+   "forfait": 890,
+   "heures_forfait": 0,
+   "forfait_note": "prix de départ",
+   "forfait_auto": 690,
+   "heures_forfait_auto": 0,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix de départ du réseau My Auto-École. Frais de gestion, dossier ANTS, leçons de conduite (dont 3 h sur simulateur) et 1 accompagnement à l'examen compris ; nombre d'heures non précisé. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "lien": "https://www.myautoecole.com/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2509400350": {
+   "site": "https://www.myautoecole.com/",
+   "forfait": 890,
+   "heures_forfait": 0,
+   "forfait_note": "prix de départ",
+   "forfait_auto": 690,
+   "heures_forfait_auto": 0,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix de départ du réseau My Auto-École. Frais de gestion, dossier ANTS, leçons de conduite (dont 3 h sur simulateur) et 1 accompagnement à l'examen compris ; nombre d'heures non précisé. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "lien": "https://www.myautoecole.com/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2409300420": {
+   "site": "https://www.myautoecole.com/",
+   "forfait": 890,
+   "heures_forfait": 0,
+   "forfait_note": "prix de départ",
+   "forfait_auto": 690,
+   "heures_forfait_auto": 0,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix de départ du réseau My Auto-École. Frais de gestion, dossier ANTS, leçons de conduite (dont 3 h sur simulateur) et 1 accompagnement à l'examen compris ; nombre d'heures non précisé. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "lien": "https://www.myautoecole.com/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E0406004200": {
+   "site": "https://www.myautoecole.com/",
+   "forfait": 890,
+   "heures_forfait": 0,
+   "forfait_note": "prix de départ",
+   "forfait_auto": 690,
+   "heures_forfait_auto": 0,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix de départ du réseau My Auto-École. Frais de gestion, dossier ANTS, leçons de conduite (dont 3 h sur simulateur) et 1 accompagnement à l'examen compris ; nombre d'heures non précisé. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "lien": "https://www.myautoecole.com/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2407700230": {
+   "site": "https://www.myautoecole.com/",
+   "forfait": 890,
+   "heures_forfait": 0,
+   "forfait_note": "prix de départ",
+   "forfait_auto": 690,
+   "heures_forfait_auto": 0,
+   "prix_heure": null,
+   "frais_examen": null,
+   "precision": "Prix de départ du réseau My Auto-École. Frais de gestion, dossier ANTS, leçons de conduite (dont 3 h sur simulateur) et 1 accompagnement à l'examen compris ; nombre d'heures non précisé. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "lien": "https://www.myautoecole.com/tarifs/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2407500010": {
+   "nom": "Harry's Conduite",
+   "site": "https://autoecoleparis20.fr/",
+   "accelere": true,
+   "accelere_details": "« permis rapide et accéléré » annoncé par son site"
+  },
+  "E1407500090": {
+   "nom": "CER Maraîchers",
+   "site": "https://www.cer-maraichers.com/",
+   "prix_heure": 65,
+   "precision": "Leçons de 55 min : 65 € en boîte manuelle, 70 € en boîte auto (75 € et 80 € en accéléré). Frais administratifs de 90 € compris dans toutes les formules ; évaluation de départ 55 €. Les forfaits ne sont pas affichés sur le site. Tarifs valables jusqu'au 31 décembre 2026.",
+   "aac": true,
+   "bea": true,
+   "accelere": true,
+   "accelere_details": "leçons en accéléré (75 € l'heure en manuelle, 80 € en auto)",
+   "lien": "https://www.cer-maraichers.com/tarifs-a-lunite/",
+   "source": "site",
+   "mis_a_jour": "2026-11-30"
+  },
+  "E2407500220": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-paris-stalingrad/"
+  },
+  "E1807500190": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-paris-11-parmentier/"
+  },
+  "E2507500240": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/paris-18-damremont/"
+  },
+  "E2507500200": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/french-permis-belleville/"
+  },
+  "E2507500040": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/french-permis-porte-de-bagnolet/"
+  },
+  "E2409400090": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-vitry/"
+  },
+  "E2509300240": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-aubervilliers/"
+  },
+  "E2509200250": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-colombes/"
+  },
+  "E2509400220": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/french-permis-champigny-sur-marne/"
+  },
+  "E2409400040": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-ivry/"
+  },
+  "E2509300330": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/les-lilas/"
+  },
+  "E2509300380": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/noisy-le-sec/"
+  },
+  "E2309300160": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-romainville/"
+  },
+  "E2309300050": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-french-permis-pantin/"
+  },
+  "E2507800230": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/trappes/"
+  },
+  "E1909300330": {
+   "site": "https://www.frenchpermis.fr/auto-ecole/auto-ecole-frenc-permis-villemomble/"
   }
  }
 }

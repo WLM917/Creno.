@@ -84,6 +84,9 @@ TARIFS = ((json.loads((ROOT / "data" / "tarifs.json").read_text(encoding="utf-8"
           if (ROOT / "data" / "tarifs.json").exists() else {})
 # Sites web trouvés par le robot (fichier officiel + OpenStreetMap) et ce qu'il a vu sur ces sites :
 # voir scripts/explorer_auto_ecoles.py, lancé chaque mois par GitHub Actions.
+# Identifiants Google des fiches Maps (scripts/google_places.py) : seul contenu Google qu'on a le droit de garder.
+PLACES = ((json.loads((ROOT / "data" / "google_places.json").read_text(encoding="utf-8")).get("ecoles") or {})
+          if (ROOT / "data" / "google_places.json").exists() else {})
 SITES_AE = ((json.loads((ROOT / "data" / "sites_auto_ecoles.json").read_text(encoding="utf-8")).get("ecoles") or {})
             if (ROOT / "data" / "sites_auto_ecoles.json").exists() else {})
 EXPLO = ((json.loads((ROOT / "data" / "explorations.json").read_text(encoding="utf-8")).get("ecoles") or {})
@@ -169,7 +172,11 @@ def ville_affichee(v):
 def lien_maps(e):
     """Fiche Google Maps de l'auto-école (téléphone, horaires, itinéraire) : la source officielle n'a pas de téléphone."""
     lieu = ", ".join(x for x in (e["nom"], e.get("adresse", ""), f'{e["cp"]} {ville_affichee(e["ville"])}') if x)
-    return "https://www.google.com/maps/search/?api=1&query=" + quote(lieu)
+    url = "https://www.google.com/maps/search/?api=1&query=" + quote(lieu)
+    pid = (PLACES.get(e.get("id") or "") or {}).get("place_id")
+    if pid:  # ouvre directement la bonne fiche (site, téléphone, horaires), même si l'enseigne diffère du nom officiel
+        url += "&query_place_id=" + quote(pid)
+    return url
 
 
 def avec_utm(url, campagne="classement"):

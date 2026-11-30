@@ -1,0 +1,62 @@
+name: Fiches Google Maps des auto-écoles
+
+# Lancement à la main seulement (Actions > « Fiches Google Maps des auto-écoles » > Run workflow).
+# Trouve la fiche Google Maps exacte de chaque auto-école et garde son identifiant (place_id) :
+# le bouton « Téléphone et itinéraire » ouvre alors directement la bonne fiche (site, téléphone, horaires).
+# Gratuit : au plus 950 demandes par lancement et 4 900 par mois (Google en offre 5 000 par mois).
+# La clé Google est le secret GitHub GOOGLE_PLACES_KEY : jamais dans le dépôt, jamais dans une conversation.
+on:
+  workflow_dispatch:
+    inputs:
+      departements:
+        description: "Départements (séparés par des virgules), ex. 91 ou 91,75,92"
+        required: true
+        default: "91"
+      limite:
+        description: "Nombre d'auto-écoles à chercher (10 pour un essai, 950 au plus)"
+        required: true
+        default: "10"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: donnees-site
+  cancel-in-progress: false
+
+jobs:
+  google:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Chercher les fiches Google Maps
+        env:
+          GOOGLE_PLACES_KEY: ${{ secrets.GOOGLE_PLACES_KEY }}
+          DEPARTEMENTS: ${{ inputs.departements }}
+          LIMITE: ${{ inputs.limite }}
+        run: python3 scripts/google_places.py --dep "$DEPARTEMENTS" --limite "$LIMITE"
+      - name: Régénérer le site et publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/google_places.json "$RUNNER_TEMP"/
+          for essai in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp "$RUNNER_TEMP"/google_places.json data/
+            python3 scripts/build_site.py
+            rm -rf scripts/__pycache__
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Rien de nouveau."
+              exit 0
+            fi
+            git commit -q -m "Fiches Google Maps des auto-écoles"
+            git push -q origin HEAD:main && exit 0
+            sleep 15
+          done
+          exit 1

@@ -207,6 +207,17 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   une ligne coupée par « … », utm_source=creno, compté comme le bouton « Son site web » : data-clic ae-<agrément>-site).
   Source : colonne site du fichier officiel, sinon champ site de data/tarifs.json, sinon data/sites_auto_ecoles.json
   (fonction site_de).
+- **Fiches Google Maps exactes** (scripts/google_places.py, workflow google-places.yml, 30 novembre 2026) : Places API (New)
+  Text Search, champs id + displayName + formattedAddress + businessStatus + types = SKU « Text Search Pro » (5 000 gratuits
+  par mois). On garde SEULEMENT le place_id (data/google_places.json) : les conditions Google interdisent de stocker le reste
+  (site, téléphone…), le place_id est permis sans limite. lien_maps de build_site.py ajoute &query_place_id=… : le bouton
+  « Téléphone et itinéraire » ouvre la bonne fiche (site, téléphone, horaires). Fiche acceptée seulement si même numéro +
+  même rue (et nom proche ou type driving_school), ou nom très proche + même ville + type driving_school. Plafonds : 950 par
+  lancement, 4 900 par mois (mois à l'heure de la Californie, comme Google) -> 0 €. « Peut-être fermées » (businessStatus) :
+  liste dans le Summary, à vérifier à la main par William, jamais retirées automatiquement. Secret GitHub GOOGLE_PLACES_KEY
+  (clé limitée à Places API (New)). Essai Google Cloud de William : 300 $ / 90 jours, pas de débit sans passage manuel en
+  compte payant. Pas de script Node ni de .env.local (proposés par Gemini) : William n'a pas d'ordinateur, et pas de table
+  auto_ecoles dans Supabase (les auto-écoles sont dans data/departements/).
 - **Robot des auto-écoles** (scripts/explorer_auto_ecoles.py, workflow explorer-auto-ecoles.yml) : **EN PAUSE depuis le
   26 novembre 2026** (choix de William) : plus de passage mensuel ni automatique, seulement Run workflow s'il le demande.
   William envoie le lien du site (ou des captures), on recopie à la main dans data/tarifs.json. Relancé à la main le
@@ -214,7 +225,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   aussi une auto-école par son ADRESSE (même numéro + même rue, une seule auto-école officielle à cette adresse, domaine
   pas partagé par 3 fiches OSM ou plus), même si l'enseigne diffère du nom officiel. Ce passage n'a rien trouvé de neuf :
   OpenStreetMap (Overpass) ne répondait pas à la demande « toute la France » (504). Depuis : 61 petites zones (France + DOM),
-  4 serveurs Overpass, 40 min au plus, une zone sans réponse garde les sites du passage précédent. Clés prévues vers le 5 décembre 2026 :
+  4 serveurs Overpass, 40 min au plus, une zone sans réponse garde les sites du passage précédent. 2e passage (27 novembre) :
+  51 zones sur 61 sans réponse en 40 min, +1 site seulement : OpenStreetMap gratuit ne suffit pas, d'où Google (ci-dessus). Clés prévues vers le 5 décembre 2026 :
   Google Places (site + fermeture, essai Google Cloud 300 $) et Claude Haiku (lecture des prix, ~10-20 €). Ce qu'il fait : 1. sites web = fichier officiel, sinon OpenStreetMap
   (amenity=driving_school) relié à l'auto-école officielle seulement si nom ET lieu concordent -> data/sites_auto_ecoles.json
   (ODbL, attribution sur /methode/) ; 2. lecture polie des sites (robots.txt, 6 pages, UA CrenoBot) -> data/explorations.json :

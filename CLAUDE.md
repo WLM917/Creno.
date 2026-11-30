@@ -215,7 +215,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   même rue (et nom proche, ou nom Google d'auto-école : « auto-école », « conduite », « permis », CER, ECF…), ou nom très
   proche + même ville + nom Google d'auto-école. Google ne renvoie jamais le type driving_school (vu le 30 novembre).
   Non trouvées : data/google_places.json non_trouvees {date, raison}, recherchées de nouveau après 180 jours ou avec
-  l'option « reessayer : tout ». 30 novembre : test 10 (6 trouvées), puis 3 × 950 -> 1 550 fiches exactes. Plafonds : 950 par
+  l'option « reessayer : tout » (ou « meme » : seulement les refus « même numéro »). Même adresse = même numéro + même rue
+  + même ville. Départements « tout » = Île-de-France puis les plus gros. 30 novembre : test 10 (6), puis 5 × 950 ->
+  2 871 fiches exactes, 4 760 demandes en novembre (gratuit). Pas de lancement automatique (pas de cron) : William
+  ou Claude lance Run workflow, 950 par fois ; le script refuse tout au-delà de 4 900 par mois. Plafonds : 950 par
   lancement, 4 900 par mois (mois à l'heure de la Californie, comme Google) -> 0 €. « Peut-être fermées » (businessStatus) :
   liste dans le Summary, à vérifier à la main par William, jamais retirées automatiquement. Secret GitHub GOOGLE_PLACES_KEY
   (clé limitée à Places API (New)). Essai Google Cloud de William : 300 $ / 90 jours, pas de débit sans passage manuel en

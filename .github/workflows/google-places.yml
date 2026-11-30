@@ -9,13 +9,13 @@ on:
   workflow_dispatch:
     inputs:
       departements:
-        description: "Départements (séparés par des virgules), ex. 91 ou 91,75,92"
+        description: "« tout » = toute la France (Île-de-France d'abord), ou des départements : 91 ou 91,75,92"
         required: true
-        default: "91"
+        default: "tout"
       limite:
-        description: "Nombre d'auto-écoles à chercher (10 pour un essai, 950 au plus)"
+        description: "Nombre d'auto-écoles à chercher (950 au plus ; le script s'arrête tout seul à 4 900 par mois)"
         required: true
-        default: "10"
+        default: "950"
       reessayer:
         description: "« tout » : rechercher aussi les auto-écoles déjà non trouvées ; « meme » : seulement celles refusées pour « même numéro » (sinon laisser vide)"
         required: false

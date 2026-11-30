@@ -155,7 +155,7 @@ def choisir(e: dict, places: list[dict]) -> dict | None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dep", default="91", help="départements séparés par des virgules (ex. 91,75)")
+    ap.add_argument("--dep", default="91", help="départements séparés par des virgules (ex. 91,75), ou « tout »")
     ap.add_argument("--limite", type=int, default=10)
     ap.add_argument("--reessayer", default="", help="« tout » : rechercher aussi les auto-écoles déjà non trouvées ; « meme » : seulement celles "
                     "refusées pour « même numéro » ou sans raison notée")
@@ -182,7 +182,13 @@ def main() -> None:
 
     aujourd_hui = date.today()
     a_faire = []
-    for e in officiel([x.strip() for x in args.dep.split(",") if x.strip()]):
+    if args.dep.strip() == "tout":  # Île-de-France d'abord, puis les départements qui ont le plus d'auto-écoles
+        idf = ["91", "75", "92", "93", "94", "77", "78", "95"]
+        deps = json.loads((DATA / "index.json").read_text(encoding="utf-8"))["departements"]
+        codes = idf + [x["code"] for x in sorted(deps, key=lambda x: -x["nb"]) if x["code"] not in idf]
+    else:
+        codes = [x.strip() for x in args.dep.split(",") if x.strip()]
+    for e in officiel(codes):
         if e["id"] in d["ecoles"]:
             continue
         nt = d["non_trouvees"].get(e["id"])
@@ -194,6 +200,9 @@ def main() -> None:
         a_faire.append(e)
     a_faire = a_faire[:budget]
     print(f"{len(a_faire)} auto-écoles à chercher (déjà {deja} demandes ce mois-ci, plafond {MAX_PAR_MOIS}).")
+    if not a_faire:
+        print("Rien à chercher : ces départements ont déjà tous été cherchés. 0 demande.")
+        return
 
     trouvees, non, a_verifier, faites = 0, 0, [], 0
     for e in a_faire:

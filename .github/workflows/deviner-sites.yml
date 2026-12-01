@@ -14,14 +14,17 @@ on:
   workflow_dispatch:
     inputs:
       departements:
-        description: "Départements (ex. 91,75), ou « idf », ou « tout » (Île-de-France d'abord)"
+        description: "Départements (ex. 91,75), ou « idf », « tout » (Île-de-France d'abord) ou « hors-idf »"
         default: "idf"
       minutes:
         description: "Durée maximale de la recherche, en minutes (le reste sera fait au lancement suivant)"
         default: "90"
       reessayer:
-        description: "« oui » : chercher aussi les auto-écoles déjà essayées sans résultat"
+        description: "« oui » : chercher de nouveau toutes celles déjà essayées ; « avant:2026-12-01 » : seulement celles essayées avant cette date"
         default: ""
+      lecture:
+        description: "Durée de lecture des nouveaux sites (passerelle, accélérée, boîte auto...), en minutes"
+        default: "25"
 
 permissions:
   contents: write
@@ -33,7 +36,7 @@ concurrency:
 jobs:
   deviner:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,10 +52,11 @@ jobs:
           if [ -z "$deps" ] || [ "$deps" = "idf" ]; then deps="91,75,92,93,94,77,78,95"; fi
           opt=""
           if [ "$REESSAYER" = "oui" ]; then opt="--reessayer"; fi
+          case "$REESSAYER" in avant:*) opt="--reessayer-avant ${REESSAYER#avant:}";; esac
           python3 scripts/deviner_sites.py --acceslibre --dep "$deps" --minutes "${MINUTES:-90}" $opt
       - name: Lire les nouveaux sites (passerelle, formation accélérée)
         env:
-          MINUTES_MAX: "25"
+          MINUTES_MAX: ${{ inputs.lecture || '25' }}
         run: python3 scripts/explorer_auto_ecoles.py explorer
       - name: Régénérer le site et publier
         run: |

@@ -400,7 +400,28 @@ def labels_de(e):
     # Permis en boîte automatique : vu sur le site de l'auto-école (bea : true), ou forfait boîte auto connu
     if (t.get("bea") or t.get("forfait_auto") is not None) and "bea" not in out:
         out.append("bea")
+    # Relevé automatique sur le site de l'auto-école (data/explorations.json) : boîte auto, conduite accompagnée, supervisée
+    for cle in vu_robot(e):
+        if cle not in out:
+            out.append(cle)
+    # Ce qu'on connaît de l'auto-école (filtres « dont on connaît ») : ses prix, son site web
+    if prix_connus(e):
+        out.append("prix")
+    if site_de(e):
+        out.append("site")
     return out
+
+
+NOMS_ROBOT = {"bea": "permis en boîte automatique", "aac": "conduite accompagnée", "cs": "conduite supervisée"}
+
+
+def vu_robot(e):
+    """Critères vus seulement par le robot sur le site de l'auto-école (pas dans le fichier officiel ni dans tarifs.json)."""
+    ex = EXPLO.get(e["id"]) or {}
+    t = TARIFS.get(e["id"]) or {}
+    officiel = set(e.get("labels") or [])
+    return [c for c in ("bea", "aac", "cs") if ex.get(c) and c not in officiel and not t.get(c)
+            and not (c == "bea" and t.get("forfait_auto") is not None)]
 
 
 def ligne_prix(p):
@@ -458,6 +479,13 @@ def bloc_prix(e):
     pas = passerelle(e)
     if pas is not None:
         html += f'<p class="rank-acc"><strong>Passerelle boîte auto → boîte manuelle :</strong> oui{(", " + esc(pas)) if pas else ""}.{lien_vu(e, "passerelle", pas)}</p>'
+    robot = vu_robot(e)
+    if robot:
+        page = ((EXPLO.get(e["id"]) or {}).get(robot[0]) or {}).get("page")
+        voir = f' <a href="{esc(page)}" target="_blank" rel="noopener nofollow">Voir la page</a>' if page else ""
+        liste = ", ".join(NOMS_ROBOT[c] for c in robot)
+        html += (f'<p class="rank-acc"><strong>Vu sur son site :</strong> {esc(liste[:1].upper() + liste[1:])} '
+                 f'(relevé automatique, à confirmer avec l\'auto-école).{voir}</p>')
     return html
 
 
@@ -490,13 +518,16 @@ def filtres_ville(cl):
     for r in cl:
         for l in labels_de(r["e"]):
             compte[l] = compte.get(l, 0) + 1
-    cases = "".join(
-        f'<label class="check-inline" for="fv-{cle}"><input id="fv-{cle}" type="checkbox" data-label="{cle}"> {txt} ({compte[cle]})</label>'
-        for cle, txt in FILTRES_VILLE if compte.get(cle))
-    if not cases:
+    case = lambda cle, txt: (f'<label class="check-inline" for="fv-{cle}"><input id="fv-{cle}" type="checkbox" data-label="{cle}"> '
+                             f'{txt} ({compte[cle]})</label>')
+    cases = "".join(case(cle, txt) for cle, txt in FILTRES_VILLE if compte.get(cle))
+    connus = "".join(case(cle, txt) for cle, txt in (("prix", "Les prix"), ("site", "Le site web")) if compte.get(cle))
+    if not cases and not connus:
         return ""
     return (f'<form class="filters filters-ville" id="filtres-ville" onsubmit="return false" data-js-only hidden>'
-            f'<fieldset class="crit"><legend>Seulement les auto-écoles qui proposent</legend>{cases}</fieldset></form>'
+            + (f'<fieldset class="crit"><legend>Seulement les auto-écoles qui proposent</legend>{cases}</fieldset>' if cases else "")
+            + (f'<fieldset class="crit"><legend>Seulement celles dont on connaît</legend>{connus}</fieldset>' if connus else "")
+            + '</form>'
             f'<p class="small" id="ville-vide" hidden>Aucune auto-école de la ville ne coche toutes ces cases. Retire un filtre.</p>')
 
 
@@ -1075,6 +1106,14 @@ def build(out_dir=ROOT, explicit=False, only=None):
         pas_attr = "" if nb_pas else " disabled"
         pas_note = "" if nb_pas else ' <span class="small">(pas encore d\'info dans ce département)</span>'
         nb_bea = sum(1 for r in rows if "bea" in labels_de(r["e"]))
+        nb_prix_connus = sum(1 for r in rows if prix_connus(r["e"]))
+        nb_site = sum(1 for r in rows if site_de(r["e"]))
+        connus = ""
+        if nb_prix_connus or nb_site:
+            connus = ('        <fieldset class="crit">\n          <legend>Seulement les auto-écoles dont on connaît</legend>\n'
+                      + (f'          <label class="check-inline" for="f-prix"><input id="f-prix" type="checkbox" data-label="prix"> Les prix ({nb_prix_connus})</label>\n' if nb_prix_connus else "")
+                      + (f'          <label class="check-inline" for="f-site"><input id="f-site" type="checkbox" data-label="site"> Le site web ({nb_site})</label>\n' if nb_site else "")
+                      + '        </fieldset>\n')
         bea_attr = "" if nb_bea else " disabled"
         bea_note = "" if nb_bea else ' <span class="small">(pas encore d\'info dans ce département)</span>'
         champ_budget = garder_inconnus = ""
@@ -1151,7 +1190,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
           <label class="check-inline" for="f-pas"><input id="f-pas" type="checkbox" data-label="passerelle"{pas_attr}> La passerelle boîte auto → boîte manuelle{pas_note}</label>
           <label class="check-inline" for="f-bea"><input id="f-bea" type="checkbox" data-label="bea"{bea_attr}> Le permis en boîte automatique{bea_note}</label>
         </fieldset>
-{garder_inconnus}      </div>
+{connus}{garder_inconnus}      </div>
     </details>
   </form>
   {raccourcis}

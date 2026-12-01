@@ -249,6 +249,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   30 novembre au soir : 872 auto-écoles sur 1 813 avec un site en Île-de-France, 4 927 sur 11 057 en France. William a demandé de copier les sites avec la clé Google :
   pas fait (conditions Google : seul le place_id se garde) ; lui peut envoyer des listes vues sur Google Maps, vérifiées sur
   le site de l'auto-école avant d'être ajoutées.
+  1er décembre 2026 : acceslibre prend aussi contact_url quand site_internet est vide, et départage par le nom quand plusieurs
+  auto-écoles officielles ont la même adresse. Relances : --dep hors-idf (tout sauf l'Île-de-France) et --reessayer-avant
+  AAAA-MM-JJ (input « avant:2026-12-01 » : seulement celles essayées avant cette date, donc reprend où le lancement précédent
+  s'est arrêté). timeout du job : 300 min.
 - **Robot des auto-écoles** (scripts/explorer_auto_ecoles.py, workflow explorer-auto-ecoles.yml) : **EN PAUSE depuis le
   26 novembre 2026** (choix de William) : plus de passage mensuel ni automatique, seulement Run workflow s'il le demande.
   William envoie le lien du site (ou des captures), on recopie à la main dans data/tarifs.json. Relancé à la main le
@@ -270,6 +274,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   2e passage (REGLES = 2) : 182 passerelles, 160 accélérées, 341 avec prix à vérifier, aucune agence ECF cochée par le
   menu national. REGLES = 3 : écarte encore « code accéléré » suivi du menu « permis … », « accéléré permis AM / moto »,
   les avis Google (widget Trustindex) et les articles de blog (« certaines écoles… ») ; « permis auto accéléré » compte.
+  REGLES = 4 (1er décembre 2026) : repère aussi le permis en boîte automatique (RE_BEA : « permis/forfait/formation…
+  boîte auto », BEA, BVA, B78 ; jamais près de « passerelle », moto, scooter, A78), la conduite accompagnée (aac) et
+  supervisée (cs). build_site.py (vu_robot) les ajoute aux étiquettes et aux filtres, et le volet dit « Vu sur son site …
+  (relevé automatique, à confirmer) » + « Voir la page ». Filtres « Seulement les auto-écoles dont on connaît : les prix /
+  le site web » (étiquettes prix et site) sur les pages département et ville.
 
 ## Formulaires et Supabase
 

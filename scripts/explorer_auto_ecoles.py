@@ -51,7 +51,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SITES = DATA / "sites_auto_ecoles.json"
 EXPLO = DATA / "explorations.json"
-REGLES = 3  # à augmenter quand on change la détection : tout est relu au passage suivant
+REGLES = 4  # à augmenter quand on change la détection : tout est relu au passage suivant
 UA = "CrenoBot/1.0 (+https://www.xn--crnopermis-c7a.fr/methode/ ; classement des auto-ecoles)"
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
             "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
@@ -442,6 +442,13 @@ RE_ACCELERE = re.compile(
     r"\b(formations?|stages?|permis(\s+(b|auto|voiture))?|formules?|forfaits?|conduite|cursus|apprentissage)\s+(en\s+)?"
     r"(accelere|acceleree|acceleres|accelerees|intensif|intensive|intensifs|intensives)\b"
     r"|\b(accelere|acceleree|intensif|intensive)s?\s+(du\s+|de\s+)?(permis|conduite)\b")
+# Ce que l'auto-école propose (vu sur son site) : permis en boîte automatique, conduite accompagnée, supervisée.
+RE_BEA = re.compile(
+    r"\b(permis|formations?|forfaits?|formules?|conduite|lecons?|heures?|apprentissage|cours|offres?)\s+(b\s+)?(en\s+)?"
+    r"(boite auto(matique)?|\bbea\b|\bbva\b|automatique)\b"
+    r"|\bpermis b ?78\b|\b(boite auto(matique)?|bea|bva)\s*(\(|:|-)?\s*(13|forfait|formule)")
+RE_AAC = re.compile(r"\bconduite accompagnee\b|\bapprentissage anticipe de la conduite\b")
+RE_CS = re.compile(r"\bconduite supervisee\b")
 RE_PRIX = re.compile(r"\d\s*(€|euros?\b|eur\b|e ttc\b)|€\s*\d")
 RE_PRIX_CONTEXTE = re.compile(r"forfait|20 ?h\b|20 heures|13 ?h\b|13 heures|heure de conduite|heures de conduite|lecon|evaluation|code|accompagnement|examen|aac|supervisee|passerelle")
 
@@ -482,6 +489,15 @@ def chercher(texte_page: str) -> dict:
             continue
         out["accelere"] = extrait(t, m.start(), m.end())
         break
+    for cle, motif in (("bea", RE_BEA), ("aac", RE_AAC), ("cs", RE_CS)):
+        for m in motif.finditer(t):
+            autour = t[max(0, m.start() - 60): m.end() + 40]
+            if re.search(r"\bpas de\b|\bne propos|\bmoto|\bscooter|\ba78\b|trustindex|avis google|je recommande", autour):
+                continue
+            if cle == "bea" and re.search(r"passerelle", t[max(0, m.start() - 50): m.end() + 10]):
+                continue  # « passerelle boîte auto vers manuelle » : ne dit pas qu'elle enseigne la boîte auto
+            out[cle] = extrait(t, m.start(), m.end())
+            break
     prix = []
     lignes = [l.strip() for l in t.split("\n") if l.strip()]
     for i, ligne in enumerate(lignes):
@@ -564,7 +580,9 @@ def explorer_une(eid: str, site: str, reseau: bool = False) -> dict:
             chemin = urllib.parse.urlsplit(url).path
             if not chemin.startswith(prefixe + "/"):
                 continue  # page d'une autre agence ou du réseau
-            for cle, motif in (("passerelle", r"passerelle"), ("accelere", r"accel|intensif")):
+            for cle, motif in (("passerelle", r"passerelle"), ("accelere", r"accel|intensif"),
+                               ("bea", r"automatique|boite-auto|\bbea\b|\bbva\b|b78"), ("aac", r"accompagnee|\baac\b"),
+                               ("cs", r"supervisee")):
                 if re.search(motif, chemin, re.I) and cle not in res:
                     res[cle] = {"extrait": f"formation « {norm(txt) or chemin} » sur la page de l'agence", "page": url}
         if RE_PAGE_UTILE.search(url) or RE_PAGE_UTILE.search(norm(txt)):
@@ -587,9 +605,9 @@ def explorer_une(eid: str, site: str, reseau: bool = False) -> dict:
         trouve = chercher(lec.texte())
         res["pages"].append(url)
         if reseau:
-            trouve.pop("passerelle", None)
-            trouve.pop("accelere", None)
-        for cle in ("passerelle", "accelere"):
+            for cle in ("passerelle", "accelere", "bea", "aac", "cs"):
+                trouve.pop(cle, None)
+        for cle in ("passerelle", "accelere", "bea", "aac", "cs"):
             if cle in trouve and cle not in res:
                 res[cle] = {"extrait": trouve[cle], "page": url}
         if trouve.get("prix"):
@@ -660,6 +678,9 @@ def etape_explorer(minutes_max: float) -> dict:
             "nb_lus": sum(1 for v in resultats.values() if not v.get("erreur")),
             "nb_passerelle": sum(1 for v in resultats.values() if v.get("passerelle")),
             "nb_accelere": sum(1 for v in resultats.values() if v.get("accelere")),
+            "nb_bea": sum(1 for v in resultats.values() if v.get("bea")),
+            "nb_aac": sum(1 for v in resultats.values() if v.get("aac")),
+            "nb_cs": sum(1 for v in resultats.values() if v.get("cs")),
             "nb_avec_prix": sum(1 for v in resultats.values() if v.get("prix")),
         },
         "ecoles": dict(sorted(resultats.items())),

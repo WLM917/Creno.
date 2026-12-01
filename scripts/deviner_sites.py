@@ -331,6 +331,9 @@ def acceslibre(d: dict) -> dict:
                     continue
                 stats["auto_ecoles"] += 1
                 site = site_propre(val("site_internet"))
+                contact = val("contact_url")
+                if not site and contact.lower().startswith(("http", "www.")):
+                    site = site_propre(contact)  # parfois le site est seulement dans « contact »
                 if not site or "acceslibre" in site:
                     continue
                 stats["avec_site"] += 1
@@ -342,6 +345,8 @@ def acceslibre(d: dict) -> dict:
                     n2, r2 = adresse_cle(e.get("adresse"))
                     if num and n2.lstrip("0") == num and memes_rues(rue, r2):
                         choix.append(e)
+                if len(choix) > 1:  # plusieurs auto-écoles officielles à cette adresse : le nom départage
+                    choix = [e for e in choix if ressemblance(nom, e["nom"]) >= 0.5]
                 if len(choix) != 1:
                     proches = [e for e in officielles.get(cp, []) if ressemblance(nom, e["nom"]) >= 0.8]
                     choix = proches if len(proches) == 1 else []
@@ -397,7 +402,7 @@ def deja_un_site() -> set[str]:
     return ids
 
 
-def a_chercher(codes: list[str], d: dict, reessayer: bool) -> list[dict]:
+def a_chercher(codes: list[str], d: dict, reessayer: bool, reessayer_avant: str = "") -> list[dict]:
     fermees = {}
     if (DATA / "fermees.json").exists():
         fermees = json.loads((DATA / "fermees.json").read_text(encoding="utf-8")).get("ecoles") or {}
@@ -414,7 +419,9 @@ def a_chercher(codes: list[str], d: dict, reessayer: bool) -> list[dict]:
             if eid in fermees or e.get("site") or eid in avec_site or eid in d["ecoles"]:
                 continue
             essai = d["essais"].get(eid)
-            if essai and not reessayer and (aujourd_hui - date.fromisoformat(essai)).days < REVOIR_APRES_JOURS:
+            if essai and reessayer_avant and essai < reessayer_avant:
+                pass  # essayée avant cette date (avec moins de formes d'adresses) : on recommence
+            elif essai and not reessayer and (aujourd_hui - date.fromisoformat(essai)).days < REVOIR_APRES_JOURS:
                 continue
             e["dep"] = code
             liste.append(e)
@@ -426,6 +433,7 @@ def main() -> None:
     ap.add_argument("--dep", default=",".join(IDF), help="départements séparés par des virgules, ou « tout »")
     ap.add_argument("--minutes", type=float, default=float(os.environ.get("MINUTES_MAX") or 60))
     ap.add_argument("--reessayer", action="store_true", help="chercher aussi les auto-écoles déjà essayées")
+    ap.add_argument("--reessayer-avant", default="", help="AAAA-MM-JJ : chercher de nouveau celles essayées avant cette date")
     ap.add_argument("--acceslibre", action="store_true", help="d'abord les sites déclarés dans acceslibre (data.gouv.fr)")
     args = ap.parse_args()
     stats_al = None
@@ -437,14 +445,14 @@ def main() -> None:
         except Exception as err:  # la suite (adresses devinées) se fait quand même
             print(f"::warning::acceslibre indisponible : {err}")
 
-    if args.dep.strip() == "tout":
+    if args.dep.strip() in ("tout", "hors-idf"):
         deps = json.loads((DATA / "index.json").read_text(encoding="utf-8"))["departements"]
-        codes = IDF + [x["code"] for x in sorted(deps, key=lambda x: -x["nb"]) if x["code"] not in IDF]
+        codes = ([] if args.dep.strip() == "hors-idf" else IDF) + [x["code"] for x in sorted(deps, key=lambda x: -x["nb"]) if x["code"] not in IDF]
     else:
         codes = [x.strip() for x in args.dep.split(",") if x.strip()]
 
     d = charger()
-    liste = a_chercher(codes, d, args.reessayer)
+    liste = a_chercher(codes, d, args.reessayer, args.reessayer_avant)
     print(f"{len(liste)} auto-écoles sans site à chercher ({', '.join(codes[:10])}{'…' if len(codes) > 10 else ''}).", flush=True)
     fin = time.monotonic() + args.minutes * 60
     trouves, faits, par_dep, preuves = 0, 0, {}, {"agrement": 0, "adresse": 0}

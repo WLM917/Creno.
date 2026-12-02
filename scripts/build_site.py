@@ -176,7 +176,8 @@ def lien_maps(e):
     """Fiche Google Maps de l'auto-école (téléphone, horaires, itinéraire) : la source officielle n'a pas de téléphone."""
     lieu = ", ".join(x for x in (e["nom"], e.get("adresse", ""), f'{e["cp"]} {ville_affichee(e["ville"])}') if x)
     url = "https://www.google.com/maps/search/?api=1&query=" + quote(lieu)
-    pid = (PLACES.get(e.get("id") or "") or {}).get("place_id")
+    eid = e.get("id") or ""
+    pid = (PLACES.get(eid) or PLACES.get(eid.split("_")[0]) or {}).get("place_id")  # doublon « _33 » : fiche de l'original
     if pid:  # ouvre directement la bonne fiche (site, téléphone, horaires), même si l'enseigne diffère du nom officiel
         url += "&query_place_id=" + quote(pid)
     return url
@@ -200,8 +201,12 @@ MESSAGE_CONTACT = ("Bonjour, j'ai trouvé votre auto-école sur Créno. Je voudr
 def site_de(e):
     """Site web de l'auto-école : fichier officiel, sinon data/tarifs.json (champ site), sinon OpenStreetMap
     (data/sites_auto_ecoles.json), sinon le robot qui devine et vérifie (data/sites_trouves.json)."""
-    return (e.get("site") or (TARIFS.get(e["id"]) or {}).get("site")
-            or (SITES_AE.get(e["id"]) or {}).get("site") or (SITES_TROUVES.get(e["id"]) or {}).get("site") or "")
+    for eid in dict.fromkeys((e["id"], e["id"].split("_")[0])):  # doublon « _33 » : site de l'original
+        s = (e.get("site") or (TARIFS.get(eid) or {}).get("site")
+             or (SITES_AE.get(eid) or {}).get("site") or (SITES_TROUVES.get(eid) or {}).get("site"))
+        if s:
+            return s
+    return ""
 
 
 def domaine(url):

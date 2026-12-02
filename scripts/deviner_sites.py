@@ -416,6 +416,8 @@ def a_chercher(codes: list[str], d: dict, reessayer: bool, reessayer_avant: str 
             continue
         for e in json.loads(f.read_text(encoding="utf-8")).get("ecoles") or []:
             eid = e["id"]
+            if "_" in eid:
+                continue  # doublon d'une auto-école en ligne : son site est celui de l'original
             if eid in fermees or e.get("site") or eid in avec_site or eid in d["ecoles"]:
                 continue
             essai = d["essais"].get(eid)

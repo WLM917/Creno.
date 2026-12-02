@@ -232,6 +232,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   (clé limitée à Places API (New)). Essai Google Cloud de William : 300 $ / 90 jours, pas de débit sans passage manuel en
   compte payant. Pas de script Node ni de .env.local (proposés par Gemini) : William n'a pas d'ordinateur, et pas de table
   auto_ecoles dans Supabase (les auto-écoles sont dans data/departements/).
+  Décembre 2026 : 5 × 950 lancés le 2 décembre (4 750 demandes, gratuit) -> 6 689 fiches exactes, 1 563 non trouvées.
+  Les doublons « _33 » (auto-écoles en ligne recopiées dans chaque département : EVS, Marianne Formation…) ne sont plus
+  cherchés (135 demandes perdues avant) : lien_maps et site_de reprennent la fiche et le site de l'agrément sans suffixe.
+  Reste environ 2 800 auto-écoles à chercher en janvier (relancer « tout » à partir du 1er, 9 h heure de Paris).
 - **Sites devinés puis vérifiés** (scripts/deviner_sites.py, workflow deviner-sites.yml, 30 novembre 2026, gratuit, sans clé) :
   pour chaque auto-école sans site, adresses probables tirées du nom (autoecole-<nom>.fr/.com, auto-ecole-<nom>, <nom>-conduite,
   + domaine de l'e-mail s'il n'est pas une messagerie), DNS, puis lecture polie (robots.txt, accueil + 3 pages contact /

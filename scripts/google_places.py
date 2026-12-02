@@ -73,7 +73,9 @@ def officiel(deps: list[str]) -> list[dict]:
         d = json.loads(f.read_text(encoding="utf-8"))
         # Les auto-écoles classées d'abord (par taux de réussite), puis les autres.
         liste = sorted(d.get("ecoles") or [], key=lambda e: -(e.get("taux") or -1))
-        ecoles += [e for e in liste if e["id"] not in fermees]
+        # Les doublons « _33 » (auto-écoles en ligne recopiées dans chaque département) ont la même fiche que l'original :
+        # build_site.py reprend celle de l'agrément sans suffixe, donc aucune demande pour eux.
+        ecoles += [e for e in liste if e["id"] not in fermees and "_" not in e["id"]]
     return ecoles
 
 

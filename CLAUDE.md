@@ -87,8 +87,9 @@ assets/app.js                     comptes (connexion Supabase Auth en REST, sans
                                   outil badge de l'espace pros, comptage des clics vers les partenaires
 assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique), lienPaiementPack (Stripe),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
-                                  lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienGererAbonnement
-                                  (portail client Stripe, rempli le 4 novembre 2026), formEndpoint de secours
+                                  lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
+                                  lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
+                                  copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo
 assets/icone-creno.svg, icone-creno-32.png, icone-creno-180.png, favicon.ico (racine)  icône d'onglet et d'écran
                                   d'accueil (iPhone, iPad). Nouveau logo = nouveaux noms de fichiers (Safari garde les anciennes icônes)
@@ -513,7 +514,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 - Hébergement : Vercel, déploiement automatique à chaque push sur main. Domaine depuis le 6 novembre 2026 :
   crénopermis.fr (écrit https://www.xn--crnopermis-c7a.fr dans site.json), acheté chez OVH, DNS chez OVH
   (A + CNAME www vers Vercel), version sans www redirigée vers www. Propriété « Domaine » dans Search Console.
-  https://creno-tan.vercel.app marche toujours (les redirections Stripe s'en servent encore). Les fonctions Supabase
+  https://creno-tan.vercel.app marche toujours (les anciens liens Stripe y redirigeaient ; ceux du 2 décembre 2026
+  doivent rediriger vers https://www.xn--crnopermis-c7a.fr/pack-candidat-libre/acces/?session_id={CHECKOUT_SESSION_ID}). Les fonctions Supabase
   prennent SITE_URL dans site.json (étape 3 du robot « Brancher Supabase »).
   Accueil : données structurées WebSite (name « Créno », alternateName) et Organization (logo) pour le nom du site dans Google.
   Prévu : acheter crenopermis.fr sans accent, en faire l'adresse principale (site.json + Vercel + Search Console).
@@ -586,8 +588,11 @@ Couleurs : toujours via les variables CSS de `:root` dans assets/style.css (clai
    mot de passe oublié, pack par e-mail), puis budget, heures
    et checklist synchronisés.
 7. **Monétisation** : pack candidat libre (14,99 €, paiement unique) et Créno Pro (19,99 €/mois, un produit
-   auto-écoles et un produit loueurs) branchés sur Stripe le 3 novembre 2026 (compte Stripe partagé avec
-   Oralixia/Preporal, libellés « Creno » / « Creno Pro », clé restreinte Checkout Sessions en lecture). Alertes gratuites pour l'instant (mode 9,99 €/mois prêt).
+   auto-écoles et un produit loueurs) branchés sur Stripe le 3 novembre 2026. **Depuis le 2 décembre 2026 : compte
+   Stripe « Créno » séparé de celui d'Oralixia** (même identifiant ; le nom affiché en haut de la page de paiement et
+   sur les reçus est celui du compte). Les 4 liens de config.js viennent de ce compte. Clé restreinte : Sessions
+   Checkout en lecture + Abonnements en écriture (résiliation des alertes payantes), secret GitHub STRIPE_SECRET_KEY
+   recopié dans Supabase par brancher-supabase.yml (ne jamais la changer seulement dans Supabase). Alertes gratuites pour l'instant (mode 9,99 €/mois prêt).
    Ensuite : commissions par élève (auto-écoles) et par client (loueurs), contrat d'apporteur d'affaires.
 
 ## Concurrents à connaître

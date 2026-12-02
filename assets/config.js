@@ -11,7 +11,8 @@
   lienPaiementPackDdt : celui de la formule « Pack candidat libre + DDT » à 24,99 € (même réglage « Après le
   paiement » que le pack, même adresse de retour ci-dessous). Vide : le bouton de cette formule annonce « bientôt ».
   Dans Stripe, règle « Après le paiement » sur « Rediriger vers ton site » avec l'adresse :
-  https://creno-tan.vercel.app/pack-candidat-libre/acces/?session_id={CHECKOUT_SESSION_ID}
+  https://www.xn--crnopermis-c7a.fr/pack-candidat-libre/acces/?session_id={CHECKOUT_SESSION_ID}
+  Depuis le 2 décembre 2026, tous ces liens viennent du compte Stripe « Créno », séparé de celui d'Oralixia.
 
   lienCrenoPro : le lien de paiement Stripe de l'abonnement Créno Pro des auto-écoles (19,99 € par mois).
   lienCrenoProLoueur : celui des loueurs (vide : les loueurs utilisent aussi lienCrenoPro).
@@ -31,10 +32,10 @@
 window.CRENO_CONFIG = {
   supabaseUrl: "https://bfcgtjkzgvpaafyclnmt.supabase.co",
   supabaseAnonKey: "sb_publishable_X-hWXCFGAVrRr4OOpxePKg_TGyyULKd",
-  lienPaiementPack: "https://buy.stripe.com/bJefZg23Gb3YbTNbLP4ko02",
-  lienPaiementPackDdt: "",
-  lienCrenoPro: "https://buy.stripe.com/9B614m0ZCb3Yf5ZcPT4ko01",
-  lienCrenoProLoueur: "https://buy.stripe.com/cNifZgfUw1tof5Z8zD4ko00",
-  lienGererAbonnement: "https://billing.stripe.com/p/login/cNifZgfUw1tof5Z8zD4ko00",
+  lienPaiementPack: "https://buy.stripe.com/aFacN436d2g73xwclYdZ602",
+  lienPaiementPackDdt: "https://buy.stripe.com/8x2eVc5el9Iz1pofyadZ603",
+  lienCrenoPro: "https://buy.stripe.com/bJe00idKR07Z6JI3PsdZ600",
+  lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
+  lienGererAbonnement: "",
   formEndpoint: ""
 };

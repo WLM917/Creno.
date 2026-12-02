@@ -404,11 +404,6 @@ def labels_de(e):
     for cle in vu_robot(e):
         if cle not in out:
             out.append(cle)
-    # Ce qu'on connaît de l'auto-école (filtres « dont on connaît ») : ses prix, son site web
-    if prix_connus(e):
-        out.append("prix")
-    if site_de(e):
-        out.append("site")
     return out
 
 
@@ -505,7 +500,7 @@ def chips(e):
     return out
 
 
-FILTRES_VILLE = [("aac", "La conduite accompagnée"), ("cs", "La conduite supervisée"), ("bea", "Le permis en boîte automatique"),
+FILTRES_VILLE = [("aac", "La conduite accompagnée"), ("cs", "La conduite supervisée"),
                  ("accelere", "La formation accélérée"), ("passerelle", "La passerelle boîte auto → boîte manuelle"),
                  ("qualite", "Le label qualité"), ("permis1euro", "Le permis à 1 € par jour")]
 
@@ -521,13 +516,10 @@ def filtres_ville(cl):
     case = lambda cle, txt: (f'<label class="check-inline" for="fv-{cle}"><input id="fv-{cle}" type="checkbox" data-label="{cle}"> '
                              f'{txt} ({compte[cle]})</label>')
     cases = "".join(case(cle, txt) for cle, txt in FILTRES_VILLE if compte.get(cle))
-    connus = "".join(case(cle, txt) for cle, txt in (("prix", "Les prix"), ("site", "Le site web")) if compte.get(cle))
-    if not cases and not connus:
+    if not cases:
         return ""
     return (f'<form class="filters filters-ville" id="filtres-ville" onsubmit="return false" data-js-only hidden>'
-            + (f'<fieldset class="crit"><legend>Seulement les auto-écoles qui proposent</legend>{cases}</fieldset>' if cases else "")
-            + (f'<fieldset class="crit"><legend>Seulement celles dont on connaît</legend>{connus}</fieldset>' if connus else "")
-            + '</form>'
+            f'<fieldset class="crit"><legend>Seulement les auto-écoles qui proposent</legend>{cases}</fieldset></form>'
             f'<p class="small" id="ville-vide" hidden>Aucune auto-école de la ville ne coche toutes ces cases. Retire un filtre.</p>')
 
 
@@ -1105,17 +1097,6 @@ def build(out_dir=ROOT, explicit=False, only=None):
         nb_pas = sum(1 for r in rows if passerelle(r["e"]) is not None)
         pas_attr = "" if nb_pas else " disabled"
         pas_note = "" if nb_pas else ' <span class="small">(pas encore d\'info dans ce département)</span>'
-        nb_bea = sum(1 for r in rows if "bea" in labels_de(r["e"]))
-        nb_prix_connus = sum(1 for r in rows if prix_connus(r["e"]))
-        nb_site = sum(1 for r in rows if site_de(r["e"]))
-        connus = ""
-        if nb_prix_connus or nb_site:
-            connus = ('        <fieldset class="crit">\n          <legend>Seulement les auto-écoles dont on connaît</legend>\n'
-                      + (f'          <label class="check-inline" for="f-prix"><input id="f-prix" type="checkbox" data-label="prix"> Les prix ({nb_prix_connus})</label>\n' if nb_prix_connus else "")
-                      + (f'          <label class="check-inline" for="f-site"><input id="f-site" type="checkbox" data-label="site"> Le site web ({nb_site})</label>\n' if nb_site else "")
-                      + '        </fieldset>\n')
-        bea_attr = "" if nb_bea else " disabled"
-        bea_note = "" if nb_bea else ' <span class="small">(pas encore d\'info dans ce département)</span>'
         champ_budget = garder_inconnus = ""
         if FILTRE_BUDGET:
             champ_budget = ('        <div class="field">\n'
@@ -1188,9 +1169,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
           <label class="check-inline" for="f-cs"><input id="f-cs" type="checkbox" data-label="cs"> La conduite supervisée</label>
           <label class="check-inline" for="f-acc"><input id="f-acc" type="checkbox" data-label="accelere"{acc_attr}> La formation accélérée{acc_note}</label>
           <label class="check-inline" for="f-pas"><input id="f-pas" type="checkbox" data-label="passerelle"{pas_attr}> La passerelle boîte auto → boîte manuelle{pas_note}</label>
-          <label class="check-inline" for="f-bea"><input id="f-bea" type="checkbox" data-label="bea"{bea_attr}> Le permis en boîte automatique{bea_note}</label>
         </fieldset>
-{connus}{garder_inconnus}      </div>
+{garder_inconnus}      </div>
     </details>
   </form>
   {raccourcis}

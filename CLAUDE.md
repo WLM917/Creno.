@@ -189,9 +189,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   annoncée par l'auto-école (data/tarifs.json, passerelle: true, fonction passerelle de build_site.py). Même règle :
   filtre désactivé dans un département où on n'en connaît aucune. Au 26 novembre 2026 : CER Saint-Germain-en-Laye (78)
   et ECF Yerres (91).
-- « Boîte automatique » (étiquette bea, filtre « Le permis en boîte automatique », 26 novembre 2026) : data/tarifs.json
-  bea: true, ou forfait_auto connu. Même règle : filtre désactivé là où on n'en connaît aucune. Pas de filtre boîte manuelle
-  (presque toutes l'enseignent : il cacherait à tort les auto-écoles dont on ne sait rien).
+- « Boîte automatique » (étiquette bea, 26 novembre 2026) : data/tarifs.json bea: true, forfait_auto connu, ou relevé par le
+  robot. Plus de filtre boîte automatique depuis le 2 décembre 2026 (choix de William), seulement l'étiquette.
 - Adresse corrigée à la main (data/tarifs.json, champ adresse) quand l'auto-école a déménagé depuis le fichier officiel :
   Paris Saclay (91, E2209100280, 5 rue de la Gare -> 13 bis rue de Paris, choix de William : 15 rue de Paris, l'adresse
   de son site, n'est pas trouvée par Google Maps). Elle sert aussi au lien « Téléphone et itinéraire ».
@@ -278,8 +277,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   REGLES = 4 (1er décembre 2026) : repère aussi le permis en boîte automatique (RE_BEA : « permis/forfait/formation…
   boîte auto », BEA, BVA, B78 ; jamais près de « passerelle », moto, scooter, A78), la conduite accompagnée (aac) et
   supervisée (cs). build_site.py (vu_robot) les ajoute aux étiquettes et aux filtres, et le volet dit « Vu sur son site …
-  (relevé automatique, à confirmer) » + « Voir la page ». Filtres « Seulement les auto-écoles dont on connaît : les prix /
-  le site web » (étiquettes prix et site) sur les pages département et ville.
+  (relevé automatique, à confirmer) » + « Voir la page ». 2 décembre 2026 (choix de William) : PAS de filtre « Le permis en
+  boîte automatique » ni « dont on connaît les prix / le site web » ; l'étiquette « Boîte automatique » reste sur la fiche.
+  Les filtres = ce que l'auto-école propose (conduite accompagnée, supervisée, accélérée, passerelle, label qualité, 1 €/jour),
+  et chaque fiche affiche ces étiquettes pour dire à l'élève « oui, elle le fait ».
 
 ## Formulaires et Supabase
 

@@ -111,7 +111,8 @@ data/rangs/<code>.json            rang de chaque auto-école classée {agrément
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
 
 Pages générées (ne pas éditer) :
-index.html                        accueil (recherche de ville, poteau de direction, top 5 du 91)
+index.html                        accueil (recherche de ville, poteau de direction vers les villes du 91, top 5 de Paris :
+                                  site.json departement_accueil = 75 depuis le 3 décembre 2026, choix de William, « Paris est plus vendeur »)
 auto-ecoles/                      liste des départements
 auto-ecoles/<nom>-<code>/         une page par département (102) : classement complet + filtres,
                                   raccourcis (↓ par ville / ↓ formulaire de prix) sous les filtres ; sous le titre de la liste des villes :

@@ -39,6 +39,8 @@ CFG = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
 
 SITE_URL = CFG["adresse_du_site"].rstrip("/")
 DEP_DEFAUT = str(CFG.get("departement_par_defaut", "91"))
+# Département des « mieux classées » de l'accueil (Paris depuis le 3 décembre 2026, choix de William : plus connu)
+DEP_ACCUEIL = str(CFG.get("departement_accueil", DEP_DEFAUT))
 MIN_DECL = int(CFG.get("min_declarations_prix", 3))
 VILLE_MIN = int(CFG.get("pages_ville_min_auto_ecoles", 2))
 CONTACT = (CFG.get("email_contact") or "").strip()
@@ -1018,7 +1020,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
 
     # --- départements et villes
     for d in deps:
-        if only is not None and d["code"] not in only and d["code"] != DEP_DEFAUT:
+        if only is not None and d["code"] not in only and d["code"] not in (DEP_DEFAUT, DEP_ACCUEIL):
             continue
         dep = json.loads((DATA / "departements" / f'{d["code"]}.json').read_text(encoding="utf-8"))
         dep["ecoles"] = [e for e in dep["ecoles"] if e["id"] not in FERMEES]
@@ -1041,7 +1043,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         if not nb:
             continue
         search_deps.append([d["code"], d["nom"], d["url"], nb])
-        if d["code"] == DEP_DEFAUT:
+        if d["code"] == DEP_ACCUEIL:
             LH = Links(depuis(""), explicit)
             top_defaut = "".join(ligne(r, res["moyenne"], "compact", avec_prix=res["avec_prix"],
                                        href=f'{LH(d["url"])}#ae-{esc(r["e"]["id"])}') for r in rows[:5])
@@ -1295,10 +1297,12 @@ def build(out_dir=ROOT, explicit=False, only=None):
     # --- accueil
     L = Links("", explicit)
     dd = deps_by_code[DEP_DEFAUT]
+    da = deps_by_code[DEP_ACCUEIL]
     accueil = fill((TPL / "accueil.html").read_text(encoding="utf-8"), {
         **common, "root": L.root, "recherche": recherche(L), "top_defaut": top_defaut,
-        "dep_defaut_nom": dd["nom"], "dep_defaut_url": dd["url"] + ("index.html" if explicit else ""),
-        "dep_defaut_nb": fr_int(dd["nb_taux"]), "dep_defaut_moyenne": pct(dd["moyenne"]),
+        "dep_defaut_en": "à Paris" if da["code"] == "75" else f'en {da["nom"]}',
+        "dep_defaut_url": da["url"] + ("index.html" if explicit else ""),
+        "dep_defaut_nb": fr_int(da["nb_taux"]), "dep_defaut_moyenne": pct(da["moyenne"]),
         "deps_idf": "".join(dep_card(L, deps_by_code[c]) for c in IDF if c in deps_by_code),
         "poteau": poteau(L, poteau_villes, dd["nom"]), "prix_pack": esc(PRIX_PACK),
     })

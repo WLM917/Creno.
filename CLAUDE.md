@@ -413,7 +413,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   pas confirmés tant qu'il n'y a pas de SMTP : mailer_autoconfirm).
 - Pack : client_reference_id = pack-<id du compte> ; la fonction pack note l'achat dans achats_pack ;
   le compte le retrouve (sinon il cherche chez Stripe) et redonne un lien de 1 h (ou par e-mail, 7 jours).
-- Élève : pack, alertes + places signalées 30 jours dans le département, demandes avec les réponses des
+- Élève : pack, alertes (bouton « Arrêter » = le lien de désabonnement des e-mails, /alertes/desabonner/?t=…, renvoyé
+  par moi seulement au titulaire du compte) + places signalées 30 jours dans le département, demandes avec les réponses des
   pros (et « fermer ma demande »). Pas de messagerie dans le site : l'élève répond au pro par e-mail ou
   téléphone (le contact du pro est dans sa réponse).
 - Pro : relie son établissement (liens_pros, 5 au plus). William vérifie (« Comptes pros à vérifier »,

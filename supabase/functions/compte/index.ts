@@ -201,7 +201,11 @@ async function moi(body: Record<string, unknown>) {
   const p = await profil(u);
   const [achat, alertes, demandes, liens, envoyees, dossiers] = await Promise.all([
     packAchete(u, p.type === "eleve"),
-    db(`abonnes_alertes?user_id=eq.${u.id}&select=departement,statut,plan,expire_le,created_at&order=created_at.desc`).then((r) => r.data ?? []),
+    // « Arrêter » : le lien de désabonnement de chaque alerte (le même que dans les e-mails), jamais le jeton seul.
+    db(`abonnes_alertes?user_id=eq.${u.id}&select=departement,statut,plan,expire_le,created_at,token&order=created_at.desc`)
+      .then((r) => ((r.data ?? []) as Array<Record<string, unknown>>).map(({ token, ...a }) => ({
+        ...a, arreter: a.statut === "actif" || a.statut === "en_attente" ? `${SITE_URL}/alertes/desabonner/?t=${token}` : null,
+      }))),
     db(`demandes_pros?user_id=eq.${u.id}&select=id,created_at,besoin,departement,ville,statut,nb_reponses,token&order=created_at.desc&limit=20`)
       .then((r) => r.data ?? []),
     db(`liens_pros?user_id=eq.${u.id}&select=id,created_at,pro_ref,nom,departement,statut&order=created_at`).then((r) => r.data ?? []),

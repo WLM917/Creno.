@@ -584,7 +584,8 @@
         var etat = a.statut === "actif" ? "Active" + (a.expire_le && (j.alertes_payantes || a.plan === "abonne") ? " jusqu'au " + jourTxt(a.expire_le) : "")
           : a.statut === "en_attente" ? (j.emails ? "À confirmer : clique sur le lien reçu par e-mail" : "Enregistrée : les e-mails d'alerte arrivent bientôt. En attendant, les places signalées s'affichent ici.")
           : "Arrêtée";
-        return '<li><span class="dep-code">' + esc(a.departement) + "</span><span>" + esc(etat) + "</span></li>";
+        return '<li><span class="dep-code">' + esc(a.departement) + "</span><span>" + esc(etat) + "</span>" +
+          (a.arreter ? ' <a class="link-strong compte-arreter" href="' + esc(a.arreter) + '">Arrêter</a>' : "") + "</li>";
       }).join("") + "</ul>" : '<p>Tu ne suis aucun département pour l\'instant.</p>';
       var pack = !!(j.pack && j.pack.achete);
       var actives = al.filter(function (a) { return a.statut === "actif" || a.statut === "en_attente"; }).length;

@@ -21,7 +21,8 @@
 //   CRENO_SEL           la même phrase secrète que pour les autres fonctions
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
-const env = (k: string, d = "") => Deno.env.get(k) ?? d;
+// .trim() : un secret collé depuis un téléphone garde parfois un espace ou un retour à la ligne.
+const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");

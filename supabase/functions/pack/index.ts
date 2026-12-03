@@ -12,7 +12,8 @@
 //   PACK_FICHIER           nom du PDF dans le stockage « pack » (défaut : pack-candidat-libre.pdf)
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
-const env = (k: string, d = "") => Deno.env.get(k) ?? d;
+// .trim() : un secret collé depuis un téléphone garde parfois un espace ou un retour à la ligne.
+const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 

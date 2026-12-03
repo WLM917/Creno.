@@ -1334,6 +1334,8 @@
           button.disabled = false;
           if (j.deja) {
             setStatus(statusEl, true, "Tu suis déjà le " + j.departement + " : tes alertes sont actives jusqu'au " + j.expire_txt + ".");
+          } else if (j.compte && j.echec) {
+            setStatus(statusEl, false, "C'est noté : tu suis le " + j.departement + ", mais l'e-mail de confirmation n'a pas pu partir. Réessaie dans quelques minutes. En attendant, les places signalées s'affichent dans ton compte (Gérer mon compte)." + remplaceTxt(j));
           } else if (j.compte && !j.confirmation) {
             setStatus(statusEl, true, "C'est noté : tu suis le " + j.departement + ". Les places signalées s'affichent dans ton compte (Gérer mon compte), et les e-mails d'alerte arrivent très bientôt." + remplaceTxt(j));
           } else if (j.confirmation) {

@@ -34,7 +34,8 @@
 //   ADMIN_CODE               ton code secret : protège la tâche quotidienne et le tableau de bord
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
-const env = (k: string, d = "") => Deno.env.get(k) ?? d;
+// .trim() : un secret collé depuis un téléphone garde parfois un espace ou un retour à la ligne.
+const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
@@ -299,7 +300,8 @@ async function abonner(body: Record<string, unknown>) {
     text: `Active tes alertes Créno pour le ${departement} : ${confirmUrl}`,
   }]);
   // E-mails pas encore branchés : l'inscription est gardée, les places signalées restent visibles dans le compte.
-  if (!sent) return reply(200, { confirmation: false, compte: true, departement, remplace });
+  // echec : Resend est branché mais a refusé l'e-mail (domaine pas encore vérifié, quota du jour atteint...).
+  if (!sent) return reply(200, { confirmation: false, compte: true, departement, remplace, echec: !!env("RESEND_API_KEY") });
   return reply(200, { confirmation: true, essai_jours: ESSAI_JOURS, payant: !!lienPaye(), remplace });
 }
 

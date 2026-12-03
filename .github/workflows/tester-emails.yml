@@ -1,0 +1,83 @@
+# Teste l'envoi des e-mails (Resend) : état du domaine, puis un e-mail de test à ADMIN_EMAIL.
+# Lancement à la main : Actions -> « Tester les e-mails » -> Run workflow.
+# Le résultat (et l'erreur exacte de Resend) est sur la page Summary du lancement. Aucune clé n'est affichée.
+name: Tester les e-mails
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tester:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Envoyer un e-mail de test
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ALERTES_EXPEDITEUR: ${{ secrets.ALERTES_EXPEDITEUR }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: |
+          python3 - <<'FIN'
+          import json, os, re, urllib.request, urllib.error
+
+          lignes = []
+          def dire(t):
+              print(t)
+              lignes.append(t)
+
+          brut = os.environ.get("RESEND_API_KEY", "")
+          cle = brut.strip()
+          exp = os.environ.get("ALERTES_EXPEDITEUR", "").strip()
+          admin = os.environ.get("ADMIN_EMAIL", "").strip()
+
+          dire("## Test des e-mails (Resend)")
+          dire(f"- Clé Resend : {'présente' if cle else 'ABSENTE'}"
+               + (", commence bien par re_" if cle.startswith("re_") else (", ne commence PAS par re_" if cle else ""))
+               + (" ; espace ou retour à la ligne en trop autour (enlevé par les fonctions)" if cle and brut != cle else ""))
+          m = re.search(r"<([^>]+)>", exp)
+          adresse = m.group(1) if m else exp
+          dire(f"- Expéditeur : {'présent' if exp else 'ABSENT'}, domaine « {adresse.split('@')[-1] if '@' in adresse else '?'} »"
+               + ("" if m or not exp else " (pas de « Nom <adresse> », accepté quand même)"))
+          dire(f"- Destinataire du test (ADMIN_EMAIL) : {'présent' if admin else 'ABSENT'}")
+
+          def appel(methode, chemin, corps=None):
+              req = urllib.request.Request("https://api.resend.com" + chemin, method=methode,
+                  data=json.dumps(corps).encode() if corps is not None else None,
+                  headers={"Authorization": f"Bearer {cle}", "Content-Type": "application/json",
+                           "User-Agent": "creno-test-emails"})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      return r.status, json.loads(r.read() or b"{}")
+              except urllib.error.HTTPError as e:
+                  txt = e.read().decode(errors="replace")
+                  try:
+                      return e.code, json.loads(txt)
+                  except Exception:
+                      return e.code, {"message": txt[:300]}
+
+          if cle:
+              code, j = appel("GET", "/domains")
+              if code == 200:
+                  for d in j.get("data", []):
+                      dire(f"- Domaine {d.get('name')} : **{d.get('status')}** (région {d.get('region')})")
+                  if not j.get("data"):
+                      dire("- Aucun domaine dans ce compte Resend.")
+              else:
+                  dire(f"- Liste des domaines : réponse {code} ({j.get('message', '')}) : normal si la clé ne sert qu'à envoyer.")
+
+          if cle and exp and admin:
+              code, j = appel("POST", "/emails", {
+                  "from": exp, "to": [admin], "subject": "Test Créno : les e-mails marchent",
+                  "html": "<p>Si tu lis ceci, les e-mails de Créno partent bien (alertes, confirmations, mot de passe oublié).</p>",
+                  "text": "Si tu lis ceci, les e-mails de Créno partent bien."})
+              if code == 200:
+                  dire(f"- ✅ E-mail de test accepté par Resend (id {j.get('id')}). Regarde la boîte de ADMIN_EMAIL, et les spams.")
+              else:
+                  dire(f"- ❌ Resend refuse l'e-mail : réponse {code}, « {j.get('message', j)} » ({j.get('name', '')})")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(lignes) + "\n")
+          FIN

@@ -585,13 +585,17 @@ Couleurs : toujours via les variables CSS de `:root` dans assets/style.css (clai
 4. **Trouver une date d'examen** : guide fait, page « Demander une place » (DDT par département, test
    d'éligibilité), alertes communautaires codées et déployées (fonction `alertes`). À faire : ajouter d'autres
    départements depuis le tableau de bord (en priorité l'Île-de-France : 91, 77, 78, 95, 45, 60).
-   Reste : brancher Resend (RESEND_API_KEY) et un domaine, sans quoi aucun e-mail ne part
-   (les formulaires sont quand même enregistrés). Jamais de bot (règle 1).
+   Resend branché le 3 décembre 2026 : compte Resend de William (gratuit : 100 e-mails par jour, 3 000 par mois),
+   domaine xn--crnopermis-c7a.fr (région Irlande), 4 lignes DNS chez OVH (TXT resend._domainkey, CNAME rsend et send,
+   TXT _dmarc p=none), secrets RESEND_API_KEY et ALERTES_EXPEDITEUR = « Créno <alertes@xn--crnopermis-c7a.fr> ».
+   Les abonnements pris avant (statut en_attente, aucun e-mail de confirmation parti) doivent être refaits
+   (« Suivre mon département » renvoie l'e-mail de confirmation). Jamais de bot (règle 1).
 5. ~~Pages par ville et par département pour Google~~ : fait (1 892 pages).
    Idées suivantes : pages « location voiture double commande <département> »,
    « permis candidat libre <département> ».
-6. ~~Comptes élèves et pros~~ : faits (novembre 2026). Reste : brancher Resend (confirmation de l'adresse,
-   mot de passe oublié, pack par e-mail), puis budget, heures
+6. ~~Comptes élèves et pros~~ : faits (novembre 2026). Resend branché (3 décembre 2026) : mot de passe oublié et
+   pack par e-mail marchent ; confirmation de l'adresse à l'inscription toujours coupée (secret AUTH_CONFIRMER_EMAILS
+   à mettre à « oui » pour l'allumer, après un essai d'inscription). Puis budget, heures
    et checklist synchronisés.
 7. **Monétisation** : pack candidat libre (14,99 €, paiement unique) et Créno Pro (19,99 €/mois, un produit
    auto-écoles et un produit loueurs) branchés sur Stripe le 3 novembre 2026. **Depuis le 2 décembre 2026 : compte

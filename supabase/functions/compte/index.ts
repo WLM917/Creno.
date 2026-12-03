@@ -249,6 +249,8 @@ async function moi(body: Record<string, unknown>) {
     pack: achat ? { achete: true, date: achat.created_at, ddt: achat.ddt } : { achete: false },
     alertes, demandes, liens, reponses_envoyees: envoyees, dossiers, ddt,
     emails: !!env("RESEND_API_KEY"),
+    // Alertes gratuites : pas de date de fin à montrer (la tâche du jour les prolonge toute seule).
+    alertes_payantes: !!env("ALERTES_LIEN_STRIPE"),
   });
 }
 

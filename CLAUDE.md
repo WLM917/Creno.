@@ -327,7 +327,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 - **Alertes places** (/alertes/) : un candidat signale des places vues sur RdvPermis, la fonction
   `alertes` prévient par e-mail les abonnés du département (Resend). Limites anti-abus :
   3 signalements par heure et par appareil (empreinte sha256 de l'IP + sel, IP jamais gardée),
-  pas plus d'un e-mail toutes les 10 minutes par abonné.
+  pas plus d'un e-mail toutes les 10 minutes par abonné. Robot « Tester les e-mails » (tester-emails.yml, Run workflow) :
+  e-mail de test à ADMIN_EMAIL et erreur exacte de Resend dans le Summary.
 - **Gratuites pour UN département à la fois** (25 novembre 2026) : en essai, s'abonner à un autre département
   arrête les autres (réponse { remplace: [...] }, message sur le site), sauf pour les acheteurs du pack
   (achats_pack ou paiement Stripe pack-<compte>) qui suivent autant de départements qu'ils veulent.
@@ -339,13 +340,15 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   `ALERTES_LIEN_STRIPE` vide. Le mode payant reste codé, prêt à être rallumé :
 - Formule payante : **15 jours d'essai gratuit sans carte** (double opt-in par e-mail), puis **9,99 € par mois**
   (abonnement Stripe, sans engagement). Un seul essai par personne (colonne email_base, sans « +tag »).
-  La tâche quotidienne (`quotidien`, lancée par Supabase Cron avec ADMIN_CODE) envoie le rappel
+  La tâche quotidienne (`quotidien`, lancée chaque jour par mise-a-jour-prix.yml avec ADMIN_CODE depuis le 3 décembre 2026 ;
+  avant, rien ne la lançait) envoie le rappel
   3 jours avant la fin de l'essai, arrête les essais finis (e-mail « en pause » avec lien vers
   /alertes/continuer/), et vérifie chez Stripe que chaque abonnement est toujours payé.
 - « Ne plus recevoir d'alertes » (lien dans chaque e-mail) arrête les alertes ET résilie l'abonnement
   Stripe tout de suite (résiliation en un clic, obligation légale).
 - Le secret `ALERTES_LIEN_STRIPE` (lien de paiement de l'abonnement mensuel) décide du mode :
-  vide = lancement gratuit (les essais se prolongent tout seuls). `alertes_payantes` dans site.json
+  vide = lancement gratuit (les essais se prolongent tout seuls : 15 jours renouvelés par la tâche du jour, et le site
+  n'affiche alors aucune date de fin, ni sur la confirmation ni dans le compte). `alertes_payantes` dans site.json
   doit être d'accord avec lui (textes du site), puis relancer build_site.py et pousser.
 - **Deux formules depuis le 25 novembre 2026** (choix de William) : **Pack candidat libre** (`prix_pack`, 14,99 € :
   guide PDF + alertes sans limite de départements) et **Pack candidat libre + DDT** (`prix_pack_ddt`, 24,99 € :

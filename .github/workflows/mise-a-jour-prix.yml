@@ -79,6 +79,37 @@ jobs:
             exit 0
           fi
           python3 scripts/sync_prix.py
+      - name: Tâche du jour des alertes
+        # Alertes gratuites : prolonge celles qui arrivent au bout (sinon elles s'arrêteraient après 15 jours).
+        # Mode payant : rappel avant la fin de l'essai, arrêt des essais finis, abonnements vérifiés chez Stripe.
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
+        run: |
+          python3 - <<'FIN'
+          import json, os, re, urllib.request, urllib.error
+          url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+          if not url:
+              p = re.sub(r"\s", "", os.environ.get("SUPABASE_PROJECT_ID", ""))
+              p = re.sub(r"^https?://", "", p).split(".supabase.co")[0].split("/project/")[-1].split("/")[0]
+              url = f"https://{p}.supabase.co" if p else ""
+          code = os.environ.get("ADMIN_CODE", "").strip()
+          if not url or not code:
+              print("Secrets pas réglés : rien à faire."); raise SystemExit(0)
+          req = urllib.request.Request(f"{url}/functions/v1/alertes", method="POST",
+              data=json.dumps({"action": "quotidien", "code": code}).encode(),
+              headers={"Content-Type": "application/json", "User-Agent": "creno-quotidien"})
+          try:
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  res = f"✅ Tâche du jour des alertes : {r.read().decode()[:500]}"
+          except urllib.error.HTTPError as e:
+              res = f"❌ Tâche du jour des alertes : réponse {e.code}, {e.read().decode(errors='replace')[:300]}"
+          print(res)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(res + "\n")
+          FIN
       - name: Publier si quelque chose a changé
         run: |
           rm -rf scripts/__pycache__

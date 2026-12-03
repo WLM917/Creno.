@@ -581,7 +581,7 @@
       var za = $("#alertes-zone");
       var al = j.alertes || [];
       za.innerHTML = al.length ? '<ul class="compte-liste">' + al.map(function (a) {
-        var etat = a.statut === "actif" ? "Active" + (a.expire_le ? " jusqu'au " + jourTxt(a.expire_le) : "")
+        var etat = a.statut === "actif" ? "Active" + (a.expire_le && (j.alertes_payantes || a.plan === "abonne") ? " jusqu'au " + jourTxt(a.expire_le) : "")
           : a.statut === "en_attente" ? (j.emails ? "À confirmer : clique sur le lien reçu par e-mail" : "Enregistrée : les e-mails d'alerte arrivent bientôt. En attendant, les places signalées s'affichent ici.")
           : "Arrêtée";
         return '<li><span class="dep-code">' + esc(a.departement) + "</span><span>" + esc(etat) + "</span></li>";
@@ -1333,7 +1333,7 @@
           if (j.continuer) { location.href = j.continuer; return; }
           button.disabled = false;
           if (j.deja) {
-            setStatus(statusEl, true, "Tu suis déjà le " + j.departement + " : tes alertes sont actives jusqu'au " + j.expire_txt + ".");
+            setStatus(statusEl, true, "Tu suis déjà le " + j.departement + " : tes alertes sont actives" + (j.payant || j.plan === "abonne" ? " jusqu'au " + j.expire_txt : "") + ".");
           } else if (j.compte && j.echec) {
             setStatus(statusEl, false, "C'est noté : tu suis le " + j.departement + ", mais l'e-mail de confirmation n'a pas pu partir. Réessaie dans quelques minutes. En attendant, les places signalées s'affichent dans ton compte (Gérer mon compte)." + remplaceTxt(j));
           } else if (j.compte && !j.confirmation) {
@@ -1457,7 +1457,8 @@
         show(true, "C'est activé : ton essai gratuit court jusqu'au " + j.expire_txt + ". Tu recevras les alertes du " + j.departement +
           ". Quelques jours avant la fin, on t'enverra un e-mail si tu veux continuer.");
       } else {
-        show(true, "C'est activé : tu recevras les alertes du " + j.departement + (j.expire_txt ? " jusqu'au " + j.expire_txt : "") + ".");
+        show(true, "C'est activé : tu recevras les alertes du " + j.departement + (j.payant && j.expire_txt ? " jusqu'au " + j.expire_txt + "." :
+          ". Elles sont gratuites et restent actives tant que tu ne les arrêtes pas (lien en bas de chaque e-mail)."));
       }
     }).catch(function (e) { show(false, e.message); });
   }

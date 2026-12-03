@@ -249,7 +249,7 @@ async function abonner(body: Record<string, unknown>) {
   const memeDep = rows.filter((r) => r.departement === departement);
   const enCours = memeDep.find((r) => r.statut === "actif" && r.expire_le && new Date(r.expire_le) > now);
   if (enCours) {
-    return reply(200, { deja: true, departement, plan: enCours.plan, expire_txt: dateFr(enCours.expire_le) });
+    return reply(200, { deja: true, departement, plan: enCours.plan, payant: !!lienPaye(), expire_txt: dateFr(enCours.expire_le) });
   }
 
   // Un seul essai gratuit par personne : ensuite, on l'envoie vers l'abonnement.
@@ -311,7 +311,7 @@ async function confirmer(body: Record<string, unknown>) {
   const row = await abonne(t);
   if (!row) return reply(404, { erreur: "Alerte introuvable. Inscris-toi à nouveau sur la page Alertes." });
   if (row.statut === "actif") {
-    return reply(200, { ok: true, departement: row.departement, plan: row.plan, expire_txt: dateFr(row.expire_le) });
+    return reply(200, { ok: true, departement: row.departement, plan: row.plan, payant: !!lienPaye(), expire_txt: dateFr(row.expire_le) });
   }
   if (row.statut !== "en_attente") {
     return reply(200, { continuer: continuerUrl(t), departement: row.departement });
@@ -347,7 +347,7 @@ async function paiement(body: Record<string, unknown>) {
   const row = await abonne(token);
   if (!row) return reply(404, { erreur: "Alerte introuvable. Écris-nous avec ton reçu Stripe." });
   if (row.stripe_session === id) {
-    return reply(200, { ok: true, departement: row.departement, plan: row.plan, expire_txt: dateFr(row.expire_le) });
+    return reply(200, { ok: true, departement: row.departement, plan: row.plan, payant: !!lienPaye(), expire_txt: dateFr(row.expire_le) });
   }
 
   const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id;

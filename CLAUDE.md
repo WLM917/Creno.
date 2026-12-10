@@ -109,6 +109,8 @@ data/pros.json                    annuaire des moniteurs / auto-écoles pour exa
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
+video/                            calques du logo (panneau, roue, logo entier, 1024 px) pour les vidéos : pub TikTok montée
+                                  dans InVideo (projet « Pub Créno », 10 décembre 2026) ; pas en ligne sur le site (.vercelignore)
 
 Pages générées (ne pas éditer) :
 index.html                        accueil (recherche de ville, poteau de direction vers les villes du 91, top 5 de Paris :

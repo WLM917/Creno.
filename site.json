@@ -1,5 +1,5 @@
 {
-  "_aide": "Réglages du générateur de pages (scripts/build_site.py). Après une modification, relance : python3 scripts/build_site.py. Alertes : gratuites tant que alertes_payantes vaut false (sinon essai gratuit de essai_alertes_jours jours, puis prix_alertes par mois). prix_creno_pro : l'abonnement des pros qui veulent être mis en avant. filtre_budget : true pour afficher la barre « Budget maximum » des classements (à remettre quand on connaîtra les prix des auto-écoles). alertes_payantes doit correspondre au secret ALERTES_LIEN_STRIPE de Supabase (rempli = payant, vide = gratuit pendant le lancement). editeur et mediateur_consommation : à remplir avant de vendre quoi que ce soit (mentions légales et conditions de vente). delai_dossier_jours : délai annoncé (CGV, page du pack) pour envoyer à l'acheteur du pack sa demande de place préparée. prix_pack_ddt : la formule « Pack candidat libre + DDT » (démarches des départements et demande de place préparée) ; si ce prix change, changer aussi le lien Stripe lienPaiementPackDdt de assets/config.js et le secret PACK_DDT_MONTANT_CENTIMES.",
+  "_aide": "Réglages du générateur de pages (scripts/build_site.py). Après une modification, relance : python3 scripts/build_site.py. Alertes : gratuites tant que alertes_payantes vaut false (sinon essai gratuit de essai_alertes_jours jours, puis prix_alertes par mois). prix_creno_pro : l'abonnement des pros qui veulent être mis en avant. prix_creno_pro_moniteur : celui des moniteurs indépendants (affiché seulement quand lienCrenoProMoniteur est rempli dans assets/config.js). paiement_au_contact : false tant qu'on n'a pas décidé de faire payer les moniteurs pour chaque réponse à une demande d'élève ; true l'affiche partout et le fait respecter par la fonction pros (1 crédit par réponse, prix_contact_centimes par crédit, pack acheté avec lienContactsMoniteur). filtre_budget : true pour afficher la barre « Budget maximum » des classements (à remettre quand on connaîtra les prix des auto-écoles). alertes_payantes doit correspondre au secret ALERTES_LIEN_STRIPE de Supabase (rempli = payant, vide = gratuit pendant le lancement). editeur et mediateur_consommation : à remplir avant de vendre quoi que ce soit (mentions légales et conditions de vente). delai_dossier_jours : délai annoncé (CGV, page du pack) pour envoyer à l'acheteur du pack sa demande de place préparée. prix_pack_ddt : la formule « Pack candidat libre + DDT » (démarches des départements et demande de place préparée) ; si ce prix change, changer aussi le lien Stripe lienPaiementPackDdt de assets/config.js et le secret PACK_DDT_MONTANT_CENTIMES.",
   "adresse_du_site": "https://www.xn--crnopermis-c7a.fr",
   "departement_par_defaut": "91",
   "departement_accueil": "75",
@@ -13,6 +13,9 @@
   "prix_alertes": "9,99 €",
   "essai_alertes_jours": 15,
   "prix_creno_pro": "19,99 €",
+  "prix_creno_pro_moniteur": "9,99 €",
+  "paiement_au_contact": false,
+  "prix_contact_centimes": 200,
   "alertes_payantes": false,
   "filtre_budget": false,
   "vercel_analytics": true,

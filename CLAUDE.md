@@ -34,7 +34,8 @@ ou le générateur, puis relance `python3 scripts/build_site.py` (Python 3.12 ou
 site.json                         réglages : adresse du site (canonical, sitemap), département par défaut,
                                   e-mail de contact, nb minimum de déclarations, code Google Search Console,
                                   prix du pack, prix_alertes (par mois) et essai_alertes_jours, alertes_payantes (false :
-                                  alertes gratuites), prix_creno_pro (19,99 € par mois), filtre_budget (false : barre « Budget maximum »
+                                  alertes gratuites), prix_creno_pro (19,99 € par mois), prix_creno_pro_moniteur (9,99 €),
+                                  paiement_au_contact (false) + prix_contact_centimes (200), filtre_budget (false : barre « Budget maximum »
                                   masquée tant qu'on ne connaît pas les prix des auto-écoles), vercel_analytics,
                                   editeur (mentions légales) et mediateur_consommation (CGV)
 templates/*.html                  contenu des pages fixes (accueil, candidat-libre, demande-place, examen, methode,
@@ -57,7 +58,8 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis comptes (profils, liens_pros, achats_pack, colonne user_id des formulaires).
                                   Puis dossiers_ddt (demandes de place à préparer pour les acheteurs du pack).
                                   Puis ddt_demarches (démarche de chaque département, réservée au pack).
-                                  Dernière : vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes)
+                                  Puis vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes).
+                                  Dernière : moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -89,6 +91,7 @@ assets/app.js                     comptes (connexion Supabase Auth en REST, sans
 assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique), lienPaiementPack (Stripe),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
+                                  lienCrenoProMoniteur (vide = offre cachée), lienContactsMoniteur (crédits de contact),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo
@@ -109,6 +112,8 @@ data/partenaires.json             auto-écoles abonnées à Créno Pro (par num�
                                   reduction), vide pour l'instant ; à remplir à la main après chaque paiement
 data/pros.json                    vitrines des moniteurs indépendants (et auto-écoles) vérifiés : /moniteurs/, pages de leur
                                   département et de ses villes (vide, à remplir à la main après vérification ; champs dans « explication »)
+data/pros-reglages.json           généré depuis site.json : { paiement_au_contact, prix_contact_centimes }, lu par les fonctions
+                                  pros et compte (une seule source pour le site et le serveur)
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
@@ -402,6 +407,24 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Loueur : radio « Créno Pro » du formulaire « Inscrire mon agence » (client_reference_id=pro-loueur-<id>),
     puis "formule": "partenaire" dans data/loueurs.json : affiché en premier, mention « Partenaire »,
     bouton Réserver, code Créno.
+
+- **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
+  invérifiable) :
+  - **Créno Pro moniteur** (`prix_creno_pro_moniteur`, 9,99 €/mois, prix proposé par Claude et accepté) : CACHÉ tant que
+    `lienCrenoProMoniteur` (config.js) est vide (attribut data-si-config, initSiConfig d'app.js). Encadré « Gratuit, ou Créno Pro
+    pour passer devant » + choix de formule dans « Créer ma vitrine » (pros_proposes.formule) -> paiement Stripe
+    client_reference_id=pro-moniteur-<id>. Après paiement et vérification, William met "formule": "partenaire" (et "deps" :
+    3 départements au plus) dans data/pros.json : vitrine en premier, bord jaune, « Partenaire », MENTION_MONITEURS sous la liste.
+    Le badge « Vérifié » ne s'achète pas. Vitrine non vérifiable = abonnement arrêté et remboursé (CGV).
+  - **Payer au contact** : ÉTEINT (site.json `paiement_au_contact: false`), prêt à allumer. Allumé : chaque réponse d'un
+    moniteur à une demande d'élève coûte 1 crédit (`prix_contact_centimes`, 200 = 2 €) ; la fonction pros refuse (402) sans
+    crédit et marque reponses_demandes.credit. Crédits achetés avec `lienContactsMoniteur` (paiement unique, montant libre :
+    crédits = montant / prix, référence contacts-<id du compte>, retour Stripe /compte/?contacts={CHECKOUT_SESSION_ID}#contacts),
+    vérifiés par l'action `contacts` de la fonction compte -> table achats_contacts. Section « Mes crédits de contact » du
+    compte (moniteurs), textes de /pro/, /pro/demandes/, CGV et Confidentialité : affichés seulement quand c'est allumé.
+    Pour allumer : site.json true, build_site.py, push (data/pros-reglages.json change), et remplir lienContactsMoniteur.
+  - Tableau de bord : ventes pro-moniteur- et contacts-, moniteurs dans « Loueurs et moniteurs » (Appeler = colonne
+    « Téléphone et itinéraire », data-clic moniteur-<nom>-<dép>-carte), rapport possible pour un moniteur.
 
 ## Comptes (/compte/, icône en haut à droite)
 

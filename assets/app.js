@@ -697,8 +697,38 @@
     }
     $("#places-dep").addEventListener("change", chargerPlaces);
 
+    // Crédits de contact (moniteurs) : la section reste cachée tant que le paiement au contact est éteint
+    // (site.json paiement_au_contact) et que le compte n'a rien acheté. Retour de Stripe : ?contacts=<session>.
+    function afficherContacts() {
+      var sec = $("#contacts");
+      if (!sec) return;
+      var sid = queryParam("contacts");
+      var corps = { action: "contacts" };
+      if (sid) corps.session_id = sid;
+      callFnCompte("compte", corps).then(function (c) {
+        if (sid && history.replaceState) history.replaceState(null, "", location.pathname + "#contacts");
+        if (!c.actif && !c.achetes) { sec.hidden = true; return; }
+        sec.hidden = false;
+        var s = auth.session() || { user: {} };
+        var lien = CONFIG.lienContactsMoniteur;
+        var prix = eur(c.prix_centimes / 100);
+        $("#contacts-zone").innerHTML = '<p class="compte-chiffre"><strong>' + intFmt.format(c.solde) + "</strong> " +
+          (c.solde > 1 ? "crédits" : "crédit") + " de contact</p>" +
+          "<p>Répondre à une demande d'élève coûte 1 crédit (" + esc(prix) + "). " +
+          (c.utilises ? plural(c.utilises, "crédit utilisé", "crédits utilisés") + " depuis le début." : "") + "</p>" +
+          (lien ? '<a class="btn btn-signal" href="' + esc(lien + (lien.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=contacts-" + s.user.id +
+            (s.user.email ? "&prefilled_email=" + encodeURIComponent(s.user.email) : "")) + '">Acheter des crédits</a>'
+            : '<p class="notice">L\'achat de crédits arrive bientôt.</p>') +
+          (sid ? '<p class="form-status is-ok">Merci ! Ton paiement est bien arrivé : tes crédits sont ajoutés.</p>' : "");
+      }).catch(function (e) {
+        sec.hidden = false;
+        $("#contacts-zone").innerHTML = '<p class="form-status is-error">' + esc(e.message) + "</p>";
+      });
+    }
+
     function afficherPro(j) {
       var p = j.profil || {};
+      if (p.pro_type === "moniteur") afficherContacts(); else $("#contacts").hidden = true;
       var liens = j.liens || [];
       var zl = $("#liens-zone");
       var lf = $("#lier-form");
@@ -1195,6 +1225,14 @@
     update();
   }
 
+  /* ---------- Offres cachées tant que leur lien de paiement est vide (config.js) ---------- */
+  // <section data-si-config="lienCrenoProMoniteur" hidden> : visible seulement si ce lien est rempli.
+  function initSiConfig() {
+    $all("[data-si-config]").forEach(function (el) {
+      if (CONFIG[el.getAttribute("data-si-config")]) el.hidden = false;
+    });
+  }
+
   /* ---------- Formulaires ---------- */
   // Chaque formulaire va dans sa table Supabase (voir supabase/migrations).
   var TABLES = {
@@ -1304,13 +1342,15 @@
           button.disabled = true;
           (form.hasAttribute("data-compte") ? callFnCompte : callFn)("pros", corps).then(function (j) {
             // Créno Pro (auto-école, ou loueur qui choisit Créno Pro) : direction le paiement Stripe
-            var pro = type === "creno_pro" || (type === "loueur" && row.formule === "partenaire");
-            // Deux produits Stripe : un pour les auto-écoles, un pour les loueurs (sinon le même lien).
-            var lien = type === "creno_pro" ? CONFIG.lienCrenoPro : (CONFIG.lienCrenoProLoueur || CONFIG.lienCrenoPro);
+            var pro = type === "creno_pro" || ((type === "loueur" || type === "pro") && row.formule === "partenaire");
+            // Trois produits Stripe : auto-écoles, loueurs (sinon le lien des auto-écoles), moniteurs indépendants.
+            var lien = type === "creno_pro" ? CONFIG.lienCrenoPro : type === "pro" ? CONFIG.lienCrenoProMoniteur
+              : (CONFIG.lienCrenoProLoueur || CONFIG.lienCrenoPro);
             if (pro && lien && j.id) {
-              var mail = row.email || (auth.session() || { user: {} }).user.email;
+              var mail = (auth.session() || { user: {} }).user.email || row.email;
               location.href = lien + (lien.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=pro-" +
-                (type === "creno_pro" ? "ae-" : "loueur-") + j.id + (mail ? "&prefilled_email=" + encodeURIComponent(mail) : "");
+                (type === "creno_pro" ? "ae-" : type === "pro" ? "moniteur-" : "loueur-") + j.id +
+                (mail ? "&prefilled_email=" + encodeURIComponent(mail) : "");
               return;
             }
             done(true, MERCI[type === "loueur" && pro ? "loueur_pro" : type] || "Merci, c'est envoyé.");
@@ -1830,8 +1870,19 @@
     return loueursCache;
   }
   function slugJS(s) { return norm(s).replace(/ /g, "-"); }
-  // Renvoie { nom, lieu, type, e } pour « ae-<agrément> » ou « loueur-<nom> »
+  var prosCache = null;
+  function chargerPros() {
+    if (!prosCache) prosCache = fetchJSON("data/pros.json").then(function (j) { return j.pros || []; }).catch(function () { return []; });
+    return prosCache;
+  }
+  // Renvoie { nom, lieu, type, e } pour « ae-<agrément> », « loueur-<nom> » ou « moniteur-<nom>-<dép> »
   function decrirePro(p, dep) {
+    if (p.indexOf("moniteur-") === 0) {
+      return chargerPros().then(function (ps) {
+        var m = ps.filter(function (x) { return "moniteur-" + slugJS(x.nom) + "-" + slugJS(x.dep || "") === p; })[0];
+        return { type: "moniteur", nom: m ? m.nom + " (moniteur)" : p.slice(9), lieu: m ? m.ville + " (" + m.dep + ")" : "" };
+      });
+    }
     if (p.indexOf("loueur-") === 0) {
       return chargerLoueurs().then(function (ls) {
         var l = ls.filter(function (x) { return "loueur-" + slugJS(x.nom) === p; })[0];
@@ -1863,6 +1914,7 @@
     try { saved = window.sessionStorage.getItem("creno-admin") || ""; } catch (e) { saved = ""; }
     if (saved) $("#admin-code").value = saved;
     var prixPro = parseFloat(String(board.getAttribute("data-prix-pro") || "").replace(/[^0-9,.]/g, "").replace(",", ".")) || 19.99;
+    var prixProMoniteur = parseFloat(String(board.getAttribute("data-prix-pro-moniteur") || "").replace(/[^0-9,.]/g, "").replace(",", ".")) || 9.99;
     var etat = { per: "j30", code: "", j: null, noms: {}, cles: {}, limite: 50, partenaires: {}, loueursPro: 0 };
     try { etat.per = window.sessionStorage.getItem("creno-admin-per") || "j30"; } catch (e) { etat.per = "j30"; }
     var PER = { j7: "ces 7 derniers jours", j30: "ces 30 derniers jours", tout: "depuis le début" };
@@ -1892,12 +1944,12 @@
       var j = etat.j, rows = lignes();
       $all(".adm-per").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-per") === etat.per ? "true" : "false"); });
       var ae = rows.filter(function (r) { return String(r.p).indexOf("ae-") === 0; });
-      var lou = rows.filter(function (r) { return String(r.p).indexOf("loueur-") === 0; });
+      var lou = rows.filter(function (r) { return String(r.p).indexOf("loueur-") === 0 || String(r.p).indexOf("moniteur-") === 0; });
       var envoyes = somme(rows, "action"), personnes = somme(rows, "personnes");
 
       // L'essentiel
       var v = j.ventes || {};
-      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
+      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur", "pro_moniteur", "contacts"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
       var dm = j.demandes || {};
       var demandes = etat.per === "j7" ? dm.recues_7j : etat.per === "j30" ? dm.recues_30j : dm.recues_tout;
       var a = j.alertes || {};
@@ -2001,10 +2053,14 @@
         var per = function (k) { return (v[k] && v[k][etat.per]) || { n: 0, eur: 0 }; };
         html += fact(intFmt.format(per("pack").n), "packs vendus " + PER[etat.per], eur2.format(per("pack").eur)) +
           fact(intFmt.format(per("pro_ae").n), "paiements Créno Pro d'auto-écoles", eur2.format(per("pro_ae").eur)) +
-          fact(intFmt.format(per("pro_loueur").n), "paiements Créno Pro de loueurs", eur2.format(per("pro_loueur").eur));
+          fact(intFmt.format(per("pro_loueur").n), "paiements Créno Pro de loueurs", eur2.format(per("pro_loueur").eur)) +
+          (per("pro_moniteur").n ? fact(intFmt.format(per("pro_moniteur").n), "paiements Créno Pro de moniteurs", eur2.format(per("pro_moniteur").eur)) : "") +
+          (per("contacts").n ? fact(intFmt.format(per("contacts").n), "packs de crédits de contact (moniteurs)", eur2.format(per("contacts").eur)) : "");
       }
-      html += fact(intFmt.format(actifs), "pros Créno Pro affichés sur le site", plural(actifsAe, "auto-école", "auto-écoles") + ", " + plural(etat.loueursPro, "loueur", "loueurs")) +
-        fact(eur2.format(actifs * prixPro), "par mois avec ces abonnements Créno Pro");
+      var monPro = etat.moniteursPro || 0;
+      html += fact(intFmt.format(actifs + monPro), "pros Créno Pro affichés sur le site", plural(actifsAe, "auto-école", "auto-écoles") + ", " +
+          plural(etat.loueursPro, "loueur", "loueurs") + (monPro ? ", " + plural(monPro, "moniteur", "moniteurs") : "")) +
+        fact(eur2.format(actifs * prixPro + monPro * prixProMoniteur), "par mois avec ces abonnements Créno Pro");
       $("#adm-ventes").innerHTML = html;
       $("#adm-ventes-note").textContent = v.ok
         ? "Montants lus chez Stripe, avant frais, remboursements non déduits. Seuls les paiements de Créno sont comptés (pas ceux de tes autres sites)."
@@ -2079,7 +2135,10 @@
         var lpro = chargerLoueurs().then(function (ls) {
           etat.loueursPro = ls.filter(function (l) { return l.formule === "partenaire" || l.partenaire; }).length;
         });
-        return Promise.all(noms.concat([part, lpro])).then(function () {
+        var mpro = chargerPros().then(function (ps) {
+          etat.moniteursPro = ps.filter(function (x) { return x.formule === "partenaire" || x.partenaire; }).length;
+        });
+        return Promise.all(noms.concat([part, lpro, mpro])).then(function () {
           courbe(j.jours);
           afficher();
           afficherDemandes(j, code);
@@ -2280,6 +2339,7 @@
         var dip = { ecsr: "Titre pro ECSR", bepecaser: "BEPECASER", autre: "autre diplôme" }[x.diplome] || "";
         return "<strong>" + esc(x.nom) + "</strong> (" + esc(x.type) + "), " + esc(x.ville) + " (" + esc(x.departement) + ")" +
           (x.secteur ? ", " + esc(x.secteur) : "") +
+          (x.formule === "partenaire" ? ' <span class="chip chip-flag">Créno Pro choisi : vérifie le paiement pro-moniteur-' + esc(x.id) + "</span>" : "") +
           '<span class="sub">' + esc(["Rattaché à " + (x.etablissement || "?"), x.numero_agrement ? "autorisation " + x.numero_agrement : "", dip].filter(Boolean).join(" · ")) + "</span>" +
           '<span class="sub">' + esc([x.prix_heure != null ? x.prix_heure + " € l'heure" : "", x.prix_bilan != null ? "bilan " + x.prix_bilan + " €" : "", x.prix,
             x.vehicule || x.boite ? "voiture : " + [x.vehicule, x.boite].filter(Boolean).join(", ") : "", x.offres].filter(Boolean).join(" · ")) + "</span>" +
@@ -2606,6 +2666,7 @@
   function start() {
     initMenu();
     majIconeCompte();
+    initSiConfig();
     initGates();
     initMotsDePasse();
     initCompte();

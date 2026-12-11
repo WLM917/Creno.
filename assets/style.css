@@ -1952,3 +1952,6 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .compte-inline-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .compte-inline .form-stack { max-width: 28rem; }
 .compte-inline [hidden] { display: none; }
+.vitrine-partenaire { border-color: var(--chantier); }
+.compte-chiffre { margin: 0; font-size: 1.05rem; }
+.compte-chiffre strong { font-family: var(--font-display); font-weight: 900; font-size: 2rem; font-variant-numeric: tabular-nums; }

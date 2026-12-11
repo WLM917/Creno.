@@ -50,6 +50,14 @@ PRIX_PACK_DDT = CFG.get("prix_pack_ddt", "24,99 €")
 PRIX_ALERTES = CFG.get("prix_alertes", "9,99 €")
 ESSAI_ALERTES = int(CFG.get("essai_alertes_jours", 15))
 PRIX_CRENO_PRO = CFG.get("prix_creno_pro", "19,99 €")
+# Créno Pro des moniteurs indépendants : affiché seulement quand lienCrenoProMoniteur (assets/config.js) est rempli.
+PRIX_CRENO_PRO_MONITEUR = CFG.get("prix_creno_pro_moniteur", "9,99 €")
+# Payer au contact (moniteurs) : éteint tant que William n'a pas décidé de le lancer. Allumé, chaque réponse d'un
+# moniteur à une demande d'élève coûte 1 crédit (prix_contact_centimes), vérifié par la fonction pros.
+PAIEMENT_AU_CONTACT = bool(CFG.get("paiement_au_contact", False))
+PRIX_CONTACT_CENTIMES = int(CFG.get("prix_contact_centimes", 200))
+PRIX_CONTACT = (f"{PRIX_CONTACT_CENTIMES // 100} €" if PRIX_CONTACT_CENTIMES % 100 == 0
+                else f"{PRIX_CONTACT_CENTIMES / 100:.2f} €".replace(".", ","))
 ALERTES_PAYANTES = bool(CFG.get("alertes_payantes", False))
 # Délai (jours) pour envoyer à l'acheteur du pack son dossier de demande de place préparé
 DELAI_DOSSIER = int(CFG.get("delai_dossier_jours", 7))
@@ -820,6 +828,10 @@ VITRINE_EXEMPLE = {
 }
 
 
+MENTION_MONITEURS = ('<p class="small">La vitrine des moniteurs sur Créno est gratuite. Celles marquées « Partenaire » '
+                     'ont pris Créno Pro (payant) pour être mises en avant et apparaissent en premier.</p>')
+
+
 def initiales(nom):
     mots = [m for m in re.split(r"[\s.\-']+", nom or "") if m]
     return "".join(m[0] for m in mots[:2]).upper() or "?"
@@ -835,6 +847,7 @@ def vitrine_html(L, p, exemple=False):
     else:
         sous = "Enseignant de la conduite" + (f' · {DIPLOMES[p["diplome"]]}' if p.get("diplome") in DIPLOMES else "")
     badges = ('<span class="chip chip-flag">Exemple</span>' if exemple else "") + \
+             ('<span class="chip chip-flag">Partenaire</span>' if est_partenaire(p) and not exemple else "") + \
              ('<span class="chip chip-ok">✓ Vérifié par Créno</span>' if exemple or p.get("verifie") else "")
     prix = []
     if p.get("prix_heure") is not None:
@@ -864,7 +877,8 @@ def vitrine_html(L, p, exemple=False):
         boutons = ""
         tel = re.sub(r"[^\d+]", "", p.get("telephone") or "")
         if len(tel) >= 8:
-            boutons += (f'<a class="btn btn-signal btn-small" href="tel:{esc(tel)}" data-clic="{cible}-appel">Appeler {esc(p["telephone"])}'
+            # Compté comme « Téléphone et itinéraire » (-carte) : les mêmes colonnes que les loueurs dans le tableau de bord.
+            boutons += (f'<a class="btn btn-signal btn-small" href="tel:{esc(tel)}" data-clic="{cible}-carte">Appeler {esc(p["telephone"])}'
                         f'<span class="visually-hidden"> ({esc(nom)})</span></a>')
         if p.get("email"):
             sujet = quote("Cours de conduite (trouvé sur Créno)")
@@ -873,19 +887,22 @@ def vitrine_html(L, p, exemple=False):
         if p.get("site"):
             boutons += (f'<a class="btn btn-ghost btn-small" href="{esc(avec_utm(p["site"], "moniteurs"))}" target="_blank" rel="noopener nofollow" '
                         f'data-clic="{cible}-site">Son site<span class="visually-hidden"> ({esc(nom)})</span></a>')
-    return (f'<article class="vitrine"><div class="vitrine-tete"><span class="vitrine-avatar" aria-hidden="true">{esc(initiales(nom))}</span>'
+    classe = "vitrine vitrine-partenaire" if est_partenaire(p) and not exemple else "vitrine"
+    return (f'<article class="{classe}"><div class="vitrine-tete"><span class="vitrine-avatar" aria-hidden="true">{esc(initiales(nom))}</span>'
             f'<div class="vitrine-qui"><h3>{esc(nom)}</h3><p>{esc(sous)}</p></div><div class="vitrine-badges">{badges}</div></div>'
             f'{pres}{prix_html}{infos_html}<p class="rank-chips">{offres}</p><div class="rank-actions">{boutons}</div></article>')
 
 
 def pros_html(L, pros, dep=None):
     """Vitrines des moniteurs indépendants et auto-écoles vérifiés (data/pros.json), de tout Créno ou d'un département."""
-    items = [p for p in pros if p.get("verifie", True) and (dep is None or p.get("dep") == dep)]
+    # Un moniteur Créno Pro peut être visible dans 3 départements au plus (champ deps de data/pros.json).
+    items = [p for p in pros if p.get("verifie", True) and (dep is None or p.get("dep") == dep or dep in p.get("deps", []))]
     if not items:
         return "" if dep else ('<p class="empty-state">L\'annuaire démarre : aucun moniteur vérifié pour l\'instant. '
                                'Laisse ta demande ci-dessous, on te met en relation avec un pro de ton département.</p>')
-    items.sort(key=lambda p: (p.get("type") != "moniteur", p.get("dep", ""), p.get("ville", ""), p.get("nom", "")))
-    return f'<div class="vitrines">{"".join(vitrine_html(L, p) for p in items)}</div>'
+    items.sort(key=lambda p: (not est_partenaire(p), p.get("type") != "moniteur", p.get("dep", ""), p.get("ville", ""), p.get("nom", "")))
+    mention = MENTION_MONITEURS if any(est_partenaire(p) for p in items) else ""
+    return f'<div class="vitrines">{"".join(vitrine_html(L, p) for p in items)}</div>{mention}'
 
 
 def moniteurs_section(L, pros, code, lieu):
@@ -1075,6 +1092,22 @@ def build(out_dir=ROOT, explicit=False, only=None):
         "moyenne_nationale": pct(meta["moyenne_nationale"]),
         "date_import": date_import,
         "min_declarations": MIN_DECL,
+        "prix_creno_pro_moniteur": esc(PRIX_CRENO_PRO_MONITEUR),
+        # Payer au contact (moniteurs) : ces textes n'apparaissent que si site.json « paiement_au_contact » vaut true.
+        "note_contact_moniteur": (f'<p class="notice">Répondre à une demande d\'élève coûte 1 crédit de contact ({esc(PRIX_CONTACT)}). '
+                                  'Tu achètes tes crédits dans ton compte : tu paies seulement quand un élève a vraiment besoin d\'un moniteur.</p>'
+                                  if PAIEMENT_AU_CONTACT else ""),
+        "liste_contact_moniteur": f" ({esc(PRIX_CONTACT)} par réponse)" if PAIEMENT_AU_CONTACT else "",
+        "note_contact_demandes": (f'<li>Moniteurs indépendants : chaque réponse coûte 1 crédit de contact ({esc(PRIX_CONTACT)}), '
+                                  'acheté dans ton compte. Gratuit pour les auto-écoles et les loueurs.</li>' if PAIEMENT_AU_CONTACT else ""),
+        "confidentialite_contacts": ('<p>Crédits de contact (moniteurs) : on garde chaque paiement vérifié (montant, nombre de crédits), '
+                                     'relié à ton compte, et on compte les réponses payées avec un crédit. Rien d\'autre.</p>'
+                                     if PAIEMENT_AU_CONTACT else ""),
+        "cgv_contacts": (f'<p>Crédits de contact (moniteurs indépendants) : répondre à une demande d\'élève coûte 1 crédit de '
+                         f'{esc(PRIX_CONTACT)}, acheté par paquet en paiement unique. Le crédit est utilisé quand la réponse part à '
+                         'l\'élève, que l\'élève donne suite ou non. Les crédits n\'expirent pas. Les crédits non utilisés sont '
+                         'remboursés sur demande si le moniteur supprime son compte ou si sa vitrine ne peut pas être vérifiée.</p>'
+                         if PAIEMENT_AU_CONTACT else ""),
     }
 
     if out_dir == ROOT:
@@ -1579,6 +1612,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
         write(path, page(L, path, "etat", f"{titre} | Créno", titre, body, noindex=True), sitemap=False)
 
     (out_dir / "data").mkdir(exist_ok=True)
+    # Réglages lus par les fonctions pros et compte (payer au contact) : une seule source, site.json.
+    (out_dir / "data" / "pros-reglages.json").write_text(json.dumps(
+        {"paiement_au_contact": PAIEMENT_AU_CONTACT, "prix_contact_centimes": PRIX_CONTACT_CENTIMES}), encoding="utf-8")
     (out_dir / "data" / "badges.json").write_text(json.dumps(badges, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # --- page 404 (servie à n'importe quelle profondeur : liens absolus)

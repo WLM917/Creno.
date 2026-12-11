@@ -250,6 +250,34 @@
       <p class="small">Exemple pour te montrer le rendu : ce moniteur n'existe pas.</p>
     </section>
 
+    <section class="block" id="creno-pro-moniteur" aria-labelledby="cpm-title" data-si-config="lienCrenoProMoniteur" hidden>
+      <p class="mon-etiquette">Ta formule</p>
+      <h2 id="cpm-title">Gratuit, ou Créno Pro pour passer devant</h2>
+      <div class="offer-grid">
+        <div class="option">
+          <h3>Vitrine</h3>
+          <p class="option-price">Gratuit</p>
+          <ul class="tips">
+            <li>Ta vitrine sur la page Moniteurs et sur les pages de ton département</li>
+            <li>Le badge « Vérifié par Créno »</li>
+            <li>Les boutons Appeler et Écrire</li>
+            <li>Les demandes d'élèves de ton département</li>
+          </ul>
+        </div>
+        <div class="option option-feature">
+          <h3>Créno Pro moniteur</h3>
+          <p class="option-price">9,99 € par mois</p>
+          <ul class="tips">
+            <li>Tout ce qui est gratuit, plus :</li>
+            <li>Ta vitrine en premier, avant les autres moniteurs, avec la mention «&nbsp;Partenaire&nbsp;»</li>
+            <li>Ta vitrine dans 3 départements au plus, au lieu d'un</li>
+            <li>Chaque mois, le nombre d'élèves qui ont touché Appeler ou Écrire</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small">Créno Pro est facultatif et sans engagement : tu arrêtes quand tu veux. La mise en avant est toujours signalée aux élèves, et le badge « Vérifié » ne s'achète pas. Tu choisis ta formule en bas du formulaire.</p>
+    </section>
+
     <section class="block note-block" aria-labelledby="mon-regles">
       <h2 id="mon-regles">Ce que la loi demande</h2>
       <ul class="tips">
@@ -303,6 +331,11 @@
         <h3 class="field-wide">Te joindre</h3>
         <div class="field"><label for="pro-contact">Téléphone (affiché sur ta vitrine)</label><input id="pro-contact" name="contact" type="tel" required maxlength="30" autocomplete="tel"></div>
         <div class="field"><label for="pro-email">E-mail (affiché sur ta vitrine, facultatif)</label><input id="pro-email" name="email" type="email" maxlength="200" autocomplete="email"></div>
+        <fieldset class="field-wide crit" data-si-config="lienCrenoProMoniteur" hidden>
+          <legend>Ta formule</legend>
+          <label class="check-inline" for="pro-f1"><input id="pro-f1" type="radio" name="formule" value="gratuit" checked> Vitrine gratuite</label>
+          <label class="check-inline" for="pro-f2"><input id="pro-f2" type="radio" name="formule" value="partenaire"> Créno Pro moniteur, 9,99 € par mois (paiement juste après)</label>
+        </fieldset>
         <label class="check-inline field-wide" for="pro-engagement"><input id="pro-engagement" name="engagement" type="checkbox" required> <span>Je donne mes cours dans le cadre d'un contrat avec une auto-école agréée, et je n'accompagne pas de candidat libre contre paiement le jour de l'examen.</span></label>
         <label class="check-inline field-wide" for="pro-publication"><input id="pro-publication" name="publication" type="checkbox" required> <span>J'accepte que ma vitrine (prénom et initiale, diplôme, prix, voiture, secteur, téléphone et e-mail) soit publique sur Créno. Je peux la faire retirer quand je veux. <a href="../confidentialite/#vitrine">Confidentialité</a></span></label>
         <div class="form-actions field-wide">
@@ -315,6 +348,7 @@
     <section class="block" aria-labelledby="mon-demandes">
       <h2 id="mon-demandes">Les demandes d'élèves</h2>
       <p>Des élèves cherchent un bilan, un examen blanc ou des heures avec un moniteur. Leur demande s'affiche sans leur nom : tu réponds avec ton message et ton contact.</p>
+      
       <a class="link-strong" href="../pro/demandes/">Voir les demandes d'élèves</a>
     </section>
   </div>

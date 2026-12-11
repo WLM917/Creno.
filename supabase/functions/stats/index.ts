@@ -37,8 +37,8 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const PRO = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60})$/;
-const CIBLE = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60}|moniteur-[a-z0-9-]{2,60})-(ouvert|carte|site|email|message|reserver|appel)$/;
+const PRO = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60}|moniteur-[a-z0-9-]{2,60})$/;
+const CIBLE = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60}|moniteur-[a-z0-9-]{2,60})-(ouvert|carte|site|email|message|reserver)$/;
 const DEPARTEMENT = /^([0-9]{2,3}|2[AB])$/;
 const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|python|curl|wget/i;
 
@@ -152,7 +152,7 @@ async function codeOk(body: Record<string, unknown>) {
 }
 
 // Ventes lues chez Stripe (pack, Créno Pro). Le compte Stripe sert aussi à d'autres sites :
-// on ne garde que les paiements dont la référence commence par pack-, pro-ae- ou pro-loueur-.
+// on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur- ou contacts-.
 // La clé restreinte « Checkout Sessions : lecture » suffit. Les remboursements ne sont pas déduits.
 type Vente = { n: number; eur: number };
 async function ventesStripe() {
@@ -160,7 +160,7 @@ async function ventesStripe() {
   if (!key) return { ok: false, raison: "La clé Stripe n'est pas réglée." };
   const maintenant = Date.now() / 1000;
   const vide = () => ({ j7: { n: 0, eur: 0 }, j30: { n: 0, eur: 0 }, tout: { n: 0, eur: 0 } } as Record<string, Vente>);
-  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide() };
+  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide(), pro_moniteur: vide(), contacts: vide() };
   let apres = "";
   for (let page = 0; page < 10; page++) {
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : ""),
@@ -170,7 +170,8 @@ async function ventesStripe() {
     const liste = (j.data ?? []) as Record<string, unknown>[];
     for (const x of liste) {
       const ref = String(x.client_reference_id ?? "");
-      const type = ref.startsWith("pack-") ? "pack" : ref.startsWith("pro-ae-") ? "pro_ae" : ref.startsWith("pro-loueur-") ? "pro_loueur" : "";
+      const type = ref.startsWith("pack-") ? "pack" : ref.startsWith("pro-ae-") ? "pro_ae" : ref.startsWith("pro-loueur-") ? "pro_loueur"
+        : ref.startsWith("pro-moniteur-") ? "pro_moniteur" : ref.startsWith("contacts-") ? "contacts" : "";
       if (!type || x.status !== "complete" || x.payment_status !== "paid") continue;
       const eur = n(x.amount_total) / 100;
       const age = (maintenant - n(x.created)) / 86400;

@@ -16,6 +16,11 @@
 
   lienCrenoPro : le lien de paiement Stripe de l'abonnement Créno Pro des auto-écoles (19,99 € par mois).
   lienCrenoProLoueur : celui des loueurs (vide : les loueurs utilisent aussi lienCrenoPro).
+  lienCrenoProMoniteur : celui des moniteurs indépendants (prix : prix_creno_pro_moniteur de site.json).
+  Vide : l'offre Créno Pro moniteur reste cachée sur le site (rien n'est affiché).
+  lienContactsMoniteur : le lien d'un pack de crédits de contact (paiement unique), pour le jour où site.json
+  « paiement_au_contact » passe à true. Chaque crédit vaut prix_contact_centimes (200 = 2 €) : un pack de 20 € = 10 crédits.
+  Dans Stripe, « Après le paiement » : https://www.xn--crnopermis-c7a.fr/compte/?contacts={CHECKOUT_SESSION_ID}#contacts
   Vide : la demande est enregistrée et tu recontactes le pro pour l'activer.
 
   lienGererAbonnement : le lien du portail client Stripe (Stripe > Paramètres > Billing > Portail client,
@@ -36,6 +41,8 @@ window.CRENO_CONFIG = {
   lienPaiementPackDdt: "https://buy.stripe.com/cNi9ASbCJdYP0lkdq2dZ604",
   lienCrenoPro: "https://buy.stripe.com/bJe00idKR07Z6JI3PsdZ600",
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
+  lienCrenoProMoniteur: "",
+  lienContactsMoniteur: "",
   lienGererAbonnement: "",
   formEndpoint: ""
 };

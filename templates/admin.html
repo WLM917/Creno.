@@ -12,7 +12,7 @@
     </div>
   </form>
 
-  <div class="stack-lg" id="admin-board" data-prix-pro="{{prix_creno_pro}}" hidden>
+  <div class="stack-lg" id="admin-board" data-prix-pro="{{prix_creno_pro}}" data-prix-pro-moniteur="{{prix_creno_pro_moniteur}}" hidden>
     <div class="adm-barre">
       <div class="adm-periodes" role="group" aria-label="Période des chiffres">
         <button class="adm-per" type="button" data-per="j7" aria-pressed="false">7 jours</button>
@@ -81,10 +81,11 @@
     </section>
 
     <section class="block" aria-labelledby="adm-lou-titre">
-      <h2 id="adm-lou-titre">Loueurs</h2>
+      <h2 id="adm-lou-titre">Loueurs et moniteurs</h2>
+      <p class="small">Pour un moniteur, « Téléphone et itinéraire » compte les touches sur « Appeler », et « Réserver ou site » sur « Son site ».</p>
       <div class="table-scroll">
         <table class="data-table stack adm-table">
-          <thead><tr><th scope="col">Loueur</th><th scope="col" class="num">Fiches ouvertes</th><th scope="col" class="num">Réserver ou site</th><th scope="col" class="num">Téléphone et itinéraire</th><th scope="col" class="num">Message copié</th><th scope="col" class="num">Élèves envoyés</th><th scope="col">Rapport</th></tr></thead>
+          <thead><tr><th scope="col">Loueur ou moniteur</th><th scope="col" class="num">Fiches ouvertes</th><th scope="col" class="num">Réserver ou site</th><th scope="col" class="num">Téléphone et itinéraire</th><th scope="col" class="num">Message copié</th><th scope="col" class="num">Élèves envoyés</th><th scope="col">Rapport</th></tr></thead>
           <tbody id="adm-lou"></tbody>
         </table>
       </div>

@@ -248,6 +248,18 @@ async function liste(body: Record<string, unknown>) {
   return reply(200, { demandes: data ?? [], max: MAX_REPONSES }, { "Cache-Control": "public, max-age=60" });
 }
 
+// Payer au contact : réglage publié par le site (data/pros-reglages.json, tiré de site.json). Éteint si le site ne répond pas.
+async function reglagesPros() {
+  try {
+    const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
+    if (r.ok) {
+      const j = await r.json();
+      return { actif: j.paiement_au_contact === true };
+    }
+  } catch (_) { /* éteint */ }
+  return { actif: false };
+}
+
 async function repondre(body: Record<string, unknown>, req: Request) {
   const u = await connecte(body, "répondre à un élève");
   const id = Number(body.demande);
@@ -291,6 +303,20 @@ async function repondre(body: Record<string, unknown>, req: Request) {
   if (await compte(`reponses_demandes?demande_id=eq.${id}&pro_ref=eq.${proRef}&select=id`) > 0) {
     return reply(409, { erreur: "Tu as déjà répondu à cette demande." });
   }
+  // Payer au contact (éteint tant que site.json « paiement_au_contact » vaut false) : un moniteur utilise 1 crédit par réponse.
+  let credit = false;
+  if (type === "moniteur") {
+    const r = await reglagesPros();
+    if (r.actif) {
+      const { data: achats } = await db(`achats_contacts?user_id=eq.${u.id}&select=credits`);
+      const achetes = ((achats ?? []) as { credits: number }[]).reduce((s, x) => s + (Number(x.credits) || 0), 0);
+      const utilises = await compte(`reponses_demandes?user_id=eq.${u.id}&credit=eq.true&select=id`);
+      if (achetes - utilises <= 0) {
+        return reply(402, { erreur: "Répondre à une demande coûte 1 crédit de contact. Achète tes crédits dans ton compte (Gérer mon compte, « Mes crédits de contact »)." });
+      }
+      credit = true;
+    }
+  }
   const emp = await empreinte(req);
   await limiter(emp, "repondre");
 
@@ -314,7 +340,7 @@ async function repondre(body: Record<string, unknown>, req: Request) {
 
   await db("reponses_demandes", {
     method: "POST", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ demande_id: id, pro_type: type, pro_ref: proRef, pro_nom: proNom, departement_pro: depPro, contact, message, empreinte: emp, user_id: u.id }),
+    body: JSON.stringify({ demande_id: id, pro_type: type, pro_ref: proRef, pro_nom: proNom, departement_pro: depPro, contact, message, empreinte: emp, user_id: u.id, credit }),
   });
   await db(`demandes_pros?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ nb_reponses: d.nb_reponses + 1 }) });
   await prevenirAdmin(`${proNom} a répondu à un élève`, [
@@ -344,7 +370,7 @@ function robot(body: Record<string, unknown>) {
 const FORMULAIRES: Record<string, { table: string; champs: string[]; titre: string; compte?: boolean }> = {
   pro: { table: "pros_proposes", titre: "Un pro propose ses services", compte: true,
     champs: ["type", "nom", "etablissement", "numero_agrement", "ville", "departement", "offres", "prix", "contact",
-      "diplome", "secteur", "prix_heure", "prix_bilan", "vehicule", "boite", "email", "presentation", "engagement", "publication"] },
+      "diplome", "secteur", "prix_heure", "prix_bilan", "vehicule", "boite", "email", "presentation", "engagement", "publication", "formule"] },
   contact_pro: { table: "contacts_pros", titre: "Nouveau message (page Nous contacter)",
     champs: ["type", "nom", "ville", "contact", "message", "auto_ecole_id"] },
   tarifs: { table: "tarifs_proposes", titre: "Une auto-école envoie ses tarifs", compte: true,

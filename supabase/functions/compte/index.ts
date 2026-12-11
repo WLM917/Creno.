@@ -16,6 +16,8 @@
 //   lier       { pro_type, departement, auto_ecole_id? | nom }  -> un pro relie son compte à son auto-école
 //                                                   ou à son agence. William vérifie avant que les chiffres s'affichent.
 //   supprimer  { confirmation: "SUPPRIMER" }      -> supprime le compte et ses données (demandes, alertes, liens)
+//   contacts   { session_id? }                   -> moniteurs : crédits de contact (payer au contact). Avec session_id
+//                                                   (retour de Stripe), vérifie le paiement contacts-<compte> et l'ajoute.
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
@@ -168,6 +170,52 @@ async function packAchete(u: Utilisateur, stripe = true): Promise<Achat | null> 
   if (!lignes.length || total < PACK_MIN()) return null;
   lignes.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
   return { session_id: lignes[0].session_id, created_at: lignes[0].created_at, total, ddt: total >= PACK_DDT_MIN() };
+}
+
+// ---------------------------------------------------------------- crédits de contact des moniteurs
+// Payer au contact : allumé ou éteint dans site.json (paiement_au_contact), publié par le site dans data/pros-reglages.json.
+async function reglagesPros() {
+  try {
+    const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
+    if (r.ok) {
+      const j = await r.json();
+      return { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200) };
+    }
+  } catch (_) { /* site injoignable : éteint par défaut */ }
+  return { actif: false, prix: 200 };
+}
+
+async function soldeContacts(uid: string) {
+  const { data } = await db(`achats_contacts?user_id=eq.${uid}&select=credits`);
+  const achetes = ((data ?? []) as { credits: number }[]).reduce((s, x) => s + n(x.credits), 0);
+  const utilises = await compte(`reponses_demandes?user_id=eq.${uid}&credit=eq.true&select=id`);
+  return { achetes, utilises, solde: Math.max(0, achetes - utilises) };
+}
+
+async function contacts(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const r = await reglagesPros();
+  const sid = String(body.session_id ?? "");
+  if (sid) {
+    if (!/^cs_[A-Za-z0-9_]{10,250}$/.test(sid)) throw new Refus("Paiement introuvable.", 404);
+    const key = env("STRIPE_SECRET_KEY");
+    if (!key) throw new Refus("La vérification du paiement n'est pas encore branchée. Écris-nous : on ajoute tes crédits à la main.", 503);
+    const s = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sid}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!s.ok) throw new Refus("Paiement introuvable chez Stripe.", 404);
+    const x = await s.json();
+    if (x.client_reference_id !== `contacts-${u.id}`) {
+      throw new Refus("Ce paiement n'a pas été fait avec ce compte. Connecte-toi avec le compte qui a payé.", 403);
+    }
+    if (x.payment_status !== "paid") throw new Refus("Ce paiement n'est pas encore validé. Réessaie dans quelques minutes.", 409);
+    const credits = Math.floor(n(x.amount_total) / r.prix);
+    if (credits > 0) {
+      await db("achats_contacts?on_conflict=session_id", {
+        method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+        body: JSON.stringify({ session_id: sid, user_id: u.id, credits, montant: n(x.amount_total) }),
+      });
+    }
+  }
+  return reply(200, { ok: true, actif: r.actif, prix_centimes: r.prix, ...await soldeContacts(u.id) });
 }
 
 async function lienPack(secondes: number) {
@@ -430,6 +478,7 @@ Deno.serve(async (req) => {
       case "dossier": return await dossier(body);
       case "lier": return await lier(body);
       case "supprimer": return await supprimer(body);
+      case "contacts": return await contacts(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }
   } catch (e) {

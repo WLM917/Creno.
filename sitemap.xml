@@ -13,6 +13,7 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yvelines-78/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/candidat-libre/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/candidat-libre/demander-une-place/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/cout-du-permis/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/pack-candidat-libre/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/ain-01/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
@@ -109,6 +110,14 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/vienne-86/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/vosges-88/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yonne-89/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/essonne-91/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/hauts-de-seine-92/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/paris-75/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/seine-et-marne-77/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/seine-saint-denis-93/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/val-d-oise-95/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/val-de-marne-94/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/yvelines-78/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/essonne-91/arpajon/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/essonne-91/athis-mons/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/essonne-91/ballancourt-sur-essonne/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
@@ -1888,6 +1897,102 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yonne-89/sens/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yonne-89/tonnerre/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yonne-89/toucy/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/ain-01/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/aisne-02/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/allier-03/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/alpes-de-haute-provence-04/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/alpes-maritimes-06/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/ardeche-07/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/ardennes-08/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/ariege-09/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/aube-10/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/aude-11/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/aveyron-12/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/bas-rhin-67/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/bouches-du-rhone-13/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/calvados-14/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/cantal-15/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/charente-16/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/charente-maritime-17/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/cher-18/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/correze-19/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/corse-du-sud-2a/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/cote-d-or-21/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/cotes-d-armor-22/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/creuse-23/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/deux-sevres-79/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/dordogne-24/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/doubs-25/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/drome-26/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/eure-27/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/eure-et-loir-28/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/finistere-29/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/gard-30/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/gers-32/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/gironde-33/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/guadeloupe-971/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/guyane-973/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haut-rhin-68/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-corse-2b/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-garonne-31/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-loire-43/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-marne-52/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-saone-70/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-savoie-74/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/haute-vienne-87/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/hautes-alpes-05/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/hautes-pyrenees-65/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/herault-34/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/ille-et-vilaine-35/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/indre-36/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/indre-et-loire-37/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/isere-38/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/jura-39/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/la-reunion-974/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/landes-40/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/loir-et-cher-41/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/loire-42/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/loire-atlantique-44/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/loiret-45/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/lot-46/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/lot-et-garonne-47/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/lozere-48/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/maine-et-loire-49/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/manche-50/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/marne-51/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/martinique-972/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/mayenne-53/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/mayotte-976/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/meurthe-et-moselle-54/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/meuse-55/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/monaco-98/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/morbihan-56/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/moselle-57/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/nievre-58/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/nord-59/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/oise-60/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/orne-61/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/pas-de-calais-62/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/puy-de-dome-63/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/pyrenees-atlantiques-64/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/pyrenees-orientales-66/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/rhone-69/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/saint-barthelemy-977/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/saint-pierre-et-miquelon-975/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/saone-et-loire-71/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/sarthe-72/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/savoie-73/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/seine-maritime-76/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/somme-80/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/tarn-81/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/tarn-et-garonne-82/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/territoire-de-belfort-90/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/var-83/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/vaucluse-84/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/vendee-85/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/vienne-86/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/vosges-88/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/centres-examen/yonne-89/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/pro/</loc><lastmod>2026-10-29</lastmod><priority>0.5</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/methode/</loc><lastmod>2026-10-29</lastmod><priority>0.4</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/pro/demandes/</loc><lastmod>2026-10-29</lastmod><priority>0.4</priority></url>

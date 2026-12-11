@@ -1640,6 +1640,12 @@ textarea:focus-visible { border-color: var(--signal); }
   box-shadow: 0 0 0 2px var(--asphalt);
 }
 .site-nav { order: 2; }
+/* 7 onglets depuis « Centres d'examen » (11 décembre 2026) : l'icône du compte perd son texte (gardé pour les lecteurs
+   d'écran) pour que l'en-tête tienne sur une ligne. */
+.compte-btn { padding: 0.35rem; }
+.compte-btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.compte-btn.is-connecte::after { left: 26px; top: 4px; }
+.site-nav a { padding-inline: 0.6rem; }
 @media (max-width: 1080px) {
   .compte-btn { order: 1; }
   .site-nav { order: 2; flex-basis: 100%; }
@@ -1955,3 +1961,38 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .vitrine-partenaire { border-color: var(--chantier); }
 .compte-chiffre { margin: 0; font-size: 1.05rem; }
 .compte-chiffre strong { font-family: var(--font-display); font-weight: 900; font-size: 2rem; font-variant-numeric: tabular-nums; }
+
+/* ---------- Centres d'examen (/centres-examen/) ---------- */
+.diff-liste { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.diff-liste li {
+  display: grid;
+  grid-template-columns: 2.4rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.diff-liste a { color: var(--ink); font-weight: 700; text-decoration: none; min-width: 0; overflow-wrap: anywhere; }
+.diff-liste a:hover, .diff-liste a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.diff-rang { font-family: var(--font-display); font-weight: 900; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
+.diff-taux { font-family: var(--font-display); font-weight: 900; font-variant-numeric: tabular-nums; }
+.chip.diff-0 { border-color: var(--stop); color: var(--stop); background: color-mix(in srgb, var(--stop) 10%, transparent); }
+.chip.diff-1 { border-color: var(--chantier); color: var(--ink); background: color-mix(in srgb, var(--chantier) 22%, transparent); }
+.chip.diff-3, .chip.diff-4 { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+@media (max-width: 480px) {
+  .diff-liste li { grid-template-columns: 2rem minmax(0, 1fr) auto; }
+  .diff-liste .chip { grid-column: 2 / -1; justify-self: start; }
+}
+.centres { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.centre {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  padding: 0.8rem 0.9rem; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--signal);
+  border-radius: var(--radius-field); min-width: 0;
+}
+.centre div { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+.centre strong { font-family: var(--font-display); font-weight: 800; overflow-wrap: anywhere; }
+.centre span { color: var(--muted); font-size: 0.93rem; overflow-wrap: anywhere; }
+.centre .centre-note { color: var(--ink); font-weight: 700; font-size: 0.88rem; }
+.centre .btn { flex: none; }
+.diff-liste a { display: flex; align-items: center; gap: 0.5rem; }
+.diff-liste .dep-code { margin-block: 0; min-height: 1.7rem; min-width: 2.6rem; font-size: 0.9rem; border-radius: 4px; flex: none; }

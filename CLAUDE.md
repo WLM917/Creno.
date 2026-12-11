@@ -114,6 +114,9 @@ data/pros.json                    vitrines des moniteurs indépendants (et auto-
                                   département et de ses villes (vide, à remplir à la main après vérification ; champs dans « explication »)
 data/pros-reglages.json           généré depuis site.json : { paiement_au_contact, prix_contact_centimes }, lu par les fonctions
                                   pros et compte (une seule source pour le site et le serveur)
+data/centres_examen.json          centres d'examen pratique B par département, SEULEMENT depuis une source officielle citée
+                                  (meta.sources : nom, date, url). 11 décembre 2026 : Île-de-France (DRIEAT, avril 2024, 39 centres,
+                                  ville de chaque centre vérifiée dans le fichier des auto-écoles). Paris : aucun centre dans la liste.
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
@@ -130,6 +133,12 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
+centres-examen/ (onglet « Centres d'examen », 11 décembre 2026, demandé par William) : départements du plus dur au
+                                  plus facile (réussite au 1er passage du fichier officiel, data/index.json moyenne ; 5 niveaux, de « Très dur »
+                                  à « Le plus facile ») + cartes Île-de-France ; centres-examen/<nom>-<code>/ (une page par département :
+                                  rang de difficulté, centres avec « Itinéraire » Google Maps et la source, sinon lien de recherche Google
+                                  Maps ; lien depuis chaque page département des auto-écoles). NE PAS recopier GoPermisBot (/departements,
+                                  /classement-centres) : leurs chiffres viennent de leur robot sur RdvPermis, « Tous droits réservés ».
 moniteurs/, pro/ (3 onglets : auto-écoles, moniteurs indépendants, loueurs), pro/demandes/ (demandes d'élèves vues par les pros),
 contact/ (« Nous contacter », formulaire pour élèves et pros), mentions-legales/, cgv/, 404.html, sitemap.xml, robots.txt
 alertes/confirmer/, alertes/merci/, alertes/desabonner/, pack-candidat-libre/acces/ : pages de retour
@@ -452,8 +461,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)
 
-- Menu du haut (NAV) : Auto-écoles, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
-  puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté).
+- Menu du haut (NAV) : Auto-écoles, Candidat libre, Centres d'examen, Alertes places, Le pack, Espace pros, Nous contacter,
+  puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
+  11 décembre 2026, pour que les 7 onglets tiennent sur une ligne).
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste
   (initMenu dans app.js ; sans JavaScript, les onglets restent affichés comme avant).
 - /pro/ : trois onglets (auto-écoles : présentation, « Donner mes tarifs », « Trouver mon badge » ;

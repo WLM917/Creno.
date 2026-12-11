@@ -1,0 +1,211 @@
+{
+  "meta": {
+    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire).",
+    "sources": {
+      "drieat-2024": {
+        "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
+        "date": "avril 2024",
+        "url": "https://www.drieat.ile-de-france.developpement-durable.gouv.fr/IMG/pdf/centre_examen_b_pc.pdf"
+      }
+    }
+  },
+  "departements": {
+    "75": {
+      "source": "drieat-2024",
+      "centres": [],
+      "remarque": "La liste officielle ne donne aucun centre d'examen du permis B dans Paris."
+    },
+    "77": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Lagny-sur-Marne",
+          "lieu": "67 avenue Raymond Poincaré"
+        },
+        {
+          "ville": "Vaux-le-Pénil (Melun)",
+          "lieu": "Parking de la DDT, 288 avenue Georges Clemenceau"
+        },
+        {
+          "ville": "Meaux (Villenoy)",
+          "lieu": "Barrage de la Marne, chemin du Moulin Rouge, Villenoy"
+        },
+        {
+          "ville": "Coulommiers",
+          "lieu": "Parking face au centre des impôts, rue Salomon de Brosse"
+        },
+        {
+          "ville": "Avon",
+          "lieu": "Parking de la Maison dans la Vallée, rue du Vieux Ru"
+        },
+        {
+          "ville": "Nemours",
+          "lieu": "Parking de la salle des fêtes, 135 route de Moret"
+        },
+        {
+          "ville": "Provins",
+          "lieu": "Petit théâtre, 10 rue du Général Delort"
+        },
+        {
+          "ville": "Montereau-Fault-Yonne",
+          "lieu": "Parking face à la médiathèque, 5 bis boulevard Leclerc"
+        }
+      ]
+    },
+    "78": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Vélizy-Villacoublay",
+          "lieu": "Direction zonale des CRS, 1 avenue Sadi Lecointe",
+          "note": "Examens B transférés à Trappes pendant les travaux"
+        },
+        {
+          "ville": "Trappes",
+          "lieu": "Météo France, 7 rue Teisserenc de Bort"
+        },
+        {
+          "ville": "Magnanville",
+          "lieu": "Rue des Pierrettes (parking public)"
+        },
+        {
+          "ville": "Rambouillet",
+          "lieu": "81 rue d'Arbouville (parking Racinay)"
+        },
+        {
+          "ville": "Achères",
+          "lieu": "Angle de la rue du 8 Mai et de l'avenue Lénine"
+        },
+        {
+          "ville": "Saint-Germain-en-Laye",
+          "lieu": "36 bis rue du Pontel"
+        }
+      ]
+    },
+    "91": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Villabé",
+          "lieu": "DIRIF, route de Lisses"
+        },
+        {
+          "ville": "Évry-Courcouronnes",
+          "lieu": "Avenue de la Préfecture"
+        },
+        {
+          "ville": "Massy",
+          "lieu": "Parking du centre commercial"
+        },
+        {
+          "ville": "Étampes",
+          "lieu": "DDT, avenue de la Coquerive"
+        },
+        {
+          "ville": "Montgeron",
+          "lieu": "2 avenue de la République (parking de la mairie)"
+        }
+      ]
+    },
+    "92": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Gennevilliers",
+          "lieu": "56 boulevard Dequevauvilliers"
+        },
+        {
+          "ville": "Clamart",
+          "lieu": "Parc du cimetière, rue de la Porte de Trivaux"
+        },
+        {
+          "ville": "Nanterre",
+          "lieu": "29 rue Jules Quentin (parking)"
+        },
+        {
+          "ville": "Antony",
+          "lieu": "Parc du stade G. Suant, 165 avenue François Molé"
+        },
+        {
+          "ville": "Saint-Cloud",
+          "lieu": "Place Henri Chrétien"
+        }
+      ]
+    },
+    "93": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Rosny-sous-Bois",
+          "lieu": "99 avenue du Général de Gaulle"
+        },
+        {
+          "ville": "Bobigny",
+          "lieu": "320 avenue Paul Vaillant-Couturier"
+        },
+        {
+          "ville": "Villepinte",
+          "lieu": "4 avenue Jean Fourgeaud (parking public)"
+        },
+        {
+          "ville": "Noisy-le-Grand",
+          "lieu": "Boulevard de Champy Richardets (parking public)"
+        }
+      ]
+    },
+    "94": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Créteil",
+          "lieu": "12 rue des Archives"
+        },
+        {
+          "ville": "Créteil",
+          "lieu": "Rue Emmanuel Chabrier (parking Lidl)"
+        },
+        {
+          "ville": "Rungis",
+          "lieu": "Avenue Charles Lindbergh, zone Delta"
+        },
+        {
+          "ville": "Maisons-Alfort",
+          "lieu": "Caserne CRS, face au 10 avenue Busteau (parking public)"
+        },
+        {
+          "ville": "Choisy-le-Roi",
+          "note": "Centre secondaire"
+        }
+      ]
+    },
+    "95": {
+      "source": "drieat-2024",
+      "centres": [
+        {
+          "ville": "Argenteuil",
+          "lieu": "235 rue d'Épinay"
+        },
+        {
+          "ville": "Gonesse",
+          "lieu": "19 avenue Gabriel Péri"
+        },
+        {
+          "ville": "Cergy",
+          "lieu": "12 avenue des Béguines (parking privé)"
+        },
+        {
+          "ville": "Persan",
+          "lieu": "3 rue du Chemin Vert (parking de la mairie)"
+        },
+        {
+          "ville": "Saint-Brice-sous-Forêt",
+          "lieu": "Rue de la Forêt (parking public)"
+        },
+        {
+          "ville": "Saint-Leu-la-Forêt",
+          "lieu": "Zone industrielle, parking à l'entrée du stade"
+        }
+      ]
+    }
+  }
+}

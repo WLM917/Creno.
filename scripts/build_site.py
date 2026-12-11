@@ -108,13 +108,15 @@ AUTO_TXT = "vue sur son site (relevé automatique, à confirmer avec l'auto-éco
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
     ("candidat-libre/", "Candidat libre", "candidat-libre"),
+    ("centres-examen/", "Centres d'examen", "centres"),
     ("alertes/", "Alertes places", "alertes"),
     ("pack-candidat-libre/", "Le pack", "pack"),
     ("pro/", "Espace pros", "pro"),
     ("contact/", "Nous contacter", "contact"),
 ]
 FOOTER = [
-    ("auto-ecoles/", "Auto-écoles"), ("candidat-libre/", "Candidat libre"), ("alertes/", "Alertes places"),
+    ("auto-ecoles/", "Auto-écoles"), ("candidat-libre/", "Candidat libre"), ("centres-examen/", "Centres d'examen"),
+    ("alertes/", "Alertes places"),
     ("pack-candidat-libre/", "Pack candidat libre"), ("moniteurs/", "Moniteurs"), ("cout-du-permis/", "Coût du permis"),
     ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
     ("contact/", "Nous contacter"), ("confidentialite/", "Confidentialité"), ("mentions-legales/", "Mentions légales"),
@@ -714,6 +716,47 @@ def formulaire_prix(dep=None, ecoles=None, deps=None):
   </section>'''
 
 
+# ---------------------------------------------------------------- centres d'examen (onglet « Centres d'examen »)
+# Difficulté d'un département = réussite au 1er passage des élèves de ses auto-écoles (fichier officiel, data/index.json).
+# Centres = data/centres_examen.json, rempli seulement depuis des sources officielles (DRIEAT, préfectures, DDT).
+CENTRES_EXAMEN = json.loads((DATA / "centres_examen.json").read_text(encoding="utf-8")) if (DATA / "centres_examen.json").exists() else {}
+NIVEAUX_DIFFICULTE = ["Très dur", "Dur", "Dans la moyenne", "Plus facile", "Le plus facile"]
+
+
+def centres_path(d):
+    return f'centres-examen/{slug(d["nom"])}-{d["code"].lower()}/'
+
+
+def maps_recherche(q):
+    return "https://www.google.com/maps/search/?api=1&query=" + quote(q)
+
+
+def centres_liste_html(d):
+    """Centres d'examen d'un département (source officielle citée), ou un lien Google Maps tant qu'on ne les a pas."""
+    info = (CENTRES_EXAMEN.get("departements") or {}).get(d["code"]) or {}
+    src = ((CENTRES_EXAMEN.get("meta") or {}).get("sources") or {}).get(info.get("source", ""), {})
+    recherche_maps = (f'<a class="btn btn-ghost" href="{esc(maps_recherche("centre examen permis de conduire " + d["nom"]))}" '
+                      f'target="_blank" rel="noopener">Voir les centres d\'examen sur Google Maps</a>')
+    source_txt = (f'<p class="small">Source : {esc(src["nom"])} ({esc(src["date"])}), '
+                  f'<a href="{esc(src["url"])}" target="_blank" rel="noopener">document officiel</a>. '
+                  'Le lieu exact du rendez-vous est toujours écrit sur ta convocation RdvPermis.</p>') if src else ""
+    centres = info.get("centres") or []
+    if not centres:
+        txt = info.get("remarque") or ("On n'a pas encore la liste officielle des centres de ce département. "
+                                        "Ta convocation RdvPermis donne l'adresse exacte de ton centre.")
+        return f'<p>{esc(txt)}</p>{source_txt}<div class="rank-actions">{recherche_maps}</div>'
+    items = []
+    for c in centres:
+        ville = re.sub(r"\s*\(.*\)", "", c["ville"])
+        q = ", ".join(x for x in (c.get("lieu"), ville) if x) if c.get("lieu") else f"Centre d'examen du permis de conduire, {ville}"
+        note = f'<span class="centre-note">{esc(c["note"])}</span>' if c.get("note") else ""
+        lieu = f'<span>{esc(c["lieu"])}</span>' if c.get("lieu") else ""
+        items.append(f'<li class="centre"><div><strong>{esc(c["ville"])}</strong>{lieu}{note}</div>'
+                     f'<a class="btn btn-ghost btn-small" href="{esc(maps_recherche(q + ", France"))}" target="_blank" rel="noopener">'
+                     f'Itinéraire<span class="visually-hidden"> vers le centre de {esc(ville)}</span></a></li>')
+    return f'<ul class="centres">{"".join(items)}</ul>{source_txt}'
+
+
 def dep_card(L, d):
     moy = f"{pct(d['moyenne'])} de réussite" if d.get("moyenne") is not None else "Pas de taux publié"
     return (f'<li><a href="{L(d["url"])}"><span class="dep-code">{esc(d["code"])}</span>'
@@ -1307,6 +1350,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <p class="empty" id="ranking-empty" hidden>Aucune auto-école ne correspond. Retire un filtre{" ou monte ton budget" if FILTRE_BUDGET else ""}.</p>
   <button class="btn btn-ghost" type="button" id="ranking-more" hidden>Afficher plus</button>
   {unranked}{moniteurs_section(L, pros, d["code"], en_dep(d["nom"]))}
+  <p><a class="link-strong" href="{L(centres_path(d))}">Les centres d'examen {esc(en_dep(d["nom"]))} et la difficulté du département</a></p>
   {villes_block}
   {formulaire_prix(d, dep["ecoles"])}
   <nav class="raccourcis raccourcis-bas" aria-label="Haut de page">
@@ -1406,6 +1450,91 @@ def build(out_dir=ROOT, explicit=False, only=None):
     write(path, page(L, path, "departements", "Classement des auto-écoles par département | Créno",
                      f'Trouve la meilleure auto-école de ton département : {common["nb_classees"]} auto-écoles comparées sur leur taux de réussite officiel au permis B.',
                      body, [jsonld_ariane([("Accueil", ""), ("Auto-écoles", path)])], "auto-ecoles"), 0.9)
+
+    # --- centres d'examen : départements du plus dur au plus facile, puis une page par département
+    nat = meta.get("moyenne_nationale")
+    classes = sorted([d for d in deps if d.get("moyenne") is not None], key=lambda d: (d["moyenne"], d["code"]))
+    nb_cl = len(classes)
+    rang_diff = {d["code"]: i + 1 for i, d in enumerate(classes)}
+
+    def niveau(code):
+        return NIVEAUX_DIFFICULTE[min(4, (rang_diff[code] - 1) * 5 // nb_cl)]
+
+    def nb_centres(d):
+        return len(((CENTRES_EXAMEN.get("departements") or {}).get(d["code"]) or {}).get("centres") or [])
+
+    path = "centres-examen/"
+    L = Links(depuis(path), explicit)
+    lignes_diff = "".join(
+        f'<li><span class="diff-rang">{rang_diff[d["code"]]}</span>'
+        f'<a href="{L(centres_path(d))}"><span class="dep-code">{esc(d["code"])}</span> {esc(d["nom"])}</a>'
+        f'<span class="diff-taux">{pct(d["moyenne"])}</span><span class="chip diff-{min(4, (rang_diff[d["code"]] - 1) * 5 // nb_cl)}">{niveau(d["code"])}</span></li>'
+        for d in classes)
+    idf_cartes = "".join(
+        f'<li><a href="{L(centres_path(deps_by_code[c]))}"><span class="dep-code">{esc(c)}</span>'
+        f'<span class="dep-name">{esc(deps_by_code[c]["nom"])}</span>'
+        f'<span class="dep-meta">{plural(nb_centres(deps_by_code[c]), "centre d&#39;examen", "centres d&#39;examen") if nb_centres(deps_by_code[c]) else "Pas de centre dans la liste officielle"}'
+        f'{", " + rang_txt(rang_diff[c]) + " plus dur" if c in rang_diff else ""}</span></a></li>'
+        for c in IDF if c in deps_by_code)
+    body = f'''<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", None)])}
+  <header class="view-head">
+    <h1>Centres d'examen du permis B</h1>
+    <p class="lede">Les départements où le permis est le plus dur à décrocher, et l'adresse des centres d'examen. Gratuit, avec les sources officielles.</p>
+  </header>
+  <section class="block" aria-labelledby="ce-idf">
+    <h2 id="ce-idf">Île-de-France : les centres d'examen</h2>
+    <ul class="dep-grid">{idf_cartes}</ul>
+    <p class="small">Adresses de la liste officielle de la DRIEAT Île-de-France (avril 2024). Les autres régions arrivent au fur et à mesure, toujours depuis une source officielle.</p>
+  </section>
+  <section class="block" id="classement-difficulte" aria-labelledby="ce-diff">
+    <h2 id="ce-diff">Les départements, du plus dur au plus facile</h2>
+    <p class="small">Classés selon la réussite au 1er passage de l'examen pratique B des élèves des auto-écoles du département (fichier officiel de la Sécurité routière du {date_import}). Moyenne en France : {pct(nat)}. Plus le taux est bas, plus le permis est dur à décrocher. Ce classement ne mesure pas le délai pour avoir une place.</p>
+    <ol class="diff-liste">{lignes_diff}</ol>
+  </section>
+</div>'''
+    write(path, page(L, path, "centres", "Centres d'examen du permis B : adresses et départements les plus durs | Créno",
+                     "Les départements où le permis B est le plus dur à décrocher (taux officiels) et l'adresse des centres d'examen, avec l'itinéraire.",
+                     body, [jsonld_ariane([("Accueil", ""), ("Centres d'examen", path)])], "centres"), 0.8)
+
+    for d in deps:
+        path = centres_path(d)
+        L = Links(depuis(path), explicit)
+        if d["code"] in rang_diff:
+            diff = (f'Réussite au 1er passage : <strong>{pct(d["moyenne"])}</strong> (moyenne en France : {pct(nat)}). '
+                    f'{"C" if d["code"] != "75" else "Paris : c"}\'est le <strong>{rang_txt(rang_diff[d["code"]])} département le plus dur</strong> '
+                    f'sur {nb_cl} pour réussir le permis du premier coup <span class="chip diff-{min(4, (rang_diff[d["code"]] - 1) * 5 // nb_cl)}">{niveau(d["code"])}</span>')
+        else:
+            diff = "Pas encore de taux de réussite officiel pour ce département."
+        lien_ae = (f'<li><a href="{L(d["url"])}">Les auto-écoles {esc(en_dep(d["nom"]))}, classées par réussite</a></li>'
+                   if d.get("nb_taux") else "")
+        body = f'''<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({d["code"]})', None)])}
+  <header class="view-head">
+    <h1>Centres d'examen du permis B {esc(en_dep(d["nom"]))} ({esc(d["code"])})</h1>
+    <p class="lede">{diff}</p>
+  </header>
+  <section class="block" aria-labelledby="ce-liste">
+    <h2 id="ce-liste">Les centres d'examen</h2>
+    {centres_liste_html(d)}
+  </section>
+  <section class="block note-block" aria-labelledby="ce-prep">
+    <h2 id="ce-prep">Préparer ton examen</h2>
+    <ul class="tips">
+      <li><a href="{L("examen/")}">Le jour de l'examen : quoi apporter, comment ça se passe</a></li>
+      {lien_ae}
+      <li><a href="{L("alertes/")}">Les alertes places : sois prévenu quand des places sont vues {esc(en_dep(d["nom"]))}</a></li>
+      <li><a href="{L("candidat-libre/")}">En candidat libre : louer une voiture à double commande</a></li>
+    </ul>
+  </section>
+  <a class="link-strong" href="{L("centres-examen/")}#classement-difficulte">Tous les départements, du plus dur au plus facile</a>
+</div>'''
+        write(path, page(L, path, "centres", f'Centres d\'examen du permis B {en_dep(d["nom"])} ({d["code"]}) : adresses et difficulté | Créno',
+                         (f'Les centres d\'examen du permis B {en_dep(d["nom"])} et la réussite officielle au 1er passage '
+                          f'({pct(d["moyenne"])}).' if d.get("moyenne") is not None else
+                          f'Les centres d\'examen du permis B {en_dep(d["nom"])}.'),
+                         body, [jsonld_ariane([("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({d["code"]})', path)])],
+                         "centres", d["code"]), 0.7 if d["code"] in IDF else 0.5)
 
     # --- accueil
     L = Links("", explicit)

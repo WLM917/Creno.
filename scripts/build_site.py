@@ -803,23 +803,103 @@ def test_eligibilite(L, pack_href):
 </section>'''
 
 
-def pros_html(L, pros):
-    """Annuaire des moniteurs et auto-écoles vérifiés (data/pros.json)."""
-    items = [p for p in pros if p.get("verifie", True)]
+BOITES = {"manuelle": "boîte manuelle", "automatique": "boîte automatique", "les-deux": "boîte manuelle et automatique"}
+DIPLOMES = {"ecsr": "Titre pro ECSR", "bepecaser": "BEPECASER"}
+ICONES_VITRINE = {
+    "voiture": '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 16.5V12l2-5h10l2 5v4.5M5 16.5h14M5 16.5V19M19 16.5V19M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "lieu": '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    "ecole": '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z M7 11.5V16c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+}
+# Exemple de vitrine montré aux moniteurs sur /pro/ (marqué « Exemple » : ce moniteur n'existe pas, règle 3).
+VITRINE_EXEMPLE = {
+    "nom": "Karim B.", "type": "moniteur", "diplome": "ecsr", "prix_heure": 45, "prix_bilan": 55,
+    "vehicule": "Peugeot 208", "boite": "manuelle", "ville": "Évry-Courcouronnes", "secteur": ["Corbeil-Essonnes", "Ris-Orangis"],
+    "dep": "91", "etablissement": "une auto-école agréée d'Évry",
+    "offres": ["Heures à l'unité", "Examen blanc", "Repérage des parcours d'examen"],
+    "presentation": "Patient et précis, j'aide surtout les élèves stressés avant l'examen.",
+}
+
+
+def initiales(nom):
+    mots = [m for m in re.split(r"[\s.\-']+", nom or "") if m]
+    return "".join(m[0] for m in mots[:2]).upper() or "?"
+
+
+def vitrine_html(L, p, exemple=False):
+    """Vitrine d'un moniteur indépendant (ou d'une auto-école) de data/pros.json : prénom et initiale, diplôme, prix,
+    voiture à double commande, secteur, auto-école de rattachement, boutons Appeler / Écrire (clics comptés)."""
+    nom = p["nom"]
+    cible = f'moniteur-{slug(nom)}-{slug(p.get("dep", ""))}'[:69].rstrip("-")
+    if p.get("type") == "auto-ecole":
+        sous = "Auto-école agréée"
+    else:
+        sous = "Enseignant de la conduite" + (f' · {DIPLOMES[p["diplome"]]}' if p.get("diplome") in DIPLOMES else "")
+    badges = ('<span class="chip chip-flag">Exemple</span>' if exemple else "") + \
+             ('<span class="chip chip-ok">✓ Vérifié par Créno</span>' if exemple or p.get("verifie") else "")
+    prix = []
+    if p.get("prix_heure") is not None:
+        prix.append(("Heure de conduite", f'{p["prix_heure"]} €'))
+    if p.get("prix_bilan") is not None:
+        prix.append(("Examen blanc ou bilan (1 h)", f'{p["prix_bilan"]} €'))
+    prix_html = ('<dl class="vitrine-prix">' + "".join(f'<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>' for a, b in prix)
+                 + "</dl>") if prix else ""
+    if p.get("prix"):
+        prix_html += f'<p class="vitrine-autres">{esc(p["prix"])}</p>'
+    infos = []
+    if p.get("vehicule") or p.get("boite"):
+        v, b = p.get("vehicule", ""), BOITES.get(p.get("boite", ""), "")
+        infos.append(("voiture", "Voiture à double commande", f"{v} ({b})" if v and b else (v or b[:1].upper() + b[1:])))
+    lieux = [p["ville"]] + [s for s in p.get("secteur", []) if s]
+    infos.append(("lieu", "Secteur", f'{", ".join(lieux)} ({p["dep"]})'))
+    if p.get("etablissement") and p.get("type") != "auto-ecole":
+        infos.append(("ecole", "Rattaché à", p["etablissement"]))
+    infos_html = '<ul class="vitrine-infos">' + "".join(
+        f'<li>{ICONES_VITRINE[i]}<span>{esc(lbl)} : <strong>{esc(val)}</strong></span></li>' for i, lbl, val in infos) + "</ul>"
+    offres = "".join(f'<span class="chip">{esc(o)}</span>' for o in p.get("offres", []))
+    pres = f'<p class="vitrine-pres">{esc(p["presentation"])}</p>' if p.get("presentation") else ""
+    if exemple:
+        boutons = ('<span class="btn btn-signal btn-small vitrine-faux" aria-hidden="true">Appeler</span>'
+                   '<span class="btn btn-ghost btn-small vitrine-faux" aria-hidden="true">Écrire</span>')
+    else:
+        boutons = ""
+        tel = re.sub(r"[^\d+]", "", p.get("telephone") or "")
+        if len(tel) >= 8:
+            boutons += (f'<a class="btn btn-signal btn-small" href="tel:{esc(tel)}" data-clic="{cible}-appel">Appeler {esc(p["telephone"])}'
+                        f'<span class="visually-hidden"> ({esc(nom)})</span></a>')
+        if p.get("email"):
+            sujet = quote("Cours de conduite (trouvé sur Créno)")
+            boutons += (f'<a class="btn btn-ghost btn-small" href="mailto:{esc(p["email"])}?subject={sujet}" data-clic="{cible}-email">Écrire'
+                        f'<span class="visually-hidden"> à {esc(nom)}</span></a>')
+        if p.get("site"):
+            boutons += (f'<a class="btn btn-ghost btn-small" href="{esc(avec_utm(p["site"], "moniteurs"))}" target="_blank" rel="noopener nofollow" '
+                        f'data-clic="{cible}-site">Son site<span class="visually-hidden"> ({esc(nom)})</span></a>')
+    return (f'<article class="vitrine"><div class="vitrine-tete"><span class="vitrine-avatar" aria-hidden="true">{esc(initiales(nom))}</span>'
+            f'<div class="vitrine-qui"><h3>{esc(nom)}</h3><p>{esc(sous)}</p></div><div class="vitrine-badges">{badges}</div></div>'
+            f'{pres}{prix_html}{infos_html}<p class="rank-chips">{offres}</p><div class="rank-actions">{boutons}</div></article>')
+
+
+def pros_html(L, pros, dep=None):
+    """Vitrines des moniteurs indépendants et auto-écoles vérifiés (data/pros.json), de tout Créno ou d'un département."""
+    items = [p for p in pros if p.get("verifie", True) and (dep is None or p.get("dep") == dep)]
     if not items:
-        return ('<p class="empty-state">L\'annuaire démarre : aucun pro vérifié pour l\'instant. '
-                'Laisse ta demande ci-dessous, on te met en relation avec un pro de ton département.</p>')
-    items.sort(key=lambda p: (p.get("dep", ""), p.get("ville", ""), p.get("nom", "")))
-    out = []
-    for p in items:
-        offres = "".join(f'<span class="chip">{esc(o)}</span>' for o in p.get("offres", []))
-        lien = (f'<a href="{esc(p["site"])}" target="_blank" rel="noopener nofollow" data-clic="pro-{esc(slug(p["nom"]))}">Contacter'
-                f'<span class="visually-hidden"> {esc(p["nom"])}</span></a>') if p.get("site") else ""
-        prix = f'<span>{esc(p["prix"])}</span>' if p.get("prix") else ""
-        etab = f'<span>{esc(p["etablissement"])}</span>' if p.get("etablissement") else ""
-        out.append(f'<li><strong>{esc(p["nom"])}</strong><span>{esc(p["ville"])} ({esc(p["dep"])})</span>{etab}'
-                   f'<p class="rank-chips">{offres}</p>{prix}{lien}</li>')
-    return f'<ul class="renters">{"".join(out)}</ul>'
+        return "" if dep else ('<p class="empty-state">L\'annuaire démarre : aucun moniteur vérifié pour l\'instant. '
+                               'Laisse ta demande ci-dessous, on te met en relation avec un pro de ton département.</p>')
+    items.sort(key=lambda p: (p.get("type") != "moniteur", p.get("dep", ""), p.get("ville", ""), p.get("nom", "")))
+    return f'<div class="vitrines">{"".join(vitrine_html(L, p) for p in items)}</div>'
+
+
+def moniteurs_section(L, pros, code, lieu):
+    """Moniteurs indépendants vérifiés d'un département, sur sa page et sur celles de ses villes (rien s'il n'y en a pas)."""
+    v = pros_html(L, pros, code)
+    if not v:
+        return ""
+    return f'''
+  <section class="block" aria-labelledby="mon-dep-title">
+    <h2 id="mon-dep-title">Moniteurs indépendants {esc(lieu)}</h2>
+    <p class="small">Vérifiés par Créno : autorisation d'enseigner et auto-école de rattachement. Pour des heures, un bilan ou un examen blanc. Le jour de l'examen d'un candidat libre, l'accompagnateur reste un proche, pas un moniteur.</p>
+    {v}
+    <a class="link-strong" href="{L("moniteurs/")}">Tous les moniteurs</a>
+  </section>'''
 
 
 # Largeur des caractères d'Arial (pour 1000 px de police), pour que les textes du badge tiennent dans leur case.
@@ -1193,7 +1273,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   </ol>
   <p class="empty" id="ranking-empty" hidden>Aucune auto-école ne correspond. Retire un filtre{" ou monte ton budget" if FILTRE_BUDGET else ""}.</p>
   <button class="btn btn-ghost" type="button" id="ranking-more" hidden>Afficher plus</button>
-  {unranked}
+  {unranked}{moniteurs_section(L, pros, d["code"], en_dep(d["nom"]))}
   {villes_block}
   {formulaire_prix(d, dep["ecoles"])}
   <nav class="raccourcis raccourcis-bas" aria-label="Haut de page">
@@ -1253,7 +1333,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     <p>Sans forfait : tu t'entraînes avec un proche, tu réserves toi-même ta date d'examen et tu loues une voiture à double commande pour le jour J.</p>
     {loueurs_block}
     <a class="link-strong" href="{LV("candidat-libre/")}">Comment passer le permis en candidat libre</a>
-  </section>
+  </section>{moniteurs_section(LV, pros, d["code"], "près de " + vp["nom"])}
   <section class="block" aria-labelledby="autres-title">
     <h2 id="autres-title">{"Autres arrondissements de Paris" if d["code"] == "75" else f'Autres villes en {esc(d["nom"])}'}</h2>
     <ul class="city-links">{others}</ul>
@@ -1433,7 +1513,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "prix_pack_ddt": esc(PRIX_PACK_DDT),
             "contact_direct": (f'<p class="small">Tu préfères un e-mail ? Écris à <a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>.</p>'
                                if CONTACT else ""),
-            "pros": pros_html(L, pros), "editeur": editeur_html, "mediateur": mediateur_html,
+            "pros": pros_html(L, pros), "vitrine_exemple": vitrine_html(L, VITRINE_EXEMPLE, exemple=True), "editeur": editeur_html, "mediateur": mediateur_html,
             "nb_pages_villes": fr_int(stats["villes"]), "nb_pages_deps": fr_int(stats["departements"]),
         })
         if explicit:

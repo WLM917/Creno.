@@ -231,7 +231,9 @@
       var box = document.createElement("div");
       box.className = "compte-gate";
       if (!s || (qui === "pro" && s.user.type !== "pro")) {
-        if (!s) {
+        if (!s && form.hasAttribute("data-compte-inline")) {
+          connexionIntegree(box, form, qui, pro, suite, extra);
+        } else if (!s) {
           box.innerHTML = '<p><strong>' + (qui === "pro" ? "Connecte-toi à ton compte pro pour continuer." : "Connecte-toi pour continuer.") +
             "</strong> " + esc(form.getAttribute("data-compte-txt") || "") + "</p>" +
             '<div class="rank-actions"><a class="btn btn-signal btn-small" href="' + esc(lienCompte(suite, extra)) + '">Se connecter</a>' +
@@ -254,6 +256,69 @@
       box.innerHTML = "Connecté : <strong>" + esc(s.user.email) + '</strong> · <a href="' + esc(link("compte/")) + '">Gérer mon compte</a>';
       var titre = form.firstElementChild && /^H[23]$/.test(form.firstElementChild.tagName) ? form.firstElementChild : null;
       form.insertBefore(box, titre ? titre.nextSibling : form.firstChild);
+    });
+  }
+  // Connexion et inscription dans la page (espace moniteurs) : pas besoin d'aller sur « Gérer mon compte ».
+  function connexionIntegree(box, form, qui, pro, suite, extra) {
+    var id = (form.id || "form") + "-acces";
+    box.className = "compte-gate compte-inline";
+    box.innerHTML = "<h3>Connexion et inscription</h3><p>" + esc(form.getAttribute("data-compte-txt") || "") + "</p>" +
+      '<div class="compte-inline-modes" role="group" aria-label="Tu as déjà un compte ?">' +
+      '<button type="button" class="btn btn-small" data-mode="inscription" aria-pressed="true">Créer mon compte</button>' +
+      '<button type="button" class="btn btn-small btn-ghost" data-mode="connexion" aria-pressed="false">Se connecter</button></div>' +
+      '<form class="form-stack">' +
+      '<div class="field"><label for="' + id + '-email">E-mail</label><input id="' + id + '-email" name="email" type="email" required autocomplete="email" maxlength="200"></div>' +
+      '<div class="field"><label for="' + id + '-mdp">Mot de passe (8 caractères au moins)</label><input id="' + id + '-mdp" name="password" type="password" required autocomplete="new-password" minlength="8" maxlength="72"></div>' +
+      '<label class="check-inline" for="' + id + '-ok" data-inscription><input id="' + id + '-ok" type="checkbox" required><span>J\'ai lu la page <a href="' +
+      esc(link("confidentialite/#compte")) + '">Confidentialité</a> : mon e-mail sert à me connecter et à recevoir ce que je demande. Rien n\'est vendu ni partagé.</span></label>' +
+      '<div class="form-actions"><button class="btn btn-signal" type="submit">Créer mon compte</button><p class="form-status" role="status"></p></div></form>' +
+      '<p class="small"><a href="' + esc(lienCompte(suite, extra)) + '">Mot de passe oublié ?</a></p>';
+    var f = $("form", box), mode = "inscription";
+    function changer(m) {
+      mode = m;
+      $all("[data-mode]", box).forEach(function (b) {
+        var on = b.getAttribute("data-mode") === m;
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+        b.classList.toggle("btn-ghost", !on);
+      });
+      var ok = $("[data-inscription]", box);
+      ok.hidden = m !== "inscription";
+      $("input", ok).required = m === "inscription";
+      f.password.setAttribute("autocomplete", m === "inscription" ? "new-password" : "current-password");
+      $("button[type=submit]", f).textContent = m === "inscription" ? "Créer mon compte" : "Me connecter";
+      $(".form-status", f).textContent = "";
+    }
+    $all("[data-mode]", box).forEach(function (b) {
+      b.addEventListener("click", function () { changer(b.getAttribute("data-mode")); });
+    });
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $(".form-status", f), bt = $("button[type=submit]", f);
+      var email = f.email.value.trim(), mdp = f.password.value;
+      bt.disabled = true;
+      st.textContent = "Un instant…"; st.className = "form-status";
+      var promesse;
+      if (mode === "inscription") {
+        var meta = { type: qui === "pro" ? "pro" : "eleve" };
+        if (qui === "pro" && pro) meta.pro_type = pro;
+        store.set("creno-suite", suite);
+        promesse = auth.inscription(email, mdp, meta, new URL(link("compte/"), location.href).href);
+      } else {
+        promesse = auth.connexion(email, mdp);
+      }
+      promesse.then(function (sess) {
+        if (sess) {
+          var h = suite.split("#")[1];
+          if (h && history.replaceState) history.replaceState(null, "", "#" + h);
+          location.reload();
+          return;
+        }
+        bt.disabled = false;
+        setStatus(st, true, "Presque fini : ouvre l'e-mail qu'on vient de t'envoyer et clique sur le lien pour activer ton compte.");
+      }, function (e) {
+        bt.disabled = false;
+        setStatus(st, false, e.message);
+      });
     });
   }
   // Connecté : l'e-mail du compte est prérempli (ou fixé, pour les alertes). Aussi après chaque envoi (form.reset()).
@@ -304,7 +369,7 @@
   }
 
   /* ---------- Page « Gérer mon compte » ---------- */
-  var PRO_TYPES = { "auto-ecole": "Auto-école", moniteur: "Moniteur", loueur: "Loueur de voitures à double commande" };
+  var PRO_TYPES = { "auto-ecole": "Auto-école", moniteur: "Moniteur indépendant", loueur: "Loueur de voitures à double commande" };
   var SUITE_TXT = {
     "pack-candidat-libre": "Pour acheter le pack, connecte-toi ou crée ton compte. Ton PDF y restera : tu pourras le retélécharger quand tu veux.",
     "alertes": "Pour recevoir les alertes, connecte-toi ou crée ton compte. Tu y verras aussi toutes les places signalées dans ton département.",
@@ -1136,13 +1201,13 @@
     declaration: "declarations", loueur: "loueurs_proposes", alerte: "alertes",
     demande_pro: "demandes_pros", pro: "pros_proposes", contact_pro: "contacts_pros", tarifs: "tarifs_proposes"
   };
-  var NUMBERS = ["forfait", "heures_incluses", "prix_heure", "heures_total", "frais_examen", "heures_forfait"];
+  var NUMBERS = ["forfait", "heures_incluses", "prix_heure", "heures_total", "frais_examen", "heures_forfait", "prix_bilan"];
   // Ces formulaires passent par la fonction serveur « pros » : elle enregistre et te prévient par e-mail.
   var VIA_PROS = { demande_pro: true, pro: true, contact_pro: true, tarifs: true, loueur: true, creno_pro: true };
   var MERCI = {
     declaration: "Merci, ta réponse est envoyée.",
     demande_pro: "C'est en ligne ! Les pros qui peuvent t'aider te répondront : leurs réponses s'affichent dans ton compte (Gérer mon compte), et par e-mail.",
-    pro: "Merci, on vérifie tes informations et on revient vers toi.",
+    pro: "Merci ! On vérifie ton autorisation d'enseigner et ton auto-école, puis on publie ta vitrine. On revient vers toi par téléphone ou par e-mail.",
     contact_pro: "Merci, ton message est envoyé. On te répond vite.",
     tarifs: "Merci ! On vérifie tes tarifs (avec ta page de tarifs ou par téléphone) avant de les afficher sur ta fiche.",
     loueur: "Merci ! On vérifie ton agence et on l'ajoute sur Créno, gratuitement.",
@@ -1211,6 +1276,11 @@
         var row = {};
         $all("input[name], select[name], textarea[name]", form).forEach(function (f) {
           if (f.type === "radio") { if (f.checked) row[f.name] = f.value; return; }
+          if (f.type === "checkbox" && f.hasAttribute("data-liste")) {
+            if (f.checked) row[f.name] = (row[f.name] ? row[f.name] + ", " : "") + f.value;
+            else if (!(f.name in row)) row[f.name] = null;
+            return;
+          }
           if (f.type === "checkbox") { row[f.name] = f.checked; return; }
           var v = f.value.trim();
           if (NUMBERS.indexOf(f.name) !== -1) row[f.name] = v === "" ? null : Math.round(Number(v));
@@ -2207,8 +2277,15 @@
           '<span class="sub">' + esc([x.contact, x.email, x.site].filter(Boolean).join(" · ")) + "</span>";
       }],
       ["pros", "Pros qui proposent leurs services", "C'est fait", function (x) {
+        var dip = { ecsr: "Titre pro ECSR", bepecaser: "BEPECASER", autre: "autre diplôme" }[x.diplome] || "";
         return "<strong>" + esc(x.nom) + "</strong> (" + esc(x.type) + "), " + esc(x.ville) + " (" + esc(x.departement) + ")" +
-          '<span class="sub">' + esc([x.etablissement, x.numero_agrement, x.offres, x.prix, x.contact].filter(Boolean).join(" · ")) + "</span>";
+          (x.secteur ? ", " + esc(x.secteur) : "") +
+          '<span class="sub">' + esc(["Rattaché à " + (x.etablissement || "?"), x.numero_agrement ? "autorisation " + x.numero_agrement : "", dip].filter(Boolean).join(" · ")) + "</span>" +
+          '<span class="sub">' + esc([x.prix_heure != null ? x.prix_heure + " € l'heure" : "", x.prix_bilan != null ? "bilan " + x.prix_bilan + " €" : "", x.prix,
+            x.vehicule || x.boite ? "voiture : " + [x.vehicule, x.boite].filter(Boolean).join(", ") : "", x.offres].filter(Boolean).join(" · ")) + "</span>" +
+          '<span class="sub">' + esc([x.contact, x.email].filter(Boolean).join(" · ")) + "</span>" +
+          (x.presentation ? '<span class="sub">« ' + esc(x.presentation) + " »</span>" : "") +
+          (x.type === "moniteur" ? '<span class="sub">' + (x.engagement ? "Engagement coché" : "Engagement NON coché") + " · " + (x.publication ? "publication acceptée" : "publication NON acceptée") + "</span>" : "");
       }],
       ["messages", "Messages reçus (page Nous contacter)", "Lu", function (x) {
         var qui = { eleve: "élève ou parent", "auto-ecole": "auto-école", moniteur: "moniteur", loueur: "loueur", autre: "autre" }[x.type] || x.type;

@@ -1,4 +1,4 @@
 {
-  "explication": "Moniteurs et auto-écoles vérifiés, affichés sur la page Moniteurs. N'ajoute un pro qu'après avoir vérifié son agrément (auto-école) ou son autorisation d'enseigner et son auto-école de rattachement (moniteur). Champs : nom, type (auto-ecole ou moniteur), etablissement, ville, dep, offres (liste), prix, site, verifie.",
+  "explication": "Vitrines des moniteurs indépendants (et auto-écoles) vérifiés, affichées sur /moniteurs/ et sur les pages de leur département et de ses villes. N'ajoute un moniteur qu'après avoir vérifié son autorisation d'enseigner et son auto-école de rattachement (contrat avec une auto-école agréée), et seulement s'il a coché les deux cases (engagement, publication). Champs : nom (prénom + initiale), type (moniteur ou auto-ecole), diplome (ecsr, bepecaser, autre), etablissement (auto-école de rattachement), ville, dep, secteur (liste de villes), prix_heure, prix_bilan (nombres), prix (texte libre), vehicule, boite (manuelle, automatique, les-deux), offres (liste), telephone, email, site, presentation, verifie (date de la vérification).",
   "pros": []
 }

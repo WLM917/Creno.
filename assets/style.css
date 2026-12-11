@@ -1852,3 +1852,103 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .option .btn { align-self: flex-start; margin-top: auto; }
 .option-feature .btn-formule { background: var(--plate); border-color: var(--plate); color: var(--plate-ink); }
 .option-feature .btn-formule:hover { background: transparent; color: var(--signal-ink); border-color: var(--signal-ink); }
+
+/* ---------- Espace moniteurs indépendants (/pro/) et vitrines (data/pros.json) ---------- */
+.mon-etiquette {
+  width: fit-content;
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.mon-avantages {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.9rem;
+}
+.mon-avantage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sign);
+  min-width: 0;
+}
+.mon-avantage h3 { font-size: 1.1rem; margin: 0; }
+.mon-avantage p { color: var(--muted); margin: 0; }
+.mon-icone {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: var(--radius-field);
+  background: var(--signal-soft);
+  color: var(--link);
+}
+.mon-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.45rem 1.4rem; font-size: 0.95rem; }
+.mon-checks li { display: flex; gap: 0.4rem; align-items: baseline; }
+.mon-checks li::before { content: "✓"; color: var(--ok); font-weight: 900; }
+.mon-hero .btn { align-self: flex-start; }
+
+.vitrines {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
+  gap: 1rem;
+}
+.vitrines-une { grid-template-columns: minmax(0, 36rem); }
+.vitrine {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  background: var(--surface);
+  border: 2px solid var(--signal);
+  border-radius: var(--radius-sign);
+  min-width: 0;
+}
+.vitrine-tete { display: flex; align-items: center; gap: 0.6rem 0.8rem; flex-wrap: wrap; }
+.vitrine-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+}
+.vitrine-qui { flex: 1 1 9rem; min-width: 0; }
+.vitrine-qui h3 { margin: 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.vitrine-qui p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.vitrine-badges { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.chip-ok { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, transparent); }
+.vitrine-pres { margin: 0; padding-left: 0.7rem; border-left: 3px solid var(--line); }
+.vitrine-prix { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.6rem; margin: 0; }
+.vitrine-prix div { padding: 0.6rem 0.8rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-field); }
+.vitrine-prix dt { color: var(--muted); font-size: 0.85rem; }
+.vitrine-prix dd { margin: 0; font-family: var(--font-display); font-weight: 900; font-size: 1.45rem; color: var(--link); font-variant-numeric: tabular-nums; }
+.vitrine-autres { margin: 0; font-size: 0.93rem; }
+.vitrine-infos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.95rem; }
+.vitrine-infos li { display: flex; gap: 0.5rem; align-items: flex-start; color: var(--muted); }
+.vitrine-infos svg { flex: none; margin-top: 0.15rem; color: var(--link); }
+.vitrine-infos strong { color: var(--ink); overflow-wrap: anywhere; }
+.vitrine .rank-chips { margin: 0; }
+.vitrine .rank-actions .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+.vitrine-faux { pointer-events: none; }
+
+/* Connexion et inscription dans la page (data-compte-inline) */
+.compte-inline h3 { margin: 0; font-size: 1.15rem; }
+.compte-inline-modes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.compte-inline .form-stack { max-width: 28rem; }
+.compte-inline [hidden] { display: none; }

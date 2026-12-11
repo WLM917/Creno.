@@ -343,7 +343,8 @@ function robot(body: Record<string, unknown>) {
 // Formulaires des pros : champs acceptés pour chaque table
 const FORMULAIRES: Record<string, { table: string; champs: string[]; titre: string; compte?: boolean }> = {
   pro: { table: "pros_proposes", titre: "Un pro propose ses services", compte: true,
-    champs: ["type", "nom", "etablissement", "numero_agrement", "ville", "departement", "offres", "prix", "contact"] },
+    champs: ["type", "nom", "etablissement", "numero_agrement", "ville", "departement", "offres", "prix", "contact",
+      "diplome", "secteur", "prix_heure", "prix_bilan", "vehicule", "boite", "email", "presentation", "engagement", "publication"] },
   contact_pro: { table: "contacts_pros", titre: "Nouveau message (page Nous contacter)",
     champs: ["type", "nom", "ville", "contact", "message", "auto_ecole_id"] },
   tarifs: { table: "tarifs_proposes", titre: "Une auto-école envoie ses tarifs", compte: true,
@@ -370,9 +371,15 @@ async function formulaire(body: Record<string, unknown>, req: Request) {
     if (v === undefined || v === null || v === "") continue;
     row[c] = typeof v === "string" ? v.trim().slice(0, 1000) : v;
   }
+  // Vitrine d'un moniteur indépendant : les deux engagements sont obligatoires (cours dans une auto-école agréée,
+  // pas d'accompagnement payant d'un candidat libre le jour de l'examen ; accord pour une vitrine publique).
+  if (f.table === "pros_proposes" && row.type === "moniteur" && (row.engagement !== true || row.publication !== true)) {
+    return reply(400, { erreur: "Coche les deux cases d'engagement pour envoyer ta vitrine." });
+  }
   if (u) {
     row.user_id = u.id;
-    if (f.champs.includes("email") && !row.email) row.email = u.email;
+    // L'e-mail d'une vitrine est affiché publiquement : on ne le remplit pas à la place du moniteur.
+    if (f.champs.includes("email") && !row.email && f.table !== "pros_proposes") row.email = u.email;
   }
   const { data } = await db(f.table, { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
   await prevenirAdmin(f.titre, Object.entries(row));

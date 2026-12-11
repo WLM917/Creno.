@@ -56,7 +56,8 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis stats_boutons(depuis) et stats_jours(depuis) pour le tableau de bord.
                                   Puis comptes (profils, liens_pros, achats_pack, colonne user_id des formulaires).
                                   Puis dossiers_ddt (demandes de place à préparer pour les acheteurs du pack).
-                                  Dernière : ddt_demarches (démarche de chaque département, réservée au pack)
+                                  Puis ddt_demarches (démarche de chaque département, réservée au pack).
+                                  Dernière : vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -106,8 +107,8 @@ data/loueurs.json                 loueurs de voitures à double commande (8 agen
                                   code_promo, reduction, lien_reservation
 data/partenaires.json             auto-écoles abonnées à Créno Pro (par numéro d'agrément : depuis, code_promo,
                                   reduction), vide pour l'instant ; à remplir à la main après chaque paiement
-data/pros.json                    annuaire des moniteurs / auto-écoles pour examen blanc (vide, à remplir
-                                  à la main après vérification de chaque pro)
+data/pros.json                    vitrines des moniteurs indépendants (et auto-écoles) vérifiés : /moniteurs/, pages de leur
+                                  département et de ses villes (vide, à remplir à la main après vérification ; champs dans « explication »)
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
@@ -124,7 +125,7 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
-moniteurs/, pro/ (3 onglets : auto-écoles, moniteurs, loueurs), pro/demandes/ (demandes d'élèves vues par les pros),
+moniteurs/, pro/ (3 onglets : auto-écoles, moniteurs indépendants, loueurs), pro/demandes/ (demandes d'élèves vues par les pros),
 contact/ (« Nous contacter », formulaire pour élèves et pros), mentions-legales/, cgv/, 404.html, sitemap.xml, robots.txt
 alertes/confirmer/, alertes/merci/, alertes/desabonner/, pack-candidat-libre/acces/ : pages de retour
                                   (noindex, hors sitemap)
@@ -433,7 +434,7 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste
   (initMenu dans app.js ; sans JavaScript, les onglets restent affichés comme avant).
 - /pro/ : trois onglets (auto-écoles : présentation, « Donner mes tarifs », « Trouver mon badge » ;
-  moniteurs : présentation, « Proposer mes services » ; loueurs : inscription gratuite et Créno Pro).
+  moniteurs indépendants : voir plus bas ; loueurs : inscription gratuite et Créno Pro).
   L'onglet auto-écoles contient aussi la section #creno-pro (explication + formulaire).
   « Pourquoi faire confiance à Créno » est au-dessus des onglets. Sans JavaScript, les trois parties restent l'une sous l'autre.
   Un lien vers /pro/#badge, #tarifs, #proposer, #inscrire-agence... ouvre le bon onglet.
@@ -449,6 +450,18 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   pour un **examen blanc**, des heures à l'unité, ou la **présentation à l'examen par une
   auto-école** (avec sa voiture). Demande d'élève -> table demandes_pros (consentement obligatoire).
 - Un pro n'entre dans data/pros.json qu'après vérification de son agrément.
+- **Onglet « Moniteurs indépendants » de /pro/** (11 décembre 2026, choix de William, inspiré de GoPermisBot) : pour les
+  enseignants à leur compte, pas les moniteurs salariés d'auto-école (onglet Auto-écoles). Avantages, exemple de vitrine
+  (VITRINE_EXEMPLE de build_site.py, marqué « Exemple », règle 3), « Ce que la loi demande », connexion et inscription dans la
+  page (data-compte-inline : connexionIntegree d'app.js, compte pro « moniteur »), formulaire « Créer ma vitrine » ->
+  pros_proposes (diplôme, autorisation d'enseigner non affichée, auto-école de rattachement, secteur, prix_heure, prix_bilan,
+  voiture, boîte, offres, téléphone, e-mail, présentation, cases engagement + publication obligatoires, refusées sinon par la
+  fonction pros). William vérifie puis recopie dans data/pros.json : vitrine (vitrine_html) sur /moniteurs/ et sur les pages
+  de son département et de ses villes (moniteurs_section), boutons Appeler / Écrire comptés (moniteur-<nom>-<dép>-appel).
+  Repris de GoPermisBot : la vitrine, les avantages, l'espace de connexion. PAS repris : « Agréé RDVPermis » (ce statut
+  n'existe pas : badge « Vérifié par Créno »), les forfaits d'accompagnement payant des candidats libres le jour de l'examen
+  (guide RdvPermis : l'accompagnateur n'est pas un professionnel ; règle 8), la facturation par Créno, la connexion
+  Google / Apple / Facebook (à faire plus tard si William crée les applications de connexion), et tout robot sur RdvPermis (règle 1).
 - Espace pros : présence, tarifs, réponses aux demandes et inscription des loueurs gratuits ; Créno Pro
   (19,99 €/mois) en option ; badges gratuits pour le top 10 de chaque département (lien retour vers
   Créno = référencement).

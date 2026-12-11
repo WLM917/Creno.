@@ -38,7 +38,7 @@ const CORS = {
 };
 
 const PRO = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60})$/;
-const CIBLE = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60})-(ouvert|carte|site|email|message|reserver)$/;
+const CIBLE = /^(ae-[A-Z0-9_]{6,24}|loueur-[a-z0-9-]{2,60}|moniteur-[a-z0-9-]{2,60})-(ouvert|carte|site|email|message|reserver|appel)$/;
 const DEPARTEMENT = /^([0-9]{2,3}|2[AB])$/;
 const ROBOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|python|curl|wget/i;
 

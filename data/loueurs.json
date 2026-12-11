@@ -1,7 +1,7 @@
 {
   "meta": {
-    "description": "Loueurs de voitures à double commande. Informations publiques à vérifier avec chaque loueur. formule : \"gratuit\" (inscription gratuite) ou \"partenaire\" (Créno Pro, payant : affiché en premier avec la mention Partenaire). Champs facultatifs : code_promo, reduction (ex. \"-10 % sur l'heure\"), lien_reservation, prix (ex. \"à partir de 30 € l'heure\"), adresse, cp. Les clics vers chaque loueur sont comptés (fonction stats).",
-    "mis_a_jour": "2026-11-02"
+    "description": "Loueurs de voitures à double commande. Informations publiques à vérifier avec chaque loueur. formule : \"gratuit\" (inscription gratuite) ou \"partenaire\" (Créno Pro, payant : affiché en premier avec la mention Partenaire). Champs facultatifs : code_promo, reduction (ex. \"-10 % sur l'heure\"), lien_reservation, prix (ex. \"à partir de 30 € l'heure\"), adresse, cp. Les clics vers chaque loueur sont comptés (fonction stats). verifie : date où le site du loueur a été lu (adresse, prix).",
+    "mis_a_jour": "2026-12-11"
   },
   "loueurs": [
     {
@@ -17,6 +17,71 @@
       "dep": "77",
       "site": "http://justpermis.com/",
       "formule": "gratuit"
+    },
+    {
+      "nom": "Permis One",
+      "adresse": "12 rue Philibert Lucot",
+      "cp": "75013",
+      "ville": "Paris 13e",
+      "dep": "75",
+      "site": "https://www.permis-one.fr/",
+      "formule": "gratuit",
+      "prix": "Forfait 40 h : 659 € en boîte manuelle, 739 € en automatique",
+      "verifie": "2026-12-11"
+    },
+    {
+      "nom": "Permis Double Commande",
+      "adresse": "22 rue Perdonnet",
+      "cp": "75010",
+      "ville": "Paris 10e",
+      "dep": "75",
+      "site": "https://permisdoublecommande.com/",
+      "formule": "gratuit",
+      "prix": "Jour de l'examen : dès 85 € (2 h, manuelle), 99 € en automatique",
+      "verifie": "2026-12-11"
+    },
+    {
+      "nom": "Permis Double Commande",
+      "adresse": "10 rue du Souvenir Français",
+      "cp": "27140",
+      "ville": "Gisors",
+      "dep": "27",
+      "site": "https://permisdoublecommande.com/",
+      "formule": "gratuit",
+      "prix": "Jour de l'examen : dès 85 € (2 h, manuelle), 99 € en automatique",
+      "verifie": "2026-12-11"
+    },
+    {
+      "nom": "Libre Conduite",
+      "adresse": "91 rue de Maubeuge",
+      "cp": "75010",
+      "ville": "Paris 10e",
+      "dep": "75",
+      "site": "https://libreconduite.fr/",
+      "formule": "gratuit",
+      "prix": "Boîte manuelle : 22 € l'heure, 339 € les 20 h, examen candidat libre 99 €",
+      "verifie": "2026-12-11"
+    },
+    {
+      "nom": "Astuces Permis Benthe",
+      "adresse": "31 avenue du Général Sarrail",
+      "cp": "75016",
+      "ville": "Paris 16e",
+      "dep": "75",
+      "site": "https://astuces-permis-benthe.fr/",
+      "formule": "gratuit",
+      "prix": "22 € l'heure en manuelle, 25 € en automatique (20 h : 440 € ou 500 €)",
+      "verifie": "2026-12-11"
+    },
+    {
+      "nom": "Ma Double Commande VTC",
+      "adresse": "104 boulevard Louis Armand",
+      "cp": "93330",
+      "ville": "Neuilly-sur-Marne",
+      "dep": "93",
+      "site": "https://madoublecommandevtc.fr/",
+      "formule": "gratuit",
+      "verifie": "2026-12-11"
     }
   ]
 }

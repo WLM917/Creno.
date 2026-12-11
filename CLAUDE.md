@@ -99,7 +99,9 @@ data/prix.json                    prix déclarés par les élèves, par numéro 
 data/tarifs.json                  prix annoncés par les auto-écoles (vérifiés), par numéro d'agrément (vide pour l'instant)
 data/fermees.json                 auto-écoles fermées définitivement (par agrément : nom, ville, source, date) :
                                   build_site.py les retire de toutes les pages (Ecir, Morsang-sur-Orge, 26 novembre 2026)
-data/loueurs.json                 loueurs de voitures à double commande (2 entrées réelles à vérifier) ;
+data/loueurs.json                 loueurs de voitures à double commande (8 agences : 6 ajoutées le 11 décembre 2026 depuis
+                                  les sites envoyés par William, adresse et prix lus sur leur site, champ verifie = date ;
+                                  GDLDC écarté : loue seulement aux auto-écoles et moniteurs) ;
                                   "formule": "gratuit" ou "partenaire" (Créno Pro) ; champs optionnels
                                   code_promo, reduction, lien_reservation
 data/partenaires.json             auto-écoles abonnées à Créno Pro (par numéro d'agrément : depuis, code_promo,

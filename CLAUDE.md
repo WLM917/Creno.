@@ -92,6 +92,7 @@ assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
                                   lienCrenoProMoniteur (vide = offre cachée), lienContactsMoniteur (crédits de contact),
+                                  cleGoogleMapsEmbed (clé publique Maps Embed API, facultative),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo
@@ -133,12 +134,20 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
-centres-examen/ (onglet « Centres d'examen », 11 décembre 2026, demandé par William) : départements du plus dur au
-                                  plus facile (réussite au 1er passage du fichier officiel, data/index.json moyenne ; 5 niveaux, de « Très dur »
-                                  à « Le plus facile ») + cartes Île-de-France ; centres-examen/<nom>-<code>/ (une page par département :
-                                  rang de difficulté, centres avec « Itinéraire » Google Maps et la source, sinon lien de recherche Google
-                                  Maps ; lien depuis chaque page département des auto-écoles). NE PAS recopier GoPermisBot (/departements,
-                                  /classement-centres) : leurs chiffres viennent de leur robot sur RdvPermis, « Tous droits réservés ».
+centres-examen/ (onglet « Centres d'examen », 11 décembre 2026, demandé par William, refait le même soir « en plus beau ») :
+                                  bandeau asphalte + recherche (départements, numéros, centres : index JSON #ce-index, initCentresExamen
+                                  d'app.js), 4 chiffres clés, carte de France EN TUILES (TUILES de build_site.py, une case par département
+                                  posée à la main, outre-mer à part) colorée en 5 niveaux de difficulté (rampe bleue --niv-0..4 validée
+                                  clair/sombre par le validateur dataviz), bulle au survol, podiums « plus durs / plus faciles », grille de
+                                  tous les départements triable (plus durs, plus faciles, numéro) et filtrable (Île-de-France, avec adresses).
+                                  Difficulté = réussite au 1er passage du fichier officiel (data/index.json moyenne), 5 niveaux de même taille.
+                                  centres-examen/<nom>-<code>/ : plaque, jauge de difficulté + barres département / France, centres numérotés
+                                  (« Voir sur la carte » + « Itinéraire »), panneau de carte Google Maps chargé SEULEMENT au clic (iframe
+                                  output=embed sans clé, ou Maps Embed API si config.js cleGoogleMapsEmbed ; expliqué sur Confidentialité),
+                                  départements voisins (cases voisines de la carte en tuiles). Pas de vraie carte géographique : aucune donnée
+                                  de contours ni de coordonnées accessible depuis le bac à sable (raw.githubusercontent et api-adresse bloqués).
+                                  NE PAS recopier GoPermisBot (/departements, /classement-centres) : leurs chiffres viennent de leur robot
+                                  sur RdvPermis, « Tous droits réservés » ; on reprend seulement l'idée de la mise en page.
 moniteurs/, pro/ (3 onglets : auto-écoles, moniteurs indépendants, loueurs), pro/demandes/ (demandes d'élèves vues par les pros),
 contact/ (« Nous contacter », formulaire pour élèves et pros), mentions-legales/, cgv/, 404.html, sitemap.xml, robots.txt
 alertes/confirmer/, alertes/merci/, alertes/desabonner/, pack-candidat-libre/acces/ : pages de retour

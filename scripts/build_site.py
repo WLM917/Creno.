@@ -731,30 +731,144 @@ def maps_recherche(q):
     return "https://www.google.com/maps/search/?api=1&query=" + quote(q)
 
 
+# Carte de France en tuiles (une case par département, à peu près à sa place) : colonne, ligne. Faite à la main
+# depuis la position des départements, Île-de-France groupée autour de Paris. Outre-mer : rangée à part.
+_TUILES_LIGNES = {
+    0: {7: "62"},
+    1: {5: "76", 6: "80", 7: "60", 8: "59"},
+    2: {3: "50", 4: "14", 5: "27", 6: "95", 7: "93", 8: "02", 9: "08", 10: "55"},
+    3: {2: "22", 3: "35", 4: "61", 5: "78", 6: "92", 7: "75", 8: "77", 9: "51", 10: "54", 11: "57", 12: "67"},
+    4: {1: "29", 2: "56", 3: "53", 4: "72", 5: "28", 6: "91", 7: "94", 8: "89", 9: "10", 10: "52", 11: "88", 12: "68"},
+    5: {3: "44", 4: "49", 5: "37", 6: "41", 7: "45", 8: "58", 9: "21", 10: "70", 11: "25", 12: "90"},
+    6: {3: "85", 4: "79", 5: "86", 6: "36", 7: "18", 8: "03", 9: "71", 10: "39", 11: "74"},
+    7: {3: "17", 4: "16", 5: "87", 6: "23", 7: "63", 8: "42", 9: "69", 10: "01", 11: "73"},
+    8: {4: "33", 5: "24", 6: "19", 7: "15", 8: "43", 9: "07", 10: "38", 11: "05"},
+    9: {3: "40", 4: "47", 5: "82", 6: "46", 7: "12", 8: "48", 9: "84", 10: "26", 11: "04"},
+    10: {3: "64", 4: "32", 5: "31", 6: "81", 7: "34", 8: "30", 9: "13", 10: "83", 11: "06"},
+    11: {4: "65", 5: "09", 6: "11", 7: "66", 12: "2B"},
+    12: {12: "2A"},
+}
+TUILES = {code: (col, lig) for lig, cases in _TUILES_LIGNES.items() for col, code in cases.items()}
+OUTRE_MER = ["971", "972", "973", "974", "976", "975", "977", "98"]
+
+
+def voisins_tuiles(code):
+    """Départements voisins sur la carte en tuiles (les 8 cases autour)."""
+    if code not in TUILES:
+        return []
+    c, l = TUILES[code]
+    autour = {(c + dc, l + dl) for dc in (-1, 0, 1) for dl in (-1, 0, 1) if (dc, dl) != (0, 0)}
+    return [k for k, v in TUILES.items() if v in autour]
+
+
+def centres_du_dep(code):
+    return ((CENTRES_EXAMEN.get("departements") or {}).get(code) or {})
+
+
+def ville_sans_parentheses(v):
+    return re.sub(r"\s*\(.*\)", "", v)
+
+
+def requete_centre(c):
+    ville = ville_sans_parentheses(c["ville"])
+    return (f'{c["lieu"]}, {ville}' if c.get("lieu") else f"Centre d'examen du permis de conduire, {ville}") + ", France"
+
+
+def id_centre(c, i):
+    return f'centre-{slug(ville_sans_parentheses(c["ville"]))}-{i + 1}'
+
+
+ICONES_CE = {
+    "pin": '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    "examen": '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 4h6l1 2h3v14H5V6h3z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    "ecole": '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 9.5 12 5l9 4.5-9 4.5z M7 11.5V16c1.5 1.4 3.2 2 5 2s3.5-.6 5-2v-4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+    "cloche": '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    "voiture": '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 16.5V12l2-5h10l2 5v4.5M5 16.5h14M5 16.5V19M19 16.5V19M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+}
+
+
+def jauge_html(niv):
+    """Cinq barres de difficulté : niv 0 = « Très dur » (5 barres pleines), 4 = « Le plus facile » (1 barre)."""
+    pleines = 5 - niv
+    barres = "".join(f'<span class="{"plein" if i < pleines else ""}"></span>' for i in range(5))
+    return f'<span class="ce-barres niv-{niv}" aria-hidden="true">{barres}</span>'
+
+
+def carte_tuiles_svg(L, deps_by_code, rang_diff, niv_de, nb_cl):
+    """Carte de France en tuiles colorées selon la difficulté (rampe d'un seul bleu, du plus facile au plus dur,
+    validée clair et sombre). Chaque tuile est un lien vers la page du département ; l'info est aussi dans le texte."""
+    T, G = 44, 48
+    out = []
+
+    def tuile(code, x, y):
+        d = deps_by_code.get(code)
+        if not d:
+            return ""
+        if code in rang_diff:
+            niv = niv_de(code)
+            classe = f"niv-{niv}"
+            info = f'{pct(d["moyenne"])} de réussite, {rang_txt(rang_diff[code])} plus dur sur {nb_cl}, {NIVEAUX_DIFFICULTE[niv]}'
+        else:
+            classe, info = "niv-na", "pas de taux publié"
+        return (f'<a href="{L(centres_path(d))}" class="tuile" data-code="{esc(code)}" data-nom="{esc(d["nom"])}" '
+                f'data-info="{esc(info)}" aria-label="{esc(d["nom"])} ({esc(code)}) : {esc(info)}">'
+                f'<rect class="{classe}" x="{x}" y="{y}" width="{T}" height="{T}" rx="6"/>'
+                f'<text x="{x + T / 2}" y="{y + T / 2 + 5}" text-anchor="middle">{esc(code)}</text></a>')
+
+    for code, (c, l) in TUILES.items():
+        out.append(tuile(code, c * G, l * G))
+    om = [c for c in OUTRE_MER if c in deps_by_code]
+    y_om = 14 * G
+    out.append(f'<text class="tuiles-legende" x="{1 * G}" y="{y_om - 10}">Outre-mer</text>')
+    for i, code in enumerate(om):
+        out.append(tuile(code, (1 + i) * G, y_om))
+    largeur, hauteur = 14 * G, y_om + G
+    return (f'<svg class="tuiles" viewBox="0 0 {largeur} {hauteur}" role="group" aria-label="Carte de France des départements, '
+            f'du plus dur (bleu foncé) au plus facile (bleu clair)">{"".join(out)}</svg>')
+
+
 def centres_liste_html(d):
-    """Centres d'examen d'un département (source officielle citée), ou un lien Google Maps tant qu'on ne les a pas."""
-    info = (CENTRES_EXAMEN.get("departements") or {}).get(d["code"]) or {}
+    """Centres d'examen d'un département (source officielle citée), chacun avec « Voir sur la carte » et « Itinéraire »."""
+    info = centres_du_dep(d["code"])
     src = ((CENTRES_EXAMEN.get("meta") or {}).get("sources") or {}).get(info.get("source", ""), {})
-    recherche_maps = (f'<a class="btn btn-ghost" href="{esc(maps_recherche("centre examen permis de conduire " + d["nom"]))}" '
-                      f'target="_blank" rel="noopener">Voir les centres d\'examen sur Google Maps</a>')
-    source_txt = (f'<p class="small">Source : {esc(src["nom"])} ({esc(src["date"])}), '
+    source_txt = (f'<p class="small ce-source">Source : {esc(src["nom"])} ({esc(src["date"])}), '
                   f'<a href="{esc(src["url"])}" target="_blank" rel="noopener">document officiel</a>. '
                   'Le lieu exact du rendez-vous est toujours écrit sur ta convocation RdvPermis.</p>') if src else ""
     centres = info.get("centres") or []
     if not centres:
-        txt = info.get("remarque") or ("On n'a pas encore la liste officielle des centres de ce département. "
-                                        "Ta convocation RdvPermis donne l'adresse exacte de ton centre.")
-        return f'<p>{esc(txt)}</p>{source_txt}<div class="rank-actions">{recherche_maps}</div>'
+        txt = info.get("remarque") or ("On n'a pas encore la liste officielle des centres de ce département : elle arrive "
+                                        "au fur et à mesure, toujours depuis une source officielle. Ta convocation RdvPermis "
+                                        "donne l'adresse exacte de ton centre.")
+        return (f'<div class="ce-vide">{ICONES_CE["pin"]}<p>{esc(txt)}</p>'
+                f'<a class="btn btn-ghost btn-small" href="{esc(maps_recherche("centre examen permis de conduire " + d["nom"]))}" '
+                f'target="_blank" rel="noopener">Chercher sur Google Maps</a></div>{source_txt}')
     items = []
-    for c in centres:
-        ville = re.sub(r"\s*\(.*\)", "", c["ville"])
-        q = ", ".join(x for x in (c.get("lieu"), ville) if x) if c.get("lieu") else f"Centre d'examen du permis de conduire, {ville}"
+    for i, c in enumerate(centres):
+        ville = ville_sans_parentheses(c["ville"])
+        q = requete_centre(c)
         note = f'<span class="centre-note">{esc(c["note"])}</span>' if c.get("note") else ""
-        lieu = f'<span>{esc(c["lieu"])}</span>' if c.get("lieu") else ""
-        items.append(f'<li class="centre"><div><strong>{esc(c["ville"])}</strong>{lieu}{note}</div>'
-                     f'<a class="btn btn-ghost btn-small" href="{esc(maps_recherche(q + ", France"))}" target="_blank" rel="noopener">'
-                     f'Itinéraire<span class="visually-hidden"> vers le centre de {esc(ville)}</span></a></li>')
-    return f'<ul class="centres">{"".join(items)}</ul>{source_txt}'
+        lieu = f'<span class="centre-lieu">{esc(c["lieu"])}</span>' if c.get("lieu") else ""
+        items.append(
+            f'<li class="centre" id="{id_centre(c, i)}"><span class="centre-pin" aria-hidden="true">{i + 1}</span>'
+            f'<div class="centre-txt"><strong>{esc(c["ville"])}</strong>{lieu}{note}</div>'
+            f'<div class="centre-actions"><button class="btn btn-small" type="button" data-carte="{esc(q)}" data-carte-titre="{esc(ville)}" hidden>'
+            f'Voir sur la carte<span class="visually-hidden"> : {esc(ville)}</span></button>'
+            f'<a class="btn btn-ghost btn-small" href="{esc(maps_recherche(q))}" target="_blank" rel="noopener">'
+            f'Itinéraire<span class="visually-hidden"> vers le centre de {esc(ville)}</span></a></div></li>')
+    return f'<ol class="centres">{"".join(items)}</ol>{source_txt}'
+
+
+def panneau_carte(q_defaut, titre_defaut, recherche=False):
+    """Carte Google Maps d'un centre, chargée seulement quand on la demande (rien n'est envoyé à Google avant)."""
+    note = ("Recherche Google Maps : les résultats ne sont pas vérifiés par Créno." if recherche
+            else "La carte vient de Google Maps.")
+    return (f'<aside class="ce-carte" data-ce-carte data-q="{esc(q_defaut)}" data-titre="{esc(titre_defaut)}" '
+            f'data-recherche="{1 if recherche else 0}" aria-label="Carte">'
+            f'<div class="ce-carte-vide">{ICONES_CE["pin"]}<p><strong>La carte des centres</strong></p>'
+            f'<p class="small">Elle se charge seulement si tu la demandes : Google reçoit alors ton adresse IP et peut déposer des cookies.</p>'
+            f'<button class="btn btn-signal btn-small" type="button" data-carte-ouvrir hidden>Afficher la carte</button>'
+            f'<noscript><p class="small">La carte a besoin de JavaScript. Utilise les boutons « Itinéraire ».</p></noscript></div>'
+            f'<p class="ce-carte-titre small" hidden></p><p class="small ce-carte-note" hidden>{esc(note)}</p></aside>')
 
 
 def dep_card(L, d):
@@ -1451,90 +1565,197 @@ def build(out_dir=ROOT, explicit=False, only=None):
                      f'Trouve la meilleure auto-école de ton département : {common["nb_classees"]} auto-écoles comparées sur leur taux de réussite officiel au permis B.',
                      body, [jsonld_ariane([("Accueil", ""), ("Auto-écoles", path)])], "auto-ecoles"), 0.9)
 
-    # --- centres d'examen : départements du plus dur au plus facile, puis une page par département
+    # --- centres d'examen : carte de la difficulté, recherche, classement, puis une page par département
     nat = meta.get("moyenne_nationale")
     classes = sorted([d for d in deps if d.get("moyenne") is not None], key=lambda d: (d["moyenne"], d["code"]))
     nb_cl = len(classes)
     rang_diff = {d["code"]: i + 1 for i, d in enumerate(classes)}
 
-    def niveau(code):
-        return NIVEAUX_DIFFICULTE[min(4, (rang_diff[code] - 1) * 5 // nb_cl)]
+    def niv_de(code):
+        return min(4, (rang_diff[code] - 1) * 5 // nb_cl)
 
     def nb_centres(d):
-        return len(((CENTRES_EXAMEN.get("departements") or {}).get(d["code"]) or {}).get("centres") or [])
+        return len(centres_du_dep(d["code"]).get("centres") or [])
 
+    def niveau_html(d):
+        if d["code"] not in rang_diff:
+            return '<span class="ce-niveau niv-na">Pas de taux publié</span>'
+        n = niv_de(d["code"])
+        return (f'<span class="ce-niveau">{jauge_html(n)}<span><strong>{NIVEAUX_DIFFICULTE[n]}</strong> · '
+                f'{pct(d["moyenne"])}</span></span>')
+
+    def carte_dep(L, d):
+        n = nb_centres(d)
+        rang = rang_diff.get(d["code"])
+        centres_txt = (plural(n, "centre d'examen", "centres d'examen") if n else
+                       ("Aucun centre dans la liste officielle" if centres_du_dep(d["code"]).get("source") else "Adresses bientôt"))
+        return (f'<li class="ce-dep" data-code="{esc(d["code"])}" data-rang="{rang or 999}" data-idf="{1 if d["code"] in IDF else 0}" '
+                f'data-centres="{n}"><a href="{L(centres_path(d))}"><span class="dep-code">{esc(d["code"])}</span>'
+                f'<span class="ce-dep-corps"><span class="ce-dep-nom">{esc(d["nom"])}</span>'
+                f'<span class="ce-dep-centres">{centres_txt}</span>{niveau_html(d)}'
+                f'<span class="ce-dep-rang">{(rang_txt(rang) + " plus dur sur " + str(nb_cl)) if rang else ""}</span></span></a></li>')
+
+    nb_centres_total = sum(nb_centres(d) for d in deps)
     path = "centres-examen/"
     L = Links(depuis(path), explicit)
-    lignes_diff = "".join(
-        f'<li><span class="diff-rang">{rang_diff[d["code"]]}</span>'
-        f'<a href="{L(centres_path(d))}"><span class="dep-code">{esc(d["code"])}</span> {esc(d["nom"])}</a>'
-        f'<span class="diff-taux">{pct(d["moyenne"])}</span><span class="chip diff-{min(4, (rang_diff[d["code"]] - 1) * 5 // nb_cl)}">{niveau(d["code"])}</span></li>'
-        for d in classes)
-    idf_cartes = "".join(
-        f'<li><a href="{L(centres_path(deps_by_code[c]))}"><span class="dep-code">{esc(c)}</span>'
-        f'<span class="dep-name">{esc(deps_by_code[c]["nom"])}</span>'
-        f'<span class="dep-meta">{plural(nb_centres(deps_by_code[c]), "centre d&#39;examen", "centres d&#39;examen") if nb_centres(deps_by_code[c]) else "Pas de centre dans la liste officielle"}'
-        f'{", " + rang_txt(rang_diff[c]) + " plus dur" if c in rang_diff else ""}</span></a></li>'
-        for c in IDF if c in deps_by_code)
-    body = f'''<div class="wrap stack-lg page-pad">
-  {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", None)])}
-  <header class="view-head">
+    plus_durs, plus_faciles = classes[:5], list(reversed(classes[-5:]))
+    podium = lambda liste: "".join(
+        f'<li><a href="{L(centres_path(d))}"><span class="podium-rang">{rang_diff[d["code"]]}</span>'
+        f'<span class="dep-code">{esc(d["code"])}</span><span class="podium-nom">{esc(d["nom"])}</span>'
+        f'<span class="podium-taux">{pct(d["moyenne"])}</span></a></li>' for d in liste)
+    index_recherche = []
+    for d in deps:
+        n = nb_centres(d)
+        index_recherche.append({"t": "d", "c": d["code"], "n": d["nom"], "u": L(centres_path(d)),
+                                "s": (plural(n, "centre", "centres") + " · " if n else "") +
+                                     (f'{NIVEAUX_DIFFICULTE[niv_de(d["code"])]} · {pct(d["moyenne"])}' if d["code"] in rang_diff else "")})
+        for i, c in enumerate(centres_du_dep(d["code"]).get("centres") or []):
+            index_recherche.append({"t": "c", "c": d["code"], "n": f'Centre d\'examen de {ville_sans_parentheses(c["ville"])}',
+                                    "u": L(centres_path(d)) + "#" + id_centre(c, i),
+                                    "s": f'{c.get("lieu") or c.get("note") or ""} · {d["nom"]} ({d["code"]})'.strip(" ·")})
+    legende = "".join(f'<li><span class="ce-pastille niv-{i}" aria-hidden="true"></span>{n}</li>'
+                      for i, n in enumerate(NIVEAUX_DIFFICULTE)) + '<li><span class="ce-pastille niv-na" aria-hidden="true"></span>Pas de taux</li>'
+    body = f'''<div class="ce-page">
+<section class="ce-hero">
+  <div class="wrap stack">
+    {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", None)], "crumbs-dark")}
+    <p class="ce-kicker">{nb_cl} départements classés · {plural(nb_centres_total, "centre", "centres")} avec adresse · sources officielles</p>
     <h1>Centres d'examen du permis B</h1>
-    <p class="lede">Les départements où le permis est le plus dur à décrocher, et l'adresse des centres d'examen. Gratuit, avec les sources officielles.</p>
-  </header>
-  <section class="block" aria-labelledby="ce-idf">
-    <h2 id="ce-idf">Île-de-France : les centres d'examen</h2>
-    <ul class="dep-grid">{idf_cartes}</ul>
-    <p class="small">Adresses de la liste officielle de la DRIEAT Île-de-France (avril 2024). Les autres régions arrivent au fur et à mesure, toujours depuis une source officielle.</p>
+    <p class="ce-lede">Trouve ton centre d'examen, son adresse et l'itinéraire. Et regarde si ton département fait partie des plus durs pour réussir du premier coup.</p>
+    <form class="finder ce-finder" role="search" data-ce-recherche onsubmit="return false">
+      <label class="finder-label" for="ce-q">Rechercher un département, une ville ou un centre</label>
+      <div class="finder-row">
+        <input id="ce-q" type="search" placeholder="Ex. Essonne, 91, Massy" autocomplete="off" role="combobox"
+          aria-autocomplete="list" aria-expanded="false" aria-controls="ce-liste-res">
+      </div>
+      <ul class="finder-list" id="ce-liste-res" role="listbox" aria-label="Résultats" hidden></ul>
+      <p class="finder-msg" role="status"></p>
+    </form>
+    <script type="application/json" id="ce-index">{json.dumps(index_recherche, ensure_ascii=False).replace("</", "<\\/")}</script>
+  </div>
+</section>
+<div class="wrap stack-lg page-pad">
+  <dl class="ce-stats">
+    <div><dt>{pct(nat)}</dt><dd>de réussite au 1er passage en France</dd></div>
+    <div><dt>{pct(plus_durs[0]["moyenne"])}</dt><dd>dans le département le plus dur : {esc(plus_durs[0]["nom"])}</dd></div>
+    <div><dt>{pct(plus_faciles[0]["moyenne"])}</dt><dd>dans le plus facile : {esc(plus_faciles[0]["nom"])}</dd></div>
+    <div><dt>{nb_centres_total}</dt><dd>centres d'examen avec leur adresse (Île-de-France)</dd></div>
+  </dl>
+
+  <section class="ce-carte-bloc" aria-labelledby="ce-carte-titre">
+    <div class="ce-carte-gauche">
+      <h2 id="ce-carte-titre">La carte de la difficulté</h2>
+      <p class="small">Plus la case est foncée, plus le permis est dur à décrocher du premier coup. Touche un département pour voir ses centres d'examen.</p>
+      <div class="tuiles-cadre" data-tuiles>{carte_tuiles_svg(L, deps_by_code, rang_diff, niv_de, nb_cl)}<div class="tuile-info" role="status" hidden></div></div>
+      <ul class="ce-legende">{legende}</ul>
+    </div>
+    <div class="ce-podiums">
+      <div class="ce-podium"><h3>Les plus durs</h3><ol>{podium(plus_durs)}</ol></div>
+      <div class="ce-podium"><h3>Les plus faciles</h3><ol>{podium(plus_faciles)}</ol></div>
+    </div>
   </section>
-  <section class="block" id="classement-difficulte" aria-labelledby="ce-diff">
-    <h2 id="ce-diff">Les départements, du plus dur au plus facile</h2>
-    <p class="small">Classés selon la réussite au 1er passage de l'examen pratique B des élèves des auto-écoles du département (fichier officiel de la Sécurité routière du {date_import}). Moyenne en France : {pct(nat)}. Plus le taux est bas, plus le permis est dur à décrocher. Ce classement ne mesure pas le délai pour avoir une place.</p>
-    <ol class="diff-liste">{lignes_diff}</ol>
+
+  <section class="block" id="classement-difficulte" aria-labelledby="ce-tous">
+    <div class="block-head"><h2 id="ce-tous">Tous les départements</h2></div>
+    <div class="ce-outils" data-ce-outils hidden>
+      <div class="ce-seg" role="group" aria-label="Trier">
+        <span class="ce-seg-titre">Trier</span>
+        <button type="button" data-tri="dur" aria-pressed="true">Plus durs d'abord</button>
+        <button type="button" data-tri="facile" aria-pressed="false">Plus faciles d'abord</button>
+        <button type="button" data-tri="num" aria-pressed="false">Par numéro</button>
+      </div>
+      <div class="ce-seg" role="group" aria-label="Afficher">
+        <span class="ce-seg-titre">Afficher</span>
+        <button type="button" data-filtre="tous" aria-pressed="true">Tous</button>
+        <button type="button" data-filtre="idf" aria-pressed="false">Île-de-France</button>
+        <button type="button" data-filtre="centres" aria-pressed="false">Avec les adresses</button>
+      </div>
+    </div>
+    <ul class="ce-deps" data-ce-deps>{"".join(carte_dep(L, d) for d in sorted(deps, key=lambda d: (rang_diff.get(d["code"], 999), d["code"])))}</ul>
   </section>
+
+  <section class="block note-block" aria-labelledby="ce-methode">
+    <h2 id="ce-methode">D'où viennent ces chiffres</h2>
+    <ul class="tips">
+      <li>La difficulté : la réussite au 1er passage de l'examen pratique B des élèves des auto-écoles du département, dans le fichier officiel de la Sécurité routière du {date_import}. Moyenne en France : {pct(nat)}. Les départements sont rangés en 5 niveaux de même taille.</li>
+      <li>Ce classement ne mesure pas le délai pour avoir une place d'examen.</li>
+      <li>Les adresses des centres : listes officielles de l'État (Île-de-France : DRIEAT, avril 2024). Les autres régions arrivent au fur et à mesure.</li>
+    </ul>
+    <a class="link-strong" href="{L("methode/")}">La méthode de Créno</a>
+  </section>
+</div>
 </div>'''
     write(path, page(L, path, "centres", "Centres d'examen du permis B : adresses et départements les plus durs | Créno",
-                     "Les départements où le permis B est le plus dur à décrocher (taux officiels) et l'adresse des centres d'examen, avec l'itinéraire.",
+                     "Carte des départements où le permis B est le plus dur à décrocher (taux officiels) et adresse des centres d'examen, avec l'itinéraire.",
                      body, [jsonld_ariane([("Accueil", ""), ("Centres d'examen", path)])], "centres"), 0.8)
 
     for d in deps:
         path = centres_path(d)
         L = Links(depuis(path), explicit)
-        if d["code"] in rang_diff:
-            diff = (f'Réussite au 1er passage : <strong>{pct(d["moyenne"])}</strong> (moyenne en France : {pct(nat)}). '
-                    f'{"C" if d["code"] != "75" else "Paris : c"}\'est le <strong>{rang_txt(rang_diff[d["code"]])} département le plus dur</strong> '
-                    f'sur {nb_cl} pour réussir le permis du premier coup <span class="chip diff-{min(4, (rang_diff[d["code"]] - 1) * 5 // nb_cl)}">{niveau(d["code"])}</span>')
+        code = d["code"]
+        centres = centres_du_dep(code).get("centres") or []
+        if code in rang_diff:
+            n = niv_de(code)
+            diff_bloc = (f'<div class="ce-diff panel"><div class="ce-diff-haut">{jauge_html(n)}<div><p class="ce-diff-niveau">{NIVEAUX_DIFFICULTE[n]}</p>'
+                         f'<p class="small">{rang_txt(rang_diff[code])} département le plus dur sur {nb_cl} pour réussir du premier coup</p></div></div>'
+                         f'<div class="ce-compare" role="img" aria-label="Réussite au 1er passage : {esc(pct(d["moyenne"]))} {esc(en_dep(d["nom"]))}, {esc(pct(nat))} en France">'
+                         f'<div class="ce-compare-ligne"><span>{esc(d["nom"])}</span><span class="ce-compare-piste"><span class="ce-compare-barre" style="width:{round(d["moyenne"] * 100, 1)}%"></span></span><strong>{pct(d["moyenne"])}</strong></div>'
+                         f'<div class="ce-compare-ligne ce-compare-fr"><span>France</span><span class="ce-compare-piste"><span class="ce-compare-barre" style="width:{round(nat * 100, 1)}%"></span></span><strong>{pct(nat)}</strong></div></div>'
+                         f'<p class="small">Réussite au 1er passage de l\'examen pratique B, élèves des auto-écoles (fichier officiel de la Sécurité routière, {date_import}).</p></div>')
         else:
-            diff = "Pas encore de taux de réussite officiel pour ce département."
-        lien_ae = (f'<li><a href="{L(d["url"])}">Les auto-écoles {esc(en_dep(d["nom"]))}, classées par réussite</a></li>'
+            diff_bloc = '<div class="ce-diff panel"><p>Pas encore de taux de réussite officiel pour ce département.</p></div>'
+        if centres:
+            q0, t0, rech = requete_centre(centres[0]), ville_sans_parentheses(centres[0]["ville"]), False
+        else:
+            q0, t0, rech = f"centre d'examen permis de conduire {d['nom']}", d["nom"], True
+        voisins = [deps_by_code[v] for v in voisins_tuiles(code) if v in deps_by_code]
+        voisins.sort(key=lambda v: rang_diff.get(v["code"], 999))
+        voisins_html = "".join(
+            f'<li><a href="{L(centres_path(v))}"><span class="dep-code">{esc(v["code"])}</span><span>{esc(v["nom"])}</span>'
+            f'{(jauge_html(niv_de(v["code"])) + "<em>" + pct(v["moyenne"]) + "</em>") if v["code"] in rang_diff else ""}</a></li>'
+            for v in voisins)
+        voisins_bloc = (f'<section class="block" aria-labelledby="ce-voisins"><h2 id="ce-voisins">Les départements voisins</h2>'
+                        f'<ul class="ce-voisins">{voisins_html}</ul></section>') if voisins else ""
+        lien_ae = (f'<li><a href="{L(d["url"])}">{ICONES_CE["ecole"]}<span><strong>Les auto-écoles</strong> {esc(en_dep(d["nom"]))}, classées par réussite</span></a></li>'
                    if d.get("nb_taux") else "")
-        body = f'''<div class="wrap stack-lg page-pad">
-  {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({d["code"]})', None)])}
-  <header class="view-head">
-    <h1>Centres d'examen du permis B {esc(en_dep(d["nom"]))} ({esc(d["code"])})</h1>
-    <p class="lede">{diff}</p>
-  </header>
-  <section class="block" aria-labelledby="ce-liste">
-    <h2 id="ce-liste">Les centres d'examen</h2>
-    {centres_liste_html(d)}
-  </section>
-  <section class="block note-block" aria-labelledby="ce-prep">
+        titre_liste = plural(len(centres), "centre d'examen", "centres d'examen") if centres else "Les centres d'examen"
+        body = f'''<div class="ce-page">
+<section class="ce-hero ce-hero-dep">
+  <div class="wrap stack">
+    {fil_ariane(L, [("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({code})', None)], "crumbs-dark")}
+    <div class="ce-dep-tete"><span class="ce-plaque" aria-hidden="true">{esc(code)}</span>
+      <div><p class="ce-kicker">Centres d'examen du permis B</p><h1>{esc(d["nom"])}<span class="visually-hidden"> ({esc(code)})</span></h1></div></div>
+  </div>
+</section>
+<div class="wrap stack-lg page-pad">
+  {diff_bloc}
+  <div class="ce-dep-grille">
+    <section class="ce-liste-bloc" aria-labelledby="ce-liste">
+      <h2 id="ce-liste">{titre_liste}</h2>
+      {centres_liste_html(d)}
+    </section>
+    {panneau_carte(q0, t0, rech)}
+  </div>
+  <section class="block" aria-labelledby="ce-prep">
     <h2 id="ce-prep">Préparer ton examen</h2>
-    <ul class="tips">
-      <li><a href="{L("examen/")}">Le jour de l'examen : quoi apporter, comment ça se passe</a></li>
+    <ul class="ce-liens">
+      <li><a href="{L("examen/")}">{ICONES_CE["examen"]}<span><strong>Le jour de l'examen</strong> : quoi apporter, comment ça se passe</span></a></li>
       {lien_ae}
-      <li><a href="{L("alertes/")}">Les alertes places : sois prévenu quand des places sont vues {esc(en_dep(d["nom"]))}</a></li>
-      <li><a href="{L("candidat-libre/")}">En candidat libre : louer une voiture à double commande</a></li>
+      <li><a href="{L("alertes/")}">{ICONES_CE["cloche"]}<span><strong>Les alertes places</strong> : sois prévenu quand des places sont vues</span></a></li>
+      <li><a href="{L("candidat-libre/")}">{ICONES_CE["voiture"]}<span><strong>En candidat libre</strong> : louer une voiture à double commande</span></a></li>
     </ul>
   </section>
-  <a class="link-strong" href="{L("centres-examen/")}#classement-difficulte">Tous les départements, du plus dur au plus facile</a>
+  {voisins_bloc}
+  <a class="link-strong" href="{L("centres-examen/")}">Tous les départements et la carte de la difficulté</a>
+</div>
 </div>'''
-        write(path, page(L, path, "centres", f'Centres d\'examen du permis B {en_dep(d["nom"])} ({d["code"]}) : adresses et difficulté | Créno',
-                         (f'Les centres d\'examen du permis B {en_dep(d["nom"])} et la réussite officielle au 1er passage '
-                          f'({pct(d["moyenne"])}).' if d.get("moyenne") is not None else
-                          f'Les centres d\'examen du permis B {en_dep(d["nom"])}.'),
-                         body, [jsonld_ariane([("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({d["code"]})', path)])],
-                         "centres", d["code"]), 0.7 if d["code"] in IDF else 0.5)
+        write(path, page(L, path, "centres", f'Centres d\'examen du permis B {en_dep(d["nom"])} ({code}) : adresses et difficulté | Créno',
+                         (f'{plural(len(centres), "centre", "centres")} d\'examen du permis B {en_dep(d["nom"])} avec l\'itinéraire, et la réussite officielle au 1er passage ({pct(d["moyenne"])}).'
+                          if centres and d.get("moyenne") is not None else
+                          f'Les centres d\'examen du permis B {en_dep(d["nom"])} et la réussite officielle au 1er passage'
+                          + (f' ({pct(d["moyenne"])}).' if d.get("moyenne") is not None else ".")),
+                         body, [jsonld_ariane([("Accueil", ""), ("Centres d'examen", "centres-examen/"), (f'{d["nom"]} ({code})', path)])],
+                         "centres", code), 0.7 if code in IDF else 0.5)
 
     # --- accueil
     L = Links("", explicit)

@@ -2638,6 +2638,139 @@
     depuisAdresse();
   }
 
+  /* ---------- Centres d'examen : recherche, carte en tuiles, tri des départements, carte Google Maps ---------- */
+  function sansAccents(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function initCentresExamen() {
+    // Recherche : départements (nom ou numéro) et centres (ville, adresse)
+    var form = $("[data-ce-recherche]");
+    var donnees = $("#ce-index");
+    if (form && donnees) {
+      var index = [];
+      try { index = JSON.parse(donnees.textContent); } catch (e) { index = []; }
+      var input = $("#ce-q", form), liste = $("#ce-liste-res", form), msg = $(".finder-msg", form), choix = -1, res = [];
+      index.forEach(function (x) { x.k = sansAccents(x.n + " " + x.c + " " + (x.s || "")); });
+      function fermer() { liste.hidden = true; input.setAttribute("aria-expanded", "false"); choix = -1; }
+      function afficher() {
+        var q = sansAccents(input.value.trim());
+        msg.textContent = "";
+        if (!q) { fermer(); return; }
+        var mots = q.split(/\s+/);
+        res = index.filter(function (x) { return mots.every(function (m) { return x.k.indexOf(m) !== -1; }); });
+        res.sort(function (a, b) {
+          var pa = (a.c.toLowerCase() === q ? 0 : sansAccents(a.n).indexOf(q) === 0 ? 1 : 2) + (a.t === "d" ? 0 : 0.5);
+          var pb = (b.c.toLowerCase() === q ? 0 : sansAccents(b.n).indexOf(q) === 0 ? 1 : 2) + (b.t === "d" ? 0 : 0.5);
+          return pa - pb;
+        });
+        res = res.slice(0, 8);
+        if (!res.length) { fermer(); msg.textContent = "Aucun département ni centre ne correspond."; return; }
+        liste.innerHTML = res.map(function (x, i) {
+          return '<li role="option" id="ce-opt-' + i + '" aria-selected="false"><a href="' + esc(x.u) + '">' +
+            '<span class="opt-name">' + esc(x.n) + (x.t === "d" ? " (" + esc(x.c) + ")" : "") + '</span>' +
+            '<span class="opt-sub">' + esc(x.s || "") + '</span><span class="opt-type">' + (x.t === "d" ? "Département" : "Centre") + "</span></a></li>";
+        }).join("");
+        liste.hidden = false; input.setAttribute("aria-expanded", "true"); choix = -1;
+      }
+      function marquer(i) {
+        $all("li", liste).forEach(function (li, k) { li.setAttribute("aria-selected", k === i ? "true" : "false"); });
+        if (i >= 0) input.setAttribute("aria-activedescendant", "ce-opt-" + i); else input.removeAttribute("aria-activedescendant");
+      }
+      input.addEventListener("input", afficher);
+      input.addEventListener("keydown", function (ev) {
+        if (liste.hidden) return;
+        if (ev.key === "ArrowDown") { ev.preventDefault(); choix = Math.min(res.length - 1, choix + 1); marquer(choix); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); choix = Math.max(0, choix - 1); marquer(choix); }
+        else if (ev.key === "Enter") { ev.preventDefault(); var x = res[choix >= 0 ? choix : 0]; if (x) location.href = x.u; }
+        else if (ev.key === "Escape") { fermer(); }
+      });
+      document.addEventListener("click", function (ev) { if (!form.contains(ev.target)) fermer(); });
+    }
+
+    // Carte en tuiles : bulle d'info au survol ou au focus (le lien mène à la page du département)
+    var cadre = $("[data-tuiles]");
+    if (cadre) {
+      var bulle = $(".tuile-info", cadre);
+      function montrer(a) {
+        bulle.innerHTML = "<strong>" + esc(a.getAttribute("data-nom")) + " (" + esc(a.getAttribute("data-code")) + ")</strong>" + esc(a.getAttribute("data-info"));
+        bulle.hidden = false;
+        var r = a.getBoundingClientRect(), c = cadre.getBoundingClientRect();
+        var x = r.left - c.left + r.width / 2, y = r.top - c.top;
+        var w = bulle.offsetWidth, h = bulle.offsetHeight;
+        bulle.style.left = Math.max(4, Math.min(c.width - w - 4, x - w / 2)) + "px";
+        bulle.style.top = (y - h - 8 < 0 ? y + r.height + 8 : y - h - 8) + "px";
+      }
+      $all(".tuile", cadre).forEach(function (a) {
+        a.addEventListener("mouseenter", function () { montrer(a); });
+        a.addEventListener("focus", function () { montrer(a); });
+        a.addEventListener("mouseleave", function () { bulle.hidden = true; });
+        a.addEventListener("blur", function () { bulle.hidden = true; });
+      });
+    }
+
+    // Tri et filtre de la grille des départements
+    var outils = $("[data-ce-outils]"), grille = $("[data-ce-deps]");
+    if (outils && grille) {
+      outils.hidden = false;
+      var tri = "dur", filtre = "tous";
+      var items = $all("li", grille);
+      function appliquer() {
+        var t = items.slice().sort(function (a, b) {
+          if (tri === "num") return a.getAttribute("data-code").localeCompare(b.getAttribute("data-code"), "fr", { numeric: true });
+          var ra = Number(a.getAttribute("data-rang")), rb = Number(b.getAttribute("data-rang"));
+          if (tri === "facile") { ra = ra === 999 ? -1 : ra; rb = rb === 999 ? -1 : rb; return rb - ra; }
+          return ra - rb;
+        });
+        t.forEach(function (li) {
+          li.hidden = (filtre === "idf" && li.getAttribute("data-idf") !== "1") || (filtre === "centres" && li.getAttribute("data-centres") === "0");
+          grille.appendChild(li);
+        });
+        $all("[data-tri]", outils).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-tri") === tri ? "true" : "false"); });
+        $all("[data-filtre]", outils).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-filtre") === filtre ? "true" : "false"); });
+      }
+      $all("[data-tri]", outils).forEach(function (b) { b.addEventListener("click", function () { tri = b.getAttribute("data-tri"); appliquer(); }); });
+      $all("[data-filtre]", outils).forEach(function (b) { b.addEventListener("click", function () { filtre = b.getAttribute("data-filtre"); appliquer(); }); });
+    }
+
+    // Carte Google Maps d'un centre : chargée seulement quand on la demande
+    var panneau = $("[data-ce-carte]");
+    if (panneau) {
+      var vide = $(".ce-carte-vide", panneau), titre = $(".ce-carte-titre", panneau), note = $(".ce-carte-note", panneau);
+      var ouvrir = $("[data-carte-ouvrir]", panneau), iframe = null;
+      function urlCarte(q, recherche) {
+        var cle = CONFIG.cleGoogleMapsEmbed;
+        if (cle) return "https://www.google.com/maps/embed/v1/" + (recherche ? "search" : "place") + "?key=" + encodeURIComponent(cle) +
+          "&language=fr&q=" + encodeURIComponent(q);
+        return "https://maps.google.com/maps?hl=fr&z=" + (recherche ? 11 : 15) + "&output=embed&q=" + encodeURIComponent(q);
+      }
+      function charger(q, t, recherche, bouton) {
+        if (!iframe) {
+          iframe = document.createElement("iframe");
+          iframe.loading = "lazy";
+          iframe.referrerPolicy = "no-referrer-when-downgrade";
+          iframe.setAttribute("allowfullscreen", "");
+          vide.replaceWith(iframe);
+        }
+        iframe.title = "Carte : " + t;
+        iframe.src = urlCarte(q, recherche);
+        titre.textContent = (recherche ? "Recherche : " : "Centre de ") + t;
+        titre.hidden = false; note.hidden = false;
+        $all(".centre.is-actif").forEach(function (c) { c.classList.remove("is-actif"); });
+        if (bouton) {
+          var li = bouton.closest(".centre");
+          if (li) li.classList.add("is-actif");
+          if (window.matchMedia("(max-width: 899px)").matches) panneau.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      }
+      ouvrir.hidden = false;
+      ouvrir.addEventListener("click", function () {
+        charger(panneau.getAttribute("data-q"), panneau.getAttribute("data-titre"), panneau.getAttribute("data-recherche") === "1", null);
+      });
+      $all("[data-carte]").forEach(function (b) {
+        b.hidden = false;
+        b.addEventListener("click", function () { charger(b.getAttribute("data-carte"), b.getAttribute("data-carte-titre"), false, b); });
+      });
+    }
+  }
+
   /* ---------- Menu à trois barres (téléphone) ---------- */
   // Sans JavaScript, le bouton reste caché et les onglets restent affichés comme avant.
   function initMenu() {
@@ -2689,6 +2822,7 @@
     initTotal();
     initDemandesPros();
     initProTabs();
+    initCentresExamen();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

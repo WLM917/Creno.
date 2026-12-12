@@ -92,7 +92,6 @@ assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
                                   lienCrenoProMoniteur (vide = offre cachée), lienContactsMoniteur (crédits de contact),
-                                  cleGoogleMapsEmbed (clé publique Maps Embed API, facultative),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo
@@ -118,6 +117,7 @@ data/pros-reglages.json           généré depuis site.json : { paiement_au_con
 data/centres_examen.json          centres d'examen pratique B par département, SEULEMENT depuis une source officielle citée
                                   (meta.sources : nom, date, url). 11 décembre 2026 : Île-de-France (DRIEAT, avril 2024, 39 centres,
                                   ville de chaque centre vérifiée dans le fichier des auto-écoles). Paris : aucun centre dans la liste.
+                                  PLUS AFFICHÉ depuis le 12 décembre 2026 (onglet retiré, voir plus bas) : gardé pour plus tard.
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)
@@ -134,20 +134,10 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
-centres-examen/ (onglet « Centres d'examen », 11 décembre 2026, demandé par William, refait le même soir « en plus beau ») :
-                                  bandeau asphalte + recherche (départements, numéros, centres : index JSON #ce-index, initCentresExamen
-                                  d'app.js), 4 chiffres clés, carte de France EN TUILES (TUILES de build_site.py, une case par département
-                                  posée à la main, outre-mer à part) colorée en 5 niveaux de difficulté (rampe bleue --niv-0..4 validée
-                                  clair/sombre par le validateur dataviz), bulle au survol, podiums « plus durs / plus faciles », grille de
-                                  tous les départements triable (plus durs, plus faciles, numéro) et filtrable (Île-de-France, avec adresses).
-                                  Difficulté = réussite au 1er passage du fichier officiel (data/index.json moyenne), 5 niveaux de même taille.
-                                  centres-examen/<nom>-<code>/ : plaque, jauge de difficulté + barres département / France, centres numérotés
-                                  (« Voir sur la carte » + « Itinéraire »), panneau de carte Google Maps chargé SEULEMENT au clic (iframe
-                                  output=embed sans clé, ou Maps Embed API si config.js cleGoogleMapsEmbed ; expliqué sur Confidentialité),
-                                  départements voisins (cases voisines de la carte en tuiles). Pas de vraie carte géographique : aucune donnée
-                                  de contours ni de coordonnées accessible depuis le bac à sable (raw.githubusercontent et api-adresse bloqués).
-                                  NE PAS recopier GoPermisBot (/departements, /classement-centres) : leurs chiffres viennent de leur robot
-                                  sur RdvPermis, « Tous droits réservés » ; on reprend seulement l'idée de la mise en page.
+Onglet « Centres d'examen » RETIRÉ le 12 décembre 2026 (choix de William : « soit tu copies celui de GoPermisBot, soit tu le
+                                  retires »). Copier GoPermisBot est exclu : leurs chiffres par centre viennent de leur robot sur RdvPermis
+                                  (règle 1) et leur site est « Tous droits réservés ». Le code (carte en tuiles, podiums, carte Google Maps au
+                                  clic) est dans l'historique git : commits eef6570d et f3a114af. Les anciennes adresses /centres-examen/ -> 404.
 moniteurs/, pro/ (3 onglets : auto-écoles, moniteurs indépendants, loueurs), pro/demandes/ (demandes d'élèves vues par les pros),
 contact/ (« Nous contacter », formulaire pour élèves et pros), mentions-legales/, cgv/, 404.html, sitemap.xml, robots.txt
 alertes/confirmer/, alertes/merci/, alertes/desabonner/, pack-candidat-libre/acces/ : pages de retour
@@ -470,9 +460,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)
 
-- Menu du haut (NAV) : Auto-écoles, Candidat libre, Centres d'examen, Alertes places, Le pack, Espace pros, Nous contacter,
+- Menu du haut (NAV) : Auto-écoles, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
   puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
-  11 décembre 2026, pour que les 7 onglets tiennent sur une ligne).
+  11 décembre 2026, pour que l'en-tête tienne sur une ligne).
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste
   (initMenu dans app.js ; sans JavaScript, les onglets restent affichés comme avant).
 - /pro/ : trois onglets (auto-écoles : présentation, « Donner mes tarifs », « Trouver mon badge » ;

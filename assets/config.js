@@ -23,9 +23,6 @@
   Dans Stripe, « Après le paiement » : https://www.xn--crnopermis-c7a.fr/compte/?contacts={CHECKOUT_SESSION_ID}#contacts
   Vide : la demande est enregistrée et tu recontactes le pro pour l'activer.
 
-  cleGoogleMapsEmbed : clé PUBLIQUE Google limitée à « Maps Embed API » et au site (restriction « Sites web » :
-  https://www.xn--crnopermis-c7a.fr/*). Gratuite et faite pour être visible dans la page. Vide : la carte des centres
-  d'examen utilise le lien d'intégration simple de Google Maps (sans clé). Ne JAMAIS mettre ici la clé Places du robot.
 
   lienGererAbonnement : le lien du portail client Stripe (Stripe > Paramètres > Billing > Portail client,
   « Lien de connexion », https://billing.stripe.com/p/login/...). Les pros abonnés à Créno Pro y retrouvent
@@ -47,7 +44,6 @@ window.CRENO_CONFIG = {
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
   lienCrenoProMoniteur: "",
   lienContactsMoniteur: "",
-  cleGoogleMapsEmbed: "",
   lienGererAbonnement: "",
   formEndpoint: ""
 };

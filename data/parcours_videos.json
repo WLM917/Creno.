@@ -1,0 +1,42 @@
+{
+  "explication": "Notes tirées de vidéos de conduite autour des centres d'examen, pour orienter les futurs parcours simulés (robot OpenStreetMap). Résumés écrits par Créno (pas de copie des vidéos ni de leurs sous-titres). Une vidéo d'auto-école n'est PAS un parcours d'examen officiel : toujours l'afficher comme « trajet d'entraînement » ou « simulé ». Pas encore affiché sur le site.",
+  "videos": [
+    {
+      "centre": {"departement": "91", "ville": "Villabé", "lieu": "DIRIF, route de Lisses", "source_lieu": "drieat-2024"},
+      "source": "TikTok @mdf_autoecole (vidéo Movadrive), envoyée par William le 17 décembre 2026, lue par Claude (sous-titres incrustés, lecture image par image)",
+      "nature": "Leçon d'auto-école tournée pendant la période Covid (2020-2021). Le moniteur dit qu'il ne connaît pas le centre et va « n'importe où » : trajet d'entraînement autour du centre, pas un parcours d'examen.",
+      "qualite": "Image trop petite (vidéo retéléchargée) : aucun nom de rue lisible, aucun nom de rue dit à voix haute. Les virages ne peuvent pas être placés rue par rue sans deviner.",
+      "duree_conduite": "environ 28 min (de 01:48 à 29:42 dans la vidéo)",
+      "consignes": [
+        ["01:48", "sortie du centre : à gauche, puis à droite"],
+        ["03:27", "intersection suivante : à gauche ; panneaux « Villabé centre »"],
+        ["04:15-05:23", "tout droit aux intersections suivantes"],
+        ["06:40", "à droite"],
+        ["08:34-08:44", "à droite puis à gauche"],
+        ["09:11-09:36", "à droite, à gauche, à droite"],
+        ["10:03-12:38", "tout droit / en face à une suite d'intersections et de giratoires, même en agglomération"],
+        ["13:15", "suivre la direction de l'autoroute"],
+        ["15:00-15:44", "tout droit puis à droite"],
+        ["17:58-18:29", "direction autoroute A6 : choisir Paris (pas Lyon)"],
+        ["18:52", "rétrécissement de chaussée"],
+        ["20:17-20:39", "erreur de direction corrigée : à gauche, tout de suite à droite, à droite dans un parking"],
+        ["20:42-22:47", "manœuvre : se garer à côté d'un véhicule dans le parking"],
+        ["22:54-23:29", "sortie du parking à gauche, à gauche sur l'axe principal, encore à gauche"],
+        ["24:18-26:42", "conduite autonome : direction A6 Paris, puis direction Lisses (voie rapide)"],
+        ["28:06-28:42", "direction Villabé, en face « Villabé centre » ; ne pas prendre la sortie de la station-service"],
+        ["29:13-29:42", "à droite vers le centre d'examen, à droite dans le parking visiteurs, se garer en marche avant à gauche"]
+      ],
+      "pieges": [
+        "Beaucoup de giratoires, petits et grands, même en ville : bien se placer",
+        "Rues étroites et chicanes : adapter l'allure",
+        "Grande avenue limitée à 50 km/h avec des feux",
+        "Insertion sur la voie rapide / A6 : monter jusqu'en 5e, suivre la bonne direction (Paris)",
+        "Sortie de parking : se serrer tout de suite à droite (à gauche = contresens)",
+        "Panneaux « Villabé » proches les uns des autres : bien lire la direction",
+        "Centre d'examen mal indiqué : repérer l'entrée avant le jour J",
+        "Contrôler souvent les rétroviseurs et les angles morts (véhicules qui suivent de près)"
+      ],
+      "lu_le": "2026-12-17"
+    }
+  ]
+}

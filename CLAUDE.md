@@ -118,6 +118,12 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   (meta.sources : nom, date, url). 11 décembre 2026 : Île-de-France (DRIEAT, avril 2024, 39 centres,
                                   ville de chaque centre vérifiée dans le fichier des auto-écoles). Paris : aucun centre dans la liste.
                                   PLUS AFFICHÉ depuis le 12 décembre 2026 (onglet retiré, voir plus bas) : gardé pour plus tard.
+data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
+                                  parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.
+                                  17 décembre 2026 : Villabé (91), leçon TikTok @mdf_autoecole (pas un parcours d'examen).
+                                  Méthode : William importe la vidéo dans le projet invideo « Parcours d'examen Créno » ; Claude la
+                                  télécharge (gratuit, m.invideo.io autorisé dans ses réglages), ffmpeg + tesseract (fra) lisent les
+                                  sous-titres incrustés, 0 crédit invideo (pas de transcription payante, choix de William).
 data/recherche.json               index de recherche des villes (généré)
 data/rangs/<code>.json            rang de chaque auto-école classée {agrément: [rang, nb, indice]} (généré, pour le compte des pros)
 .vercelignore                     fichiers du dépôt à ne pas mettre en ligne (scripts, modèles, supabase...)

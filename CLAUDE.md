@@ -140,6 +140,10 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
+code/ (« Passer le code », templates/code.html, 24 décembre 2026, idée tirée de PermiFast) : âge, NEPH (ANTS), 40 questions /
+                                  35 bonnes réponses, les 5 centres agréés avec les liens officiels de service-public.fr (La Poste,
+                                  SGS Objectif Code, Dekra, Pearson Vue Point Code, Bureau Veritas Code'nGo), 30 € partout, code valable
+                                  5 ans. Aucune affiliation : la page dit « Créno ne touche rien » (à changer si un lien d'affiliation arrive).
 Onglet « Centres d'examen » RETIRÉ le 12 décembre 2026 (choix de William : « soit tu copies celui de GoPermisBot, soit tu le
                                   retires »). Copier GoPermisBot est exclu : leurs chiffres par centre viennent de leur robot sur RdvPermis
                                   (règle 1) et leur site est « Tous droits réservés ». Le code (carte en tuiles, podiums, carte Google Maps au

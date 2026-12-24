@@ -711,6 +711,8 @@ input[type="checkbox"] { accent-color: var(--signal); width: 1.2rem; height: 1.2
   font-weight: 900;
   font-size: 1.15rem;
 }
+.steps li > * { grid-column: 2; }
+.steps li > a { justify-self: start; }
 .steps h3 { font-size: 1.15rem; padding-top: 0.45rem; }
 .steps p { color: var(--muted); }
 

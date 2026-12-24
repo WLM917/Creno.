@@ -117,11 +117,11 @@ FOOTER = [
     ("auto-ecoles/", "Auto-écoles"), ("candidat-libre/", "Candidat libre"),
     ("alertes/", "Alertes places"),
     ("pack-candidat-libre/", "Pack candidat libre"), ("moniteurs/", "Moniteurs"), ("cout-du-permis/", "Coût du permis"),
-    ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
+    ("code/", "Passer le code"), ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
     ("contact/", "Nous contacter"), ("confidentialite/", "Confidentialité"), ("mentions-legales/", "Mentions légales"),
     ("cgv/", "Conditions de vente"),
 ]
-GENERATED_DIRS = ["auto-ecoles", "candidat-libre", "examen", "cout-du-permis", "methode", "confidentialite",
+GENERATED_DIRS = ["auto-ecoles", "candidat-libre", "code", "examen", "cout-du-permis", "methode", "confidentialite",
                   "alertes", "pack-candidat-libre", "moniteurs", "pro", "mentions-legales", "cgv", "badges", "admin", "rapport", "contact", "compte"]
 
 # Accents absents du fichier officiel, rétablis pour l'affichage des villes les plus courantes.
@@ -1437,6 +1437,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
         ("cout-du-permis/", "cout-du-permis.html", "cout-du-permis", "Prix du permis de conduire : calcule le coût réel de ton devis | Créno",
          "Calcule ce que ton permis va vraiment coûter : forfait, heures en plus, frais d'examen. Compare avec ton budget.",
          "Coût du permis", 0.8),
+        ("code/", "code.html", None, "Passer le code de la route : 30 €, NEPH, centres agréés | Créno",
+         "Comment passer l'examen du code : numéro NEPH, 40 questions et 35 bonnes réponses, les 5 centres agréés et leurs liens officiels, 30 € partout.",
+         "Passer le code", 0.7),
         ("examen/", "examen.html", "examen", "Jour de l'examen du permis : la checklist du candidat libre | Créno",
          "Ce qu'il faut avoir le jour de l'examen pratique du permis B en candidat libre, quand arrive le résultat, et que faire en cas d'échec.",
          "Jour de l'examen", 0.6),

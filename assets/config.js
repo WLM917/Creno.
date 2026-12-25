@@ -24,6 +24,11 @@
   Vide : la demande est enregistrée et tu recontactes le pro pour l'activer.
 
 
+  lienExamensCode : le lien de paiement Stripe des examens blancs du code (paiement unique, prix_examens_code de
+  site.json, 4 €). Dans Stripe, « Après le paiement » : « Rediriger vers ton site » avec l'adresse
+  https://www.xn--crnopermis-c7a.fr/code/examens-blancs/?examens={CHECKOUT_SESSION_ID}
+  Vide : la page Examens blancs affiche « Le paiement ouvre très bientôt ».
+
   lienGererAbonnement : le lien du portail client Stripe (Stripe > Paramètres > Billing > Portail client,
   « Lien de connexion », https://billing.stripe.com/p/login/...). Les pros abonnés à Créno Pro y retrouvent
   leurs factures, changent leur carte ou arrêtent l'abonnement, depuis « Gérer mon compte ».
@@ -44,6 +49,7 @@ window.CRENO_CONFIG = {
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
   lienCrenoProMoniteur: "",
   lienContactsMoniteur: "",
+  lienExamensCode: "",
   lienGererAbonnement: "",
   formEndpoint: ""
 };

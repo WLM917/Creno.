@@ -13,7 +13,8 @@
 //   ddt_enregistrer { code, departement, fiche } -> ajoute ou modifie la démarche d'un département (réservée au pack)
 //   ddt_supprimer   { code, departement }        -> supprime la démarche d'un département
 //   pack_pdf        { code }                     -> lien (1 h) vers le PDF du pack, pour William sans rien payer
-//   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « pack » ou « ddt »
+//   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « pack », « ddt »
+//                                                      ou « examens » (examens blancs du code)
 //                                                   sans paiement : ligne « offert-... » dans achats_pack
 //
 // Vie privée : on ne garde jamais l'adresse IP. L'empreinte est calculée à partir de l'IP, du navigateur,
@@ -152,7 +153,8 @@ async function codeOk(body: Record<string, unknown>) {
 }
 
 // Ventes lues chez Stripe (pack, Créno Pro). Le compte Stripe sert aussi à d'autres sites :
-// on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur- ou contacts-.
+// on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur-, contacts-
+// ou examens- (examens blancs du code).
 // La clé restreinte « Checkout Sessions : lecture » suffit. Les remboursements ne sont pas déduits.
 type Vente = { n: number; eur: number };
 async function ventesStripe() {
@@ -160,7 +162,7 @@ async function ventesStripe() {
   if (!key) return { ok: false, raison: "La clé Stripe n'est pas réglée." };
   const maintenant = Date.now() / 1000;
   const vide = () => ({ j7: { n: 0, eur: 0 }, j30: { n: 0, eur: 0 }, tout: { n: 0, eur: 0 } } as Record<string, Vente>);
-  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide(), pro_moniteur: vide(), contacts: vide() };
+  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide(), pro_moniteur: vide(), contacts: vide(), examens: vide() };
   let apres = "";
   for (let page = 0; page < 10; page++) {
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : ""),
@@ -171,7 +173,8 @@ async function ventesStripe() {
     for (const x of liste) {
       const ref = String(x.client_reference_id ?? "");
       const type = ref.startsWith("pack-") ? "pack" : ref.startsWith("pro-ae-") ? "pro_ae" : ref.startsWith("pro-loueur-") ? "pro_loueur"
-        : ref.startsWith("pro-moniteur-") ? "pro_moniteur" : ref.startsWith("contacts-") ? "contacts" : "";
+        : ref.startsWith("pro-moniteur-") ? "pro_moniteur" : ref.startsWith("contacts-") ? "contacts"
+        : ref.startsWith("examens-") ? "examens" : "";
       if (!type || x.status !== "complete" || x.payment_status !== "paid") continue;
       const eur = n(x.amount_total) / 100;
       const age = (maintenant - n(x.created)) / 86400;
@@ -419,6 +422,22 @@ async function offrir(body: Record<string, unknown>) {
   if (!u) return reply(404, { erreur: "Aucun compte avec cet e-mail. Crée-le d'abord sur le site (icône en haut à droite), en compte élève." });
   const ref = `pack-${u.id}`;
   const type = String(u.user_metadata?.type ?? "eleve") === "pro" ? "pro" : "eleve";
+  // Examens blancs du code : une ligne offert-<uuid> dans achats_examens (montant du prix, rien n'est payé).
+  if (body.formule === "examens") {
+    if (body.retirer === true) {
+      await db(`achats_examens?user_id=eq.${u.id}&session_id=like.offert-*`, { method: "DELETE" });
+      return reply(200, { ok: true, retire: true, formule: "examens", type });
+    }
+    const prix = Number(env("EXAMENS_MONTANT_CENTIMES", "400")) || 400;
+    const { data } = await db(`achats_examens?user_id=eq.${u.id}&select=montant`);
+    const deja = ((data ?? []) as { montant: number }[]).reduce((t, l) => t + n(l.montant), 0);
+    if (deja >= prix) return reply(200, { ok: true, deja: true, formule: "examens", type });
+    await db("achats_examens", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ session_id: `offert-${crypto.randomUUID()}`, user_id: u.id, montant: prix - deja }),
+    });
+    return reply(200, { ok: true, formule: "examens", type });
+  }
   if (body.retirer === true) {
     await db(`achats_pack?ref=eq.${ref}&session_id=like.offert-*`, { method: "DELETE" });
     return reply(200, { ok: true, retire: true, type });

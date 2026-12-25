@@ -116,6 +116,9 @@ CODE_FICHES = _json("data/code/fiches.json", {"themes": [], "fiches": []})
 CODE_PANNEAUX = _json("data/code/panneaux.json", {"categories": {}, "panneaux": []})
 CODE_CREDITS = _json("data/panneaux_credits.json", {})
 CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
+# Examens payants : seulement la liste publique (numéro, titre, nombre de questions). Les questions sont chiffrées
+# dans data/code/prive/ et rangées dans Supabase par le robot « Ranger les examens du code ».
+CODE_EXAMENS = _json("data/code/examens.json", {"examens": []}).get("examens", [])
 ONGLETS_CODE = [("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
 NAV = [
@@ -1108,6 +1111,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         "date_import": date_import,
         "min_declarations": MIN_DECL,
         "prix_creno_pro_moniteur": esc(PRIX_CRENO_PRO_MONITEUR),
+        "prix_examens": esc(PRIX_EXAMENS),
         # Payer au contact (moniteurs) : ces textes n'apparaissent que si site.json « paiement_au_contact » vaut true.
         "note_contact_moniteur": (f'<p class="notice">Répondre à une demande d\'élève coûte 1 crédit de contact ({esc(PRIX_CONTACT)}). '
                                   'Tu achètes tes crédits dans ton compte : tu paies seulement quand un élève a vraiment besoin d\'un moniteur.</p>'
@@ -1519,7 +1523,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
                     'deviennent payantes, tu seras prévenu par e-mail à l\'avance, et rien ne sera jamais prélevé sans ton accord.</p></details>')
     if ALERTES_PAYANTES:
         cgv = {
-            "cgv_lede": "le Pack candidat libre (avec ou sans la formule + DDT), l'abonnement aux Alertes et Créno Pro pour les pros.",
+            "cgv_lede": "le Pack candidat libre (avec ou sans la formule + DDT), les examens blancs du code, l'abonnement aux Alertes et Créno Pro pour les pros.",
             "cgv_offre_alertes": (f"<li><strong>Alertes places d'examen</strong> : des e-mails envoyés quand des candidats signalent des places "
                                   f"d'examen dans le département choisi. Les {ESSAI_ALERTES} premiers jours sont gratuits, sans carte bancaire et "
                                   f"sans engagement. Pour continuer ensuite, abonnement de {esc(PRIX_ALERTES)} TTC par mois, renouvelé chaque mois "
@@ -1538,7 +1542,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         }
     else:
         cgv = {
-            "cgv_lede": "le Pack candidat libre (avec ou sans la formule + DDT), et Créno Pro pour les pros. Les alertes places d'examen sont gratuites pour un département.",
+            "cgv_lede": "le Pack candidat libre (avec ou sans la formule + DDT), les examens blancs du code, et Créno Pro pour les pros. Les alertes places d'examen sont gratuites pour un département.",
             "cgv_offre_alertes": ("<li><strong>Alertes places d'examen</strong> : gratuites pour un département à la fois (le pack permet d'en suivre "
                                   "plusieurs), aucun paiement n'est demandé. Si elles deviennent "
                                   "payantes un jour, tu seras prévenu à l'avance et rien ne sera prélevé sans ton accord.</li>"),
@@ -1778,6 +1782,49 @@ def build(out_dir=ROOT, explicit=False, only=None):
                                           "fiche": L("code/fiches/" + qu["fiche"] + "/") if qu.get("fiche") else "",
                                           "fiche_titre": noms_fiches.get(qu.get("fiche"), "")} for qu in CODE_EXAMEN_1["questions"]]},
                          ensure_ascii=False).replace("</", "<\\\\/")
+    nb_payants = len(CODE_EXAMENS)
+    q_payants = sum(int(e.get("nb", 0)) for e in CODE_EXAMENS)
+    if nb_payants:
+        texte_payants = (f"{nb_payants} examen{'s' if nb_payants > 1 else ''} de plus ({q_payants} questions), et ceux qui "
+                         f"viendront ensuite, avec un seul paiement de {esc(PRIX_EXAMENS)}.")
+    else:
+        texte_payants = f"Bientôt : de nouveaux examens de 40 questions, débloqués avec un seul paiement de {esc(PRIX_EXAMENS)}."
+    liste_payants = "".join(f'<li>{esc(e["titre"])} · {int(e.get("nb", 0))} questions</li>' for e in CODE_EXAMENS)
+    titres_fiches = json.dumps({f["slug"]: f["titre"] for f in fiches}, ensure_ascii=False).replace("</", "<\\/")
+    section_payants = f"""<section class="block examens-payants" id="examens-payants" aria-labelledby="examens-payants-t">
+    <h2 id="examens-payants-t">Les examens blancs payants</h2>
+    <div class="examens-mes" id="mes-examens" hidden>
+      <p class="form-status is-ok" id="mes-examens-merci" hidden>Merci ! Ton paiement est bien arrivé : tes examens sont débloqués.</p>
+      <p>Tes examens sont débloqués sur ton compte. Choisis celui que tu veux passer :</p>
+      <div class="examens-boutons" id="mes-examens-liste"></div>
+    </div>
+    <div id="examens-offre">
+      <p>{texte_payants}</p>
+      {('<ul class="examens-contenu">' + liste_payants + '</ul>') if liste_payants else ''}
+      <ul class="examens-points">
+        <li>Les mêmes règles que l'examen gratuit : 40 questions, plusieurs réponses possibles, 35 bonnes réponses pour réussir.</li>
+        <li>Chaque erreur est expliquée, avec un lien vers la bonne fiche de révision.</li>
+        <li>Un seul paiement, pas d'abonnement : les examens restent sur ton compte Créno, et les nouveaux examens sont compris.</li>
+      </ul>
+      <p class="notice" data-sans-config="lienExamensCode">Le paiement ouvre très bientôt.</p>
+      <form class="form-grid examens-achat" id="examens-achat" data-si-config="lienExamensCode" hidden novalidate>
+        <label class="check-inline field-wide" for="examens-renonce"><input id="examens-renonce" name="renonce" type="checkbox" required>
+          <span>Je veux accéder aux examens tout de suite après le paiement, et je renonce à mon droit de rétractation de 14 jours
+          (contenu numérique, <a href="{L("cgv/")}#examens">voir les CGV</a>).</span></label>
+        <div class="field-wide"><button type="submit" class="btn btn-signal">Débloquer les examens pour {esc(PRIX_EXAMENS)}</button></div>
+        <p class="form-status field-wide" aria-live="polite"></p>
+        <p class="small field-wide">Il faut un compte Créno (gratuit) : les examens y sont rattachés. Paiement sécurisé par Stripe.</p>
+      </form>
+    </div>
+    <p class="form-status" id="examens-etat" aria-live="polite" hidden></p>
+    <script type="application/json" id="fiches-titres">{titres_fiches}</script>
+  </section>
+  <section class="block quiz" id="examen-paye" aria-labelledby="examen-paye-t" hidden>
+    <h2 id="examen-paye-t" tabindex="-1">Examen blanc</h2>
+    <p class="small">Coche toutes les bonnes réponses : il peut y en avoir une ou plusieurs.</p>
+    <form class="quiz-form" novalidate></form>
+    <div class="quiz-resultat" hidden aria-live="polite"></div>
+  </section>"""
     body = f"""<div class="wrap stack-lg page-pad">
   {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Examens blancs", None)])}
   <header class="view-head code-tete">
@@ -1792,11 +1839,11 @@ def build(out_dir=ROOT, explicit=False, only=None):
       <h2>Examen blanc n° 1</h2>
       <p>{nb_q1} questions sur tous les thèmes, avec la correction expliquée.</p>
     </a>
-    <div class="option examen-carte verrou">
+    <a class="option option-link examen-carte verrou" href="#examens-payants">
       <span class="examen-etat">{esc(PRIX_EXAMENS)} une seule fois</span>
       <h2>Les autres examens blancs</h2>
-      <p>Bientôt : de nouveaux examens de 40 questions, débloqués pour toujours avec un seul paiement de {esc(PRIX_EXAMENS)}.</p>
-    </div>
+      <p>{texte_payants}</p>
+    </a>
   </div>
   <section class="block quiz" id="examen" aria-labelledby="examen-t" data-quiz="quiz-1">
     <h2 id="examen-t">Examen blanc n° 1</h2>
@@ -1809,6 +1856,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     <div class="quiz-resultat" hidden aria-live="polite"></div>
     <script type="application/json" id="quiz-1">{donnees}</script>
   </section>
+  {section_payants}
   <p class="small">Questions écrites par Créno à partir du code de la route et des fiches officielles. Ce ne sont pas les questions de l'examen officiel, qui ne sont pas publiques, et elles n'ont pas les photos et vidéos du vrai examen.</p>
 </div>"""
     write(path, page(L, path, "code", "Examen blanc du code de la route gratuit : 40 questions corrigées | Créno",

@@ -2193,3 +2193,26 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .fiche-panneaux a { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: 5.6rem; text-align: center; color: var(--ink); text-decoration: none; font-size: 0.78rem; line-height: 1.2; }
 .fiche-panneaux a:hover span { text-decoration: underline; }
 .fiche-panneaux .pan-img { width: 3.6rem; height: 3.6rem; }
+
+/* Examens blancs payants */
+.examens-payants { max-width: 50rem; }
+.examens-payants > h2 { margin-bottom: 0.6rem; }
+.examens-contenu { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.6rem 0; }
+.examens-contenu li {
+  font-size: var(--step--1);
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.examens-points { margin: 0.6rem 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
+.examens-achat { margin-top: 0.6rem; }
+.examens-boutons { display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); margin-top: 0.6rem; }
+.examens-boutons .btn { justify-content: space-between; text-align: left; gap: 0.6rem; }
+.examens-boutons .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.examens-boutons .btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.examens-boutons .btn-ghost:hover .sub { color: inherit; }
+.examens-boutons .sub { font-weight: 400; color: var(--muted); font-size: var(--step--1); }
+#examen-paye-t:focus { outline: none; }
+#examen-paye-t:focus-visible { outline: 3px solid var(--focus, currentColor); outline-offset: 4px; }

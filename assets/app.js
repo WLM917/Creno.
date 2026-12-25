@@ -1231,6 +1231,10 @@
     $all("[data-si-config]").forEach(function (el) {
       if (CONFIG[el.getAttribute("data-si-config")]) el.hidden = false;
     });
+    // <p data-sans-config="lienExamensCode"> : le contraire, visible tant que ce lien est vide (« bientôt »).
+    $all("[data-sans-config]").forEach(function (el) {
+      if (CONFIG[el.getAttribute("data-sans-config")]) el.hidden = true;
+    });
   }
 
   /* ---------- Formulaires ---------- */
@@ -1949,7 +1953,7 @@
 
       // L'essentiel
       var v = j.ventes || {};
-      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur", "pro_moniteur", "contacts"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
+      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur", "pro_moniteur", "contacts", "examens"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
       var dm = j.demandes || {};
       var demandes = etat.per === "j7" ? dm.recues_7j : etat.per === "j30" ? dm.recues_30j : dm.recues_tout;
       var a = j.alertes || {};
@@ -2055,7 +2059,8 @@
           fact(intFmt.format(per("pro_ae").n), "paiements Créno Pro d'auto-écoles", eur2.format(per("pro_ae").eur)) +
           fact(intFmt.format(per("pro_loueur").n), "paiements Créno Pro de loueurs", eur2.format(per("pro_loueur").eur)) +
           (per("pro_moniteur").n ? fact(intFmt.format(per("pro_moniteur").n), "paiements Créno Pro de moniteurs", eur2.format(per("pro_moniteur").eur)) : "") +
-          (per("contacts").n ? fact(intFmt.format(per("contacts").n), "packs de crédits de contact (moniteurs)", eur2.format(per("contacts").eur)) : "");
+          (per("contacts").n ? fact(intFmt.format(per("contacts").n), "packs de crédits de contact (moniteurs)", eur2.format(per("contacts").eur)) : "") +
+          fact(intFmt.format(per("examens").n), "examens blancs du code vendus", eur2.format(per("examens").eur));
       }
       var monPro = etat.moniteursPro || 0;
       html += fact(intFmt.format(actifs + monPro), "pros Créno Pro affichés sur le site", plural(actifsAe, "auto-école", "auto-écoles") + ", " +
@@ -2177,11 +2182,12 @@
       var f = ($("input[name=formule]:checked", fo) || {}).value || "ddt";
       st.textContent = "Un instant…"; st.className = "form-status";
       callFn("stats", { action: "offrir", code: etat.code, email: fo.email.value.trim(), formule: f, retirer: retirer }).then(function (r) {
-        var nomF = r.formule === "pack" ? "le Pack candidat libre" : "le Pack candidat libre + DDT";
+        var nomF = r.formule === "examens" ? "les examens blancs du code" : r.formule === "pack" ? "le Pack candidat libre" : "le Pack candidat libre + DDT";
         var pro = r.type === "pro" ? " Attention : c'est un compte pro, il ne voit pas l'espace élève. Crée plutôt un compte élève." : "";
         setStatus(st, true, r.retire ? "C'est fait : l'accès offert est retiré." + pro
           : r.deja ? "Ce compte a déjà " + nomF + "." + pro
-          : "C'est fait : ce compte a maintenant " + nomF + ". Connecte-toi avec lui et ouvre « Gérer mon compte »." + pro);
+          : "C'est fait : ce compte a maintenant " + nomF + "." + (r.formule === "examens"
+            ? " Connecte-toi avec lui et ouvre Le code > Examens blancs." : " Connecte-toi avec lui et ouvre « Gérer mon compte ».") + pro);
       }).catch(function (e) { setStatus(st, false, e.message); });
     }
     if (fo) {
@@ -2639,14 +2645,23 @@
   }
 
   /* ---------- Examens blancs du code : une question à la fois, correction expliquée ---------- */
+  // L'examen gratuit est écrit dans la page (data-quiz = id de ses réponses en JSON) ; les examens payants sont
+  // chargés depuis la fonction compte, puis lancés de la même façon (initExamensPayants).
   function initQuiz() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (sec) {
       var dataEl = document.getElementById(sec.getAttribute("data-quiz"));
-      var form = sec.querySelector(".quiz-form");
-      var res = sec.querySelector(".quiz-resultat");
-      if (!dataEl || !form || !res) return;
+      if (!dataEl) return;
       var data;
       try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+      lancerQuiz(sec, data);
+    });
+  }
+  function lancerQuiz(sec, data) {
+      var form = sec.querySelector(".quiz-form");
+      var res = sec.querySelector(".quiz-resultat");
+      if (!form || !res) return;
+      res.hidden = true;
+      form.hidden = false;
       var qs = Array.prototype.slice.call(form.querySelectorAll(".quiz-q"));
       if (!qs.length) return;
       var actions = form.querySelector(".quiz-actions");
@@ -2749,8 +2764,119 @@
         if (i < qs.length - 1) montrer(i + 1, true);
         else corriger();
       });
-      form.addEventListener("submit", function (e) { e.preventDefault(); });
+      form.onsubmit = function (e) { e.preventDefault(); };
       montrer(0, false);
+  }
+
+  /* ---------- Examens blancs payants (4 € une seule fois, reliés au compte) ---------- */
+  // Paiement Stripe : lienExamensCode (config.js) avec client_reference_id=examens-<compte>. Retour de Stripe :
+  // /code/examens-blancs/?examens=<session>. La fonction compte (action examens) vérifie le paiement, donne la liste
+  // des examens et, pour un compte qui a payé, les questions d'un examen.
+  function quizHTML(ex) {
+    var total = ex.questions.length;
+    return ex.questions.map(function (q, k) {
+      var n = k + 1;
+      var img = q.img ? '<img class="pan-img" src="' + esc(link("assets/panneaux/" + q.img + ".svg")) +
+        '" alt="Panneau de la question" width="110" height="110" decoding="async">' : "";
+      var choix = (q.choix || []).map(function (c, j) {
+        return '<label class="quiz-choix"><input type="checkbox" name="q' + n + '" value="' + j + '"><span class="quiz-lettre">' +
+          "ABCD".charAt(j) + "</span><span>" + esc(c) + "</span></label>";
+      }).join("");
+      return '<fieldset class="quiz-q" data-n="' + n + '"><legend><span class="quiz-num">Question ' + n + " sur " + total +
+        '</span><span class="quiz-texte">' + esc(q.q) + "</span></legend>" + img + '<div class="quiz-choix-liste">' + choix + "</div></fieldset>";
+    }).join("") + '<div class="quiz-actions"><button type="submit" class="btn btn-signal">Voir mon résultat</button></div>';
+  }
+  function initExamensPayants() {
+    var zone = $("#examens-payants");
+    if (!zone) return;
+    var form = $("#examens-achat"), offre = $("#examens-offre"), mes = $("#mes-examens"), listeEl = $("#mes-examens-liste");
+    var etatEl = $("#examens-etat"), sec = $("#examen-paye");
+    var titres = {};
+    try { titres = JSON.parse($("#fiches-titres").textContent); } catch (e) { /* liens vers les fiches sans titre */ }
+    var sid = queryParam("examens");
+    var suite = "code/examens-blancs/#examens-payants";
+    function etat(ok, html) {
+      etatEl.hidden = !html;
+      etatEl.className = "form-status " + (ok ? "is-ok" : "is-error");
+      etatEl.innerHTML = html || "";
+    }
+    function afficher(j) {
+      if (!j.achete) return;
+      offre.hidden = true;
+      mes.hidden = false;
+      var ex = j.examens || [];
+      listeEl.innerHTML = ex.length ? ex.map(function (e) {
+        return '<button type="button" class="btn btn-ghost" data-examen="' + (+e.numero) + '">' + esc(e.titre) +
+          ' <span class="sub">' + (+e.nb) + " questions</span></button>";
+      }).join("") : "<p>Les examens arrivent : reviens dans quelques heures.</p>";
+    }
+    if (auth.session() || sid) {
+      var corps = { action: "examens" };
+      if (sid) corps.session_id = sid;
+      callFnCompte("compte", corps).then(function (j) {
+        if (sid) {
+          if (history.replaceState) history.replaceState(null, "", location.pathname + "#examens-payants");
+          $("#mes-examens-merci").hidden = !j.achete;
+          zone.scrollIntoView({ block: "start" });
+        }
+        afficher(j);
+      }).catch(function (e) {
+        if (!sid) return;
+        zone.scrollIntoView({ block: "start" });
+        if (e.status === 401) {
+          etat(false, 'Connecte-toi avec le compte qui a payé : tes examens se débloqueront tout seuls. <a href="' +
+            esc(lienCompte(suite)) + '">Me connecter</a>');
+        } else etat(false, esc(e.message));
+      });
+    }
+    listeEl.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-examen]") : null;
+      if (!b) return;
+      b.disabled = true;
+      etat(true, "Ouverture de l'examen…");
+      callFnCompte("compte", { action: "examens", numero: +b.getAttribute("data-examen") }).then(function (j) {
+        b.disabled = false;
+        etat(true, "");
+        var ex = j.examen || {};
+        if (!ex.questions || !ex.questions.length) { etat(false, "Cet examen est vide pour l'instant."); return; }
+        $(".quiz-form", sec).innerHTML = quizHTML(ex);
+        $("#examen-paye-t").textContent = ex.titre || "Examen blanc";
+        sec.hidden = false;
+        lancerQuiz(sec, { questions: ex.questions.map(function (q) {
+          return { bonnes: q.bonnes || [], explication: q.explication || "",
+            fiche: q.fiche ? link("code/fiches/" + q.fiche + "/") : "", fiche_titre: titres[q.fiche] || "" };
+        }) });
+        sec.scrollIntoView({ block: "start" });
+        $("#examen-paye-t").focus({ preventScroll: true });
+      }).catch(function (e) {
+        b.disabled = false;
+        if (e.status === 401) { location.href = lienCompte(suite); return; }
+        etat(false, esc(e.message));
+      });
+    });
+    if (!form) return;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $(".form-status", form);
+      var btn = $("button[type=submit]", form);
+      var lien = CONFIG.lienExamensCode;
+      if (!lien) { setStatus(st, false, "Le paiement ouvre très bientôt."); return; }
+      if (!form.renonce.checked) { setStatus(st, false, "Coche la case pour accéder aux examens juste après le paiement."); return; }
+      var s = auth.session();
+      if (!s) { location.href = lienCompte(suite); return; }
+      btn.disabled = true;
+      st.textContent = "Un instant…";
+      st.className = "form-status";
+      callFnCompte("compte", { action: "examens" }).then(function (j) {
+        btn.disabled = false;
+        if (j.achete) { st.textContent = ""; afficher(j); return; }
+        location.href = lien + (lien.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=examens-" + s.user.id +
+          "&prefilled_email=" + encodeURIComponent(s.user.email);
+      }).catch(function (e) {
+        btn.disabled = false;
+        if (e.status === 401) { location.href = lienCompte(suite); return; }
+        setStatus(st, false, e.message);
+      });
     });
   }
 
@@ -2806,6 +2932,7 @@
     initDemandesPros();
     initProTabs();
     initQuiz();
+    initExamensPayants();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

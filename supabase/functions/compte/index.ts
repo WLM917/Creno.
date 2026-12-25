@@ -18,11 +18,16 @@
 //   supprimer  { confirmation: "SUPPRIMER" }      -> supprime le compte et ses données (demandes, alertes, liens)
 //   contacts   { session_id? }                   -> moniteurs : crédits de contact (payer au contact). Avec session_id
 //                                                   (retour de Stripe), vérifie le paiement contacts-<compte> et l'ajoute.
+//   examens    { session_id?, numero? }          -> examens blancs du code payants : débloqués ou pas, liste des examens
+//                                                   (numéro, titre, nombre de questions) ; avec session_id (retour de
+//                                                   Stripe), vérifie le paiement examens-<compte> ; avec numero, renvoie
+//                                                   les questions de cet examen, seulement si le compte a payé.
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
 //
-// Secrets utilisés : SITE_URL, RESEND_API_KEY, ALERTES_EXPEDITEUR, ADMIN_EMAIL, STRIPE_SECRET_KEY, PACK_FICHIER.
+// Secrets utilisés : SITE_URL, RESEND_API_KEY, ALERTES_EXPEDITEUR, ADMIN_EMAIL, STRIPE_SECRET_KEY, PACK_FICHIER,
+// EXAMENS_MONTANT_CENTIMES (facultatif, 400 par défaut).
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
 // .trim() : un secret collé depuis un téléphone garde parfois un espace ou un retour à la ligne.
@@ -216,6 +221,84 @@ async function contacts(body: Record<string, unknown>) {
     }
   }
   return reply(200, { ok: true, actif: r.actif, prix_centimes: r.prix, ...await soldeContacts(u.id) });
+}
+
+// ---------------------------------------------------------------- examens blancs du code
+// Un seul paiement (EXAMENS_MONTANT_CENTIMES, 400 par défaut : site.json prix_examens_code) débloque tous les examens
+// payants, présents et à venir. Paiement Stripe avec client_reference_id=examens-<compte>, noté dans achats_examens.
+// Les questions sont dans la table examens_code (rangées par le robot « Ranger les examens du code »).
+const EXAMENS_MIN = () => Number(env("EXAMENS_MONTANT_CENTIMES", "400")) || 400;
+
+async function noterAchatExamens(uid: string, x: Record<string, unknown>) {
+  await db("achats_examens?on_conflict=session_id", {
+    method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" },
+    body: JSON.stringify({
+      session_id: String(x.id), user_id: uid, montant: n(x.amount_total),
+      created_at: new Date((n(x.created) || Date.now() / 1000) * 1000).toISOString(),
+    }),
+  });
+}
+
+async function totalExamens(uid: string) {
+  const { data } = await db(`achats_examens?user_id=eq.${uid}&select=montant`);
+  return ((data ?? []) as { montant: number }[]).reduce((t, l) => t + n(l.montant), 0);
+}
+
+// Sans ligne dans achats_examens (retour de Stripe manqué), on cherche dans les derniers paiements Stripe.
+async function examensAchetes(u: Utilisateur): Promise<boolean> {
+  if (await totalExamens(u.id) >= EXAMENS_MIN()) return true;
+  const key = env("STRIPE_SECRET_KEY");
+  if (!key) return false;
+  const ref = `examens-${u.id}`;
+  let apres = "";
+  let trouve = false;
+  for (let page = 0; page < 3; page++) {
+    const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : ""),
+      { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) break;
+    const j = await r.json();
+    const liste = (j.data ?? []) as Record<string, unknown>[];
+    for (const x of liste) {
+      if (x.client_reference_id !== ref || x.payment_status !== "paid" || n(x.amount_total) <= 0) continue;
+      await noterAchatExamens(u.id, x);
+      trouve = true;
+    }
+    if (!j.has_more || !liste.length) break;
+    apres = String(liste[liste.length - 1].id);
+  }
+  return trouve && await totalExamens(u.id) >= EXAMENS_MIN();
+}
+
+async function examens(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const sid = String(body.session_id ?? "");
+  let paye = false;
+  if (sid) {
+    if (!/^cs_[A-Za-z0-9_]{10,250}$/.test(sid)) throw new Refus("Paiement introuvable.", 404);
+    const key = env("STRIPE_SECRET_KEY");
+    if (!key) throw new Refus("La vérification du paiement n'est pas encore branchée. Écris-nous : on débloque tes examens à la main.", 503);
+    const s = await fetch(`https://api.stripe.com/v1/checkout/sessions/${sid}`, { headers: { Authorization: `Bearer ${key}` } });
+    if (!s.ok) throw new Refus("Paiement introuvable chez Stripe.", 404);
+    const x = await s.json();
+    if (x.client_reference_id !== `examens-${u.id}`) {
+      throw new Refus("Ce paiement n'a pas été fait avec ce compte. Connecte-toi avec le compte qui a payé.", 403);
+    }
+    if (x.payment_status !== "paid") throw new Refus("Ce paiement n'est pas encore validé. Réessaie dans quelques minutes.", 409);
+    if (n(x.amount_total) > 0) await noterAchatExamens(u.id, x);
+    paye = true;
+  }
+  const achete = await examensAchetes(u);
+  if (paye && !achete) throw new Refus("Le montant payé ne correspond pas aux examens. Écris-nous, on regarde ça.", 402);
+  const { data: liste } = await db("examens_code?select=numero,titre,nb&order=numero");
+  const res: Record<string, unknown> = { ok: true, achete, examens: liste ?? [] };
+  if (body.numero !== undefined && body.numero !== null && body.numero !== "") {
+    if (!achete) throw new Refus("Débloque les examens blancs pour passer celui-ci.", 402);
+    const num = Math.trunc(n(body.numero));
+    const { data } = await db(`examens_code?numero=eq.${num}&select=numero,titre,questions`);
+    if (!data?.[0]) throw new Refus("Cet examen n'existe pas (encore).", 404);
+    res.examen = data[0];
+  }
+  return reply(200, res);
 }
 
 async function lienPack(secondes: number) {
@@ -479,6 +562,7 @@ Deno.serve(async (req) => {
       case "lier": return await lier(body);
       case "supprimer": return await supprimer(body);
       case "contacts": return await contacts(body);
+      case "examens": return await examens(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }
   } catch (e) {

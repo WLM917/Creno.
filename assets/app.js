@@ -2638,6 +2638,122 @@
     depuisAdresse();
   }
 
+  /* ---------- Examens blancs du code : une question à la fois, correction expliquée ---------- */
+  function initQuiz() {
+    Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (sec) {
+      var dataEl = document.getElementById(sec.getAttribute("data-quiz"));
+      var form = sec.querySelector(".quiz-form");
+      var res = sec.querySelector(".quiz-resultat");
+      if (!dataEl || !form || !res) return;
+      var data;
+      try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+      var qs = Array.prototype.slice.call(form.querySelectorAll(".quiz-q"));
+      if (!qs.length) return;
+      var actions = form.querySelector(".quiz-actions");
+      var barre = document.createElement("div");
+      barre.className = "quiz-barre";
+      barre.setAttribute("aria-hidden", "true");
+      barre.innerHTML = "<span></span>";
+      form.insertBefore(barre, qs[0]);
+      var alerte = document.createElement("p");
+      alerte.className = "quiz-alerte";
+      alerte.setAttribute("role", "alert");
+      alerte.hidden = true;
+      var nav = document.createElement("div");
+      nav.className = "quiz-nav";
+      var prec = document.createElement("button");
+      prec.type = "button";
+      prec.className = "btn btn-ghost";
+      prec.textContent = "Question précédente";
+      var suiv = document.createElement("button");
+      suiv.type = "button";
+      suiv.className = "btn btn-signal";
+      nav.appendChild(prec);
+      nav.appendChild(suiv);
+      if (actions) { actions.hidden = true; form.insertBefore(alerte, actions); form.insertBefore(nav, actions); }
+      else { form.appendChild(alerte); form.appendChild(nav); }
+      var i = 0;
+
+      function choisies(q) {
+        return Array.prototype.filter.call(q.querySelectorAll("input"), function (x) { return x.checked; })
+          .map(function (x) { return +x.value; });
+      }
+      function montrer(n, focus) {
+        i = n;
+        qs.forEach(function (q, k) { q.hidden = k !== n; });
+        barre.firstChild.style.width = Math.round(n / qs.length * 100) + "%";
+        prec.disabled = n === 0;
+        suiv.textContent = n === qs.length - 1 ? "Voir mon résultat" : "Question suivante";
+        alerte.hidden = true;
+        if (focus) {
+          var premier = qs[n].querySelector("input");
+          sec.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          if (premier) premier.focus({ preventScroll: true });
+        }
+      }
+      function texteChoix(q, k) {
+        var lab = q.querySelectorAll(".quiz-choix")[k];
+        var spans = lab ? lab.querySelectorAll("span") : [];
+        return spans.length ? spans[spans.length - 1].textContent : "";
+      }
+      function corriger() {
+        var bonnes = 0;
+        var erreurs = [];
+        qs.forEach(function (q, k) {
+          var attendu = (data.questions[k] || {}).bonnes || [];
+          var donne = choisies(q);
+          var juste = attendu.length === donne.length && attendu.every(function (a) { return donne.indexOf(a) >= 0; });
+          if (juste) bonnes++;
+          else erreurs.push({ k: k, q: q, attendu: attendu, donne: donne });
+        });
+        var total = qs.length;
+        var reussi = bonnes >= Math.ceil(total * 35 / 40);
+        var html = '<div class="quiz-score ' + (reussi ? "reussi" : "rate") + '"><strong>' + bonnes + " / " + total + "</strong>"
+          + "<p>" + (reussi ? "Réussi : le jour de l'examen, avec ce score, tu aurais ton code."
+            : "Pas encore : il faut au moins " + Math.ceil(total * 35 / 40) + " bonnes réponses. Relis les fiches de tes erreurs et recommence.") + "</p></div>";
+        if (erreurs.length) {
+          html += "<h3>Tes " + erreurs.length + " erreur" + (erreurs.length > 1 ? "s" : "") + ", expliquées</h3><ul class=\"quiz-erreurs\">";
+          erreurs.forEach(function (e) {
+            var info = data.questions[e.k] || {};
+            var titre = e.q.querySelector(".quiz-texte");
+            html += "<li><strong>Question " + (e.k + 1) + " : " + esc(titre ? titre.textContent : "") + "</strong>"
+              + "<p>Ta réponse : " + (e.donne.length ? e.donne.map(function (d) { return esc(texteChoix(e.q, d)); }).join(" ; ") : "aucune") + "</p>"
+              + '<p class="bonne">Bonne réponse : ' + e.attendu.map(function (d) { return esc(texteChoix(e.q, d)); }).join(" ; ") + "</p>"
+              + "<p>" + esc(info.explication || "") + "</p>"
+              + (info.fiche ? '<p><a href="' + esc(info.fiche) + '">Revoir la fiche « ' + esc(info.fiche_titre || "") + " »</a></p>" : "")
+              + "</li>";
+          });
+          html += "</ul>";
+        }
+        html += '<div class="quiz-nav"><button type="button" class="btn btn-signal" data-quiz-reprendre>Recommencer l\'examen</button></div>';
+        res.innerHTML = html;
+        form.hidden = true;
+        res.hidden = false;
+        res.setAttribute("tabindex", "-1");
+        res.focus();
+        var rep = res.querySelector("[data-quiz-reprendre]");
+        if (rep) rep.addEventListener("click", function () {
+          form.reset();
+          res.hidden = true;
+          form.hidden = false;
+          montrer(0, true);
+        });
+      }
+      prec.addEventListener("click", function () { if (i > 0) montrer(i - 1, true); });
+      suiv.addEventListener("click", function () {
+        if (!choisies(qs[i]).length) {
+          alerte.textContent = "Coche au moins une réponse.";
+          alerte.hidden = false;
+          return;
+        }
+        if (i < qs.length - 1) montrer(i + 1, true);
+        else corriger();
+      });
+      form.addEventListener("submit", function (e) { e.preventDefault(); });
+      montrer(0, false);
+    });
+  }
+
   /* ---------- Menu à trois barres (téléphone) ---------- */
   // Sans JavaScript, le bouton reste caché et les onglets restent affichés comme avant.
   function initMenu() {
@@ -2689,6 +2805,7 @@
     initTotal();
     initDemandesPros();
     initProTabs();
+    initQuiz();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

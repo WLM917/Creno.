@@ -52,6 +52,7 @@ ESSAI_ALERTES = int(CFG.get("essai_alertes_jours", 15))
 PRIX_CRENO_PRO = CFG.get("prix_creno_pro", "19,99 €")
 # Créno Pro des moniteurs indépendants : affiché seulement quand lienCrenoProMoniteur (assets/config.js) est rempli.
 PRIX_CRENO_PRO_MONITEUR = CFG.get("prix_creno_pro_moniteur", "9,99 €")
+PRIX_EXAMENS = CFG.get("prix_examens_code", "4 €")
 # Payer au contact (moniteurs) : éteint tant que William n'a pas décidé de le lancer. Allumé, chaque réponse d'un
 # moniteur à une demande d'élève coûte 1 crédit (prix_contact_centimes), vérifié par la fonction pros.
 PAIEMENT_AU_CONTACT = bool(CFG.get("paiement_au_contact", False))
@@ -105,8 +106,21 @@ SITES_TROUVES = ((json.loads((ROOT / "data" / "sites_trouves.json").read_text(en
 EXPLO = ((json.loads((ROOT / "data" / "explorations.json").read_text(encoding="utf-8")).get("ecoles") or {})
          if (ROOT / "data" / "explorations.json").exists() else {})
 AUTO_TXT = "vue sur son site (relevé automatique, à confirmer avec l'auto-école)"
+
+def _json(chemin, defaut):
+    f = ROOT / chemin
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else defaut
+
+
+CODE_FICHES = _json("data/code/fiches.json", {"themes": [], "fiches": []})
+CODE_PANNEAUX = _json("data/code/panneaux.json", {"categories": {}, "panneaux": []})
+CODE_CREDITS = _json("data/panneaux_credits.json", {})
+CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
+ONGLETS_CODE = [("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
+                ("code/inscription/", "S'inscrire à l'examen", "inscription")]
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
+    ("code/", "Le code", "code"),
     ("candidat-libre/", "Candidat libre", "candidat-libre"),
     ("alertes/", "Alertes places", "alertes"),
     ("pack-candidat-libre/", "Le pack", "pack"),
@@ -117,7 +131,7 @@ FOOTER = [
     ("auto-ecoles/", "Auto-écoles"), ("candidat-libre/", "Candidat libre"),
     ("alertes/", "Alertes places"),
     ("pack-candidat-libre/", "Pack candidat libre"), ("moniteurs/", "Moniteurs"), ("cout-du-permis/", "Coût du permis"),
-    ("code/", "Passer le code"), ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
+    ("code/", "Le code"), ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
     ("contact/", "Nous contacter"), ("confidentialite/", "Confidentialité"), ("mentions-legales/", "Mentions légales"),
     ("cgv/", "Conditions de vente"),
 ]
@@ -1437,9 +1451,6 @@ def build(out_dir=ROOT, explicit=False, only=None):
         ("cout-du-permis/", "cout-du-permis.html", "cout-du-permis", "Prix du permis de conduire : calcule le coût réel de ton devis | Créno",
          "Calcule ce que ton permis va vraiment coûter : forfait, heures en plus, frais d'examen. Compare avec ton budget.",
          "Coût du permis", 0.8),
-        ("code/", "code.html", None, "Passer le code de la route : 30 €, NEPH, centres agréés | Créno",
-         "Comment passer l'examen du code : numéro NEPH, 40 questions et 35 bonnes réponses, les 5 centres agréés et leurs liens officiels, 30 € partout.",
-         "Passer le code", 0.7),
         ("examen/", "examen.html", "examen", "Jour de l'examen du permis : la checklist du candidat libre | Créno",
          "Ce qu'il faut avoir le jour de l'examen pratique du permis B en candidat libre, quand arrive le résultat, et que faire en cas d'échec.",
          "Jour de l'examen", 0.6),
@@ -1557,6 +1568,255 @@ def build(out_dir=ROOT, explicit=False, only=None):
             body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
         write(path, page(L, path, section or "autre", title, desc, body,
                          [jsonld_ariane([("Accueil", ""), (crumb, path)])], section), prio)
+
+    # --- le code : accueil, fiches de révision (avec les panneaux), examens blancs, inscription à l'examen
+    def onglets_code(L, actif):
+        cur = ' aria-current="page"'
+        liens = "".join(f'<a href="{L(p)}"{cur if k == actif else ""}>{esc(lbl)}</a>' for p, lbl, k in ONGLETS_CODE)
+        return f'<nav class="code-onglets" aria-label="Le code">{liens}</nav>'
+
+    def img_panneau(L, code, alt, taille=72):
+        if not (ROOT / "assets" / "panneaux" / f"{code}.svg").exists():
+            return ""
+        return (f'<img class="pan-img" src="{L.root}assets/panneaux/{esc(code)}.svg" alt="{esc(alt)}" '
+                f'width="{taille}" height="{taille}" loading="lazy" decoding="async">')
+
+    def fix_explicit(body):
+        if explicit:
+            return re.sub(r'href="((?:\\.\\./)*[a-z0-9\\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
+        return body
+
+    fiches = CODE_FICHES["fiches"]
+    pans = [p for p in CODE_PANNEAUX["panneaux"] if (ROOT / "assets" / "panneaux" / f'{p["code"]}.svg').exists()]
+    nb_q1 = len(CODE_EXAMEN_1["questions"])
+
+    # accueil du code
+    path = "code/"
+    L = Links(depuis(path), explicit)
+    ariane = [("Accueil", ""), ("Le code", None)]
+    themes_html = "".join(
+        f'<li><strong>{esc(th)}</strong>'
+        + "".join(f' <a href="{L("code/fiches/" + f["slug"] + "/")}">{esc(f["titre"])}</a>' for f in fiches if f["theme"] == th)
+        + "</li>" for th in CODE_FICHES["themes"])
+    body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, ariane)}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Le code de la route</p>
+    <h1>Réviser et réussir ton code</h1>
+    <p class="lede">Des fiches claires sur les 10 thèmes de l'examen, les panneaux à connaître et des examens blancs de 40 questions. Les fiches sont gratuites.</p>
+  </header>
+  {onglets_code(L, None)}
+  <ul class="code-chiffres" aria-label="L'examen en chiffres">
+    <li><strong>40</strong><span>questions</span></li>
+    <li><strong>35</strong><span>bonnes réponses pour réussir</span></li>
+    <li><strong>30 €</strong><span>l'examen, partout</span></li>
+    <li><strong>5 ans</strong><span>de validité</span></li>
+  </ul>
+  <div class="offer-grid code-cartes">
+    <a class="option option-link" href="{L("code/fiches/")}">
+      <h2>Fiches de révision</h2>
+      <p>{len(fiches)} fiches sur les règles à connaître et {len(pans)} panneaux expliqués. Gratuit.</p>
+    </a>
+    <a class="option option-link" href="{L("code/examens-blancs/")}">
+      <h2>Examens blancs</h2>
+      <p>Un examen de {nb_q1} questions gratuit, corrigé et expliqué. Les suivants se débloquent une seule fois pour {esc(PRIX_EXAMENS)}.</p>
+    </a>
+    <a class="option option-link" href="{L("code/inscription/")}">
+      <h2>S'inscrire à l'examen</h2>
+      <p>Ton numéro NEPH et les 5 centres agréés, avec leurs liens officiels. 30 € partout.</p>
+    </a>
+  </div>
+  <section class="block" aria-labelledby="code-themes">
+    <h2 id="code-themes">Les 10 thèmes de l'examen</h2>
+    <ul class="code-themes">{themes_html}</ul>
+  </section>
+</div>"""
+    write(path, page(L, path, "code", "Code de la route : fiches de révision, panneaux et examens blancs | Créno",
+                     "Réviser le code de la route : fiches gratuites sur les 10 thèmes de l'examen, les panneaux expliqués, un examen blanc de 40 questions corrigé.",
+                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", path)])], "code"), 0.8)
+
+    # liste des fiches
+    path = "code/fiches/"
+    L = Links(depuis(path), explicit)
+    blocs = ""
+    for th in CODE_FICHES["themes"]:
+        fs = [f for f in fiches if f["theme"] == th]
+        if not fs:
+            continue
+        cartes = "".join(f'<a class="option option-link" href="{L("code/fiches/" + f["slug"] + "/")}"><h3>{esc(f["titre"])}</h3>'
+                         f'<p>{esc(f["resume"])}</p></a>' for f in fs)
+        blocs += f'<section class="block code-theme"><h2>{esc(th)}</h2><div class="offer-grid">{cartes}</div></section>'
+    apercu = "".join(img_panneau(L, c, "", 48) for c in ("AB4", "AB3a", "B14", "A13b", "B1", "AB6") if c in {p["code"] for p in pans})
+    body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Fiches de révision</p>
+    <h1>Les fiches du code de la route</h1>
+    <p class="lede">L'essentiel de chaque thème, en phrases simples, avec les chiffres à retenir. Les règles viennent du code de la route et des fiches officielles de service-public.fr.</p>
+  </header>
+  {onglets_code(L, "fiches")}
+  <a class="code-panneaux-carte" href="{L("code/fiches/panneaux/")}">
+    <span class="code-panneaux-imgs" aria-hidden="true">{apercu}</span>
+    <span><strong>Les panneaux de signalisation</strong><span>{len(pans)} panneaux expliqués : danger, priorités, interdictions, obligations, indications.</span></span>
+  </a>
+  {blocs}
+</div>"""
+    write(path, page(L, path, "code", "Fiches de révision du code de la route (gratuites) | Créno",
+                     f"{len(fiches)} fiches gratuites pour réviser le code : priorités, vitesses, distances, alcool, premiers secours, panneaux…",
+                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", path)])], "code"), 0.7)
+
+    # une page par fiche
+    for i, f in enumerate(fiches):
+        path = f'code/fiches/{f["slug"]}/'
+        L = Links(depuis(path), explicit)
+        sections = "".join(
+            f'<section class="block fiche-section"><h2>{esc(s["titre"])}</h2><ul>'
+            + "".join(f"<li>{pt}</li>" for pt in s["points"]) + "</ul></section>" for s in f["sections"])
+        prec = fiches[i - 1] if i > 0 else None
+        suiv = fiches[i + 1] if i + 1 < len(fiches) else None
+        nav_f = '<nav class="fiche-nav" aria-label="Autres fiches">'
+        nav_f += (f'<a href="{L("code/fiches/" + prec["slug"] + "/")}"><span>← Fiche précédente</span>{esc(prec["titre"])}</a>' if prec else "<span></span>")
+        nav_f += (f'<a class="suiv" href="{L("code/fiches/" + suiv["slug"] + "/")}"><span>Fiche suivante →</span>{esc(suiv["titre"])}</a>' if suiv else "<span></span>")
+        nav_f += "</nav>"
+        body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), (f["titre"], None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">{esc(f["theme"])}</p>
+    <h1>{esc(f["titre"])}</h1>
+    <p class="lede">{esc(f["resume"])}</p>
+  </header>
+  {onglets_code(L, "fiches")}
+  <div class="fiche-corps">
+    {sections}
+    <aside class="block fiche-retenir" aria-labelledby="retenir-{esc(f["slug"])}">
+      <h2 id="retenir-{esc(f["slug"])}">À retenir</h2>
+      <ul>{"".join(f"<li>{esc(r)}</li>" for r in f["retenir"])}</ul>
+    </aside>
+  </div>
+  <div class="fiche-cta">
+    <p><strong>Teste-toi</strong> avec l'examen blanc gratuit : 40 questions corrigées.</p>
+    <a class="btn btn-signal" href="{L("code/examens-blancs/")}#examen">Passer l'examen blanc gratuit</a>
+  </div>
+  {nav_f}
+  <p class="small">Sources : {esc(" · ".join(f["sources"]))}. Fiche écrite par Créno pour réviser : en cas de doute, c'est le code de la route qui fait foi.</p>
+</div>"""
+        write(path, page(L, path, "code", f'{f["titre"]} : fiche de révision du code de la route | Créno', f["resume"],
+                         fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"),
+                                                             (f["titre"], path)])], "code"), 0.6)
+
+    # les panneaux (dans les fiches)
+    path = "code/fiches/panneaux/"
+    L = Links(depuis(path), explicit)
+    cats = CODE_PANNEAUX["categories"]
+    sauts, sections_p = "", ""
+    for cle, (titre_c, desc_c) in cats.items():
+        ps = [p for p in pans if p["cat"] == cle]
+        if not ps:
+            continue
+        sauts += f'<a href="#pan-{cle}">{esc(titre_c)} <span>{len(ps)}</span></a>'
+        cartes = "".join(
+            f'<li class="pan-carte" id="panneau-{esc(p["code"].lower())}">{img_panneau(L, p["code"], p["nom"])}'
+            f'<div><h3>{esc(p["nom"])}</h3><p>{esc(p["texte"])}</p><span class="pan-code">{esc(p["code"])}</span></div></li>' for p in ps)
+        sections_p += (f'<section class="block pan-cat" id="pan-{cle}" aria-labelledby="pan-{cle}-t"><h2 id="pan-{cle}-t">{esc(titre_c)}</h2>'
+                       f'<p class="pan-desc">{esc(desc_c)}</p><ul class="pan-grille">{cartes}</ul></section>')
+    cred = "".join(
+        f'<li>{esc(p["code"])} : {esc(CODE_CREDITS[p["code"]].get("auteur") or "auteur inconnu")}, '
+        f'<a href="{esc(CODE_CREDITS[p["code"]].get("licence_url") or CODE_CREDITS[p["code"]].get("page") or "")}" rel="noopener" target="_blank">'
+        f'{esc(CODE_CREDITS[p["code"]].get("licence") or "")}</a>, '
+        f'<a href="{esc(CODE_CREDITS[p["code"]].get("page") or "")}" rel="noopener" target="_blank">fichier d’origine</a></li>'
+        for p in pans if p["code"] in CODE_CREDITS)
+    body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), ("Panneaux", None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Fiches de révision</p>
+    <h1>Les panneaux de signalisation</h1>
+    <p class="lede">{len(pans)} panneaux à connaître pour le code, classés par famille, avec ce qu'ils veulent dire et ce que tu dois faire.</p>
+  </header>
+  {onglets_code(L, "fiches")}
+  <section class="block pan-formes" aria-labelledby="pan-formes-t">
+    <h2 id="pan-formes-t">Reconnaître un panneau à sa forme</h2>
+    <ul>
+      <li><strong>Triangle rouge pointe en haut</strong> : un danger arrive.</li>
+      <li><strong>Rond à bord rouge</strong> : une interdiction.</li>
+      <li><strong>Rond bleu</strong> : une obligation.</li>
+      <li><strong>Rond blanc barré</strong> : la fin d'une interdiction.</li>
+      <li><strong>Carré ou rectangle</strong> : une indication.</li>
+      <li><strong>Octogone rouge « STOP »</strong> et <strong>triangle pointe en bas</strong> : le stop et le cédez-le-passage, les seuls panneaux avec ces formes.</li>
+    </ul>
+  </section>
+  <nav class="pan-sauts" aria-label="Familles de panneaux">{sauts}</nav>
+  {sections_p}
+  <details class="pan-credits"><summary>Crédits des dessins</summary>
+    <p class="small">Dessins de Wikimedia Commons, réutilisés selon leur licence (domaine public, ou Creative Commons avec le nom de l'auteur). Fichiers nettoyés (métadonnées retirées), sous la même licence. Les textes sont écrits par Créno.</p>
+    <ul class="small">{cred}</ul>
+  </details>
+</div>"""
+    write(path, page(L, path, "code", "Panneaux de signalisation du code de la route expliqués | Créno",
+                     f"Les {len(pans)} panneaux à connaître pour l'examen du code : danger, priorités, interdictions, obligations, indications, avec leur signification.",
+                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"),
+                                                         ("Panneaux", path)])], "code"), 0.7)
+
+    # examens blancs
+    path = "code/examens-blancs/"
+    L = Links(depuis(path), explicit)
+    noms_fiches = {f["slug"]: f["titre"] for f in fiches}
+    qs_html = ""
+    for n, qu in enumerate(CODE_EXAMEN_1["questions"], 1):
+        img = img_panneau(L, qu["img"], "Panneau de la question", 110) if qu.get("img") else ""
+        choix = "".join(f'<label class="quiz-choix"><input type="checkbox" name="q{n}" value="{k}"><span class="quiz-lettre">{"ABCD"[k]}</span>'
+                        f'<span>{esc(c)}</span></label>' for k, c in enumerate(qu["choix"]))
+        qs_html += (f'<fieldset class="quiz-q" data-n="{n}"><legend><span class="quiz-num">Question {n} sur {nb_q1}</span>'
+                    f'<span class="quiz-texte">{esc(qu["q"])}</span></legend>{img}<div class="quiz-choix-liste">{choix}</div></fieldset>')
+    donnees = json.dumps({"questions": [{"bonnes": qu["bonnes"], "explication": qu["explication"],
+                                          "fiche": L("code/fiches/" + qu["fiche"] + "/") if qu.get("fiche") else "",
+                                          "fiche_titre": noms_fiches.get(qu.get("fiche"), "")} for qu in CODE_EXAMEN_1["questions"]]},
+                         ensure_ascii=False).replace("</", "<\\\\/")
+    body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Examens blancs", None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Examens blancs</p>
+    <h1>Examens blancs du code de la route</h1>
+    <p class="lede">40 questions comme le jour de l'examen, plusieurs réponses possibles. Il faut au moins 35 bonnes réponses pour réussir. À la fin, chaque erreur est expliquée.</p>
+  </header>
+  {onglets_code(L, "examens")}
+  <div class="offer-grid examens-liste">
+    <a class="option option-link examen-carte" href="#examen">
+      <span class="examen-etat gratuit">Gratuit</span>
+      <h2>Examen blanc n° 1</h2>
+      <p>{nb_q1} questions sur tous les thèmes, avec la correction expliquée.</p>
+    </a>
+    <div class="option examen-carte verrou">
+      <span class="examen-etat">{esc(PRIX_EXAMENS)} une seule fois</span>
+      <h2>Les autres examens blancs</h2>
+      <p>Bientôt : de nouveaux examens de 40 questions, débloqués pour toujours avec un seul paiement de {esc(PRIX_EXAMENS)}.</p>
+    </div>
+  </div>
+  <section class="block quiz" id="examen" aria-labelledby="examen-t" data-quiz="quiz-1">
+    <h2 id="examen-t">Examen blanc n° 1</h2>
+    <p class="small">Coche toutes les bonnes réponses : il peut y en avoir une ou plusieurs. Une question n'est juste que si toutes ses bonnes réponses sont cochées, et aucune mauvaise.</p>
+    <noscript><p class="note">Active JavaScript pour passer l'examen et voir ta correction.</p></noscript>
+    <form class="quiz-form" novalidate>
+      {qs_html}
+      <div class="quiz-actions"><button type="submit" class="btn btn-signal">Voir mon résultat</button></div>
+    </form>
+    <div class="quiz-resultat" hidden aria-live="polite"></div>
+    <script type="application/json" id="quiz-1">{donnees}</script>
+  </section>
+  <p class="small">Questions écrites par Créno à partir du code de la route et des fiches officielles. Ce ne sont pas les questions de l'examen officiel, qui ne sont pas publiques, et elles n'ont pas les photos et vidéos du vrai examen.</p>
+</div>"""
+    write(path, page(L, path, "code", "Examen blanc du code de la route gratuit : 40 questions corrigées | Créno",
+                     "Passe un examen blanc du code de la route gratuit : 40 questions, 35 bonnes réponses pour réussir, chaque erreur expliquée.",
+                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Examens blancs", path)])], "code"), 0.8)
+
+    # s'inscrire à l'examen (ancienne page « Passer le code »)
+    path = "code/inscription/"
+    L = Links(depuis(path), explicit)
+    body = fill((TPL / "code-inscription.html").read_text(encoding="utf-8"), {
+        **common, "root": L.root, "code_onglets": onglets_code(L, "inscription"),
+        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("S'inscrire à l'examen", None)])})
+    write(path, page(L, path, "code", "S'inscrire à l'examen du code : 30 €, NEPH, centres agréés | Créno",
+                     "Comment passer l'examen du code : numéro NEPH, 40 questions et 35 bonnes réponses, les 5 centres agréés et leurs liens officiels, 30 € partout.",
+                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("S'inscrire à l'examen", path)])], "code"), 0.7)
 
     # --- demandes d'élèves, vues par les pros
     path = "pro/demandes/"

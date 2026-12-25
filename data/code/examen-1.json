@@ -1,0 +1,587 @@
+{
+ "titre": "Examen blanc n° 1",
+ "gratuit": true,
+ "questions": [
+  {
+   "q": "Ce panneau m'oblige à :",
+   "choix": [
+    "M'arrêter, même si personne n'arrive",
+    "Ralentir seulement",
+    "M'arrêter seulement si un véhicule arrive"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Au stop, l'arrêt est obligatoire dans tous les cas, roues immobilisées. Ensuite, tu laisses passer tout le monde.",
+   "fiche": "priorites",
+   "img": "AB4"
+  },
+  {
+   "q": "À ce panneau :",
+   "choix": [
+    "Je dois toujours m'arrêter",
+    "Je laisse passer les véhicules de la route que je rejoins",
+    "Je suis prioritaire"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Cédez-le-passage : tu laisses passer, mais tu ne t'arrêtes que si quelqu'un arrive.",
+   "fiche": "priorites",
+   "img": "AB3a"
+  },
+  {
+   "q": "Ce panneau m'indique que :",
+   "choix": [
+    "Je suis prioritaire à toutes les intersections jusqu'au panneau de fin",
+    "Je suis prioritaire seulement à la prochaine intersection",
+    "Je dois céder le passage"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Le losange jaune signale une route prioritaire, jusqu'au panneau de fin.",
+   "fiche": "priorites",
+   "img": "AB6"
+  },
+  {
+   "q": "Avec ce panneau, je suis prioritaire :",
+   "choix": [
+    "À la prochaine intersection seulement",
+    "À toutes les intersections",
+    "Jamais"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Ce triangle annonce que tu es prioritaire à la prochaine intersection, et seulement à celle-là.",
+   "fiche": "priorites",
+   "img": "AB2"
+  },
+  {
+   "q": "À la prochaine intersection :",
+   "choix": [
+    "Je cède le passage aux véhicules qui arrivent de droite",
+    "Je suis prioritaire",
+    "Je dois m'arrêter obligatoirement"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Ce panneau annonce une intersection avec priorité à droite.",
+   "fiche": "priorites",
+   "img": "AB1"
+  },
+  {
+   "q": "À un giratoire signalé par un cédez-le-passage, je laisse passer :",
+   "choix": [
+    "Les véhicules déjà engagés dans l'anneau",
+    "Les véhicules qui arrivent à ma droite pour entrer",
+    "Personne"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Au giratoire, ceux qui sont déjà dans l'anneau (ils arrivent de ta gauche) sont prioritaires.",
+   "fiche": "priorites",
+   "img": null
+  },
+  {
+   "q": "Sur autoroute, par temps sec, un jeune conducteur roule au maximum à :",
+   "choix": [
+    "130 km/h",
+    "110 km/h",
+    "100 km/h",
+    "90 km/h"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "En permis probatoire : 110 km/h sur autoroute (100 km/h sur les sections limitées à moins de 130).",
+   "fiche": "vitesses",
+   "img": null
+  },
+  {
+   "q": "Par temps de pluie, la vitesse maximale sur autoroute pour un conducteur confirmé est de :",
+   "choix": [
+    "130 km/h",
+    "110 km/h",
+    "100 km/h",
+    "90 km/h"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Sous la pluie : 110 km/h sur autoroute au lieu de 130.",
+   "fiche": "vitesses",
+   "img": null
+  },
+  {
+   "q": "Quand on voit à moins de 50 mètres, la vitesse maximale est de :",
+   "choix": [
+    "30 km/h",
+    "50 km/h",
+    "70 km/h",
+    "80 km/h"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Visibilité de moins de 50 m : 50 km/h partout, même sur autoroute.",
+   "fiche": "vitesses",
+   "img": null
+  },
+  {
+   "q": "Sur une route à double sens sans séparateur central, hors agglomération, la vitesse maximale (sans autre panneau) est de :",
+   "choix": [
+    "80 km/h",
+    "90 km/h",
+    "70 km/h",
+    "100 km/h"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "C'est 80 km/h, sauf si le département ou la commune a remis 90 km/h sur cette route (un panneau l'indique alors).",
+   "fiche": "vitesses",
+   "img": null
+  },
+  {
+   "q": "En agglomération, sans autre panneau, la vitesse maximale est de :",
+   "choix": [
+    "30 km/h",
+    "50 km/h",
+    "70 km/h"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "En ville : 50 km/h, sauf zone 30, zone de rencontre ou autre panneau.",
+   "fiche": "vitesses",
+   "img": null
+  },
+  {
+   "q": "Je roule à 90 km/h sur route sèche. Ma distance d'arrêt est d'environ (calcul approché) :",
+   "choix": [
+    "27 m",
+    "54 m",
+    "81 m",
+    "120 m"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Calcul approché sur route sèche : le chiffre des dizaines au carré, 9 × 9 = 81 m.",
+   "fiche": "distances",
+   "img": null
+  },
+  {
+   "q": "La distance de sécurité minimale avec le véhicule devant correspond à :",
+   "choix": [
+    "1 seconde",
+    "2 secondes",
+    "5 secondes"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Garde au moins 2 secondes : compte « un, deux » quand le véhicule devant passe un repère.",
+   "fiche": "distances",
+   "img": null
+  },
+  {
+   "q": "Mon temps de réaction peut être allongé par :",
+   "choix": [
+    "La fatigue",
+    "L'alcool",
+    "Le téléphone",
+    "Une bonne nuit de sommeil"
+   ],
+   "bonnes": [
+    0,
+    1,
+    2
+   ],
+   "explication": "Fatigue, alcool et téléphone ralentissent tes réactions. Une bonne nuit de sommeil, au contraire, aide.",
+   "fiche": "distances",
+   "img": null
+  },
+  {
+   "q": "Pour dépasser un cycliste hors agglomération, je laisse au moins :",
+   "choix": [
+    "50 cm",
+    "1 m",
+    "1,5 m",
+    "3 m"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "1,5 m hors agglomération, et 1 m en ville.",
+   "fiche": "depassement",
+   "img": null
+  },
+  {
+   "q": "Je peux dépasser par la droite :",
+   "choix": [
+    "Un véhicule qui tourne à gauche et s'est placé au milieu de la chaussée",
+    "Un véhicule qui roule lentement sur la voie de gauche d'une autoroute fluide",
+    "Quand les véhicules roulent en files sur plusieurs voies dans le même sens"
+   ],
+   "bonnes": [
+    0,
+    2
+   ],
+   "explication": "Le dépassement par la droite est permis quand le véhicule devant tourne à gauche, et en circulation en files. Sur une autoroute fluide, on dépasse par la gauche.",
+   "fiche": "depassement",
+   "img": null
+  },
+  {
+   "q": "Ce panneau m'interdit de dépasser :",
+   "choix": [
+    "Tous les véhicules",
+    "Les véhicules à moteur, sauf les deux-roues sans side-car",
+    "Seulement les camions"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Tu peux encore dépasser une moto, un scooter ou un vélo, si les autres règles le permettent.",
+   "fiche": "depassement",
+   "img": "B3"
+  },
+  {
+   "q": "Le dépassement est interdit :",
+   "choix": [
+    "Dans un virage sans visibilité sur une route à double sens",
+    "Quand il faudrait franchir une ligne continue",
+    "En ligne droite sur une route à 2 voies dans mon sens"
+   ],
+   "bonnes": [
+    0,
+    1
+   ],
+   "explication": "Virage sans visibilité et ligne continue : interdit. Avec 2 voies dans ton sens, en ligne droite, tu peux dépasser.",
+   "fiche": "depassement",
+   "img": null
+  },
+  {
+   "q": "Avec ce panneau, je peux :",
+   "choix": [
+    "M'arrêter un court instant pour faire descendre un passager",
+    "Stationner 10 minutes en quittant la voiture",
+    "Ni m'arrêter ni stationner"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Stationnement interdit, mais l'arrêt (court, conducteur tout près) reste permis.",
+   "fiche": "arret-stationnement",
+   "img": "B6a1"
+  },
+  {
+   "q": "Ce panneau interdit :",
+   "choix": [
+    "Le stationnement seulement",
+    "L'arrêt et le stationnement",
+    "La circulation"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Ni arrêt, ni stationnement, même quelques secondes.",
+   "fiche": "arret-stationnement",
+   "img": "B6d"
+  },
+  {
+   "q": "Stationner sur un trottoir est un stationnement :",
+   "choix": [
+    "Autorisé",
+    "Gênant",
+    "Très gênant",
+    "Dangereux"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Le stationnement sur un trottoir est très gênant : 135 €.",
+   "fiche": "arret-stationnement",
+   "img": null
+  },
+  {
+   "q": "Le feu de brouillard arrière s'utilise :",
+   "choix": [
+    "Par brouillard",
+    "Par chute de neige",
+    "Par forte pluie",
+    "La nuit sur route non éclairée"
+   ],
+   "bonnes": [
+    0,
+    1
+   ],
+   "explication": "Seulement par brouillard ou chute de neige : il éblouit ceux qui suivent.",
+   "fiche": "feux",
+   "img": null
+  },
+  {
+   "q": "Les feux de route (pleins phares) :",
+   "choix": [
+    "S'utilisent la nuit hors agglomération sur route non éclairée",
+    "Doivent être remplacés par les feux de croisement quand je croise un véhicule",
+    "Sont autorisés en ville bien éclairée"
+   ],
+   "bonnes": [
+    0,
+    1
+   ],
+   "explication": "Feux de route hors agglomération sur route non éclairée, et repasse en croisement dès que tu croises ou suis quelqu'un.",
+   "fiche": "feux",
+   "img": null
+  },
+  {
+   "q": "Au feu orange fixe, je dois :",
+   "choix": [
+    "Accélérer pour passer",
+    "M'arrêter, sauf si je ne peux plus le faire sans danger",
+    "Passer avec prudence, comme à l'orange clignotant"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Orange fixe = arrêt, sauf si l'arrêt serait dangereux (trop près du feu).",
+   "fiche": "feux",
+   "img": null
+  },
+  {
+   "q": "Le taux d'alcool maximal pour un conducteur en permis probatoire est de :",
+   "choix": [
+    "0,5 g par litre de sang",
+    "0,2 g par litre de sang",
+    "0,8 g par litre de sang"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "0,2 g/l en permis probatoire, soit 0,10 mg par litre d'air : un seul verre peut suffire.",
+   "fiche": "alcool-drogues",
+   "img": null
+  },
+  {
+   "q": "Pour faire baisser son taux d'alcool, il faut :",
+   "choix": [
+    "Boire un café",
+    "Prendre une douche froide",
+    "Attendre"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Seul le temps fait baisser le taux d'alcool.",
+   "fiche": "alcool-drogues",
+   "img": null
+  },
+  {
+   "q": "Un médicament avec un pictogramme rouge (niveau 3) veut dire :",
+   "choix": [
+    "Sois prudent",
+    "Sois très prudent",
+    "Ne conduis pas"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Niveau 3 rouge : attention danger, ne conduis pas.",
+   "fiche": "alcool-drogues",
+   "img": null
+  },
+  {
+   "q": "En conduisant, il est interdit :",
+   "choix": [
+    "De tenir son téléphone en main",
+    "D'utiliser des écouteurs",
+    "D'écouter la radio"
+   ],
+   "bonnes": [
+    0,
+    1
+   ],
+   "explication": "Téléphone en main et écouteurs sont interdits. La radio est permise, à un volume raisonnable.",
+   "fiche": "fatigue-telephone",
+   "img": null
+  },
+  {
+   "q": "Sur un long trajet, il est conseillé de faire une pause au moins toutes les :",
+   "choix": [
+    "30 minutes",
+    "1 heure",
+    "2 heures",
+    "4 heures"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Une pause au moins toutes les 2 heures.",
+   "fiche": "fatigue-telephone",
+   "img": null
+  },
+  {
+   "q": "Un permis probatoire commence avec :",
+   "choix": [
+    "12 points",
+    "6 points",
+    "3 points"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "6 points au départ, puis jusqu'à 12 sans infraction.",
+   "fiche": "permis-probatoire",
+   "img": null
+  },
+  {
+   "q": "En période probatoire, une infraction qui retire 3 points ou plus entraîne :",
+   "choix": [
+    "Un stage de sensibilisation obligatoire",
+    "L'annulation immédiate du permis",
+    "Rien de particulier"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "Retrait de 3 points ou plus en probatoire : stage de sensibilisation obligatoire.",
+   "fiche": "permis-probatoire",
+   "img": null
+  },
+  {
+   "q": "Je dois laisser passer un piéton :",
+   "choix": [
+    "Qui s'est engagé sur la chaussée",
+    "Qui montre clairement qu'il veut traverser",
+    "Qui marche sur le trottoir sans vouloir traverser"
+   ],
+   "bonnes": [
+    0,
+    1
+   ],
+   "explication": "Piéton engagé ou qui montre clairement son intention de traverser : il passe.",
+   "fiche": "usagers-vulnerables",
+   "img": null
+  },
+  {
+   "q": "Ne pas laisser passer un piéton qui traverse fait perdre :",
+   "choix": [
+    "1 point",
+    "3 points",
+    "6 points"
+   ],
+   "bonnes": [
+    2
+   ],
+   "explication": "Refus de priorité à un piéton : 135 € et 6 points.",
+   "fiche": "usagers-vulnerables",
+   "img": null
+  },
+  {
+   "q": "J'arrive le premier sur un accident. Dans l'ordre, je dois :",
+   "choix": [
+    "Secourir, protéger, alerter",
+    "Protéger, alerter, secourir",
+    "Alerter, secourir, protéger"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Protéger (pour éviter un autre accident), alerter, puis secourir.",
+   "fiche": "premiers-secours",
+   "img": null
+  },
+  {
+   "q": "Le numéro d'urgence européen est le :",
+   "choix": [
+    "15",
+    "17",
+    "18",
+    "112"
+   ],
+   "bonnes": [
+    3
+   ],
+   "explication": "112 marche partout en Europe. 15 : SAMU, 17 : police, 18 : pompiers.",
+   "fiche": "premiers-secours",
+   "img": null
+  },
+  {
+   "q": "Un motard accidenté est inconscient :",
+   "choix": [
+    "Je lui enlève son casque pour qu'il respire mieux",
+    "Je laisse son casque"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "On n'enlève jamais le casque d'un motard : on risque d'aggraver une blessure au cou.",
+   "fiche": "premiers-secours",
+   "img": null
+  },
+  {
+   "q": "La profondeur minimale des rainures d'un pneu est de :",
+   "choix": [
+    "1 mm",
+    "1,6 mm",
+    "3 mm"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "1,6 mm minimum.",
+   "fiche": "entretien-equipements",
+   "img": null
+  },
+  {
+   "q": "Un voyant rouge s'allume au tableau de bord :",
+   "choix": [
+    "Je continue jusqu'à chez moi",
+    "Je m'arrête dès que possible, sans danger",
+    "C'est une simple information"
+   ],
+   "bonnes": [
+    1
+   ],
+   "explication": "Rouge = problème grave : arrête-toi dès que possible sans te mettre en danger.",
+   "fiche": "entretien-equipements",
+   "img": null
+  },
+  {
+   "q": "Un enfant est installé à l'avant dans un siège dos à la route :",
+   "choix": [
+    "L'airbag passager doit être désactivé",
+    "L'airbag doit rester activé",
+    "C'est interdit dans tous les cas"
+   ],
+   "bonnes": [
+    0
+   ],
+   "explication": "C'est possible, à condition de désactiver l'airbag passager.",
+   "fiche": "passagers-enfants",
+   "img": null
+  },
+  {
+   "q": "Pour consommer moins de carburant, je peux :",
+   "choix": [
+    "Anticiper et rouler souple",
+    "Vérifier la pression des pneus",
+    "Rouler avec une galerie de toit vide",
+    "Utiliser le frein moteur"
+   ],
+   "bonnes": [
+    0,
+    1,
+    3
+   ],
+   "explication": "Rouler souple, des pneus bien gonflés et le frein moteur font baisser la consommation. Une galerie vide l'augmente.",
+   "fiche": "eco-conduite",
+   "img": null
+  }
+ ]
+}

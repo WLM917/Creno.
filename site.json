@@ -14,6 +14,7 @@
   "essai_alertes_jours": 15,
   "prix_creno_pro": "19,99 €",
   "prix_creno_pro_moniteur": "9,99 €",
+  "prix_examens_code": "4 €",
   "paiement_au_contact": false,
   "prix_contact_centimes": 200,
   "alertes_payantes": false,

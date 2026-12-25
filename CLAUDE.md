@@ -59,7 +59,8 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis dossiers_ddt (demandes de place à préparer pour les acheteurs du pack).
                                   Puis ddt_demarches (démarche de chaque département, réservée au pack).
                                   Puis vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes).
-                                  Dernière : moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit)
+                                  Puis moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit).
+                                  Dernière : examens_code (examens_code, achats_examens, cles_privees : aucun accès public)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -78,6 +79,8 @@ supabase/functions/pros/          fonction serveur : demandes d'élèves (public
                                   RESEND_API_KEY), remplit config.js s'il est vide. William n'a pas d'ordinateur (iPad) :
                                   tout le branchement Supabase passe par là.
                                   mise-a-jour-prix.yml : chaque jour, lit Supabase (sync_prix.py), régénère et publie.
+                                  examens-code.yml (« Ranger les examens du code ») : à chaque data/code/prive/*.cms poussé,
+                                  déchiffre les examens payants et les range dans Supabase (scripts/ranger_examens.py).
                                   Secrets GitHub : SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_ID, ADMIN_CODE,
                                   ADMIN_EMAIL, puis STRIPE_SECRET_KEY, RESEND_API_KEY, ALERTES_EXPEDITEUR.
                                   Résultat de chaque étape (et erreur exacte) sur la page Summary du lancement.
@@ -92,6 +95,7 @@ assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
                                   lienCrenoProMoniteur (vide = offre cachée), lienContactsMoniteur (crédits de contact),
+                                  lienExamensCode (examens blancs du code, 4 € ; vide = « Le paiement ouvre très bientôt »),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo
@@ -152,10 +156,10 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   main car dessin faux : B56, C65a, C65b. Vérifier chaque nouveau dessin sur une planche avant de publier.
                                   code/examens-blancs/ : examen n° 1 gratuit (data/code/examen-1.json, 40 questions écrites par Créno,
                                   plusieurs réponses possibles, 35/40 pour réussir, correction expliquée avec lien vers la fiche ;
-                                  initQuiz d'app.js, tout se passe dans le navigateur, rien n'est envoyé). Examens suivants : PAYANTS,
-                                  4 € UNE SEULE FOIS pour tous (site.json prix_examens_code, choix de William) : questions à ranger en
-                                  PRIVÉ (Supabase, comme le PDF du pack, jamais dans le dépôt public), lien Stripe à créer par William.
-                                  Pas encore fait : la carte « Les autres examens blancs » dit « Bientôt ».
+                                  initQuiz / lancerQuiz d'app.js, tout se passe dans le navigateur, rien n'est envoyé).
+                                  Examens suivants : PAYANTS, 4 € UNE SEULE FOIS pour tous, présents et à venir (site.json
+                                  prix_examens_code, choix de William). 25 décembre 2026 : n° 2 à 5 (160 questions, écrites par Créno,
+                                  position des bonnes réponses équilibrée). Voir « Examens blancs payants » plus bas.
                                   code/inscription/ : l'ancienne page « Passer le code » (templates/code-inscription.html) : NEPH (ANTS),
                                   les 5 centres agréés avec les liens officiels de service-public.fr, 30 € partout. Aucune affiliation.
                                   Ensuite (ordre de William) : parcours d'examen (dans le pack), puis centres d'examen.
@@ -440,6 +444,22 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Loueur : radio « Créno Pro » du formulaire « Inscrire mon agence » (client_reference_id=pro-loueur-<id>),
     puis "formule": "partenaire" dans data/loueurs.json : affiché en premier, mention « Partenaire »,
     bouton Réserver, code Créno.
+
+- **Examens blancs payants du code** (25 décembre 2026, 4 € une seule fois, choix de William) :
+  - Les questions ne sont JAMAIS en clair dans le dépôt (public) : chiffrées (OpenSSL CMS, RSA 4096 + AES-256) dans
+    data/code/prive/examen-<n>.cms avec la clé publique data/code/prive/cle-publique.pem. La clé privée est seulement dans
+    Supabase (table cles_privees), créée par le robot « Ranger les examens du code » à son 1er passage (Claude ne peut pas écrire
+    de secret GitHub). Le robot déchiffre, vérifie (valider de scripts/ranger_examens.py) et range dans examens_code.
+  - Ajouter un examen : écrire examen-<n>.json HORS du dépôt (format dans scripts/chiffrer_examens.py, fiche = slug d'une fiche ou
+    « panneaux », img = dessin de assets/panneaux/), mélanger la place des bonnes réponses, puis
+    `python3 scripts/chiffrer_examens.py <dossier>` (met aussi à jour data/code/examens.json, liste PUBLIQUE : numéro, titre,
+    nombre de questions), build_site.py, push. Les textes en clair des n° 2 à 5 ne sont gardés nulle part ailleurs que dans
+    Supabase : pour corriger une question, William les voit sur le site avec l'accès offert (tableau de bord).
+  - Achat : compte obligatoire, case de renonciation au droit de rétractation (contenu numérique, L221-28, CGV #examens),
+    lienExamensCode avec client_reference_id=examens-<compte>. Retour Stripe : /code/examens-blancs/?examens={CHECKOUT_SESSION_ID}.
+    Fonction compte, action examens { session_id?, numero? } : vérifie le paiement (montant >= EXAMENS_MONTANT_CENTIMES, 400),
+    note dans achats_examens, cherche chez Stripe si besoin, renvoie la liste et, pour un compte qui a payé, les questions.
+  - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

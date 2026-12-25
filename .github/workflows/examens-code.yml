@@ -79,6 +79,38 @@ jobs:
             rm -f "$RUNNER_TEMP/cles.json"
           fi
           python3 scripts/ranger_examens.py
+      - name: Vérifier que le site peut lire les examens
+        # Sans connexion, la fonction compte doit répondre « connecte-toi » (401) à l'action examens.
+        # Une autre réponse veut dire qu'elle n'est pas encore déployée : relancer « Brancher Supabase ».
+        continue-on-error: true
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          python3 - <<'FIN'
+          import json, os, re, urllib.request, urllib.error
+          url = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+          if not url:
+              p = re.sub(r"\s", "", os.environ.get("SUPABASE_PROJECT_ID", ""))
+              p = re.sub(r"^https?://", "", p).split(".supabase.co")[0].split("/project/")[-1].split("/")[0]
+              url = f"https://{p}.supabase.co" if p else ""
+          if not url:
+              raise SystemExit(0)
+          cfg = open("assets/config.js", encoding="utf-8").read()
+          m = re.search(r'supabaseAnonKey:\s*"([^"]+)"', cfg)
+          h = {"Content-Type": "application/json", "apikey": m.group(1) if m else ""}
+          req = urllib.request.Request(f"{url}/functions/v1/compte", method="POST", headers=h,
+                                       data=json.dumps({"action": "examens"}).encode())
+          try:
+              urllib.request.urlopen(req, timeout=60); code = 200
+          except urllib.error.HTTPError as e:
+              code = e.code
+          res = ("- ✅ La fonction compte sait servir les examens (réponse « connecte-toi » sans compte)." if code == 401
+                 else f"- ❌ La fonction compte a répondu {code} : relance « Brancher Supabase » pour la déployer.")
+          print(res)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write(res + "\n")
+          FIN
       - name: Publier la clé publique si elle vient d'être créée
         if: always()
         run: |

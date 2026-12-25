@@ -1790,7 +1790,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     else:
         texte_payants = f"Bientôt : de nouveaux examens de 40 questions, débloqués avec un seul paiement de {esc(PRIX_EXAMENS)}."
     liste_payants = "".join(f'<li>{esc(e["titre"])} · {int(e.get("nb", 0))} questions</li>' for e in CODE_EXAMENS)
-    titres_fiches = json.dumps({f["slug"]: f["titre"] for f in fiches}, ensure_ascii=False).replace("</", "<\\/")
+    titres_fiches = json.dumps({**{f["slug"]: f["titre"] for f in fiches}, "panneaux": "Les panneaux"}, ensure_ascii=False).replace("</", "<\\/")
     section_payants = f"""<section class="block examens-payants" id="examens-payants" aria-labelledby="examens-payants-t">
     <h2 id="examens-payants-t">Les examens blancs payants</h2>
     <div class="examens-mes" id="mes-examens" hidden>

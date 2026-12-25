@@ -32,7 +32,8 @@ NOM_CLE = "examens"
 # ---------------------------------------------------------------- vérification d'un examen (partagée avec chiffrer_examens.py)
 def fiches_connues():
     try:
-        return {f["slug"] for f in json.loads((RACINE / "data/code/fiches.json").read_text(encoding="utf-8"))["fiches"]}
+        # « panneaux » : la page des panneaux (code/fiches/panneaux/), qui fait partie des fiches.
+        return {f["slug"] for f in json.loads((RACINE / "data/code/fiches.json").read_text(encoding="utf-8"))["fiches"]} | {"panneaux"}
     except (OSError, ValueError, KeyError):
         return set()
 

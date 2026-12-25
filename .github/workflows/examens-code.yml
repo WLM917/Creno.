@@ -1,0 +1,97 @@
+# Créno : range les examens blancs payants du code dans Supabase (pas besoin d'ordinateur).
+#
+# Les questions des examens payants ne sont jamais en clair dans le dépôt (il est public) : elles sont chiffrées
+# dans data/code/prive/examen-<n>.cms. Ce robot les déchiffre avec la clé privée gardée dans Supabase
+# (table cles_privees), les vérifie et les range dans la table examens_code. Seule la fonction compte les lit,
+# pour un compte qui a payé.
+#
+# Au premier lancement, il crée lui-même la paire de clés : la privée va dans Supabase, la publique est publiée
+# dans le dépôt (data/code/prive/cle-publique.pem) pour chiffrer les examens suivants (scripts/chiffrer_examens.py).
+# Ni la clé ni les questions ne sont jamais affichées. Résultat sur la page « Summary » du lancement.
+#
+# Se lance à chaque nouvel examen chiffré, ou à la main : onglet Actions > « Ranger les examens du code » > Run workflow.
+# Secrets : les mêmes que « Brancher Supabase » (SUPABASE_ACCESS_TOKEN et SUPABASE_PROJECT_ID suffisent).
+name: Ranger les examens du code
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "data/code/prive/*.cms"
+      - "scripts/ranger_examens.py"
+      - ".github/workflows/examens-code.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: examens-code
+  cancel-in-progress: false
+
+jobs:
+  examens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Besoin de l'outil Supabase ?
+        id: prep
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          if [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_ID" ]; then
+            echo "cli=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: supabase/setup-cli@v1
+        if: steps.prep.outputs.cli == 'oui'
+        with:
+          version: 2.90.0
+      - name: Déchiffrer et ranger les examens
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          PROJET=$(printf '%s' "$SUPABASE_PROJECT_ID" | tr -d '[:space:]' | sed -E 's#^https?://##; s#\.supabase\.co.*$##; s#^.*/project/##; s#/.*$##')
+          if [ -z "$SUPABASE_URL" ] && [ -n "$PROJET" ]; then
+            export SUPABASE_URL="https://$PROJET.supabase.co"
+          fi
+          if [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$PROJET" ]; then
+            if supabase projects api-keys --project-ref "$PROJET" -o json > "$RUNNER_TEMP/cles.json"; then
+              if CLE=$(python3 scripts/cle_supabase.py secrete < "$RUNNER_TEMP/cles.json"); then
+                echo "::add-mask::$CLE"
+                export SUPABASE_SERVICE_KEY="$CLE"
+              fi
+            else
+              rm -f "$RUNNER_TEMP/cles.json"
+              {
+                echo "### ❌ Le jeton Supabase ne marche plus"
+                echo "Crée un nouveau jeton dans Supabase (Account > Access Tokens), remplace le secret GitHub SUPABASE_ACCESS_TOKEN, puis relance."
+              } >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            rm -f "$RUNNER_TEMP/cles.json"
+          fi
+          python3 scripts/ranger_examens.py
+      - name: Publier la clé publique si elle vient d'être créée
+        if: always()
+        run: |
+          git add data/code/prive/cle-publique.pem 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Rien à publier."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Robot : clé publique des examens blancs du code"
+          for essai in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

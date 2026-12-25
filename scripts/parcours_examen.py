@@ -99,6 +99,11 @@ def requetes(c):
     for v in voies:
         for com in communes:
             qs.append(("address", f"{v.strip()} {com}"))
+    for v in voies:  # sans le numéro (« 5 bis boulevard Leclerc » -> « boulevard Leclerc »), en dernier recours
+        sans = re.sub(r"^\d+\s*(?:bis|ter)?\s+", "", v.strip(), flags=re.I)
+        if sans != v.strip():
+            for com in communes:
+                qs.append(("address", f"{sans} {com}"))
     if not voies and lieu:
         for com in communes:
             qs.append(("poi", f"{lieu} {com}"))
@@ -258,6 +263,16 @@ def main(argv=None):
         faits.append({"id": c["id"], "dep": c["dep"], "ville": c["ville"], "nb": len(res["parcours"]),
                       "minutes": [p["min"] for p in res["parcours"]], "date": res["genere_le"]})
         details = " ; ".join(f"{p['km']} km, {p['min']} min" for p in res["parcours"])
+        # contrôle de qualité (aucun contenu des parcours : seulement des nombres)
+        et = [e for p in res["parcours"] for e in p["etapes"]]
+        sans_nom = sum(1 for e in et if "la rue suivante" in e["txt"])
+        ecarts = [b["d"] - a["d"] for p in res["parcours"] for a, b in zip(p["etapes"], p["etapes"][1:])]
+        evts = {}
+        for p in res["parcours"]:
+            for k, v in p["resume"].items():
+                evts[k] = evts.get(k, 0) + v
+        details += (f" · {len(et)} étapes dont {sans_nom} sans nom de rue, plus long trajet sans consigne "
+                    f"{max(ecarts or [0]) / 1000:.1f} km · " + ", ".join(f"{k} {v}" for k, v in sorted(evts.items())))
         precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
         lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
     if a.index and faits:

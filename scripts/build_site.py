@@ -1672,6 +1672,12 @@ def build(out_dir=ROOT, explicit=False, only=None):
         sections = "".join(
             f'<section class="block fiche-section"><h2>{esc(s["titre"])}</h2><ul>'
             + "".join(f"<li>{pt}</li>" for pt in s["points"]) + "</ul></section>" for s in f["sections"])
+        noms_pan = {p["code"]: p["nom"] for p in pans}
+        pan_liste = "".join(
+            f'<li><a href="{L("code/fiches/panneaux/")}#panneau-{esc(c.lower())}">{img_panneau(L, c, noms_pan[c], 58)}<span>{esc(noms_pan[c])}</span></a></li>'
+            for c in f.get("panneaux", []) if c in noms_pan)
+        pan_fiche = (f'<section class="block" aria-label="Les panneaux de cette fiche"><ul class="fiche-panneaux">{pan_liste}</ul></section>'
+                     if pan_liste else "")
         prec = fiches[i - 1] if i > 0 else None
         suiv = fiches[i + 1] if i + 1 < len(fiches) else None
         nav_f = '<nav class="fiche-nav" aria-label="Autres fiches">'
@@ -1687,6 +1693,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   </header>
   {onglets_code(L, "fiches")}
   <div class="fiche-corps">
+    {pan_fiche}
     {sections}
     <aside class="block fiche-retenir" aria-labelledby="retenir-{esc(f["slug"])}">
       <h2 id="retenir-{esc(f["slug"])}">À retenir</h2>

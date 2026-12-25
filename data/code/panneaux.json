@@ -557,12 +557,6 @@
    "texte": "Fin de l'aire piétonne."
   },
   {
-   "code": "B56",
-   "cat": "zone",
-   "nom": "Zone à faibles émissions (ZFE)",
-   "texte": "Seuls les véhicules qui ont la bonne vignette Crit'Air peuvent circuler, selon les règles de la zone."
-  },
-  {
    "code": "C1a",
    "cat": "indication",
    "nom": "Parking",
@@ -675,18 +669,6 @@
    "cat": "indication",
    "nom": "Péage",
    "texte": "Annonce d'un poste de péage."
-  },
-  {
-   "code": "C65a",
-   "cat": "indication",
-   "nom": "Aire de service",
-   "texte": "Aire avec services (carburant, restaurant…)."
-  },
-  {
-   "code": "C65b",
-   "cat": "indication",
-   "nom": "Aire de repos",
-   "texte": "Aire pour faire une pause, sans services."
   },
   {
    "code": "EB10",

@@ -2172,3 +2172,24 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .quiz-erreurs li { border: 1px solid var(--line); border-left: 6px solid var(--stop); border-radius: var(--radius-sign); padding: 0.85rem 1rem; background: var(--surface); }
 .quiz-erreurs p { margin: 0.25rem 0 0; }
 .quiz-erreurs .bonne { color: var(--ok); font-weight: 700; }
+.quiz-nav .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.quiz-nav .btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.quiz-nav .btn-ghost:disabled { opacity: 0.45; cursor: default; background: transparent; color: var(--ink); }
+.code-themes { list-style: none; padding: 0; gap: 0.8rem; }
+.code-themes li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-bottom: 0.8rem; border-bottom: 1px solid var(--line); }
+.code-themes li strong { flex: 1 0 100%; }
+.code-themes a {
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--step--1);
+}
+.code-themes a:hover { border-color: var(--ink); }
+.fiche-panneaux { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.fiche-panneaux a { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: 5.6rem; text-align: center; color: var(--ink); text-decoration: none; font-size: 0.78rem; line-height: 1.2; }
+.fiche-panneaux a:hover span { text-decoration: underline; }
+.fiche-panneaux .pan-img { width: 3.6rem; height: 3.6rem; }

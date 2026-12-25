@@ -140,10 +140,25 @@ auto-ecoles/<nom>-<code>/         une page par département (102) : classement c
 auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (1 777)
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
-code/ (« Passer le code », templates/code.html, 24 décembre 2026, idée tirée de PermiFast) : âge, NEPH (ANTS), 40 questions /
-                                  35 bonnes réponses, les 5 centres agréés avec les liens officiels de service-public.fr (La Poste,
-                                  SGS Objectif Code, Dekra, Pearson Vue Point Code, Bureau Veritas Code'nGo), 30 € partout, code valable
-                                  5 ans. Aucune affiliation : la page dit « Créno ne touche rien » (à changer si un lien d'affiliation arrive).
+code/                             onglet « Le code » (25 décembre 2026, choix de William, idée tirée d'ExamenCode et PermiFast),
+                                  sous-onglets (ONGLETS_CODE de build_site.py) : Fiches de révision · Examens blancs · S'inscrire à l'examen.
+                                  code/fiches/ + code/fiches/<slug>/ : fiches ÉCRITES PAR CRÉNO (data/code/fiches.json, 17 fiches sur les
+                                  10 thèmes officiels, chiffres vérifiés sur service-public.fr, sources citées) ; jamais recopier ExamenCode.
+                                  code/fiches/panneaux/ (les panneaux sont DANS les fiches, choix de William) : data/code/panneaux.json
+                                  (113 panneaux, textes Créno) + dessins assets/panneaux/<code>.svg téléchargés par le robot
+                                  « Télécharger les panneaux » (panneaux.yml, scripts/telecharger_panneaux.py) depuis Wikimedia Commons :
+                                  domaine public, CC0, CC BY ou CC BY-SA SEULEMENT, SVG nettoyé (pas de script), auteur + licence + lien
+                                  dans data/panneaux_credits.json et affichés en bas de la page (obligatoire pour CC BY-SA). Retirés à la
+                                  main car dessin faux : B56, C65a, C65b. Vérifier chaque nouveau dessin sur une planche avant de publier.
+                                  code/examens-blancs/ : examen n° 1 gratuit (data/code/examen-1.json, 40 questions écrites par Créno,
+                                  plusieurs réponses possibles, 35/40 pour réussir, correction expliquée avec lien vers la fiche ;
+                                  initQuiz d'app.js, tout se passe dans le navigateur, rien n'est envoyé). Examens suivants : PAYANTS,
+                                  4 € UNE SEULE FOIS pour tous (site.json prix_examens_code, choix de William) : questions à ranger en
+                                  PRIVÉ (Supabase, comme le PDF du pack, jamais dans le dépôt public), lien Stripe à créer par William.
+                                  Pas encore fait : la carte « Les autres examens blancs » dit « Bientôt ».
+                                  code/inscription/ : l'ancienne page « Passer le code » (templates/code-inscription.html) : NEPH (ANTS),
+                                  les 5 centres agréés avec les liens officiels de service-public.fr, 30 € partout. Aucune affiliation.
+                                  Ensuite (ordre de William) : parcours d'examen (dans le pack), puis centres d'examen.
 Onglet « Centres d'examen » RETIRÉ le 12 décembre 2026 (choix de William : « soit tu copies celui de GoPermisBot, soit tu le
                                   retires »). Copier GoPermisBot est exclu : leurs chiffres par centre viennent de leur robot sur RdvPermis
                                   (règle 1) et leur site est « Tous droits réservés ». Le code (carte en tuiles, podiums, carte Google Maps au
@@ -470,7 +485,7 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)
 
-- Menu du haut (NAV) : Auto-écoles, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
+- Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
   puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
   11 décembre 2026, pour que l'en-tête tienne sur une ligne).
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste

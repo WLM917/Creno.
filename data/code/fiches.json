@@ -64,6 +64,15 @@
    "sources": [
     "Code de la route (articles R415-1 et suivants)",
     "Sécurité routière"
+   ],
+   "panneaux": [
+    "AB1",
+    "AB3a",
+    "AB4",
+    "AB6",
+    "AB7",
+    "AB2",
+    "AB25"
    ]
   },
   {
@@ -112,6 +121,15 @@
    ],
    "sources": [
     "service-public.fr : « Vitesse au volant » (mis à jour le 29 décembre 2025)"
+   ],
+   "panneaux": [
+    "B14",
+    "B33",
+    "C207",
+    "EB10",
+    "B30",
+    "B52",
+    "B25"
    ]
   },
   {
@@ -154,6 +172,9 @@
    "sources": [
     "Code de la route (article R412-12)",
     "Sécurité routière"
+   ],
+   "panneaux": [
+    "B17"
    ]
   },
   {
@@ -196,6 +217,11 @@
    ],
    "sources": [
     "Code de la route (articles R414-4 et suivants)"
+   ],
+   "panneaux": [
+    "B3",
+    "B3a",
+    "B34"
    ]
   },
   {
@@ -235,6 +261,14 @@
    ],
    "sources": [
     "Code de la route (articles R417-1 et suivants)"
+   ],
+   "panneaux": [
+    "B6a1",
+    "B6d",
+    "C1a",
+    "C1b",
+    "C1c",
+    "C6"
    ]
   },
   {
@@ -274,6 +308,10 @@
    ],
    "sources": [
     "Code de la route (articles R416-1 et suivants)"
+   ],
+   "panneaux": [
+    "A17",
+    "C111"
    ]
   },
   {
@@ -314,6 +352,13 @@
    "sources": [
     "Code de la route (articles R421-1 et suivants)",
     "Sécurité routière"
+   ],
+   "panneaux": [
+    "C207",
+    "C208",
+    "C107",
+    "CE2a",
+    "C64a"
    ]
   },
   {
@@ -354,7 +399,8 @@
    "sources": [
     "service-public.fr : « Alcool au volant »",
     "Code de la route (articles L234-1 et suivants, L235-1)"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "fatigue-telephone",
@@ -394,7 +440,8 @@
    "sources": [
     "Code de la route (article R412-6-1)",
     "Sécurité routière"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "permis-probatoire",
@@ -435,7 +482,8 @@
    "sources": [
     "service-public.fr : « Permis probatoire » (vérifié le 15 janvier 2026)",
     "service-public.fr : « Stage de sensibilisation à la sécurité routière »"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "usagers-vulnerables",
@@ -474,6 +522,15 @@
    ],
    "sources": [
     "Code de la route (articles R415-11, R414-4)"
+   ],
+   "panneaux": [
+    "A13b",
+    "A13a",
+    "A21",
+    "B52",
+    "B54",
+    "B22a",
+    "C115"
    ]
   },
   {
@@ -515,6 +572,10 @@
    "sources": [
     "Sécurité routière",
     "Croix-Rouge française"
+   ],
+   "panneaux": [
+    "CE1",
+    "CE2a"
    ]
   },
   {
@@ -555,7 +616,8 @@
    "sources": [
     "Code de la route (articles R314-1, R416-19)",
     "service-public.fr"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "passagers-enfants",
@@ -595,7 +657,8 @@
    "sources": [
     "Code de la route (articles R412-1 et suivants)",
     "Sécurité routière"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "eco-conduite",
@@ -634,7 +697,8 @@
    "sources": [
     "Ademe",
     "Sécurité routière"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "quitter-vehicule",
@@ -673,7 +737,8 @@
    ],
    "sources": [
     "Sécurité routière"
-   ]
+   ],
+   "panneaux": []
   },
   {
    "slug": "meteo",
@@ -713,6 +778,12 @@
    "sources": [
     "service-public.fr : « Vitesse au volant »",
     "Sécurité routière"
+   ],
+   "panneaux": [
+    "A4",
+    "A24",
+    "B26",
+    "A19"
    ]
   }
  ]

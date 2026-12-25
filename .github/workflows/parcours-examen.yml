@@ -1,0 +1,107 @@
+# Créno : calcule les parcours d'entraînement autour des centres d'examen (réservés au Pack candidat libre).
+#
+# Pour chaque centre de data/centres_examen.json : adresse trouvée avec la Base Adresse Nationale, rues autour
+# lues dans OpenStreetMap, puis 3 parcours en boucle de 20 à 30 minutes avec leurs étapes et les endroits à
+# travailler (scripts/parcours_examen.py). Les parcours vont dans Supabase (table parcours_centres) : ils ne sont
+# PAS dans le dépôt public, seulement la liste des centres prêts (data/parcours_index.json).
+#
+# Lancement à la main : onglet Actions > « Parcours d'examen » > Run workflow.
+#   departements : idf (par défaut) ou une liste, par exemple 91,92
+#   mode         : complet (calcule et range dans Supabase) ou brut (télécharge seulement, en artefact, pour Claude)
+# Résultat de chaque centre (adresse trouvée, nombre de parcours, erreurs) sur la page « Summary » du lancement.
+name: Parcours d'examen
+
+on:
+  workflow_dispatch:
+    inputs:
+      departements:
+        description: "Départements : idf, ou une liste comme 91,92"
+        default: "idf"
+      mode:
+        description: "complet (calcule et range dans Supabase) ou brut (données seules, pour la mise au point)"
+        default: "complet"
+      max:
+        description: "Nombre de centres au plus (0 = tous)"
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: parcours-examen
+  cancel-in-progress: false
+
+jobs:
+  parcours:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Besoin de l'outil Supabase ?
+        id: prep
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+        run: |
+          if [ "${{ inputs.mode }}" = "complet" ] && [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_ID" ]; then
+            echo "cli=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: supabase/setup-cli@v1
+        if: steps.prep.outputs.cli == 'oui'
+        with:
+          version: 2.90.0
+      - name: Calculer les parcours
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          DEPS: ${{ inputs.departements }}
+          MODE: ${{ inputs.mode }}
+          MAX: ${{ inputs.max }}
+        run: |
+          if [ "$MODE" = "brut" ]; then
+            python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --brut parcours-brut
+            exit 0
+          fi
+          PROJET=$(printf '%s' "$SUPABASE_PROJECT_ID" | tr -d '[:space:]' | sed -E 's#^https?://##; s#\.supabase\.co.*$##; s#^.*/project/##; s#/.*$##')
+          if [ -z "$SUPABASE_URL" ] && [ -n "$PROJET" ]; then
+            export SUPABASE_URL="https://$PROJET.supabase.co"
+          fi
+          if [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$PROJET" ]; then
+            if supabase projects api-keys --project-ref "$PROJET" -o json > "$RUNNER_TEMP/cles.json"; then
+              if CLE=$(python3 scripts/cle_supabase.py secrete < "$RUNNER_TEMP/cles.json"); then
+                echo "::add-mask::$CLE"
+                export SUPABASE_SERVICE_KEY="$CLE"
+              fi
+            fi
+            rm -f "$RUNNER_TEMP/cles.json"
+          fi
+          python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --supabase --index
+      - name: Garder les données téléchargées (mode brut)
+        if: inputs.mode == 'brut'
+        uses: actions/upload-artifact@v4
+        with:
+          name: parcours-brut
+          path: parcours-brut/
+          retention-days: 3
+      - name: Publier la liste des centres prêts
+        if: inputs.mode != 'brut'
+        run: |
+          git add data/parcours_index.json 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Rien à publier."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Robot : parcours d'examen calculés (liste des centres)"
+          for essai in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

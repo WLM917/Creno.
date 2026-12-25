@@ -1,0 +1,226 @@
+"""Parcours d'entraînement autour des centres d'examen du permis B (réservés au Pack candidat libre).
+
+Lancé par .github/workflows/parcours-examen.yml (le bac à sable de Claude n'a pas accès à ces serveurs).
+
+Pour chaque centre de data/centres_examen.json (source officielle, ville + lieu) :
+  1. géocodage avec la Base Adresse Nationale (Géoplateforme de l'IGN, sinon api-adresse.data.gouv.fr) ;
+  2. les rues autour (rayon RAYON m) depuis OpenStreetMap (Overpass), avec les feux, stops, cédez-le-passage,
+     giratoires et limitations de vitesse qui y sont cartographiés ;
+  3. calcul de parcours en boucle de 20 à 30 minutes (voir calculer()), avec les étapes (noms de rues) et les
+     endroits à travailler. Ce ne sont PAS les parcours de l'inspecteur : des parcours d'entraînement, à vérifier.
+
+Modes :
+  --brut DOSSIER     écrit seulement les données téléchargées (un fichier par centre), pour mettre au point le calcul
+  --depuis DOSSIER   calcule à partir de données déjà téléchargées (sans réseau)
+  --supabase         range les parcours calculés dans la table parcours_centres (SUPABASE_URL, SUPABASE_SERVICE_KEY)
+  --index            met à jour data/parcours_index.json (liste PUBLIQUE : centre, ville, nombre de parcours, date)
+  --sortie DOSSIER   écrit aussi les parcours calculés en fichiers (pour les regarder)
+  --dep 91,92 | idf  départements (idf par défaut) ; --max N : N centres au plus
+
+Données : © les contributeurs d'OpenStreetMap, licence ODbL (attribution sur la page des parcours et /methode/).
+"""
+import argparse
+import json
+import math
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+RACINE = Path(__file__).resolve().parent.parent
+CENTRES = RACINE / "data" / "centres_examen.json"
+INDEX = RACINE / "data" / "parcours_index.json"
+IDF = ["75", "77", "78", "91", "92", "93", "94", "95"]
+RAYON = 4000  # mètres autour du centre
+UA = "CrenoBot/1.0 (+https://www.xn--crnopermis-c7a.fr/methode/ ; parcours d'entrainement)"
+OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+            "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+GEOCODEURS = ["https://data.geopf.fr/geocodage/search", "https://api-adresse.data.gouv.fr/search/"]
+ROUTES = ("motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|"
+          "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link")
+TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|impasse|quai|cours|square|esplanade|voie|"
+              r"sentier|parvis|rond-point|promenade|mail|chaussée|chaussee")
+
+
+def slug(s):
+    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+
+
+def lire(url, data=None, timeout=120):
+    req = urllib.request.Request(url, data=data, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+# ---------------------------------------------------------------- centres
+def charger_centres(deps):
+    d = json.loads(CENTRES.read_text(encoding="utf-8"))
+    sources = d.get("sources", {})
+    out = []
+    for dep in deps:
+        info = d.get("departements", {}).get(dep)
+        if not info:
+            continue
+        vus = {}
+        for c in info.get("centres", []):
+            base = f"{dep}-{slug(re.sub(r'[(].*?[)]', '', c['ville']))}"
+            vus[base] = vus.get(base, 0) + 1
+            ident = base if vus[base] == 1 else f"{base}-{vus[base]}"
+            src = sources.get(info.get("source"), {})
+            out.append({"id": ident, "dep": dep, "ville": c["ville"], "lieu": c.get("lieu", ""), "note": c.get("note", ""),
+                        "source": {"nom": src.get("nom", ""), "date": src.get("date", ""), "url": src.get("url", "")}})
+    return out
+
+
+# ---------------------------------------------------------------- géocodage (Base Adresse Nationale)
+def requetes(c):
+    ville = c["ville"]
+    principale = re.sub(r"\s*\(.*?\)", "", ville).strip()
+    communes = [principale] + [x.strip() for x in re.findall(r"\((.*?)\)", ville)]
+    lieu = c.get("lieu") or ""
+    morceaux = [x.strip() for x in re.split(r"[,()]", lieu) if x.strip()]
+    if len(morceaux) > 1:  # « …, chemin du Moulin Rouge, Villenoy » : le dernier morceau peut être la commune
+        m = morceaux[-1]
+        if (not re.search(r"\d|\b(" + TYPES_VOIE + r")\b|parking|zone|parc|centre|caserne|direction|angle|face|stade|public|priv",
+                          m, re.I) and len(m) < 40 and m[0].isupper()):
+            communes.append(m)
+    voies = re.findall(r"((?:\d+\s*(?:bis|ter)?\s+)?\b(?:" + TYPES_VOIE + r")\b[^,;()]*?)(?=\s+et\s+|\s*[,;()]|$)", lieu, re.I)
+    qs = []
+    for v in voies:
+        for com in communes:
+            qs.append(("address", f"{v.strip()} {com}"))
+    if not voies and lieu:
+        for com in communes:
+            qs.append(("poi", f"{lieu} {com}"))
+    seen, uniques = set(), []
+    for q in qs:
+        if q not in seen:
+            seen.add(q)
+            uniques.append(q)
+    return uniques
+
+
+def geocoder(c):
+    dep = c["dep"]
+    prefixe = "20" if dep in ("2A", "2B") else dep
+    meilleur = None
+    for index, q in requetes(c):
+        for base in GEOCODEURS:
+            if index == "poi" and "geopf" not in base:
+                continue
+            params = {"q": q, "limit": 3}
+            if "geopf" in base:
+                params["index"] = index
+            try:
+                rep = lire(base + "?" + urllib.parse.urlencode(params), timeout=30)
+            except Exception as e:  # serveur indisponible : on essaie l'autre
+                print(f"  géocodage {base} : {e}", file=sys.stderr)
+                continue
+            for f in rep.get("features") or []:
+                p = f.get("properties") or {}
+                cp = str(p.get("postcode") or p.get("postalcode") or "")
+                if isinstance(p.get("postcode"), list):
+                    cp = str(p["postcode"][0])
+                score = float(p.get("score") or 0)
+                if not cp.startswith(prefixe) or score < 0.5:
+                    continue
+                lon, lat = f["geometry"]["coordinates"][:2]
+                rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score
+                cand = {"lat": round(lat, 6), "lon": round(lon, 6), "label": p.get("label") or p.get("name") or q,
+                        "score": round(score, 2), "type": p.get("type") or index, "requete": q, "rang": rang}
+                if meilleur is None or cand["rang"] > meilleur["rang"]:
+                    meilleur = cand
+            break  # le premier géocodeur qui répond suffit pour cette requête
+        if meilleur and meilleur["type"] == "housenumber" and meilleur["score"] >= 0.7:
+            break
+        time.sleep(0.2)
+    if meilleur:
+        meilleur.pop("rang", None)
+    return meilleur
+
+
+# ---------------------------------------------------------------- OpenStreetMap
+def osm(lat, lon, rayon=RAYON):
+    q = (f'[out:json][timeout:180];way(around:{rayon},{lat},{lon})["highway"~"^({ROUTES})$"]->.r;'
+         f'.r out body;node(w.r);out;')
+    derniere = ""
+    for essai in range(3):
+        for url in OVERPASS:
+            try:
+                rep = lire(url, data=urllib.parse.urlencode({"data": q}).encode(), timeout=200)
+                if "error" in (rep.get("remark") or "").lower():
+                    raise RuntimeError(rep["remark"][:150])
+                if rep.get("elements"):
+                    return rep["elements"]
+                raise RuntimeError("réponse vide")
+            except Exception as e:
+                derniere = f"{url} : {e}"
+                print(f"  OpenStreetMap {derniere}", file=sys.stderr)
+        time.sleep(20 * (essai + 1))
+    raise RuntimeError(f"OpenStreetMap ne répond pas ({derniere})")
+
+
+# ---------------------------------------------------------------- calcul (voir plus bas)
+def calculer(centre, geo, elements):
+    raise NotImplementedError
+
+
+def resume(lignes):
+    texte = "\n".join(lignes) + "\n"
+    print(texte)
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write(texte)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dep", default="idf")
+    ap.add_argument("--max", type=int, default=0)
+    ap.add_argument("--brut")
+    ap.add_argument("--depuis")
+    ap.add_argument("--sortie")
+    ap.add_argument("--supabase", action="store_true")
+    ap.add_argument("--index", action="store_true")
+    a = ap.parse_args(argv)
+    deps = IDF if a.dep.strip().lower() == "idf" else [x.strip().upper() for x in a.dep.split(",") if x.strip()]
+    centres = charger_centres(deps)
+    if a.max:
+        centres = centres[:a.max]
+    lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
+    for c in centres:
+        print(f"== {c['id']} : {c['ville']} | {c['lieu']}")
+        if a.depuis:
+            brut = json.loads((Path(a.depuis) / f"{c['id']}.json").read_text(encoding="utf-8"))
+            geo, elements = brut["geo"], brut["osm"]
+        else:
+            geo = geocoder(c) if c["lieu"] else None
+            if not geo:
+                lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : adresse introuvable (« {c['lieu'] or 'aucun lieu dans la source'} »).")
+                continue
+            try:
+                elements = osm(geo["lat"], geo["lon"])
+            except RuntimeError as e:
+                lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : {e}")
+                continue
+            time.sleep(2)  # poli avec les serveurs gratuits
+        if a.brut:
+            Path(a.brut).mkdir(parents=True, exist_ok=True)
+            (Path(a.brut) / f"{c['id']}.json").write_text(json.dumps({"centre": c, "geo": geo, "osm": elements}), encoding="utf-8")
+            nb_w = sum(1 for e in elements if e["type"] == "way")
+            lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {geo['label']} (score {geo['score']}, {geo['type']}), {nb_w} rues.")
+            continue
+        lignes.append(f"- {c['ville']} : calcul pas encore branché.")
+    resume(lignes)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

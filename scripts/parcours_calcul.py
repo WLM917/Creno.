@@ -756,7 +756,10 @@ def calculer(centre, geo, elements):
         "centre": {"id": centre["id"], "dep": centre["dep"], "ville": centre["ville"], "lieu": centre["lieu"],
                    "source": centre.get("source", {}), "adresse": geo.get("label"), "precision": geo.get("type")},
         "carte": {"vb": [minx, miny, maxx - minx, maxy - miny], "fond": {k: "".join(v) for k, v in fond.items()},
-                  "depart": [round(dx), round(-dy)]},
+                  "depart": [round(dx), round(-dy)],
+                  # point d'origine des coordonnées (mètres) : x vers l'est, y vers le bas (SVG) ; sert à replacer
+                  # les tracés sur une vraie carte (lat = lat0 - y / 110540, lon = lon0 + x / (cos(lat0) × 111320))
+                  "origine": [round(g.lat0, 7), round(g.lon0, 7)]},
         "parcours": parcours,
         "attribution": "Données © les contributeurs d'OpenStreetMap (licence ODbL)",
     }

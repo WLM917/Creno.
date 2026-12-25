@@ -475,9 +475,17 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     data/pros-reglages.json du site. Payant : encadré « Réservé au Pack », compte + packAchete. Textes « compris dans le pack »
     (formule, « ce que le pack n'est pas », CGV) affichés seulement quand ce n'est plus gratuit. Le robot « Ranger les examens du
     code » vérifie aussi dans son Summary si les parcours répondent sans compte.
-    initParcours d'app.js dessine le plan en SVG (pas de tuiles ni de Leaflet, règle 5) : fond de rues, 3 tracés, repères
-    (G giratoire, F feux, S stop, C cédez, ! priorité à droite à vérifier, V voie rapide, P passage à niveau), zoom et
-    déplacement, étapes cliquables, lien Google Maps (8 points de passage, pour Street View).
+    initParcours d'app.js : VRAIE CARTE depuis le 25 décembre 2026 au soir (William : « on dirait la map d'un jeu vidéo pas
+    fini », il voulait zoomer et voir les villes autour comme sur Google Maps) : Leaflet 1.9.4 copié dans assets/vendor/leaflet/
+    par le robot « Bibliothèques du site » (bibliotheques.yml, registre npm, intégrité dans VERSION.txt ; jamais de CDN), chargé
+    seulement par cette section (chargerLeaflet), fond Plan IGN de la Géoplateforme (data.geopf.fr/wmts, couche
+    GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2, gratuit et sans clé, données ouvertes de l'IGN, attribution « Plan IGN © IGN »).
+    Exception justifiée à la règle 5 (une carte qu'on peut zoomer). Les tracés sont en mètres autour de carte.origine
+    [lat0, lon0] (ajoutée au calcul ; pour les anciens calculs, retrouvée par le départ du lien Google Maps : origineParcours).
+    Repères en L.divIcon (G giratoire, F feux, S stop, C cédez, ! priorité à droite à vérifier, V voie rapide, P passage à
+    niveau, D centre), molette seulement après un clic sur la carte. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
+    de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
+    vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.
   - Robot « Parcours d'examen » (Run workflow, departements idf par défaut, mode complet ; mode brut = données OSM en
     artefact, mais Claude ne peut pas télécharger les artefacts : blob.core.windows.net refusé par le proxy). Pour chaque centre
     de data/centres_examen.json : Base Adresse Nationale (data.geopf.fr, sinon api-adresse.data.gouv.fr, requêtes tirées du

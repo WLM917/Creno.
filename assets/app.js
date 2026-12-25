@@ -2922,9 +2922,11 @@
         $("#parcours-verrou-txt").textContent = e.message;
       });
     }
+    var vueActuelle = null, detailsOuverts = false;
     function charger(id) {
       etatEl.textContent = "Chargement des parcours…";
       etatEl.className = "form-status";
+      if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
       zone.innerHTML = "";
       appel({ action: "parcours", id: id }).then(function (j) {
         etatEl.textContent = "";
@@ -2934,106 +2936,227 @@
     function dessiner(d) {
       var ps = d.parcours || [];
       var c = d.centre || {};
-      var vb = (d.carte || {}).vb || [0, 0, 1000, 1000];
-      var fond = (d.carte || {}).fond || {};
-      var dep = (d.carte || {}).depart || [0, 0];
-      var html = '<div class="parcours-tete"><p><strong>' + esc(c.ville || "") + "</strong>" + (c.lieu ? " · " + esc(c.lieu) : "") + "</p>" +
+      zone.innerHTML = '<div class="parcours-tete"><p><strong>' + esc(c.ville || "") + "</strong>" + (c.lieu ? " · " + esc(c.lieu) : "") + "</p>" +
         (c.precision && c.precision !== "housenumber" ? '<p class="small">Point de départ approximatif : la rue du centre, sans numéro. Le vrai départ peut être un peu plus loin.</p>' : "") +
-        "</div>";
-      html += '<div class="parcours-onglets" role="tablist">' + ps.map(function (p, i) {
-        return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '">' +
-          esc(p.nom) + '<span class="sub">' + km.format(p.km) + " km · environ " + p.min + " min</span></button>";
-      }).join("") + "</div>";
-      html += '<div class="parcours-carte"><svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Plan du parcours autour du centre">' +
-        '<path class="pc-rue" d="' + esc(fond.rue || "") + '"/><path class="pc-moyen" d="' + esc(fond.moyen || "") + '"/>' +
-        '<path class="pc-grand" d="' + esc(fond.grand || "") + '"/>' +
-        ps.map(function (p, i) { return '<path class="pc-trace" data-p="' + i + '" d="' + esc(p.d) + '"/>'; }).join("") +
-        '<g class="pc-points"></g>' +
-        '<g class="pc-depart pc-repere" data-x="' + (+dep[0]) + '" data-y="' + (+dep[1]) + '"><title>Centre d\'examen (départ et arrivée)</title>' +
-        '<circle r="10"/><text dy="4">D</text></g></svg>' +
-        '<div class="parcours-zoom"><button type="button" class="btn btn-ghost" data-z="0.7" aria-label="Zoomer">+</button>' +
-        '<button type="button" class="btn btn-ghost" data-z="1.4" aria-label="Dézoomer">−</button>' +
-        '<button type="button" class="btn btn-ghost" data-z="0" aria-label="Voir tout le parcours">Tout</button></div></div>';
-      html += '<div class="parcours-detail"></div>';
-      html += '<p class="small">' + esc(d.attribution || "") + (d.genere_le ? " · calculé le " + esc(new Date(d.genere_le).toLocaleDateString("fr-FR")) : "") + "</p>";
-      zone.innerHTML = html;
-      var svg = $("svg", zone);
-      var vue = vb.slice();
-      // Les repères gardent la même taille à l'écran quel que soit le zoom.
-      function majReperes() {
-        var r = svg.getBoundingClientRect();
-        var k = Math.max(vue[2] / (r.width || 600), vue[3] / (r.height || 600));
-        $all(".pc-repere", zone).forEach(function (g) {
-          g.setAttribute("transform", "translate(" + g.getAttribute("data-x") + " " + g.getAttribute("data-y") + ") scale(" + k.toFixed(3) + ")");
+        "</div>" +
+        '<div class="parcours-onglets" role="tablist">' + ps.map(function (p, i) {
+          return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '">' +
+            esc(p.nom) + '<span class="sub">' + km.format(p.km) + " km · environ " + p.min + " min</span></button>";
+        }).join("") + "</div>" +
+        '<div class="parcours-carte"><div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
+        '<div class="parcours-detail"></div>' +
+        (d.genere_le ? '<p class="small">Parcours calculés le ' + esc(new Date(d.genere_le).toLocaleDateString("fr-FR")) + " avec les données d'OpenStreetMap.</p>" : "");
+      var conteneur = $(".parcours-map", zone);
+      var actif = 0;
+      function brancher(vue) {
+        vueActuelle = vue;
+        $all(".parcours-onglet", zone).forEach(function (b) {
+          b.addEventListener("click", function () { choisir(+b.getAttribute("data-p")); });
         });
+        if (ps.length) choisir(0);
       }
-      function appliquer() { svg.setAttribute("viewBox", vue.map(function (v) { return Math.round(v); }).join(" ")); majReperes(); }
-      function zoomer(f, cx, cy) {
-        if (!f) { vue = vb.slice(); appliquer(); return; }
-        var nw = Math.min(vb[2] * 1.5, Math.max(150, vue[2] * f)), nh = vue[3] * nw / vue[2];
-        cx = cx === undefined ? vue[0] + vue[2] / 2 : cx;
-        cy = cy === undefined ? vue[1] + vue[3] / 2 : cy;
-        vue = [cx - nw / 2, cy - nh / 2, nw, nh];
-        appliquer();
-      }
-      $all(".parcours-zoom [data-z]", zone).forEach(function (b) {
-        b.addEventListener("click", function () { zoomer(+b.getAttribute("data-z")); });
-      });
-      // glisser pour déplacer le plan
-      var glisse = null;
-      svg.addEventListener("pointerdown", function (e) {
-        glisse = { x: e.clientX, y: e.clientY, v: vue.slice() };
-        if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
-      });
-      svg.addEventListener("pointermove", function (e) {
-        if (!glisse) return;
-        var r = svg.getBoundingClientRect();
-        var k = Math.max(vue[2] / r.width, vue[3] / r.height);
-        vue = [glisse.v[0] - (e.clientX - glisse.x) * k, glisse.v[1] - (e.clientY - glisse.y) * k, vue[2], vue[3]];
-        appliquer();
-      });
-      ["pointerup", "pointercancel"].forEach(function (t) { svg.addEventListener(t, function () { glisse = null; }); });
       function choisir(i) {
+        actif = i;
         var p = ps[i];
         $all(".parcours-onglet", zone).forEach(function (b, k) { b.setAttribute("aria-selected", k === i ? "true" : "false"); });
-        $all(".pc-trace", zone).forEach(function (t) { t.classList.toggle("actif", +t.getAttribute("data-p") === i); });
-        var actif = $('.pc-trace[data-p="' + i + '"]', zone);
-        if (actif) actif.parentNode.insertBefore(actif, $(".pc-points", zone));
+        vueActuelle.choisir(i);
         var items = (p.points || []).concat(p.etapes || []).sort(function (a, b) {
           return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee") || (PARCOURS_TYPES[b.t] ? 1 : 0) - (PARCOURS_TYPES[a.t] ? 1 : 0);
         });
-        $(".pc-points", zone).innerHTML = (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; }))
-          .filter(function (e) { return PARCOURS_TYPES[e.t] && PARCOURS_TYPES[e.t][0]; }).map(function (e) {
-            return '<g class="pc-repere pc-' + esc(e.t) + '" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '"><title>' +
-              esc(PARCOURS_TYPES[e.t][1]) + '</title><circle r="8"/><text dy="3.5">' + esc(PARCOURS_TYPES[e.t][0]) + "</text></g>";
-          }).join("");
-        majReperes();
         var res = p.resume || {};
         var puces = PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
           return "<li>" + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
         }).join("");
+        var nbEtapes = (p.etapes || []).length;
         $(".parcours-detail", zone).innerHTML = (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
-          (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' +
-            '<p class="small">Pour le revoir en Street View. Google peut prendre un chemin un peu différent entre les points de passage : suis plutôt les étapes ci-dessous.</p>' : "") +
+          (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' : "") +
+          '<details class="parcours-details"' + (detailsOuverts ? " open" : "") + '><summary><span class="pd-titre">Voir les détails du parcours' +
+          '<span class="sub">' + nbEtapes + " étapes, rue par rue</span></span>" +
+          '<svg class="pd-fleche" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' +
+          (p.gmaps ? '<p class="small">Le lien Google Maps sert à revoir le trajet en Street View. Google peut prendre un chemin un peu différent entre les points de passage : suis plutôt les étapes ci-dessous.</p>' : "") +
           '<ol class="parcours-etapes">' + items.map(function (e) {
             var ev = PARCOURS_TYPES[e.t] && e.t !== "giratoire";
             return '<li class="' + (ev ? "pe-evt pe-" + esc(e.t) : "pe-etape") + '"><button type="button" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '">' +
               '<span class="pe-d">' + distance(e.d) + "</span><span>" + esc(e.txt) + "</span></button></li>";
-          }).join("") + "</ol>";
+          }).join("") + "</ol></details>";
+        var det = $(".parcours-details", zone);
+        det.addEventListener("toggle", function () { detailsOuverts = det.open; });
         $all(".parcours-etapes button", zone).forEach(function (b) {
           b.addEventListener("click", function () {
-            var w = Math.min(vb[2], 800);
-            vue = [0, 0, w, w * vb[3] / vb[2]];
-            zoomer(1, +b.getAttribute("data-x"), +b.getAttribute("data-y"));
-            svg.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+            vueActuelle.centrer(+b.getAttribute("data-x"), +b.getAttribute("data-y"));
+            conteneur.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           });
         });
       }
-      $all(".parcours-onglet", zone).forEach(function (b) {
-        b.addEventListener("click", function () { choisir(+b.getAttribute("data-p")); });
-      });
-      if (ps.length) choisir(0);
+      chargerLeaflet().then(function (L) { brancher(vueLeaflet(L, conteneur, d)); })
+        .catch(function (e) {
+          if (window.console) console.warn("Carte interactive indisponible, plan simplifié :", e);
+          conteneur.className = "parcours-map";
+          brancher(vueSvg(conteneur, d));
+        });
     }
+  }
+
+  // Carte interactive (Leaflet, copié dans assets/vendor/leaflet/) avec le fond Plan IGN de la Géoplateforme
+  // (gratuit, sans clé, données ouvertes de l'IGN). Chargée seulement sur la page qui en a besoin.
+  var leafletPromesse = null;
+  function chargerLeaflet() {
+    if (window.L && window.L.map) return Promise.resolve(window.L);
+    if (leafletPromesse) return leafletPromesse;
+    leafletPromesse = new Promise(function (ok, ko) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = link("assets/vendor/leaflet/leaflet.css");
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = link("assets/vendor/leaflet/leaflet.js");
+      s.onload = function () { if (window.L && window.L.map) ok(window.L); else ko(new Error("Leaflet")); };
+      s.onerror = function () { leafletPromesse = null; ko(new Error("Leaflet")); };
+      document.head.appendChild(s);
+    });
+    return leafletPromesse;
+  }
+  // Les tracés sont en mètres autour d'une origine (x vers l'est, y vers le bas) : on les replace en latitude / longitude.
+  function origineParcours(d) {
+    var carte = d.carte || {};
+    if (carte.origine) return carte.origine;
+    // anciens calculs : origine retrouvée grâce au point de départ du lien Google Maps
+    var p = (d.parcours || [])[0] || {};
+    var m = /origin=(-?[\d.]+),(-?[\d.]+)/.exec(p.gmaps || "");
+    var dep = carte.depart || [0, 0];
+    if (!m) return null;
+    var lat0 = +m[1] + dep[1] / 110540;
+    return [lat0, +m[2] - dep[0] / (Math.cos(lat0 * Math.PI / 180) * 111320)];
+  }
+  function lettreParcours(t) { return (PARCOURS_TYPES[t] || [""])[0]; }
+  function vueLeaflet(L, el, d) {
+    var o = origineParcours(d);
+    if (!o) throw new Error("origine inconnue");
+    var kx = Math.cos(o[0] * Math.PI / 180) * 111320, ky = 110540;
+    var reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function ll(x, y) { return [o[0] - y / ky, o[1] + x / kx]; }
+    function points(dstr) {
+      var pts = [], x = 0, y = 0, re = /([Ml])(-?\d+) (-?\d+)/g, m;
+      while ((m = re.exec(dstr || ""))) {
+        if (m[1] === "M") { x = +m[2]; y = +m[3]; } else { x += +m[2]; y += +m[3]; }
+        pts.push(ll(x, y));
+      }
+      return pts;
+    }
+    function icone(t, lettre, titre) {
+      return L.divIcon({ className: "pc-ico pc-" + t, html: '<span title="' + esc(titre) + '">' + esc(lettre) + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] });
+    }
+    var map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 7, maxZoom: 19, zoomControl: true });
+    L.tileLayer("https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +
+      "&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}", {
+      minZoom: 7, maxZoom: 19, maxNativeZoom: 18,
+      attribution: 'Fond : Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> · Parcours : © ' +
+        '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs d\'OpenStreetMap</a>'
+    }).addTo(map);
+    map.attributionControl.setPrefix(false);
+    // molette de la souris seulement après un clic sur la carte : la page défile normalement
+    map.on("click", function () { map.scrollWheelZoom.enable(); });
+    el.addEventListener("mouseleave", function () { map.scrollWheelZoom.disable(); });
+    var dep = (d.carte || {}).depart || [0, 0];
+    map.setView(ll(dep[0], dep[1]), 14);  // une vue d'abord : Leaflet ne dessine les tracés qu'une fois la carte placée
+    var couleur = (getComputedStyle(document.documentElement).getPropertyValue("--signal") || "").trim() || "#0A4F8F";
+    var ps = d.parcours || [];
+    var halo = null;
+    var lignes = ps.map(function (p) { return L.polyline(points(p.d), { color: couleur, weight: 3, opacity: 0.3 }).addTo(map); });
+    lignes.forEach(function (l, i) { l.on("click", function () { var b = $('.parcours-onglet[data-p="' + i + '"]'); if (b) b.click(); }); });
+    var marqueurs = L.layerGroup().addTo(map);
+    L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
+    setTimeout(function () { map.invalidateSize(); }, 0);
+    return {
+      choisir: function (i) {
+        lignes.forEach(function (l, k) { l.setStyle(k === i ? { weight: 6, opacity: 0.95 } : { weight: 3, opacity: 0.3 }); });
+        if (!lignes[i]) return;
+        if (halo) map.removeLayer(halo);
+        halo = L.polyline(lignes[i].getLatLngs(), { color: "#ffffff", weight: 10, opacity: 0.9, interactive: false }).addTo(map);
+        lignes[i].bringToFront();
+        marqueurs.clearLayers();
+        var p = ps[i];
+        (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) {
+          if (!lettreParcours(e.t)) return;
+          L.marker(ll(e.x, e.y), { icon: icone(e.t, lettreParcours(e.t), PARCOURS_TYPES[e.t][1]), keyboard: false }).addTo(marqueurs);
+        });
+        map.fitBounds(lignes[i].getBounds(), { padding: [24, 24], animate: false });
+      },
+      centrer: function (x, y) { map.setView(ll(x, y), 17, { animate: !reduit }); },
+      detruire: function () { map.remove(); }
+    };
+  }
+  // Secours sans Leaflet : plan dessiné en SVG avec les rues autour (fond calculé par le robot).
+  function vueSvg(el, d) {
+    var vb = (d.carte || {}).vb || [0, 0, 1000, 1000];
+    var fond = (d.carte || {}).fond || {};
+    var dep = (d.carte || {}).depart || [0, 0];
+    var ps = d.parcours || [];
+    el.classList.add("parcours-map-svg");
+    el.innerHTML = '<svg viewBox="' + vb.join(" ") + '" role="img" aria-label="Plan du parcours autour du centre">' +
+      '<path class="pc-rue" d="' + esc(fond.rue || "") + '"/><path class="pc-moyen" d="' + esc(fond.moyen || "") + '"/>' +
+      '<path class="pc-grand" d="' + esc(fond.grand || "") + '"/>' +
+      ps.map(function (p, i) { return '<path class="pc-trace" data-p="' + i + '" d="' + esc(p.d) + '"/>'; }).join("") +
+      '<g class="pc-points"></g>' +
+      '<g class="pc-depart pc-repere" data-x="' + (+dep[0]) + '" data-y="' + (+dep[1]) + '"><title>Centre d\'examen (départ et arrivée)</title>' +
+      '<circle r="10"/><text dy="4">D</text></g></svg>' +
+      '<div class="parcours-zoom"><button type="button" class="btn btn-ghost" data-z="0.7" aria-label="Zoomer">+</button>' +
+      '<button type="button" class="btn btn-ghost" data-z="1.4" aria-label="Dézoomer">−</button>' +
+      '<button type="button" class="btn btn-ghost" data-z="0" aria-label="Voir tout le parcours">Tout</button></div>';
+    var svg = $("svg", el);
+    var vue = vb.slice();
+    function majReperes() {
+      var r = svg.getBoundingClientRect();
+      var k = Math.max(vue[2] / (r.width || 600), vue[3] / (r.height || 600));
+      $all(".pc-repere", el).forEach(function (g) {
+        g.setAttribute("transform", "translate(" + g.getAttribute("data-x") + " " + g.getAttribute("data-y") + ") scale(" + k.toFixed(3) + ")");
+      });
+    }
+    function appliquer() { svg.setAttribute("viewBox", vue.map(function (v) { return Math.round(v); }).join(" ")); majReperes(); }
+    function zoomer(f, cx, cy) {
+      if (!f) { vue = vb.slice(); appliquer(); return; }
+      var nw = Math.min(vb[2] * 1.5, Math.max(150, vue[2] * f)), nh = vue[3] * nw / vue[2];
+      cx = cx === undefined ? vue[0] + vue[2] / 2 : cx;
+      cy = cy === undefined ? vue[1] + vue[3] / 2 : cy;
+      vue = [cx - nw / 2, cy - nh / 2, nw, nh];
+      appliquer();
+    }
+    $all(".parcours-zoom [data-z]", el).forEach(function (b) {
+      b.addEventListener("click", function () { zoomer(+b.getAttribute("data-z")); });
+    });
+    var glisse = null;
+    svg.addEventListener("pointerdown", function (e) {
+      glisse = { x: e.clientX, y: e.clientY, v: vue.slice() };
+      if (svg.setPointerCapture) svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener("pointermove", function (e) {
+      if (!glisse) return;
+      var r = svg.getBoundingClientRect();
+      var k = Math.max(vue[2] / r.width, vue[3] / r.height);
+      vue = [glisse.v[0] - (e.clientX - glisse.x) * k, glisse.v[1] - (e.clientY - glisse.y) * k, vue[2], vue[3]];
+      appliquer();
+    });
+    ["pointerup", "pointercancel"].forEach(function (t) { svg.addEventListener(t, function () { glisse = null; }); });
+    return {
+      choisir: function (i) {
+        $all(".pc-trace", el).forEach(function (t) { t.classList.toggle("actif", +t.getAttribute("data-p") === i); });
+        var actif = $('.pc-trace[data-p="' + i + '"]', el);
+        if (actif) actif.parentNode.insertBefore(actif, $(".pc-points", el));
+        var p = ps[i];
+        $(".pc-points", el).innerHTML = (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; }))
+          .filter(function (e) { return lettreParcours(e.t); }).map(function (e) {
+            return '<g class="pc-repere pc-' + esc(e.t) + '" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '"><title>' +
+              esc(PARCOURS_TYPES[e.t][1]) + '</title><circle r="8"/><text dy="3.5">' + esc(lettreParcours(e.t)) + "</text></g>";
+          }).join("");
+        majReperes();
+      },
+      centrer: function (x, y) {
+        var w = Math.min(vb[2], 800);
+        vue = [0, 0, w, w * vb[3] / vb[2]];
+        zoomer(1, x, y);
+      },
+      detruire: function () { el.innerHTML = ""; }
+    };
   }
 
   /* ---------- Menu à trois barres (téléphone) ---------- */

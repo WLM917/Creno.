@@ -49,6 +49,18 @@
    "date": "2026-12-25"
   },
   {
+   "id": "77-montereau-fault-yonne",
+   "dep": "77",
+   "ville": "Montereau-Fault-Yonne",
+   "nb": 3,
+   "minutes": [
+    26,
+    22,
+    20
+   ],
+   "date": "2026-12-25"
+  },
+  {
    "id": "77-nemours",
    "dep": "77",
    "ville": "Nemours",

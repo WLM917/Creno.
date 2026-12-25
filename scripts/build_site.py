@@ -1941,7 +1941,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
     if par_dep:
         liste = '<ul class="parcours-deps">' + "".join(
             f'<li><strong><span class="dep-code">{esc(d)}</span> {esc(noms_deps.get(d, ""))}</strong> '
-            + " · ".join(esc(c["ville"]) for c in cs) + "</li>" for d, cs in sorted(par_dep.items())) + "</ul>"
+            + " · ".join(esc(v) + (f" ({n} centres)" if n > 1 else "")
+                         for v, n in dict.fromkeys((c["ville"], sum(1 for x in cs if x["ville"] == c["ville"])) for c in cs))
+            + "</li>" for d, cs in sorted(par_dep.items())) + "</ul>"
     else:
         liste = "<p>Les premiers centres arrivent très bientôt.</p>"
     body = fill((TPL / "pack-parcours.html").read_text(encoding="utf-8"), {

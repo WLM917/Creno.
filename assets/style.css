@@ -2216,3 +2216,54 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .examens-boutons .sub { font-weight: 400; color: var(--muted); font-size: var(--step--1); }
 #examen-paye-t:focus { outline: none; }
 #examen-paye-t:focus-visible { outline: 3px solid var(--focus, currentColor); outline-offset: 4px; }
+
+/* Parcours d'entraînement (pack) : plan en SVG dessiné à partir d'OpenStreetMap */
+.parcours-deps { list-style: none; padding: 0; display: grid; gap: 0.6rem; }
+.parcours-deps li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; }
+.parcours-deps .dep-code { margin-block: 0; min-height: 1.8rem; min-width: 2.6rem; font-size: 1rem; border-radius: 4px; }
+.parcours-tete p { margin: 0.6rem 0 0; }
+.parcours-onglets { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; margin: 0.8rem 0; }
+.parcours-onglet {
+  display: grid; gap: 0.15rem; text-align: left; padding: 0.6rem 0.8rem; border-radius: var(--radius-field);
+  border: 2px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+}
+.parcours-onglet .sub { font-weight: 400; color: var(--muted); font-size: var(--step--1); }
+.parcours-onglet[aria-selected="true"] { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
+.parcours-onglet:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.parcours-carte { position: relative; border: 1px solid var(--line); border-radius: var(--radius-sign); overflow: hidden; background: var(--surface); }
+.parcours-carte svg { display: block; width: 100%; height: min(70vh, 34rem); touch-action: none; cursor: grab; }
+.parcours-carte svg:active { cursor: grabbing; }
+.parcours-carte path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.pc-rue { stroke: var(--line); stroke-width: 1.5px; }
+.pc-moyen { stroke: var(--muted); stroke-width: 2px; opacity: 0.55; }
+.pc-grand { stroke: var(--muted); stroke-width: 3px; opacity: 0.8; }
+.pc-trace { stroke: var(--signal); stroke-width: 2px; opacity: 0.18; }
+.pc-trace.actif { stroke-width: 5px; opacity: 0.95; }
+.pc-repere circle { fill: var(--surface); stroke: var(--ink); stroke-width: 2px; }
+.pc-repere text { font: 700 10px var(--font-body); text-anchor: middle; fill: var(--ink); pointer-events: none; }
+.pc-depart circle { fill: var(--signal); stroke: var(--signal-ink); }
+.pc-depart text { fill: var(--signal-ink); font-size: 12px; }
+.pc-feux circle { stroke: var(--ok); }
+.pc-stop circle { fill: var(--stop); stroke: var(--stop); }
+.pc-stop text { fill: #fff; }
+.pc-priorite circle, .pc-cedez circle { fill: var(--chantier); stroke: var(--chantier-ink); }
+.pc-priorite text, .pc-cedez text { fill: var(--chantier-ink); }
+.pc-giratoire circle { stroke: var(--signal); }
+.parcours-zoom { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.3rem; }
+.parcours-zoom .btn { min-width: 2.6rem; min-height: 2.6rem; padding: 0.3rem 0.6rem; background: var(--surface); color: var(--ink); border-color: var(--line); }
+.parcours-resume { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.8rem 0; }
+.parcours-resume li { font-size: var(--step--1); font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.parcours-detail .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.parcours-etapes { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.3rem; }
+.parcours-etapes button {
+  display: grid; grid-template-columns: 4.2rem 1fr; gap: 0.6rem; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: none; border: 0; border-left: 4px solid var(--line); padding: 0.45rem 0.6rem; cursor: pointer;
+}
+.parcours-etapes button:hover { background: var(--surface); }
+.parcours-etapes button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+.pe-d { font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--step--1); padding-top: 0.1rem; }
+.pe-etape button { border-left-color: var(--signal); font-weight: 700; }
+.pe-evt button { font-size: var(--step--1); }
+.pe-stop button { border-left-color: var(--stop); }
+.pe-priorite button, .pe-cedez button { border-left-color: var(--chantier); }
+.pe-feux button { border-left-color: var(--ok); }

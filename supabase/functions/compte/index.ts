@@ -22,6 +22,8 @@
 //                                                   (numéro, titre, nombre de questions) ; avec session_id (retour de
 //                                                   Stripe), vérifie le paiement examens-<compte> ; avec numero, renvoie
 //                                                   les questions de cet examen, seulement si le compte a payé.
+//   parcours   { id? }                           -> Pack candidat libre : liste des centres d'examen qui ont des parcours
+//                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
@@ -301,6 +303,23 @@ async function examens(body: Record<string, unknown>) {
   return reply(200, res);
 }
 
+// ---------------------------------------------------------------- parcours d'entraînement (Pack candidat libre)
+// Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés au pack (les deux formules).
+async function parcours(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const achat = await packAchete(u);
+  if (!achat) throw new Refus("Les parcours d'examen sont réservés au Pack candidat libre.", 402);
+  const id = String(body.id ?? "");
+  if (id) {
+    if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);
+    const { data } = await db(`parcours_centres?id=eq.${encodeURIComponent(id)}&select=id,donnees,updated_at`);
+    if (!data?.[0]) throw new Refus("Pas encore de parcours pour ce centre.", 404);
+    return reply(200, { ok: true, centre: data[0] });
+  }
+  const { data } = await db("parcours_centres?select=id,departement,ville,lieu,nb,updated_at&nb=gt.0&order=departement,ville");
+  return reply(200, { ok: true, centres: data ?? [] });
+}
+
 async function lienPack(secondes: number) {
   const fichier = env("PACK_FICHIER", "pack-candidat-libre.pdf");
   const sign = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/pack/${encodeURIComponent(fichier)}`, {
@@ -563,6 +582,7 @@ Deno.serve(async (req) => {
       case "supprimer": return await supprimer(body);
       case "contacts": return await contacts(body);
       case "examens": return await examens(body);
+      case "parcours": return await parcours(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }
   } catch (e) {

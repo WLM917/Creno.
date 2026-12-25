@@ -60,7 +60,8 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis ddt_demarches (démarche de chaque département, réservée au pack).
                                   Puis vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes).
                                   Puis moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit).
-                                  Dernière : examens_code (examens_code, achats_examens, cles_privees : aucun accès public)
+                                  Puis examens_code (examens_code, achats_examens, cles_privees : aucun accès public).
+                                  Dernière : parcours_centres (parcours d'entraînement du pack, aucun accès public)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -81,6 +82,8 @@ supabase/functions/pros/          fonction serveur : demandes d'élèves (public
                                   mise-a-jour-prix.yml : chaque jour, lit Supabase (sync_prix.py), régénère et publie.
                                   examens-code.yml (« Ranger les examens du code ») : à chaque data/code/prive/*.cms poussé,
                                   déchiffre les examens payants et les range dans Supabase (scripts/ranger_examens.py).
+                                  parcours-examen.yml (« Parcours d'examen », Run workflow) : calcule les parcours d'entraînement
+                                  autour des centres et les range dans Supabase (scripts/parcours_examen.py + parcours_calcul.py).
                                   Secrets GitHub : SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_ID, ADMIN_CODE,
                                   ADMIN_EMAIL, puis STRIPE_SECRET_KEY, RESEND_API_KEY, ALERTES_EXPEDITEUR.
                                   Résultat de chaque étape (et erreur exacte) sur la page Summary du lancement.
@@ -162,7 +165,8 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   position des bonnes réponses équilibrée). Voir « Examens blancs payants » plus bas.
                                   code/inscription/ : l'ancienne page « Passer le code » (templates/code-inscription.html) : NEPH (ANTS),
                                   les 5 centres agréés avec les liens officiels de service-public.fr, 30 € partout. Aucune affiliation.
-                                  Ensuite (ordre de William) : parcours d'examen (dans le pack), puis centres d'examen.
+                                  Ensuite (ordre de William) : parcours d'examen (dans le pack, fait le 25 décembre 2026, voir
+                                  « Parcours d'entraînement » plus bas), puis centres d'examen.
 Onglet « Centres d'examen » RETIRÉ le 12 décembre 2026 (choix de William : « soit tu copies celui de GoPermisBot, soit tu le
                                   retires »). Copier GoPermisBot est exclu : leurs chiffres par centre viennent de leur robot sur RdvPermis
                                   (règle 1) et leur site est « Tous droits réservés ». Le code (carte en tuiles, podiums, carte Google Maps au
@@ -460,6 +464,26 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Fonction compte, action examens { session_id?, numero? } : vérifie le paiement (montant >= EXAMENS_MONTANT_CENTIMES, 400),
     note dans achats_examens, cherche chez Stripe si besoin, renvoie la liste et, pour un compte qui a payé, les questions.
   - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
+
+- **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, DANS LE PACK, les deux formules, choix de William) :
+  - Page /pack-candidat-libre/parcours/ (templates/pack-parcours.html, noindex) : sans pack, encadré « Réservé au Pack » + liste
+    PUBLIQUE des centres prêts (data/parcours_index.json, écrit par le robot) ; avec le pack, la fonction compte (action
+    parcours { id? }, packAchete) renvoie les centres puis le plan et les étapes d'un centre (table parcours_centres).
+    initParcours d'app.js dessine le plan en SVG (pas de tuiles ni de Leaflet, règle 5) : fond de rues, 3 tracés, repères
+    (G giratoire, F feux, S stop, C cédez, ! priorité à droite à vérifier, V voie rapide, P passage à niveau), zoom et
+    déplacement, étapes cliquables, lien Google Maps (8 points de passage, pour Street View).
+  - Robot « Parcours d'examen » (Run workflow, departements idf par défaut, mode complet ; mode brut = données OSM en
+    artefact, mais Claude ne peut pas télécharger les artefacts : blob.core.windows.net refusé par le proxy). Pour chaque centre
+    de data/centres_examen.json : Base Adresse Nationale (data.geopf.fr, sinon api-adresse.data.gouv.fr, requêtes tirées du
+    « lieu » de la DRIEAT), OpenStreetMap (Overpass, 4 km), puis parcours_calcul.py : graphe des rues (sens uniques, accès
+    interdits exclus, plus grande partie connectée), plus court chemin PAR ARÊTES sans aucun demi-tour, 3 boucles de 19 à 30 min
+    (en ville / giratoires et voie rapide / mixte) dans 3 secteurs de 120°, étapes en français (noms de rues, « prends la
+    2e sortie »), stops et cédez-le-passage seulement s'ils sont pour nous (direction OSM, ou on arrive par la rue la moins
+    importante), priorité à droite = intersection de petites rues sans contrôle connu avec une rue qui arrive de la droite.
+    Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).
+  - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
+  - Massy (91) : « Parking du centre commercial » introuvable dans la liste DRIEAT ; Choisy-le-Roi (94) : pas d'adresse.
+    Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle.
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

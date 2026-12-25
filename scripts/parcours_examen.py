@@ -33,6 +33,9 @@ import urllib.request
 from datetime import date, datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from parcours_calcul import calculer  # noqa: E402
+
 RACINE = Path(__file__).resolve().parent.parent
 CENTRES = RACINE / "data" / "centres_examen.json"
 INDEX = RACINE / "data" / "parcours_index.json"
@@ -167,9 +170,28 @@ def osm(lat, lon, rayon=RAYON):
     raise RuntimeError(f"OpenStreetMap ne répond pas ({derniere})")
 
 
-# ---------------------------------------------------------------- calcul (voir plus bas)
-def calculer(centre, geo, elements):
-    raise NotImplementedError
+# ---------------------------------------------------------------- Supabase
+def supabase(methode, chemin, corps=None, prefer=None):
+    url = os.environ["SUPABASE_URL"].strip().rstrip("/")
+    cle = os.environ["SUPABASE_SERVICE_KEY"].strip()
+    h = {"apikey": cle, "Content-Type": "application/json"}
+    if not cle.startswith("sb_"):
+        h["Authorization"] = f"Bearer {cle}"
+    if prefer:
+        h["Prefer"] = prefer
+    req = urllib.request.Request(f"{url}/rest/v1/{chemin}", method=methode, headers=h,
+                                 data=json.dumps(corps).encode() if corps is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            t = r.read().decode()
+            return json.loads(t) if t else None
+    except urllib.error.HTTPError as e:
+        try:
+            j = json.loads(e.read().decode(errors="replace"))
+            quoi = f"{j.get('code', '')} {j.get('message', '')}".strip()[:200]
+        except ValueError:
+            quoi = ""
+        raise RuntimeError(f"Supabase a répondu {e.code} {quoi}") from None
 
 
 def resume(lignes):
@@ -195,6 +217,7 @@ def main(argv=None):
     if a.max:
         centres = centres[:a.max]
     lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
+    faits = []
     for c in centres:
         print(f"== {c['id']} : {c['ville']} | {c['lieu']}")
         if a.depuis:
@@ -217,7 +240,38 @@ def main(argv=None):
             nb_w = sum(1 for e in elements if e["type"] == "way")
             lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {geo['label']} (score {geo['score']}, {geo['type']}), {nb_w} rues.")
             continue
-        lignes.append(f"- {c['ville']} : calcul pas encore branché.")
+        try:
+            res = calculer(c, geo, elements)
+        except Exception as e:  # un centre qui échoue n'arrête pas les autres
+            lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : calcul impossible ({str(e)[:150]}).")
+            continue
+        res["genere_le"] = date.today().isoformat()
+        taille = len(json.dumps(res, ensure_ascii=False)) // 1024
+        if a.sortie:
+            Path(a.sortie).mkdir(parents=True, exist_ok=True)
+            (Path(a.sortie) / f"{c['id']}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+        if a.supabase:
+            supabase("POST", "parcours_centres?on_conflict=id", {
+                "id": c["id"], "departement": c["dep"], "ville": c["ville"], "lieu": c["lieu"],
+                "nb": len(res["parcours"]), "donnees": res, "updated_at": datetime.now(timezone.utc).isoformat()},
+                prefer="resolution=merge-duplicates,return=minimal")
+        faits.append({"id": c["id"], "dep": c["dep"], "ville": c["ville"], "nb": len(res["parcours"]),
+                      "minutes": [p["min"] for p in res["parcours"]], "date": res["genere_le"]})
+        details = " ; ".join(f"{p['km']} km, {p['min']} min" for p in res["parcours"])
+        precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
+        lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
+    if a.index and faits:
+        try:
+            ancien = json.loads(INDEX.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            ancien = {}
+        tous = {x["id"]: x for x in ancien.get("centres", [])}
+        tous.update({x["id"]: x for x in faits})
+        INDEX.write_text(json.dumps({
+            "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat "
+                           "libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
+            "centres": sorted(tous.values(), key=lambda x: (x["dep"], x["ville"]))}, ensure_ascii=False, indent=1) + "\n",
+            encoding="utf-8")
     resume(lignes)
     return 0
 

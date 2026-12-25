@@ -1,0 +1,762 @@
+"""Calcul des parcours d'entraînement autour d'un centre d'examen (utilisé par scripts/parcours_examen.py).
+
+Entrée : le centre, son point géocodé et les éléments OpenStreetMap (rues + leurs nœuds, format Overpass JSON).
+Sortie : un dictionnaire JSON compact, rangé dans Supabase et dessiné par le site (plan en SVG, étapes, lien Google Maps).
+
+Méthode (pas de magie, et pas les parcours de l'inspecteur) :
+  1. graphe des rues praticables en voiture (sens uniques respectés), partie connectée la plus grande ;
+  2. repérage des situations d'examen cartographiées : giratoires, feux, stops, cédez-le-passage, insertions sur voie
+     rapide, zones 30, intersections sans panneau connu (priorité à droite probable) ;
+  3. trois boucles qui partent du centre et y reviennent (20 à 30 minutes chacune), chacune dans une direction et avec
+     un thème (en ville / giratoires et voie rapide / mixte), sans demi-tour, en évitant de repasser au même endroit ;
+  4. les étapes dans l'ordre (noms des rues, sens de rotation, numéro de sortie des giratoires) et les endroits à travailler.
+"""
+import heapq
+import math
+import re
+
+VERSION = 1
+CLASSES = {
+    "motorway": ("grand", 110), "trunk": ("grand", 90), "primary": ("grand", 50), "secondary": ("moyen", 50),
+    "tertiary": ("moyen", 45), "unclassified": ("rue", 40), "residential": ("rue", 30), "living_street": ("rue", 15),
+    "road": ("rue", 30), "motorway_link": ("grand", 60), "trunk_link": ("grand", 50), "primary_link": ("grand", 40),
+    "secondary_link": ("moyen", 35), "tertiary_link": ("moyen", 30),
+}
+MINEURES = {"residential", "unclassified", "living_street", "tertiary", "road"}
+RAPIDES = {"motorway", "trunk"}
+RANG = {"motorway": 6, "trunk": 5, "primary": 4, "secondary": 3, "tertiary": 2, "unclassified": 1, "residential": 1,
+        "road": 1, "living_street": 0, "motorway_link": 1, "trunk_link": 1, "primary_link": 1, "secondary_link": 1,
+        "tertiary_link": 1}  # une bretelle cède le passage à la route qu'elle rejoint
+ACCES_INTERDITS = {"no", "private", "agricultural", "forestry", "delivery", "emergency"}
+PROFILS = [
+    ("en ville", {"feux": 3, "priorite": 3, "zone30": 2, "stop": 2, "giratoire": 1, "cedez": 1}),
+    ("giratoires et voie rapide", {"insertion": 4, "giratoire": 3, "cedez": 2, "feux": 1}),
+    ("mixte", {"stop": 3, "giratoire": 2, "feux": 2, "cedez": 2, "priorite": 2, "zone30": 1}),
+]
+CIBLE_MIN, CIBLE_MAX = 19 * 60, 30 * 60  # durée visée d'un parcours (secondes)
+
+
+# ---------------------------------------------------------------- outils
+def vitesse_tag(v, defaut):
+    if not v:
+        return None
+    v = str(v).strip().lower()
+    table = {"fr:urban": 50, "fr:rural": 80, "fr:zone30": 30, "fr:walk": 20, "fr:motorway": 130, "fr:zone20": 20,
+             "walk": 20, "none": defaut}
+    if v in table:
+        return table[v]
+    m = re.match(r"^(\d{1,3})", v)
+    if m:
+        n = int(m.group(1))
+        if "mph" in v:
+            n = round(n * 1.609)
+        return n if 5 <= n <= 130 else None
+    return None
+
+
+def angle(dx, dy):
+    """Cap en degrés, 0 = nord, sens des aiguilles d'une montre."""
+    return math.degrees(math.atan2(dx, dy)) % 360
+
+
+def ecart(a, b):
+    """b - a ramené entre -180 et 180 (positif = vers la droite)."""
+    return (b - a + 180) % 360 - 180
+
+
+def rdp(pts, tol):
+    """Simplification d'une ligne (Ramer-Douglas-Peucker), sans récursion."""
+    if len(pts) < 3:
+        return pts
+    garder = [False] * len(pts)
+    garder[0] = garder[-1] = True
+    pile = [(0, len(pts) - 1)]
+    while pile:
+        i, j = pile.pop()
+        (x1, y1), (x2, y2) = pts[i], pts[j]
+        dx, dy = x2 - x1, y2 - y1
+        n = math.hypot(dx, dy)
+        loin, k = -1.0, -1
+        for m in range(i + 1, j):
+            if n < 1e-6:  # boucle fermée (départ = arrivée) : distance au point de départ
+                d = math.hypot(pts[m][0] - x1, pts[m][1] - y1)
+            else:
+                d = abs(dy * (pts[m][0] - x1) - dx * (pts[m][1] - y1)) / n
+            if d > loin:
+                loin, k = d, m
+        if loin > tol:
+            garder[k] = True
+            pile.append((i, k))
+            pile.append((k, j))
+    return [p for p, g in zip(pts, garder) if g]
+
+
+def chemin_svg(pts):
+    """Ligne en chemin SVG compact (mètres arrondis, y vers le bas)."""
+    if not pts:
+        return ""
+    xs = [round(x) for x, _ in pts]
+    ys = [round(-y) for _, y in pts]
+    s = f"M{xs[0]} {ys[0]}"
+    for i in range(1, len(xs)):
+        dx, dy = xs[i] - xs[i - 1], ys[i] - ys[i - 1]
+        if dx or dy:
+            s += f"l{dx} {dy}"
+    return s
+
+
+# ---------------------------------------------------------------- graphe
+class Graphe:
+    def __init__(self, elements, lat0, lon0):
+        self.lat0, self.lon0 = lat0, lon0
+        self.kx = math.cos(math.radians(lat0)) * 111320.0
+        self.ky = 110540.0
+        self.noeuds = {}       # id -> (x, y, tags)
+        self.ways = []         # (tags, [ids])
+        for e in elements:
+            if e.get("type") == "node":
+                self.noeuds[e["id"]] = ((e["lon"] - lon0) * self.kx, (e["lat"] - lat0) * self.ky, e.get("tags") or {})
+        for e in elements:
+            if e.get("type") != "way":
+                continue
+            t = e.get("tags") or {}
+            hw = t.get("highway")
+            if hw not in CLASSES or t.get("area") == "yes":
+                continue
+            if (t.get("access") in ACCES_INTERDITS or t.get("motor_vehicle") in ACCES_INTERDITS
+                    or t.get("motorcar") in ACCES_INTERDITS or t.get("vehicle") in ACCES_INTERDITS):
+                continue
+            ids = [n for n in e.get("nodes", []) if n in self.noeuds]
+            if len(ids) >= 2:
+                self.ways.append((t, ids))
+        # arêtes orientées
+        self.de, self.vers, self.way, self.long = [], [], [], []
+        self.sortants, self.entrants = {}, {}
+        self.ways_du_noeud = {}
+        for wi, (t, ids) in enumerate(self.ways):
+            hw = t["highway"]
+            ow = str(t.get("oneway", "")).lower()
+            rond = t.get("junction") in ("roundabout", "circular")
+            sens_unique = ow in ("yes", "true", "1") or (rond and ow != "no") or (hw in ("motorway", "motorway_link") and ow != "no")
+            inverse = ow == "-1"
+            for a, b in zip(ids, ids[1:]):
+                if a == b:
+                    continue
+                if not inverse:
+                    self._arete(a, b, wi)
+                if inverse or not sens_unique:
+                    self._arete(b, a, wi)
+            for n in ids:
+                self.ways_du_noeud.setdefault(n, set()).add(wi)
+        self.inverse = {}
+        index = {(self.de[k], self.vers[k], self.way[k]): k for k in range(len(self.de))}
+        for k in range(len(self.de)):
+            r = index.get((self.vers[k], self.de[k], self.way[k]))
+            if r is not None:
+                self.inverse[k] = r
+        self.vitesse = []
+        for k in range(len(self.de)):
+            t = self.ways[self.way[k]][0]
+            defaut = CLASSES[t["highway"]][1]
+            v = vitesse_tag(t.get("maxspeed"), defaut)
+            self.vitesse.append(v)
+        self.garder_plus_grande_partie()
+
+    def _arete(self, a, b, wi):
+        xa, ya, _ = self.noeuds[a]
+        xb, yb, _ = self.noeuds[b]
+        k = len(self.de)
+        self.de.append(a)
+        self.vers.append(b)
+        self.way.append(wi)
+        self.long.append(math.hypot(xb - xa, yb - ya))
+        self.sortants.setdefault(a, []).append(k)
+        self.entrants.setdefault(b, []).append(k)
+
+    def garder_plus_grande_partie(self):
+        """Composante fortement connexe la plus grande (Kosaraju, sans récursion)."""
+        noeuds = list(self.sortants.keys() | self.entrants.keys())
+        vu, ordre = set(), []
+        for s in noeuds:
+            if s in vu:
+                continue
+            vu.add(s)
+            pile = [(s, iter(self.sortants.get(s, [])))]
+            while pile:
+                n, it = pile[-1]
+                avance = False
+                for k in it:
+                    m = self.vers[k]
+                    if m not in vu:
+                        vu.add(m)
+                        pile.append((m, iter(self.sortants.get(m, []))))
+                        avance = True
+                        break
+                if not avance:
+                    ordre.append(n)
+                    pile.pop()
+        comp, meilleure, taille = {}, None, 0
+        for s in reversed(ordre):
+            if s in comp:
+                continue
+            groupe, pile = [s], [s]
+            comp[s] = s
+            while pile:
+                n = pile.pop()
+                for k in self.entrants.get(n, []):
+                    m = self.de[k]
+                    if m not in comp:
+                        comp[m] = s
+                        groupe.append(m)
+                        pile.append(m)
+            if len(groupe) > taille:
+                meilleure, taille = s, len(groupe)
+        self.actifs = {n for n, c in comp.items() if c == meilleure}
+
+    # -- infos
+    def tags_way(self, k):
+        return self.ways[self.way[k]][0]
+
+    def classe(self, k):
+        return self.tags_way(k)["highway"]
+
+    def rond(self, k):
+        return self.tags_way(k).get("junction") in ("roundabout", "circular")
+
+    def nom(self, k):
+        t = self.tags_way(k)
+        if t.get("name"):
+            return t["name"]
+        if t.get("ref"):
+            return t["ref"]
+        if t["highway"].endswith("_link"):
+            return "la bretelle"
+        return ""
+
+    def xy(self, n):
+        x, y, _ = self.noeuds[n]
+        return x, y
+
+    def latlon(self, n):
+        x, y, _ = self.noeuds[n]
+        return round(self.lat0 + y / self.ky, 6), round(self.lon0 + x / self.kx, 6)
+
+    def tag_noeud(self, n):
+        return self.noeuds[n][2]
+
+    def cap(self, k):
+        (xa, ya), (xb, yb) = self.xy(self.de[k]), self.xy(self.vers[k])
+        return angle(xb - xa, yb - ya)
+
+    def temps(self, k):
+        v = self.vitesse[k] or CLASSES[self.classe(k)][1]
+        facteur = 0.8 if v >= 70 else 0.62
+        t = self.long[k] / (v / 3.6 * facteur)
+        tags = self.tag_noeud(self.vers[k])
+        hw = tags.get("highway")
+        if hw == "traffic_signals":
+            t += 12
+        elif hw in ("stop", "give_way"):
+            t += 5
+        return t
+
+    def degre(self, n):
+        """Nombre de branches de rue au nœud (2 = simple point de passage)."""
+        voisins = set()
+        for k in self.sortants.get(n, []):
+            voisins.add(self.vers[k])
+        for k in self.entrants.get(n, []):
+            voisins.add(self.de[k])
+        return len(voisins)
+
+    def plus_proche(self, x, y):
+        meilleur, d = None, 1e18
+        for n in self.actifs:
+            if not self.sortants.get(n):
+                continue
+            nx, ny = self.xy(n)
+            dd = (nx - x) ** 2 + (ny - y) ** 2
+            if dd < d:
+                meilleur, d = n, dd
+        return meilleur
+
+    # -- recherche du plus court chemin par arêtes (pas de demi-tour)
+    def chemin(self, depart_aretes, cible, poids):
+        """depart_aretes : [(arête, coût initial)] ; cible : un nœud, ou ("a", arête) pour passer par cette arête précise
+        (une bretelle d'insertion). Renvoie la liste d'arêtes."""
+        dist, prec, tas = {}, {}, []
+        for k, c in depart_aretes:
+            if self.vers[k] not in self.actifs:
+                continue
+            dist[k] = c
+            prec[k] = None
+            heapq.heappush(tas, (c, k))
+        while tas:
+            c, k = heapq.heappop(tas)
+            if c > dist.get(k, 1e18):
+                continue
+            v = self.vers[k]
+            if (k == cible[1] if isinstance(cible, tuple) else v == cible) and (prec[k] is not None or c > 0):
+                chem = [k]
+                while prec[chem[-1]] is not None:
+                    chem.append(prec[chem[-1]])
+                return chem[::-1]
+            for s in self.sortants.get(v, []):
+                if self.vers[s] not in self.actifs or self.vers[s] == self.de[k]:
+                    continue  # jamais de demi-tour (et les rues coupées au bord de la zone sont des impasses)
+                nc = c + poids(s)
+                if nc < dist.get(s, 1e18):
+                    dist[s] = nc
+                    prec[s] = k
+                    heapq.heappush(tas, (nc, s))
+        return None
+
+
+# ---------------------------------------------------------------- situations repérées
+def controle_proche(g, n, k_entree, rayon=30):
+    """Feux, stop ou cédez-le-passage sur le nœud n ou juste avant, sur l'arête d'arrivée."""
+    hw = g.tag_noeud(n).get("highway")
+    if hw in ("traffic_signals", "stop", "give_way"):
+        return hw
+    dist, k = 0.0, k_entree
+    while k is not None and dist < rayon:
+        u = g.de[k]
+        hw = g.tag_noeud(u).get("highway")
+        if hw in ("traffic_signals", "stop", "give_way"):
+            return hw
+        dist += g.long[k]
+        avant = [e for e in g.entrants.get(u, []) if g.way[e] == g.way[k]]
+        k = avant[0] if avant else None
+    return None
+
+
+def sens_avant(g, k):
+    """True si l'arête k suit l'ordre des nœuds de sa rue dans OpenStreetMap."""
+    ids = g.ways[g.way[k]][1]
+    try:
+        return ids.index(g.de[k]) < ids.index(g.vers[k])
+    except ValueError:
+        return True
+
+
+def controle_applicable(g, trajet, i, hw):
+    """Le feu, le stop ou le cédez-le-passage du nœud atteint par trajet[i] est-il pour nous ?"""
+    k = trajet[i]
+    n = g.vers[k]
+    t = g.tag_noeud(n)
+    d = t.get("direction") or t.get(f"{hw}:direction") or t.get("traffic_signals:direction")
+    if d in ("forward", "backward"):
+        return (d == "forward") == sens_avant(g, k)
+    if hw == "stop" and t.get("stop") == "all":
+        return True
+    ways = g.ways_du_noeud.get(n, set())
+    if len(ways) >= 2:
+        if hw == "traffic_signals":
+            return True
+        # nœud de l'intersection : pour nous seulement si on arrive par la rue la moins importante
+        autres = [RANG[g.ways[w][0]["highway"]] for w in ways if w != g.way[k]]
+        return bool(autres) and RANG[g.classe(k)] < max(autres)
+    # nœud juste avant l'intersection : pour nous si l'intersection est devant (40 m), pas derrière
+    dist, j = 0.0, i + 1
+    while j < len(trajet) and dist <= 40:
+        if g.degre(g.de[trajet[j]]) >= 3 and g.de[trajet[j]] != n:
+            return True
+        dist += g.long[trajet[j]]
+        j += 1
+    return g.degre(n) >= 3
+
+
+def priorite_a_droite(g, k_in, k_out):
+    """Intersection sans panneau connu où une rue arrive par la droite : priorité à droite probable."""
+    n = g.vers[k_in]
+    if g.degre(n) < 3 or g.rond(k_in) or g.rond(k_out):
+        return False
+    if g.classe(k_in) not in MINEURES or g.classe(k_out) not in MINEURES:
+        return False
+    if controle_proche(g, n, k_in):
+        return False
+    cap_in = g.cap(k_in)
+    for e in g.entrants.get(n, []):
+        if e == k_in or g.de[e] == g.vers[k_out]:
+            continue
+        if g.classe(e) not in MINEURES and g.classe(e) not in ("secondary",):
+            continue
+        if g.rond(e):
+            continue
+        # direction d'où vient cette rue, vue depuis l'arrivée
+        x0, y0 = g.xy(n)
+        x1, y1 = g.xy(g.de[e])
+        a = ecart(cap_in, angle(x1 - x0, y1 - y0))
+        if 30 <= a <= 150:  # elle arrive de la droite
+            return True
+    return False
+
+
+def candidats(g, depart):
+    """Endroits intéressants (nœuds) autour du départ, avec leur type."""
+    x0, y0 = g.xy(depart)
+    out = []
+
+    def ajoute(n, t, cible=None):
+        if n not in g.actifs or not g.sortants.get(n):
+            return
+        x, y = g.xy(n)
+        d = math.hypot(x - x0, y - y0)
+        if 450 <= d <= 3600:
+            out.append((n, t, d, angle(x - x0, y - y0), cible if cible is not None else n))
+
+    vus_rond = set()
+    for k in range(len(g.de)):
+        if g.rond(k) and g.way[k] not in vus_rond:
+            vus_rond.add(g.way[k])
+            ajoute(g.de[k], "giratoire")
+    for n in g.actifs:
+        hw = g.tag_noeud(n).get("highway")
+        if hw == "traffic_signals":
+            ajoute(n, "feux")
+        elif hw == "stop":
+            ajoute(n, "stop")
+        elif hw == "give_way":
+            ajoute(n, "cedez")
+    for k in range(len(g.de)):
+        c = g.classe(k)
+        if c in ("motorway_link", "trunk_link"):
+            v = g.vers[k]
+            if any(g.classe(s) in RAPIDES for s in g.sortants.get(v, [])) and not any(
+                    g.classe(e) in RAPIDES for e in g.entrants.get(g.de[k], [])):
+                ajoute(v, "insertion", ("a", k))
+        elif g.vitesse[k] == 30 and c in MINEURES and g.degre(g.vers[k]) >= 3:
+            ajoute(g.vers[k], "zone30")
+    for n in g.actifs:
+        if g.degre(n) < 3:
+            continue
+        ks = g.entrants.get(n, [])
+        if ks and all(g.classe(k) in ("residential", "unclassified") for k in ks) and not controle_proche(g, n, ks[0]):
+            ajoute(n, "priorite")
+    # un seul candidat par endroit (50 m) et par type
+    garde, cases = [], set()
+    for c in sorted(out, key=lambda c: (c[1], c[0])):
+        x, y = g.xy(c[0])
+        cle = (c[1], round(x / 50), round(y / 50))
+        if cle not in cases:
+            cases.add(cle)
+            garde.append(c)
+    return garde
+
+
+# ---------------------------------------------------------------- boucles
+def choisir_etapes(cands, secteur, profil, deja, nb=3):
+    poids = profil[1]
+    a0, a1 = secteur
+    dans = [c for c in cands if (c[3] - a0) % 360 <= (a1 - a0) % 360 and c[1] in poids and c[0] not in deja]
+
+    def note(c):
+        d = c[2]
+        f = 1.0 if 900 <= d <= 2800 else 0.55
+        return poids[c[1]] * f + (c[0] % 97) / 1000.0  # départage stable
+
+    dans.sort(key=note, reverse=True)
+    choisis = []
+    types = {}
+    for c in dans:
+        if len(choisis) >= nb:
+            break
+        if types.get(c[1], 0) >= 2:
+            continue
+        if any(math.hypot(c[2] * math.sin(math.radians(c[3])) - d[2] * math.sin(math.radians(d[3])),
+                          c[2] * math.cos(math.radians(c[3])) - d[2] * math.cos(math.radians(d[3]))) < 500 for d in choisis):
+            continue
+        choisis.append(c)
+        types[c[1]] = types.get(c[1], 0) + 1
+    choisis.sort(key=lambda c: (c[3] - a0) % 360)
+    return choisis
+
+
+def boucle(g, depart, etapes, utilises_avant, rapide_ok):
+    utilises = {}
+
+    def poids(k):
+        p = g.temps(k)
+        m = 1 + 3 * utilises.get(k, 0) + 3 * utilises.get(g.inverse.get(k, -1), 0) + 0.6 * utilises_avant.get(k, 0)
+        if not rapide_ok and g.classe(k) in RAPIDES | {"motorway_link", "trunk_link"}:
+            m *= 2.5
+        if g.classe(k) == "living_street":
+            m *= 3
+        return p * m
+
+    trajet = []
+    depart_aretes = [(k, poids(k)) for k in g.sortants.get(depart, [])]
+    for i, cible in enumerate([e[4] for e in etapes] + [depart]):
+        morceau = g.chemin(depart_aretes, cible, poids)
+        if not morceau:
+            return None, min(i, len(etapes) - 1)
+        if trajet and morceau[0] == trajet[-1]:
+            morceau = morceau[1:]
+        for k in morceau:
+            utilises[k] = utilises.get(k, 0) + 1
+        trajet += morceau
+        depart_aretes = [(trajet[-1], 0.0)]
+    return trajet, None
+
+
+def duree(g, trajet):
+    return sum(g.temps(k) for k in trajet)
+
+
+# ---------------------------------------------------------------- étapes lisibles
+def sortie_giratoire(g, aretes_rond, k_sortie):
+    """Numéro de la sortie prise : sorties possibles rencontrées sur l'anneau, jusqu'à celle-ci comprise."""
+    n = 0
+    for k in aretes_rond:
+        v = g.vers[k]
+        if any(not g.rond(s) for s in g.sortants.get(v, [])):
+            n += 1
+    return max(1, n)
+
+
+def ordinal(n):
+    return "1re" if n == 1 else f"{n}e"
+
+
+def decrire(g, trajet, depart):
+    etapes, evenements = [], []
+    cumul, d_noeud = 0.0, []
+    for k in trajet:
+        d_noeud.append(cumul)
+        cumul += g.long[k]
+    total = cumul
+
+    def ev(i, t, txt, n):
+        x, y = g.xy(n)
+        evenements.append({"d": round(d_noeud[i] + (g.long[trajet[i]] if i < len(trajet) else 0)), "t": t, "txt": txt,
+                           "x": round(x), "y": round(-y)})
+
+    def cap_autour(i, avant=True, longueur=25.0):
+        """Cap moyen sur ~25 m avant (ou après) la fin de l'arête i."""
+        if avant:
+            j, dist = i, 0.0
+            while j > 0 and dist < longueur:
+                dist += g.long[trajet[j]]
+                j -= 1
+            a, b = g.xy(g.de[trajet[j]]), g.xy(g.vers[trajet[i]])
+        else:
+            j, dist = i, 0.0
+            while j < len(trajet) - 1 and dist < longueur:
+                dist += g.long[trajet[j]]
+                j += 1
+            a, b = g.xy(g.de[trajet[i]]), g.xy(g.vers[trajet[j]])
+        return angle(b[0] - a[0], b[1] - a[1])
+
+    nom0 = g.nom(trajet[0]) or "la rue du centre"
+    x, y = g.xy(depart)
+    etapes.append({"d": 0, "t": "depart", "txt": f"Départ du centre d'examen, par {nom0}.", "x": round(x), "y": round(-y)})
+    i = 0
+    vitesse_prec = g.vitesse[trajet[0]]
+    while i < len(trajet):
+        k = trajet[i]
+        v = g.vers[k]
+        tags = g.tag_noeud(v)
+        hw = tags.get("highway")
+        if hw in ("traffic_signals", "stop", "give_way") and i + 1 < len(trajet) and controle_applicable(g, trajet, i, hw):
+            if hw == "traffic_signals":
+                ev(i, "feux", "Feux tricolores.", v)
+            elif hw == "stop":
+                ev(i, "stop", "Stop : arrêt complet, roues immobilisées, même si la route est vide.", v)
+            else:
+                ev(i, "cedez", "Cédez-le-passage : laisse passer ceux de la route que tu rejoins.", v)
+        if tags.get("railway") == "level_crossing":
+            ev(i, "pn", "Passage à niveau : ne t'arrête jamais dessus.", v)
+        elif tags.get("railway") == "tram_level_crossing":
+            ev(i, "tram", "Traversée de voies de tramway.", v)
+        if i + 1 >= len(trajet):
+            i += 1
+            continue
+        k2 = trajet[i + 1]
+        # vitesse
+        v2 = g.vitesse[k2]
+        if v2 and v2 != vitesse_prec and g.long[k2] > 5:
+            reste, j = 0.0, i + 1
+            while j < len(trajet) and g.vitesse[trajet[j]] == v2 and reste < 120:
+                reste += g.long[trajet[j]]
+                j += 1
+            if reste >= 120 or j >= len(trajet):
+                zone = " (zone 30)" if v2 == 30 and str(g.tags_way(k2).get("maxspeed", "")).lower() == "fr:zone30" else ""
+                ev(i, "vitesse", f"Limitation à {v2} km/h{zone}.", v)
+                vitesse_prec = v2
+        # insertion / sortie de voie rapide
+        if g.classe(k2) in RAPIDES and g.classe(k) not in RAPIDES:
+            ev(i, "insertion", f"Insertion sur {g.nom(k2) or 'la voie rapide'} : prends de la vitesse sur la voie "
+                               "d'accélération, rétroviseur et angle mort.", v)
+        elif g.classe(k) in RAPIDES and g.classe(k2) not in RAPIDES:
+            ev(i, "sortie", "Sortie de la voie rapide : clignotant, puis ralentis sur la bretelle.", v)
+        # giratoire
+        if g.rond(k2) and not g.rond(k):
+            j = i + 1
+            while j < len(trajet) and g.rond(trajet[j]):
+                j += 1
+            anneau = trajet[i + 1:j]
+            if j < len(trajet):
+                num = sortie_giratoire(g, anneau, trajet[j])
+                vers = g.nom(trajet[j])
+                x, y = g.xy(v)
+                etapes.append({"d": round(d_noeud[i + 1]), "t": "giratoire",
+                               "txt": f"Au giratoire, prends la {ordinal(num)} sortie" + (f", vers {vers}." if vers else "."),
+                               "x": round(x), "y": round(-y)})
+            i = j - 1 if j > i + 1 else i + 1
+            continue
+        # changement de rue
+        n1, n2 = g.nom(k), g.nom(k2)
+        lien1, lien2 = g.classe(k).endswith("_link"), g.classe(k2).endswith("_link")
+        if lien2 and g.classe(k) in RAPIDES:  # sortie de la voie rapide : l'événement « sortie » suffit
+            i += 1
+            continue
+        if lien1 and g.classe(k2) in RAPIDES:  # fin de la bretelle d'insertion : l'événement « insertion » suffit
+            i += 1
+            continue
+        if lien2 and not lien1:
+            j = i + 1
+            while j < len(trajet) and g.classe(trajet[j]).endswith("_link"):
+                j += 1
+            suite = g.nom(trajet[j]) if j < len(trajet) else ""
+            if suite and suite != "la bretelle":
+                n2 = f"la bretelle vers {suite}"
+        if n2 != n1 and not g.rond(k2) and not g.rond(k):
+            delta = ecart(cap_autour(i, True), cap_autour(i + 1, False))
+            rue = n2 or "la rue suivante"
+            if abs(delta) < 25:
+                txt = f"Continue tout droit sur {rue}."
+                t = "droit"
+            elif delta > 0:
+                txt = f"Tourne à droite sur {rue}." if delta < 140 else f"Tourne franchement à droite sur {rue}."
+                t = "droite"
+            else:
+                txt = f"Tourne à gauche sur {rue}." if delta > -140 else f"Tourne franchement à gauche sur {rue}."
+                t = "gauche"
+            if priorite_a_droite(g, k, k2):
+                ev(i, "priorite", "Intersection sans panneau connu : priorité à droite probable (à vérifier).", v)
+            if not (t == "droit" and not n2):
+                x, y = g.xy(v)
+                etapes.append({"d": round(d_noeud[i + 1]), "t": t, "txt": txt, "x": round(x), "y": round(-y)})
+        elif priorite_a_droite(g, k, k2):
+            ev(i, "priorite", "Intersection sans panneau connu : priorité à droite probable (à vérifier).", v)
+        i += 1
+    x, y = g.xy(depart)
+    etapes.append({"d": round(total), "t": "arrivee", "txt": "Retour au centre d'examen.", "x": round(x), "y": round(-y)})
+    # fusion : un seul événement du même type au même endroit (30 m)
+    propres = []
+    for e in sorted(evenements, key=lambda e: e["d"]):
+        if propres and propres[-1]["t"] == e["t"] and e["d"] - propres[-1]["d"] < 30:
+            continue
+        propres.append(e)
+    return etapes, propres, total
+
+
+def lien_google(g, trajet, depart):
+    """Lien Google Maps (itinéraire en voiture) avec 8 points de passage répartis sur le parcours."""
+    n = len(trajet)
+    pts = []
+    for q in range(1, 9):
+        k = trajet[min(n - 1, round(q * n / 9))]
+        pts.append(g.latlon(g.vers[k]))
+    la, lo = g.latlon(depart)
+    wp = "|".join(f"{a},{b}" for a, b in pts)
+    from urllib.parse import quote
+    return ("https://www.google.com/maps/dir/?api=1" f"&origin={la},{lo}&destination={la},{lo}"
+            f"&waypoints={quote(wp, safe=',')}&travelmode=driving")
+
+
+# ---------------------------------------------------------------- tout
+def calculer(centre, geo, elements):
+    g = Graphe(elements, geo["lat"], geo["lon"])
+    depart = g.plus_proche(0.0, 0.0)
+    if depart is None:
+        raise RuntimeError("aucune rue praticable autour du point de départ")
+    dx, dy = g.xy(depart)
+    cands = candidats(g, depart)
+    a_insertion = any(c[1] == "insertion" for c in cands)
+    # orientation : celle qui donne le plus de situations intéressantes dans les 3 secteurs
+    meilleur = None
+    for base in range(0, 120, 20):
+        secteurs = [(base + 120 * i, base + 120 * i + 120) for i in range(3)]
+        sc = 0
+        for i, s in enumerate(secteurs):
+            sc += len(choisir_etapes(cands, s, PROFILS[i], set()))
+        if meilleur is None or sc > meilleur[0]:
+            meilleur = (sc, secteurs)
+    secteurs = meilleur[1]
+    utilises_avant, deja, parcours = {}, set(), []
+    for i, profil in enumerate(PROFILS):
+        etapes = choisir_etapes(cands, secteurs[i], profil, deja)
+        if not etapes:
+            # rien de cartographié dans ce secteur : un point de passage simple à 1,5 km
+            loin = [(n, "passage", math.hypot(g.xy(n)[0] - dx, g.xy(n)[1] - dy),
+                     angle(g.xy(n)[0] - dx, g.xy(n)[1] - dy)) for n in g.actifs if g.degre(n) >= 3]
+            loin = [c for c in loin if 1200 <= c[2] <= 2200 and (c[3] - secteurs[i][0]) % 360 <= 120]
+            etapes = [c + (c[0],) for c in loin[:1]]
+        rapide_ok = profil[0].startswith("giratoires") and a_insertion
+        trajet = None
+        for essai in range(6):
+            trajet, echec = boucle(g, depart, etapes, utilises_avant, rapide_ok)
+            if not trajet:
+                if etapes and echec is not None and len(etapes) > 1:
+                    etapes = etapes[:echec] + etapes[echec + 1:]  # étape impossible à rejoindre sans demi-tour
+                    continue
+                break
+            t = duree(g, trajet)
+            if t > CIBLE_MAX and len(etapes) > 1:
+                etapes = sorted(etapes, key=lambda c: c[2])[:-1]
+                etapes.sort(key=lambda c: (c[3] - secteurs[i][0]) % 360)
+                continue
+            if t < CIBLE_MIN:
+                plus = [c for c in cands if c[0] not in {e[0] for e in etapes} and c[2] > max(e[2] for e in etapes) + 300
+                        and (c[3] - secteurs[i][0]) % 360 <= 120]
+                if plus:
+                    plus.sort(key=lambda c: c[2])
+                    etapes = sorted(etapes + [plus[0]], key=lambda c: (c[3] - secteurs[i][0]) % 360)
+                    continue
+            break
+        if not trajet:
+            continue
+        for k in trajet:
+            utilises_avant[k] = utilises_avant.get(k, 0) + 1
+        deja |= {e[0] for e in etapes}
+        txt_etapes, evts, total = decrire(g, trajet, depart)
+        pts = [g.xy(g.de[trajet[0]])] + [g.xy(g.vers[k]) for k in trajet]
+        resume = {}
+        for e in evts + [x for x in txt_etapes if x["t"] == "giratoire"]:
+            resume[e["t"]] = resume.get(e["t"], 0) + 1
+        parcours.append({
+            "nom": f"Parcours {len(parcours) + 1} : {profil[0]}" if not (profil[0].startswith("giratoires") and not a_insertion)
+            else f"Parcours {len(parcours) + 1} : giratoires",
+            "km": round(total / 1000, 1), "min": max(1, round(duree(g, trajet) / 60)),
+            "d": chemin_svg(rdp(pts, 2.0)), "etapes": txt_etapes, "points": evts, "resume": resume,
+            "gmaps": lien_google(g, trajet, depart),
+        })
+    if not parcours:
+        raise RuntimeError("aucun parcours trouvé")
+    # fond de carte : les rues dans le cadre des parcours (+ 250 m)
+    xs, ys = [], []
+    for p in parcours:  # cadre à partir des tracés (coordonnées absolues)
+        x = y = 0
+        for cmd, a, b in re.findall(r"([Ml])(-?\d+) (-?\d+)", p["d"]):
+            a, b = int(a), int(b)
+            x, y = (a, b) if cmd == "M" else (x + a, y + b)
+            xs.append(x)
+            ys.append(y)
+    marge = 250
+    minx, maxx, miny, maxy = min(xs) - marge, max(xs) + marge, min(ys) - marge, max(ys) + marge
+    fond = {"grand": [], "moyen": [], "rue": []}
+    for t, ids in g.ways:
+        pts = [g.xy(n) for n in ids]
+        if not any(minx <= x <= maxx and miny <= -y <= maxy for x, y in pts):
+            continue
+        fond[CLASSES[t["highway"]][0]].append(chemin_svg(rdp(pts, 4.0)))
+    return {
+        "version": VERSION,
+        "centre": {"id": centre["id"], "dep": centre["dep"], "ville": centre["ville"], "lieu": centre["lieu"],
+                   "source": centre.get("source", {}), "adresse": geo.get("label"), "precision": geo.get("type")},
+        "carte": {"vb": [minx, miny, maxx - minx, maxy - miny], "fond": {k: "".join(v) for k, v in fond.items()},
+                  "depart": [round(dx), round(-dy)]},
+        "parcours": parcours,
+        "attribution": "Données © les contributeurs d'OpenStreetMap (licence ODbL)",
+    }

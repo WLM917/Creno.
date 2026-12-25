@@ -24,6 +24,7 @@
 //                                                   les questions de cet examen, seulement si le compte a payé.
 //   parcours   { id? }                           -> Pack candidat libre : liste des centres d'examen qui ont des parcours
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
+//                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
@@ -186,10 +187,11 @@ async function reglagesPros() {
     const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
     if (r.ok) {
       const j = await r.json();
-      return { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200) };
+      return { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200),
+        parcoursGratuits: j.parcours_gratuits === true };
     }
   } catch (_) { /* site injoignable : éteint par défaut */ }
-  return { actif: false, prix: 200 };
+  return { actif: false, prix: 200, parcoursGratuits: false };
 }
 
 async function soldeContacts(uid: string) {
@@ -305,10 +307,13 @@ async function examens(body: Record<string, unknown>) {
 
 // ---------------------------------------------------------------- parcours d'entraînement (Pack candidat libre)
 // Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés au pack (les deux formules).
+// site.json parcours_gratuits = true (publié dans data/pros-reglages.json) : ouverts à tous, sans compte (période de test).
 async function parcours(body: Record<string, unknown>) {
-  const u = await utilisateur(body.jeton);
-  const achat = await packAchete(u);
-  if (!achat) throw new Refus("Les parcours d'examen sont réservés au Pack candidat libre.", 402);
+  if (!(await reglagesPros()).parcoursGratuits) {
+    const u = await utilisateur(body.jeton);
+    const achat = await packAchete(u);
+    if (!achat) throw new Refus("Les parcours d'examen sont réservés au Pack candidat libre.", 402);
+  }
   const id = String(body.id ?? "");
   if (id) {
     if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);

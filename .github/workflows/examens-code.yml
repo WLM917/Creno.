@@ -107,6 +107,17 @@ jobs:
               code = e.code
           res = ("- ✅ La fonction compte sait servir les examens (réponse « connecte-toi » sans compte)." if code == 401
                  else f"- ❌ La fonction compte a répondu {code} : relance « Brancher Supabase » pour la déployer.")
+          # Parcours d'examen : ouverts à tous (site.json parcours_gratuits) ou réservés au pack ?
+          idx = json.load(open("data/parcours_index.json", encoding="utf-8")).get("centres", []) if os.path.exists("data/parcours_index.json") else []
+          if idx:
+              req = urllib.request.Request(f"{url}/functions/v1/compte", method="POST", headers=h,
+                                           data=json.dumps({"action": "parcours", "id": idx[0]["id"]}).encode())
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      d = json.loads(r.read().decode()).get("centre", {}).get("donnees", {})
+                      res += f"\n- ✅ Parcours ouverts à tous : {idx[0]['ville']} répond avec {len(d.get('parcours', []))} parcours."
+              except urllib.error.HTTPError as e:
+                  res += f"\n- Parcours : réponse {e.code} sans compte ({'réservés au pack' if e.code in (401, 402) else 'erreur'})."
           print(res)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write(res + "\n")

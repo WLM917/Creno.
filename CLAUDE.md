@@ -465,10 +465,16 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     note dans achats_examens, cherche chez Stripe si besoin, renvoie la liste et, pour un compte qui a payé, les questions.
   - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
 
-- **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, DANS LE PACK, les deux formules, choix de William) :
-  - Page /pack-candidat-libre/parcours/ (templates/pack-parcours.html, noindex) : sans pack, encadré « Réservé au Pack » + liste
-    PUBLIQUE des centres prêts (data/parcours_index.json, écrit par le robot) ; avec le pack, la fonction compte (action
-    parcours { id? }, packAchete) renvoie les centres puis le plan et les étapes d'un centre (table parcours_centres).
+- **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, choix de William) :
+  - **GRATUITS POUR L'INSTANT** (site.json `parcours_gratuits: true`, 25 décembre 2026 au soir : William les teste et donne son avis
+    avant de les rendre payants). Ensuite : `false` = réservés au pack (les deux formules), sans autre changement de code.
+  - Section #parcours en haut de la PAGE DU PACK (templates/parcours-section.html, fonction section_parcours de build_site.py ;
+    l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Menu des centres écrit dans la
+    page (data/parcours_index.json, liste PUBLIQUE écrite par le robot), centre par défaut = le 1er du département par défaut.
+    Gratuit : appel sans compte (callFn), la fonction compte (action parcours { id }) lit parcours_gratuits dans
+    data/pros-reglages.json du site. Payant : encadré « Réservé au Pack », compte + packAchete. Textes « compris dans le pack »
+    (formule, « ce que le pack n'est pas », CGV) affichés seulement quand ce n'est plus gratuit. Le robot « Ranger les examens du
+    code » vérifie aussi dans son Summary si les parcours répondent sans compte.
     initParcours d'app.js dessine le plan en SVG (pas de tuiles ni de Leaflet, règle 5) : fond de rues, 3 tracés, repères
     (G giratoire, F feux, S stop, C cédez, ! priorité à droite à vérifier, V voie rapide, P passage à niveau), zoom et
     déplacement, étapes cliquables, lien Google Maps (8 points de passage, pour Street View).

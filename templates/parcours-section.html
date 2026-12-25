@@ -1,0 +1,38 @@
+  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="{{parcours_gratuit}}" data-defaut="{{parcours_defaut}}">
+    <p class="eyebrow">{{parcours_badge}}</p>
+    <h2 id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h2>
+    <p>Pour chaque centre, jusqu'à 3 parcours de 20 à 30 minutes qui partent du centre et y reviennent : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite à travailler.</p>
+    <p class="notice"><strong>Ce ne sont pas les parcours de l'inspecteur :</strong> il choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Ces parcours sont calculés par Créno avec les rues d'OpenStreetMap, pour t'entraîner autour du centre. Les panneaux ont pu changer : vérifie sur place avec ton accompagnateur, ou sur Google Street View avec le lien de chaque parcours.</p>
+
+    <div class="parcours-verrou" id="parcours-verrou"{{parcours_verrou_cache}}>
+      <h3>Réservé au Pack candidat libre</h3>
+      <p id="parcours-verrou-txt">Les parcours sont compris dans le Pack candidat libre, avec ou sans la formule + DDT. Connecte-toi avec le compte qui a acheté le pack.</p>
+      <div class="rank-actions">
+        <a class="btn btn-signal" href="#formules">Choisir ma formule</a>
+        <a class="btn btn-ghost" href="{{root}}compte/?suite=pack-candidat-libre/#parcours" id="parcours-connexion">Me connecter</a>
+      </div>
+    </div>
+
+    <div class="parcours-app" id="parcours-app"{{parcours_app_cache}}>
+      <div class="field">
+        <label for="parcours-centre">Ton centre d'examen</label>
+        <select id="parcours-centre">{{parcours_options}}</select>
+      </div>
+      <p class="form-status" id="parcours-etat" aria-live="polite"></p>
+      <noscript><p class="note">Active JavaScript pour voir le plan et les étapes.</p></noscript>
+      <div id="parcours-zone"></div>
+    </div>
+
+    <details class="parcours-plus">
+      <summary>Les centres déjà prêts et comment t'en servir</summary>
+      {{parcours_liste}}
+      <p class="small">Ton centre n'y est pas ? <a href="{{root}}contact/">Écris-nous</a> avec son adresse : on l'ajoute dès qu'on a une source officielle.</p>
+      <ul class="tips">
+        <li>Fais chaque parcours avec ton accompagnateur, d'abord en le guidant toi-même, puis en te laissant guider comme le jour J (« au giratoire, deuxième sortie »).</li>
+        <li>Arrête-toi sur les endroits marqués : un stop, un giratoire, une priorité à droite. Refais-les plusieurs fois.</li>
+        <li>Une priorité à droite « à vérifier » veut dire qu'aucun panneau n'est connu à cet endroit : regarde bien sur place.</li>
+        <li>Le lien Google Maps suit à peu près le même trajet : il sert à le revoir en Street View avant d'y aller.</li>
+      </ul>
+      <p class="small">Plan et parcours : données © les contributeurs d'OpenStreetMap, licence ODbL. Adresse des centres : liste officielle de la DRIEAT Île-de-France (avril 2024), placée sur la carte avec la Base Adresse Nationale.</p>
+    </details>
+  </section>

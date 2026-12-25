@@ -2268,3 +2268,8 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .pe-stop button { border-left-color: var(--stop); }
 .pe-priorite button, .pe-cedez button { border-left-color: var(--chantier); }
 .pe-feux button { border-left-color: var(--ok); }
+.lien-clair { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 0.18em; }
+.parcours-section > h2 { margin-top: 0.2rem; }
+.parcours-plus { margin-top: 1rem; }
+.parcours-plus summary { cursor: pointer; font-weight: 700; }
+.parcours-verrou { margin-top: 1rem; }

@@ -2892,42 +2892,41 @@
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
   function initParcours() {
-    var app = $("#parcours-app");
-    if (!app) return;
-    var verrou = $("#parcours-verrou"), sel = $("#parcours-centre"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
-    if (!auth.session()) return;
-    $("#parcours-connexion").hidden = true;
+    var sec = $("[data-parcours]");
+    if (!sec) return;
+    var app = $("#parcours-app"), verrou = $("#parcours-verrou"), sel = $("#parcours-centre"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
+    // data-gratuit="1" (site.json parcours_gratuits) : ouverts à tous, sans compte. Sinon : compte qui a acheté le pack.
+    var gratuit = sec.getAttribute("data-gratuit") === "1";
+    var appel = function (corps) { return gratuit ? callFn("compte", corps) : callFnCompte("compte", corps); };
     var km = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
     function distance(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : km.format(m / 1000) + " km"; }
-    callFnCompte("compte", { action: "parcours" }).then(function (j) {
-      var cs = j.centres || [];
-      verrou.hidden = true;
-      app.hidden = false;
-      if (!cs.length) { etatEl.textContent = "Les premiers centres arrivent très bientôt."; return; }
-      var groupes = {};
-      cs.forEach(function (c) { (groupes[c.departement] = groupes[c.departement] || []).push(c); });
-      sel.innerHTML = '<option value="">Choisis un centre</option>' + Object.keys(groupes).sort().map(function (d) {
-        return '<optgroup label="' + esc(d) + '">' + groupes[d].map(function (c) {
-          return '<option value="' + esc(c.id) + '">' + esc(c.ville) + (c.lieu ? " · " + esc(c.lieu) : "") + "</option>";
-        }).join("") + "</optgroup>";
-      }).join("");
-      var voulu = location.hash.replace("#", "");
-      if (voulu && cs.some(function (c) { return c.id === voulu; })) { sel.value = voulu; charger(voulu); }
-    }).catch(function (e) {
-      if (e.status === 402) { $("#parcours-verrou-txt").textContent = e.message + " Il est compris dans les deux formules."; return; }
-      if (e.status === 401) { $("#parcours-connexion").hidden = false; return; }
-      $("#parcours-verrou-txt").textContent = e.message;
-    });
+    function depart() {
+      var voulu = (/^#centre-([0-9A-Za-z-]+)$/.exec(location.hash) || [])[1] || sec.getAttribute("data-defaut") || "";
+      if (voulu && $('option[value="' + voulu + '"]', sel)) { sel.value = voulu; charger(voulu); }
+    }
     sel.addEventListener("change", function () {
       if (!sel.value) return;
-      if (history.replaceState) history.replaceState(null, "", "#" + sel.value);
+      if (history.replaceState) history.replaceState(null, "", "#centre-" + sel.value);
       charger(sel.value);
     });
+    if (gratuit) { depart(); }
+    else if (auth.session()) {
+      $("#parcours-connexion").hidden = true;
+      appel({ action: "parcours" }).then(function () {
+        verrou.hidden = true;
+        app.hidden = false;
+        depart();
+      }).catch(function (e) {
+        if (e.status === 402) { $("#parcours-verrou-txt").textContent = e.message + " Il est compris dans les deux formules."; return; }
+        if (e.status === 401) { $("#parcours-connexion").hidden = false; return; }
+        $("#parcours-verrou-txt").textContent = e.message;
+      });
+    }
     function charger(id) {
       etatEl.textContent = "Chargement des parcours…";
       etatEl.className = "form-status";
       zone.innerHTML = "";
-      callFnCompte("compte", { action: "parcours", id: id }).then(function (j) {
+      appel({ action: "parcours", id: id }).then(function (j) {
         etatEl.textContent = "";
         dessiner((j.centre || {}).donnees || {});
       }).catch(function (e) { setStatus(etatEl, false, e.message); });

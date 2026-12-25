@@ -121,6 +121,8 @@ CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
 CODE_EXAMENS = _json("data/code/examens.json", {"examens": []}).get("examens", [])
 # Parcours d'entraînement autour des centres d'examen (Pack candidat libre) : liste publique des centres prêts.
 PARCOURS_CENTRES = [c for c in _json("data/parcours_index.json", {"centres": []}).get("centres", []) if c.get("nb")]
+# true : parcours ouverts à tous, sans compte (test de William) ; false : réservés aux acheteurs du pack.
+PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
 ONGLETS_CODE = [("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
 NAV = [
@@ -1552,6 +1554,35 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "cgv_resil_alertes": "",
             "cgv_retract_alertes": "",
         }
+    noms_deps = {d["code"]: d["nom"] for d in deps}
+
+    def section_parcours(L):
+        """Parcours d'examen sur la page du pack : ouverts à tous (parcours_gratuits) ou réservés aux acheteurs."""
+        par_dep = {}
+        for c in sorted(PARCOURS_CENTRES, key=lambda c: c["id"]):
+            par_dep.setdefault(c["dep"], []).append(c)
+        if par_dep:
+            liste = '<ul class="parcours-deps">' + "".join(
+                f'<li><strong><span class="dep-code">{esc(d)}</span> {esc(noms_deps.get(d, ""))}</strong> '
+                + " · ".join(esc(v) + (f" ({n} centres)" if n > 1 else "")
+                             for v, n in dict.fromkeys((c["ville"], sum(1 for x in cs if x["ville"] == c["ville"])) for c in cs))
+                + "</li>" for d, cs in sorted(par_dep.items())) + "</ul>"
+        else:
+            liste = "<p>Les premiers centres arrivent très bientôt.</p>"
+        # liste des centres écrite dans la page : le menu marche tout de suite, même avant la réponse du serveur
+        options = '<option value="">Choisis un centre</option>' + "".join(
+            f'<optgroup label="{esc(d)} · {esc(noms_deps.get(d, ""))}">' + "".join(
+                f'<option value="{esc(c["id"])}">{esc(c["ville"])}</option>' for c in cs) + "</optgroup>"
+            for d, cs in sorted(par_dep.items()))
+        tries = sorted(PARCOURS_CENTRES, key=lambda c: c["id"])
+        defaut = next((c["id"] for c in tries if c["dep"] == DEP_DEFAUT), tries[0]["id"] if tries else "")
+        return fill((TPL / "parcours-section.html").read_text(encoding="utf-8"), {
+            "root": L.root, "parcours_liste": liste, "parcours_options": options, "parcours_defaut": esc(defaut),
+            "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
+            "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack",
+            "parcours_verrou_cache": " hidden" if PARCOURS_GRATUITS else "",
+            "parcours_app_cache": "" if PARCOURS_GRATUITS else " hidden"})
+
     for path, tpl, section, title, desc, crumb, prio in fixes:
         L = Links(depuis(path), explicit)
         body = fill((TPL / tpl).read_text(encoding="utf-8"), {
@@ -1566,12 +1597,16 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "test_eligibilite_pack": test_eligibilite(L, "#formules"), "delai_dossier": DELAI_DOSSIER,
             "prix_pack_ddt": esc(PRIX_PACK_DDT),
             "li_parcours": (f'<li>Les parcours d\'entraînement autour des centres d\'examen : {len(PARCOURS_CENTRES)} centres déjà prêts '
-                            f'(<a href="{L.root}pack-candidat-libre/parcours/">la liste</a>)</li>' if PARCOURS_CENTRES else ""),
+                            f'(<a href="#parcours">les voir</a>)</li>' if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             "pas_parcours": ("<li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. "
-                             "Ils servent à t'entraîner sur les rues autour du centre.</li>" if PARCOURS_CENTRES else ""),
+                             "Ils servent à t'entraîner sur les rues autour du centre.</li>" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             "cgv_parcours": (", et l'accès, dans ton compte, aux parcours d'entraînement calculés par Créno autour des centres "
-                             "d'examen déjà disponibles (liste sur la page des parcours ; ce ne sont pas les parcours de l'inspecteur)"
-                             if PARCOURS_CENTRES else ""),
+                             "d'examen déjà disponibles (liste sur la page du pack ; ce ne sont pas les parcours de l'inspecteur)"
+                             if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            "section_parcours": section_parcours(L) if path == "pack-candidat-libre/" else "",
+            "hero_parcours": ('<p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d\'examen autour '
+                              'des centres, avec le plan' + (', gratuits pour l\'instant' if PARCOURS_GRATUITS else '') + ' ↓</a></p>'
+                              if PARCOURS_CENTRES and path == "pack-candidat-libre/" else ""),
             "contact_direct": (f'<p class="small">Tu préfères un e-mail ? Écris à <a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>.</p>'
                                if CONTACT else ""),
             "pros": pros_html(L, pros), "vitrine_exemple": vitrine_html(L, VITRINE_EXEMPLE, exemple=True), "editeur": editeur_html, "mediateur": mediateur_html,
@@ -1931,28 +1966,13 @@ def build(out_dir=ROOT, explicit=False, only=None):
             body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
         write(path, page(L, path, "compte" if path == "compte/" else "prive", f"{titre} | Créno", desc, body, noindex=True), sitemap=False)
 
-    # --- parcours d'entraînement du pack (pas dans Google : contenu réservé aux acheteurs)
+    # --- ancienne adresse des parcours (25 décembre 2026) : ils sont maintenant sur la page du pack
     path = "pack-candidat-libre/parcours/"
     L = Links(depuis(path), explicit)
-    par_dep = {}
-    for c in PARCOURS_CENTRES:
-        par_dep.setdefault(c["dep"], []).append(c)
-    noms_deps = {d["code"]: d["nom"] for d in deps}
-    if par_dep:
-        liste = '<ul class="parcours-deps">' + "".join(
-            f'<li><strong><span class="dep-code">{esc(d)}</span> {esc(noms_deps.get(d, ""))}</strong> '
-            + " · ".join(esc(v) + (f" ({n} centres)" if n > 1 else "")
-                         for v, n in dict.fromkeys((c["ville"], sum(1 for x in cs if x["ville"] == c["ville"])) for c in cs))
-            + "</li>" for d, cs in sorted(par_dep.items())) + "</ul>"
-    else:
-        liste = "<p>Les premiers centres arrivent très bientôt.</p>"
-    body = fill((TPL / "pack-parcours.html").read_text(encoding="utf-8"), {
-        "root": L.root, "parcours_liste": liste,
-        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Le pack", "pack-candidat-libre/"), ("Parcours d'examen", None)])})
-    if explicit:
-        body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
-    write(path, page(L, path, "pack", "Parcours d'entraînement autour des centres d'examen | Créno",
-                     "Parcours d'entraînement de 20 à 30 minutes autour des centres d'examen du permis, réservés au Pack candidat libre.",
+    cible = "../" + ("index.html" if explicit else "") + "#parcours"
+    body = (f'<div class="wrap stack-lg page-pad"><p>Les parcours d\'examen sont maintenant sur la page du pack : '
+            f'<a href="{cible}">les voir</a>.</p><script>location.replace("{cible}")</script></div>')
+    write(path, page(L, path, "pack", "Parcours d'examen | Créno", "Les parcours d'examen sont sur la page du pack.",
                      body, noindex=True), sitemap=False)
 
     # --- pages de confirmation (alertes, accès au pack) : pas dans Google
@@ -1966,7 +1986,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
     (out_dir / "data").mkdir(exist_ok=True)
     # Réglages lus par les fonctions pros et compte (payer au contact) : une seule source, site.json.
     (out_dir / "data" / "pros-reglages.json").write_text(json.dumps(
-        {"paiement_au_contact": PAIEMENT_AU_CONTACT, "prix_contact_centimes": PRIX_CONTACT_CENTIMES}), encoding="utf-8")
+        {"paiement_au_contact": PAIEMENT_AU_CONTACT, "prix_contact_centimes": PRIX_CONTACT_CENTIMES,
+         "parcours_gratuits": PARCOURS_GRATUITS}), encoding="utf-8")
     (out_dir / "data" / "badges.json").write_text(json.dumps(badges, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # --- page 404 (servie à n'importe quelle profondeur : liens absolus)

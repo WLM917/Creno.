@@ -58,6 +58,7 @@
       <div class="hero-main">
         <h1 class="hero-title">Le Pack candidat libre</h1>
         <p class="hero-sub">Deux formules pour passer ton permis sans auto-école, en boîte manuelle ou automatique : le guide et les alertes, ou tout ça plus notre aide pour demander ta place à ta DDT.</p>
+        <p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d'examen autour des centres, avec le plan, gratuits pour l'instant ↓</a></p>
       </div>
       <div class="price-plate" aria-label="Prix">
         <span class="price-amount">14,99 €</span>
@@ -70,6 +71,45 @@
 </div>
 
 <div class="wrap stack-lg page-pad">
+  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="1" data-defaut="91-etampes">
+    <p class="eyebrow">Nouveau · gratuit pour l'instant</p>
+    <h2 id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h2>
+    <p>Pour chaque centre, jusqu'à 3 parcours de 20 à 30 minutes qui partent du centre et y reviennent : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite à travailler.</p>
+    <p class="notice"><strong>Ce ne sont pas les parcours de l'inspecteur :</strong> il choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Ces parcours sont calculés par Créno avec les rues d'OpenStreetMap, pour t'entraîner autour du centre. Les panneaux ont pu changer : vérifie sur place avec ton accompagnateur, ou sur Google Street View avec le lien de chaque parcours.</p>
+
+    <div class="parcours-verrou" id="parcours-verrou" hidden>
+      <h3>Réservé au Pack candidat libre</h3>
+      <p id="parcours-verrou-txt">Les parcours sont compris dans le Pack candidat libre, avec ou sans la formule + DDT. Connecte-toi avec le compte qui a acheté le pack.</p>
+      <div class="rank-actions">
+        <a class="btn btn-signal" href="#formules">Choisir ma formule</a>
+        <a class="btn btn-ghost" href="../compte/?suite=pack-candidat-libre/#parcours" id="parcours-connexion">Me connecter</a>
+      </div>
+    </div>
+
+    <div class="parcours-app" id="parcours-app">
+      <div class="field">
+        <label for="parcours-centre">Ton centre d'examen</label>
+        <select id="parcours-centre"><option value="">Choisis un centre</option><optgroup label="77 · Seine-et-Marne"><option value="77-avon">Avon</option><option value="77-coulommiers">Coulommiers</option><option value="77-lagny-sur-marne">Lagny-sur-Marne</option><option value="77-meaux">Meaux (Villenoy)</option><option value="77-montereau-fault-yonne">Montereau-Fault-Yonne</option><option value="77-nemours">Nemours</option><option value="77-provins">Provins</option><option value="77-vaux-le-penil">Vaux-le-Pénil (Melun)</option></optgroup><optgroup label="78 · Yvelines"><option value="78-acheres">Achères</option><option value="78-magnanville">Magnanville</option><option value="78-rambouillet">Rambouillet</option><option value="78-saint-germain-en-laye">Saint-Germain-en-Laye</option><option value="78-trappes">Trappes</option><option value="78-velizy-villacoublay">Vélizy-Villacoublay</option></optgroup><optgroup label="91 · Essonne"><option value="91-etampes">Étampes</option><option value="91-evry-courcouronnes">Évry-Courcouronnes</option><option value="91-montgeron">Montgeron</option><option value="91-villabe">Villabé</option></optgroup><optgroup label="92 · Hauts-de-Seine"><option value="92-antony">Antony</option><option value="92-clamart">Clamart</option><option value="92-gennevilliers">Gennevilliers</option><option value="92-nanterre">Nanterre</option><option value="92-saint-cloud">Saint-Cloud</option></optgroup><optgroup label="93 · Seine-Saint-Denis"><option value="93-bobigny">Bobigny</option><option value="93-noisy-le-grand">Noisy-le-Grand</option><option value="93-rosny-sous-bois">Rosny-sous-Bois</option><option value="93-villepinte">Villepinte</option></optgroup><optgroup label="94 · Val-de-Marne"><option value="94-creteil">Créteil</option><option value="94-creteil-2">Créteil</option><option value="94-maisons-alfort">Maisons-Alfort</option><option value="94-rungis">Rungis</option></optgroup><optgroup label="95 · Val-d&#x27;Oise"><option value="95-argenteuil">Argenteuil</option><option value="95-cergy">Cergy</option><option value="95-gonesse">Gonesse</option><option value="95-persan">Persan</option><option value="95-saint-brice-sous-foret">Saint-Brice-sous-Forêt</option></optgroup></select>
+      </div>
+      <p class="form-status" id="parcours-etat" aria-live="polite"></p>
+      <noscript><p class="note">Active JavaScript pour voir le plan et les étapes.</p></noscript>
+      <div id="parcours-zone"></div>
+    </div>
+
+    <details class="parcours-plus">
+      <summary>Les centres déjà prêts et comment t'en servir</summary>
+      <ul class="parcours-deps"><li><strong><span class="dep-code">77</span> Seine-et-Marne</strong> Avon · Coulommiers · Lagny-sur-Marne · Meaux (Villenoy) · Montereau-Fault-Yonne · Nemours · Provins · Vaux-le-Pénil (Melun)</li><li><strong><span class="dep-code">78</span> Yvelines</strong> Achères · Magnanville · Rambouillet · Saint-Germain-en-Laye · Trappes · Vélizy-Villacoublay</li><li><strong><span class="dep-code">91</span> Essonne</strong> Étampes · Évry-Courcouronnes · Montgeron · Villabé</li><li><strong><span class="dep-code">92</span> Hauts-de-Seine</strong> Antony · Clamart · Gennevilliers · Nanterre · Saint-Cloud</li><li><strong><span class="dep-code">93</span> Seine-Saint-Denis</strong> Bobigny · Noisy-le-Grand · Rosny-sous-Bois · Villepinte</li><li><strong><span class="dep-code">94</span> Val-de-Marne</strong> Créteil (2 centres) · Maisons-Alfort · Rungis</li><li><strong><span class="dep-code">95</span> Val-d&#x27;Oise</strong> Argenteuil · Cergy · Gonesse · Persan · Saint-Brice-sous-Forêt</li></ul>
+      <p class="small">Ton centre n'y est pas ? <a href="../contact/">Écris-nous</a> avec son adresse : on l'ajoute dès qu'on a une source officielle.</p>
+      <ul class="tips">
+        <li>Fais chaque parcours avec ton accompagnateur, d'abord en le guidant toi-même, puis en te laissant guider comme le jour J (« au giratoire, deuxième sortie »).</li>
+        <li>Arrête-toi sur les endroits marqués : un stop, un giratoire, une priorité à droite. Refais-les plusieurs fois.</li>
+        <li>Une priorité à droite « à vérifier » veut dire qu'aucun panneau n'est connu à cet endroit : regarde bien sur place.</li>
+        <li>Le lien Google Maps suit à peu près le même trajet : il sert à le revoir en Street View avant d'y aller.</li>
+      </ul>
+      <p class="small">Plan et parcours : données © les contributeurs d'OpenStreetMap, licence ODbL. Adresse des centres : liste officielle de la DRIEAT Île-de-France (avril 2024), placée sur la carte avec la Base Adresse Nationale.</p>
+    </details>
+  </section>
+
   <section class="block" id="formules" aria-labelledby="formules-title">
     <h2 id="formules-title">Choisis ta formule</h2>
     <div class="offer-grid">
@@ -80,7 +120,7 @@
           <li>Le guide en PDF, du dossier jusqu'au jour J, disponible tout de suite</li>
           <li>Le programme d'entraînement de ton accompagnateur et l'examen blanc noté</li>
           <li>Les alertes de tous les départements que tu veux (en gratuit : un seul)</li>
-          <li>Les parcours d'entraînement autour des centres d'examen : 36 centres déjà prêts (<a href="../pack-candidat-libre/parcours/">la liste</a>)</li>
+          
         </ul>
         <a class="btn btn-ghost" href="#acheter" data-formule="pack">Choisir ce pack</a>
       </div>
@@ -134,7 +174,7 @@
         <li>Ce n'est pas un service officiel. Les démarches auprès de la DDT et de RdvPermis sont gratuites : tu paies l'aide pour préparer ton dossier, pas la place.</li>
         <li>On ne fait pas la démarche à ta place, on ne se connecte jamais à ton compte RdvPermis et on ne te demande jamais ta pièce d'identité.</li>
         <li>Il ne remplace pas les informations officielles : il t'y renvoie à chaque étape.</li>
-        <li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. Ils servent à t'entraîner sur les rues autour du centre.</li>
+        
         <li>Il ne remplace pas un moniteur. Si tu as besoin d'un pro, regarde la page <a href="../moniteurs/">Moniteurs</a>.</li>
       </ul>
     </section>

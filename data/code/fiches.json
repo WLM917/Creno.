@@ -1,0 +1,719 @@
+{
+ "themes": [
+  "La circulation routière",
+  "Le conducteur",
+  "La route",
+  "Les autres usagers",
+  "Les notions diverses",
+  "Les premiers secours",
+  "Prendre et quitter son véhicule",
+  "La mécanique et les équipements",
+  "La sécurité du passager et du véhicule",
+  "L'environnement"
+ ],
+ "fiches": [
+  {
+   "slug": "priorites",
+   "titre": "Les priorités",
+   "theme": "La circulation routière",
+   "resume": "Qui passe en premier à une intersection : priorité à droite, cédez-le-passage, stop, routes prioritaires et giratoires.",
+   "sections": [
+    {
+     "titre": "La règle de base : la priorité à droite",
+     "points": [
+      "Sans panneau, ni feu, ni agent, tu laisses passer les véhicules qui arrivent de ta <strong>droite</strong>.",
+      "Elle s'applique aussi sur les parkings et dans les zones résidentielles, sauf panneau contraire.",
+      "Le panneau triangle avec une croix noire (AB1) annonce une intersection avec priorité à droite."
+     ]
+    },
+    {
+     "titre": "Cédez-le-passage et stop",
+     "points": [
+      "<strong>Cédez-le-passage</strong> : tu laisses passer ceux de la route que tu rejoins. Tu ne t'arrêtes que si quelqu'un arrive.",
+      "<strong>Stop</strong> : arrêt complet obligatoire, roues immobilisées, à la limite de la chaussée, même si la route est vide. Ensuite, tu laisses passer tout le monde.",
+      "Ne pas marquer l'arrêt au stop : 135 € et 4 points retirés."
+     ]
+    },
+    {
+     "titre": "Routes prioritaires",
+     "points": [
+      "Le losange jaune (AB6) : tu es prioritaire à toutes les intersections jusqu'au panneau de fin (AB7).",
+      "Le triangle avec une flèche épaisse (AB2) : tu es prioritaire à la prochaine intersection seulement."
+     ]
+    },
+    {
+     "titre": "Giratoires et ronds-points",
+     "points": [
+      "Au <strong>giratoire</strong> (panneau AB25 avec un cédez-le-passage), ceux qui sont déjà dans l'anneau sont prioritaires : tu laisses passer ceux qui arrivent de ta gauche.",
+      "Pour sortir, mets ton clignotant à droite juste avant ta sortie."
+     ]
+    },
+    {
+     "titre": "Les véhicules d'urgence",
+     "points": [
+      "Pompiers, police, gendarmerie, SAMU avec gyrophare bleu et sirène : laisse-leur le passage en te rangeant, sans te mettre en danger.",
+      "Le tramway est en général prioritaire : ne reste jamais arrêté sur ses rails."
+     ]
+    }
+   ],
+   "retenir": [
+    "Sans panneau : priorité à droite.",
+    "Stop = arrêt complet, toujours.",
+    "Giratoire : priorité à ceux qui sont déjà dans l'anneau."
+   ],
+   "sources": [
+    "Code de la route (articles R415-1 et suivants)",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "vitesses",
+   "titre": "Les vitesses maximales",
+   "theme": "La circulation routière",
+   "resume": "Les vitesses à ne pas dépasser selon la route, la météo et ton permis, et les sanctions.",
+   "sections": [
+    {
+     "titre": "Par temps sec",
+     "points": [
+      "Autoroute : <strong>130 km/h</strong> (110 km/h pour un jeune conducteur).",
+      "Route à 2 chaussées séparées par un terre-plein central : <strong>110 km/h</strong> (100 km/h pour un jeune conducteur).",
+      "Route avec au moins 2 voies dans ton sens : <strong>90 km/h</strong> (80 km/h pour un jeune conducteur).",
+      "Route à double sens sans séparateur : <strong>80 km/h</strong>. Le département ou la commune peut la remettre à 90 km/h.",
+      "En agglomération : <strong>50 km/h</strong>, souvent moins (zone 30, zone de rencontre à 20 km/h)."
+     ]
+    },
+    {
+     "titre": "Pluie et mauvaise visibilité",
+     "points": [
+      "Par temps de pluie : 110 km/h sur autoroute, 100 km/h sur route à terre-plein central, 80 km/h sur les routes à 90 km/h. En ville, toujours 50 km/h.",
+      "Quand on voit à moins de <strong>50 mètres</strong> (brouillard, neige, forte pluie) : 50 km/h maximum partout, même sur autoroute.",
+      "Pour un jeune conducteur, les vitesses de pluie ne baissent pas davantage : elles sont déjà réduites."
+     ]
+    },
+    {
+     "titre": "Vitesse minimale",
+     "points": [
+      "Sur autoroute, sur la voie la plus à gauche, il faut rouler au moins à 80 km/h quand la circulation est fluide et le temps bon."
+     ]
+    },
+    {
+     "titre": "Sanctions",
+     "points": [
+      "Moins de 20 km/h au-dessus : 1 point (68 € si la limite dépasse 50 km/h, 135 € sinon).",
+      "De 20 à 29 km/h au-dessus : 135 € et 2 points. De 30 à 39 : 3 points. De 40 à 49 : 4 points, avec suspension de permis possible.",
+      "50 km/h ou plus au-dessus : délit, 6 points retirés, jusqu'à 3 750 € d'amende."
+     ]
+    }
+   ],
+   "retenir": [
+    "Jeune conducteur : 110 / 100 / 80 / 50.",
+    "Pluie : 110 / 100 / 80 / 50.",
+    "Visibilité de moins de 50 m : 50 km/h partout."
+   ],
+   "sources": [
+    "service-public.fr : « Vitesse au volant » (mis à jour le 29 décembre 2025)"
+   ]
+  },
+  {
+   "slug": "distances",
+   "titre": "Distances de sécurité et d'arrêt",
+   "theme": "Le conducteur",
+   "resume": "Garder assez d'espace avec le véhicule devant, et savoir combien de mètres il faut pour s'arrêter.",
+   "sections": [
+    {
+     "titre": "La distance de sécurité",
+     "points": [
+      "Garde au moins <strong>2 secondes</strong> entre toi et le véhicule devant : quand il passe un repère, compte « un, deux » avant d'y arriver.",
+      "Sur autoroute, ça fait au moins 2 traits de la bande blanche sur le côté droit.",
+      "Ne pas respecter la distance de sécurité : 135 € et 3 points retirés."
+     ]
+    },
+    {
+     "titre": "Le temps de réaction",
+     "points": [
+      "Entre le moment où tu vois le danger et celui où tu appuies sur le frein, il s'écoule environ <strong>1 seconde</strong>.",
+      "Pendant ce temps, la voiture continue à la même vitesse. Calcul approché : le chiffre des dizaines × 3. À 50 km/h, environ 15 m.",
+      "La fatigue, l'alcool, le téléphone allongent ce temps."
+     ]
+    },
+    {
+     "titre": "La distance d'arrêt",
+     "points": [
+      "Distance d'arrêt = distance parcourue pendant le temps de réaction + distance de freinage.",
+      "Calcul approché sur route sèche : le chiffre des dizaines au carré. À 50 km/h : 5 × 5 = 25 m. À 90 km/h : 9 × 9 = 81 m.",
+      "Sur route mouillée, compte environ 1,5 fois plus. Sur neige ou verglas, beaucoup plus encore.",
+      "Quand la vitesse double, la distance de freinage est multipliée par 4."
+     ]
+    }
+   ],
+   "retenir": [
+    "Distance de sécurité : 2 secondes.",
+    "Temps de réaction : environ 1 seconde.",
+    "Distance d'arrêt sur sol sec ≈ dizaines au carré."
+   ],
+   "sources": [
+    "Code de la route (article R412-12)",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "depassement",
+   "titre": "Le dépassement",
+   "theme": "La circulation routière",
+   "resume": "Quand on peut dépasser, comment le faire sans danger, et où c'est interdit.",
+   "sections": [
+    {
+     "titre": "Comment dépasser",
+     "points": [
+      "On dépasse par la <strong>gauche</strong>, après avoir regardé les rétroviseurs et l'angle mort, et mis le clignotant.",
+      "Laisse au moins <strong>1 m</strong> en ville et <strong>1,5 m</strong> hors agglomération quand tu dépasses un cycliste, un piéton, un deux-roues ou un cavalier.",
+      "Rabats-toi quand tu vois le véhicule dépassé dans ton rétroviseur intérieur, sans lui couper la route."
+     ]
+    },
+    {
+     "titre": "Par la droite, c'est permis seulement…",
+     "points": [
+      "Quand le véhicule devant tourne à gauche et s'est placé au milieu de la chaussée.",
+      "Quand les véhicules roulent en files sur plusieurs voies dans le même sens (circulation dense).",
+      "Pour dépasser un tramway, en général par la droite quand il roule au milieu de la chaussée."
+     ]
+    },
+    {
+     "titre": "Interdit de dépasser",
+     "points": [
+      "Quand une <strong>ligne continue</strong> t'obligerait à la franchir.",
+      "Dans un virage ou en haut d'une côte sans visibilité, sauf s'il y a au moins 2 voies dans ton sens.",
+      "À une intersection où tu n'es pas prioritaire, et à un passage à niveau sans barrière.",
+      "Quand un véhicule ralentit ou s'arrête devant un passage piéton pour laisser passer quelqu'un.",
+      "Quand le panneau B3 l'interdit."
+     ]
+    }
+   ],
+   "retenir": [
+    "Par la gauche, avec clignotant et angle mort.",
+    "Vélo : 1 m en ville, 1,5 m hors agglomération.",
+    "Ligne continue : interdit de la franchir."
+   ],
+   "sources": [
+    "Code de la route (articles R414-4 et suivants)"
+   ]
+  },
+  {
+   "slug": "arret-stationnement",
+   "titre": "Arrêt et stationnement",
+   "theme": "La circulation routière",
+   "resume": "La différence entre s'arrêter et stationner, et les endroits interdits.",
+   "sections": [
+    {
+     "titre": "Arrêt ou stationnement ?",
+     "points": [
+      "<strong>Arrêt</strong> : tu immobilises la voiture un court moment (faire descendre quelqu'un), en restant au volant ou tout près pour pouvoir la déplacer.",
+      "<strong>Stationnement</strong> : tous les autres cas, par exemple quand tu quittes la voiture.",
+      "On s'arrête ou on stationne dans le sens de la circulation, sur la droite de la chaussée (en sens unique, on peut aussi à gauche)."
+     ]
+    },
+    {
+     "titre": "Les trois niveaux d'interdiction",
+     "points": [
+      "<strong>Gênant</strong> (35 €) : par exemple devant l'entrée d'un garage ou d'un immeuble.",
+      "<strong>Très gênant</strong> (135 €) : sur un trottoir, un passage piéton, une piste cyclable, en double file, sur une place réservée aux personnes handicapées, sur un arrêt de bus.",
+      "<strong>Dangereux</strong> (135 € et 3 points) : près d'une intersection, d'un virage ou d'un sommet de côte quand la visibilité est mauvaise."
+     ]
+    },
+    {
+     "titre": "À savoir",
+     "points": [
+      "Une voiture garée plus de 7 jours au même endroit sur la voie publique peut partir en fourrière.",
+      "Sur une place payante ou en zone bleue, respecte la durée et mets le ticket ou le disque."
+     ]
+    }
+   ],
+   "retenir": [
+    "Arrêt = court, conducteur tout près.",
+    "Très gênant : trottoir, passage piéton, double file, place handicapé.",
+    "Dangereux : 135 € et 3 points."
+   ],
+   "sources": [
+    "Code de la route (articles R417-1 et suivants)"
+   ]
+  },
+  {
+   "slug": "feux",
+   "titre": "Les feux et l'éclairage",
+   "theme": "La mécanique et les équipements",
+   "resume": "Quels feux allumer et quand, pour voir et être vu.",
+   "sections": [
+    {
+     "titre": "Les feux de la voiture",
+     "points": [
+      "<strong>Feux de position</strong> : pour être vu à l'arrêt ou dans une rue bien éclairée, la nuit.",
+      "<strong>Feux de croisement</strong> : la nuit, dans les tunnels, et le jour quand on voit mal (pluie, brouillard). Obligatoires pour les deux-roues à moteur, de jour comme de nuit.",
+      "<strong>Feux de route</strong> (pleins phares) : la nuit hors agglomération quand la route n'est pas éclairée. Repasse en croisement dès que tu croises ou suis quelqu'un."
+     ]
+    },
+    {
+     "titre": "Brouillard et détresse",
+     "points": [
+      "<strong>Feux de brouillard avant</strong> : par brouillard, neige ou forte pluie.",
+      "<strong>Feu de brouillard arrière</strong> : seulement par brouillard ou chute de neige, jamais par simple pluie (il éblouit).",
+      "<strong>Feux de détresse</strong> (warnings) : panne, accident, ralentissement brusque sur autoroute pour prévenir ceux qui arrivent."
+     ]
+    },
+    {
+     "titre": "Les feux tricolores",
+     "points": [
+      "Rouge : arrêt. Orange fixe : arrêt, sauf si tu ne peux plus t'arrêter sans danger. Orange clignotant : passe avec prudence, en respectant les règles de priorité.",
+      "Passer au rouge : 135 € et 4 points retirés."
+     ]
+    }
+   ],
+   "retenir": [
+    "Brouillard arrière : brouillard ou neige seulement.",
+    "Feux de route : jamais face à quelqu'un.",
+    "Orange fixe = arrêt."
+   ],
+   "sources": [
+    "Code de la route (articles R416-1 et suivants)"
+   ]
+  },
+  {
+   "slug": "autoroute",
+   "titre": "L'autoroute",
+   "theme": "La route",
+   "resume": "Entrer, rouler et s'arrêter en cas de panne sur autoroute.",
+   "sections": [
+    {
+     "titre": "Qui peut y rouler",
+     "points": [
+      "Interdite aux piétons, vélos, cyclomoteurs, tracteurs et véhicules trop lents.",
+      "Un élève en leçon peut y rouler avec la voiture à double commande et l'enseignant."
+     ]
+    },
+    {
+     "titre": "Entrer et rouler",
+     "points": [
+      "Sur la <strong>voie d'accélération</strong>, prends de la vitesse, regarde le rétroviseur et l'angle mort, puis insère-toi sans gêner ceux qui sont déjà sur l'autoroute.",
+      "Roule sur la voie la plus à droite et ne te décale que pour dépasser.",
+      "Interdit : marche arrière, demi-tour, traverser le terre-plein central, rouler ou s'arrêter sur la bande d'arrêt d'urgence sans urgence."
+     ]
+    },
+    {
+     "titre": "Panne ou accident",
+     "points": [
+      "Allume les feux de détresse et va le plus à droite possible, sur la bande d'arrêt d'urgence.",
+      "Enfile ton gilet <strong>avant</strong> de sortir, sors côté droit, fais sortir les passagers et mettez-vous derrière la glissière.",
+      "Appelle les secours avec une borne orange (environ tous les 2 km) ou le 112. Ne pose pas le triangle si c'est dangereux."
+     ]
+    }
+   ],
+   "retenir": [
+    "Voie d'accélération : prends de la vitesse.",
+    "Panne : gilet avant de sortir, derrière la glissière.",
+    "Bornes d'appel environ tous les 2 km."
+   ],
+   "sources": [
+    "Code de la route (articles R421-1 et suivants)",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "alcool-drogues",
+   "titre": "Alcool, drogues et médicaments",
+   "theme": "Le conducteur",
+   "resume": "Les taux à ne pas dépasser, les sanctions, et les médicaments à surveiller.",
+   "sections": [
+    {
+     "titre": "L'alcool",
+     "points": [
+      "Interdit de conduire avec <strong>0,5 g d'alcool par litre de sang</strong> ou plus (0,25 mg par litre d'air expiré).",
+      "Avec un permis probatoire ou en apprentissage : <strong>0,2 g par litre de sang</strong> (0,10 mg par litre d'air). Un seul verre peut suffire à le dépasser.",
+      "Entre 0,5 g et 0,8 g (ou 0,2 et 0,8 en probatoire) : contravention, 6 points retirés et suspension de permis possible.",
+      "À partir de 0,8 g : délit, avec prison et amende possibles et 6 points retirés.",
+      "Seul le temps fait baisser le taux : ni café, ni douche froide."
+     ]
+    },
+    {
+     "titre": "Les drogues",
+     "points": [
+      "Conduire après avoir pris des drogues (cannabis compris) est un délit, même en petite quantité : 6 points retirés, amende et prison possibles."
+     ]
+    },
+    {
+     "titre": "Les médicaments",
+     "points": [
+      "Regarde le pictogramme sur la boîte : niveau 1 jaune (sois prudent), niveau 2 orange (sois très prudent), niveau 3 rouge (ne conduis pas).",
+      "Demande conseil à ton médecin ou ton pharmacien."
+     ]
+    }
+   ],
+   "retenir": [
+    "0,5 g/l, ou 0,2 g/l en permis probatoire.",
+    "Drogues au volant : délit.",
+    "Médicament niveau 3 : pas de conduite."
+   ],
+   "sources": [
+    "service-public.fr : « Alcool au volant »",
+    "Code de la route (articles L234-1 et suivants, L235-1)"
+   ]
+  },
+  {
+   "slug": "fatigue-telephone",
+   "titre": "Fatigue, téléphone et distractions",
+   "theme": "Le conducteur",
+   "resume": "Ce qui détourne ton attention de la route, et comment l'éviter.",
+   "sections": [
+    {
+     "titre": "La fatigue",
+     "points": [
+      "Fais une pause au moins toutes les <strong>2 heures</strong>.",
+      "Signes à surveiller : bâillements, yeux qui piquent, nuque raide, écarts de trajectoire.",
+      "Au moindre signe, arrête-toi dans un endroit sûr : une sieste de 15 à 20 minutes aide."
+     ]
+    },
+    {
+     "titre": "Le téléphone",
+     "points": [
+      "Interdit de tenir son téléphone en main en conduisant, même arrêté au feu moteur allumé : 135 € et 3 points retirés.",
+      "Les écouteurs, oreillettes et casques sont interdits aussi.",
+      "Le kit mains libres intégré à la voiture est toléré, mais téléphoner reste une distraction."
+     ]
+    },
+    {
+     "titre": "Les autres distractions",
+     "points": [
+      "Régler le GPS, manger, chercher un objet : fais-le à l'arrêt.",
+      "Ne regarde pas un écran autre que l'aide à la conduite (GPS)."
+     ]
+    }
+   ],
+   "retenir": [
+    "Pause toutes les 2 heures.",
+    "Téléphone en main : 135 € et 3 points.",
+    "Écouteurs interdits."
+   ],
+   "sources": [
+    "Code de la route (article R412-6-1)",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "permis-probatoire",
+   "titre": "Le permis probatoire et les points",
+   "theme": "Les notions diverses",
+   "resume": "Comment marche ton permis les premières années : points, vitesses, alcool.",
+   "sections": [
+    {
+     "titre": "Les points",
+     "points": [
+      "Ton permis commence avec <strong>6 points</strong> et monte jusqu'à 12 si tu ne perds aucun point.",
+      "Après une formation classique : 3 ans, <strong>+2 points</strong> à la fin de chaque année.",
+      "Après la conduite accompagnée : 2 ans, <strong>+3 points</strong> à la fin de chaque année.",
+      "C'est un peu plus rapide si tu suis la formation complémentaire après le permis."
+     ]
+    },
+    {
+     "titre": "Les règles spéciales",
+     "points": [
+      "Vitesses réduites : 110 km/h sur autoroute, 100 km/h sur route à terre-plein central, 80 km/h sur les routes à 90 km/h.",
+      "Alcool : 0,2 g par litre de sang, autant dire zéro verre.",
+      "Le disque « A » doit être collé à l'arrière de la voiture."
+     ]
+    },
+    {
+     "titre": "Si tu perds des points",
+     "points": [
+      "Une infraction qui retire <strong>3 points ou plus</strong> t'oblige à suivre un stage de sensibilisation à la sécurité routière.",
+      "Si tu perds tous tes points, ton permis n'est plus valable."
+     ]
+    }
+   ],
+   "retenir": [
+    "Départ : 6 points.",
+    "Perte de 3 points ou plus : stage obligatoire.",
+    "0,2 g/l et disque A."
+   ],
+   "sources": [
+    "service-public.fr : « Permis probatoire » (vérifié le 15 janvier 2026)",
+    "service-public.fr : « Stage de sensibilisation à la sécurité routière »"
+   ]
+  },
+  {
+   "slug": "usagers-vulnerables",
+   "titre": "Piétons, cyclistes et deux-roues",
+   "theme": "Les autres usagers",
+   "resume": "Les usagers les plus fragiles et ce que tu leur dois.",
+   "sections": [
+    {
+     "titre": "Les piétons",
+     "points": [
+      "Tu dois laisser passer un piéton qui s'est engagé sur la chaussée ou qui montre clairement qu'il veut traverser.",
+      "Ne pas le laisser passer : 135 € et 6 points retirés.",
+      "Sois très prudent près des écoles, des arrêts de bus et avec les personnes âgées ou les enfants."
+     ]
+    },
+    {
+     "titre": "Les cyclistes",
+     "points": [
+      "Pour dépasser un vélo : au moins 1 m en ville et 1,5 m hors agglomération.",
+      "Au feu, le <strong>sas vélo</strong> (zone peinte devant la ligne d'arrêt) est réservé aux vélos : arrête-toi avant.",
+      "Avant d'ouvrir ta portière, regarde dans le rétroviseur : un vélo peut arriver."
+     ]
+    },
+    {
+     "titre": "Les deux-roues à moteur et les poids lourds",
+     "points": [
+      "Les motos et scooters sont petits et rapides : regarde bien tes angles morts avant de changer de voie.",
+      "Un camion a de grands angles morts : si tu ne vois pas ses rétroviseurs, il ne te voit pas."
+     ]
+    }
+   ],
+   "retenir": [
+    "Piéton engagé : il passe.",
+    "Refus de priorité piéton : 6 points.",
+    "Sas vélo : arrête-toi avant."
+   ],
+   "sources": [
+    "Code de la route (articles R415-11, R414-4)"
+   ]
+  },
+  {
+   "slug": "premiers-secours",
+   "titre": "Les premiers secours",
+   "theme": "Les premiers secours",
+   "resume": "Que faire si tu arrives sur un accident : protéger, alerter, secourir.",
+   "sections": [
+    {
+     "titre": "Protéger",
+     "points": [
+      "Gare-toi après l'accident, allume tes feux de détresse et mets ton gilet.",
+      "Place le triangle à au moins 30 m avant l'accident, si tu peux le faire sans danger.",
+      "Ne déplace pas une victime, sauf danger immédiat (incendie)."
+     ]
+    },
+    {
+     "titre": "Alerter",
+     "points": [
+      "<strong>112</strong> : numéro d'urgence européen. <strong>15</strong> : SAMU. <strong>17</strong> : police ou gendarmerie. <strong>18</strong> : pompiers. <strong>114</strong> : par SMS, pour les personnes sourdes ou malentendantes.",
+      "Dis où tu es, ce qui s'est passé, combien il y a de victimes et leur état. Ne raccroche pas le premier."
+     ]
+    },
+    {
+     "titre": "Secourir",
+     "points": [
+      "Une victime inconsciente qui respire : mets-la en <strong>position latérale de sécurité</strong>.",
+      "Une victime qui ne respire pas : massage cardiaque et défibrillateur si possible, en suivant les conseils des secours au téléphone.",
+      "Un saignement abondant : appuie fort sur la plaie.",
+      "N'enlève pas le casque d'un motard."
+     ]
+    }
+   ],
+   "retenir": [
+    "Protéger, alerter, secourir.",
+    "112, 15, 17, 18, 114.",
+    "Ne jamais enlever le casque d'un motard."
+   ],
+   "sources": [
+    "Sécurité routière",
+    "Croix-Rouge française"
+   ]
+  },
+  {
+   "slug": "entretien-equipements",
+   "titre": "Entretien et équipements obligatoires",
+   "theme": "La mécanique et les équipements",
+   "resume": "Pneus, voyants et équipements à avoir dans la voiture.",
+   "sections": [
+    {
+     "titre": "Les pneus",
+     "points": [
+      "Profondeur minimale des rainures : <strong>1,6 mm</strong>.",
+      "Vérifie la pression à froid, environ une fois par mois et avant un long trajet. Un pneu sous-gonflé use plus, consomme plus et tient moins bien la route."
+     ]
+    },
+    {
+     "titre": "Les voyants",
+     "points": [
+      "<strong>Rouge</strong> : problème grave, arrête-toi dès que possible sans danger.",
+      "<strong>Orange</strong> : anomalie, fais vérifier rapidement.",
+      "<strong>Vert ou bleu</strong> : simple information (feux allumés, régulateur…)."
+     ]
+    },
+    {
+     "titre": "À avoir dans la voiture",
+     "points": [
+      "Un <strong>gilet</strong> de haute visibilité à portée de main depuis le siège du conducteur, et un <strong>triangle</strong> de présignalisation.",
+      "Le certificat d'immatriculation (carte grise) et ton permis.",
+      "Le contrôle technique : la première fois avant les 4 ans de la voiture, puis tous les 2 ans."
+     ]
+    }
+   ],
+   "retenir": [
+    "Pneus : 1,6 mm minimum.",
+    "Voyant rouge : arrête-toi.",
+    "Gilet et triangle obligatoires."
+   ],
+   "sources": [
+    "Code de la route (articles R314-1, R416-19)",
+    "service-public.fr"
+   ]
+  },
+  {
+   "slug": "passagers-enfants",
+   "titre": "Ceinture, enfants et passagers",
+   "theme": "La sécurité du passager et du véhicule",
+   "resume": "Bien attacher tout le monde, surtout les enfants.",
+   "sections": [
+    {
+     "titre": "La ceinture",
+     "points": [
+      "Obligatoire pour tout le monde, à l'avant comme à l'arrière.",
+      "Ne pas la porter : 135 € et 3 points retirés pour le conducteur.",
+      "Le conducteur est responsable des passagers de moins de 18 ans qui ne sont pas attachés."
+     ]
+    },
+    {
+     "titre": "Les enfants",
+     "points": [
+      "Jusqu'à 10 ans, un enfant voyage dans un siège ou un réhausseur adapté à sa taille et son poids.",
+      "Un enfant dans un siège dos à la route à l'avant : l'airbag passager doit être désactivé.",
+      "Ne laisse jamais un enfant seul dans la voiture, surtout en été."
+     ]
+    },
+    {
+     "titre": "Les bagages et les animaux",
+     "points": [
+      "Range les objets lourds dans le coffre : en cas de choc, ils deviennent dangereux.",
+      "Un animal doit être attaché ou dans une cage, pour ne pas gêner le conducteur."
+     ]
+    }
+   ],
+   "retenir": [
+    "Ceinture partout : 135 € et 3 points.",
+    "Siège adapté jusqu'à 10 ans.",
+    "Siège dos à la route à l'avant : airbag coupé."
+   ],
+   "sources": [
+    "Code de la route (articles R412-1 et suivants)",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "eco-conduite",
+   "titre": "L'éco-conduite et l'environnement",
+   "theme": "L'environnement",
+   "resume": "Consommer moins, polluer moins, et rouler plus sereinement.",
+   "sections": [
+    {
+     "titre": "Rouler souple",
+     "points": [
+      "Anticipe : regarde loin pour éviter les freinages et accélérations brusques.",
+      "Passe la vitesse supérieure tôt et roule à vitesse régulière.",
+      "Utilise le frein moteur en lâchant l'accélérateur : la voiture ralentit sans consommer."
+     ]
+    },
+    {
+     "titre": "Les petits gestes",
+     "points": [
+      "Coupe le moteur pendant un arrêt prolongé.",
+      "Garde des pneus bien gonflés, retire une galerie de toit vide, et utilise la climatisation avec modération : tout ça fait consommer plus.",
+      "Pour les petits trajets, pense à la marche, au vélo ou aux transports."
+     ]
+    },
+    {
+     "titre": "Les zones à faibles émissions",
+     "points": [
+      "Dans certaines villes, seuls les véhicules qui ont la bonne vignette Crit'Air peuvent circuler, selon les règles de la zone."
+     ]
+    }
+   ],
+   "retenir": [
+    "Anticipe et roule souple.",
+    "Pneus bien gonflés.",
+    "Vignette Crit'Air dans les zones à faibles émissions."
+   ],
+   "sources": [
+    "Ademe",
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "quitter-vehicule",
+   "titre": "Prendre et quitter son véhicule",
+   "theme": "Prendre et quitter son véhicule",
+   "resume": "S'installer correctement, puis garer et quitter la voiture sans danger.",
+   "sections": [
+    {
+     "titre": "Avant de partir",
+     "points": [
+      "Règle le siège, le volant, l'appui-tête (le haut au niveau du haut de ta tête) et les rétroviseurs avant de démarrer.",
+      "Attache ta ceinture et vérifie que tes passagers sont attachés."
+     ]
+    },
+    {
+     "titre": "Garer la voiture",
+     "points": [
+      "Serre le frein de stationnement et engage un rapport : la 1re en montée, la marche arrière en descente.",
+      "En pente le long d'un trottoir, tourne les roues vers le trottoir.",
+      "Coupe le moteur, retire la clé et verrouille."
+     ]
+    },
+    {
+     "titre": "Sortir",
+     "points": [
+      "Avant d'ouvrir ta portière, regarde dans le rétroviseur et par-dessus ton épaule : un vélo ou une voiture peut arriver.",
+      "Astuce : ouvre avec la main opposée à la portière, ça t'oblige à tourner la tête.",
+      "Les passagers descendent du côté du trottoir."
+     ]
+    }
+   ],
+   "retenir": [
+    "Réglages avant de démarrer.",
+    "Montée : 1re ; descente : marche arrière.",
+    "Rétroviseur avant d'ouvrir la portière."
+   ],
+   "sources": [
+    "Sécurité routière"
+   ]
+  },
+  {
+   "slug": "meteo",
+   "titre": "Pluie, brouillard, neige et verglas",
+   "theme": "La route",
+   "resume": "Adapter sa conduite quand la route devient difficile.",
+   "sections": [
+    {
+     "titre": "La pluie",
+     "points": [
+      "Les vitesses maximales baissent : 110 km/h sur autoroute, 100 km/h sur route à terre-plein central, 80 km/h sur les routes à 90 km/h.",
+      "Augmente tes distances : il faut plus de mètres pour s'arrêter.",
+      "<strong>Aquaplaning</strong> (la voiture flotte sur l'eau) : lâche l'accélérateur, ne freine pas brusquement, garde le volant droit."
+     ]
+    },
+    {
+     "titre": "Le brouillard",
+     "points": [
+      "Allume tes feux de croisement, et tes feux de brouillard si besoin.",
+      "Si tu vois à moins de 50 m : 50 km/h maximum partout."
+     ]
+    },
+    {
+     "titre": "La neige et le verglas",
+     "points": [
+      "Roule doucement, freine et tourne le volant en douceur, garde de grandes distances.",
+      "Dans les communes de montagne, pneus hiver ou chaînes peuvent être obligatoires du 1er novembre au 31 mars (panneau à l'entrée de la zone).",
+      "Le verglas se forme surtout sur les ponts, à l'ombre et tôt le matin."
+     ]
+    }
+   ],
+   "retenir": [
+    "Pluie : vitesses réduites et distances plus grandes.",
+    "Moins de 50 m de visibilité : 50 km/h.",
+    "Aquaplaning : lâche l'accélérateur."
+   ],
+   "sources": [
+    "service-public.fr : « Vitesse au volant »",
+    "Sécurité routière"
+   ]
+  }
+ ]
+}

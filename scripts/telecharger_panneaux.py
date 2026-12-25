@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Télécharge les dessins des panneaux de data/code/panneaux.json depuis Wikimedia Commons.
 
-Garde SEULEMENT les fichiers dans le domaine public ou sous CC0 (licence lue dans l'API de Commons),
-nettoie le SVG (aucun script, aucun lien externe) et l'enregistre dans assets/panneaux/<code>.svg.
-Les auteurs et licences sont notés dans data/panneaux_credits.json (affichés sur la page Panneaux).
+Garde SEULEMENT les licences libres qui permettent la réutilisation (domaine public, CC0, CC BY, CC BY-SA),
+lues dans l'API de Commons, nettoie le SVG (aucun script, aucun lien externe) et l'enregistre dans
+assets/panneaux/<code>.svg. Auteur, licence et lien sont notés dans data/panneaux_credits.json et AFFICHÉS
+sur la page Panneaux (obligatoire pour CC BY et CC BY-SA ; les fichiers nettoyés restent sous la même licence).
 
 Lancé par le workflow « Télécharger les panneaux » (GitHub Actions) : le bac à sable de Claude
 n'a pas accès à Wikimedia. Sans clé, gratuit.
@@ -13,6 +14,7 @@ import re
 import sys
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -23,14 +25,26 @@ DOSSIER = ROOT / "assets" / "panneaux"
 CREDITS = ROOT / "data" / "panneaux_credits.json"
 API = "https://commons.wikimedia.org/w/api.php"
 UA = "CrenoBot/1.0 (https://www.xn--crnopermis-c7a.fr ; panneaux du code de la route, domaine public)"
-LICENCES_OK = ("public domain", "cc0", "pd")
+LICENCES_OK = ("public domain", "cc0", "pd", "cc by", "cc-by")
+ALIAS = {"A9b": ["A9b", "A9"]}
+
+
+def ouvrir(url):
+    """GET poli : en cas de « trop de demandes » (429), attend puis réessaie (3 fois au plus)."""
+    for essai in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or essai == 3:
+                raise
+            time.sleep(30 * (essai + 1))
 
 
 def api(**params):
     params.update({"format": "json", "formatversion": "2"})
-    req = urllib.request.Request(API + "?" + urllib.parse.urlencode(params), headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.loads(r.read().decode("utf-8"))
+    return json.loads(ouvrir(API + "?" + urllib.parse.urlencode(params)).decode("utf-8"))
 
 
 def trouver(code):
@@ -56,7 +70,7 @@ def infos(nom):
     meta = ii.get("extmetadata", {})
     val = lambda k: re.sub(r"<[^>]+>", "", (meta.get(k) or {}).get("value", "")).strip()
     return {"url": ii["url"], "page": ii.get("descriptionurl", ""), "licence": val("LicenseShortName"),
-            "auteur": val("Artist")[:120]}
+            "licence_url": (meta.get("LicenseUrl") or {}).get("value", ""), "auteur": val("Artist")[:120]}
 
 
 def nettoyer(svg_bytes):
@@ -92,7 +106,11 @@ def main():
             ok += 1
             continue
         try:
-            nom = trouver(code)
+            nom = None
+            for c in ALIAS.get(code, [code]):
+                nom = trouver(c)
+                if nom:
+                    break
             if not nom:
                 absents.append(code)
                 continue
@@ -101,21 +119,20 @@ def main():
                 absents.append(code)
                 continue
             lic = inf["licence"].lower()
-            if not any(lic.startswith(x) or x in lic for x in LICENCES_OK) or "by" in lic.split():
+            if not any(x in lic for x in LICENCES_OK) or "nc" in re.split(r"[\s-]+", lic) or "nd" in re.split(r"[\s-]+", lic):
                 refuses.append(f"{code} ({inf['licence']})")
                 continue
-            req = urllib.request.Request(inf["url"], headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                propre = nettoyer(r.read())
+            propre = nettoyer(ouvrir(inf["url"]))
             cible.write_text(propre, encoding="utf-8")
-            credits[code] = {"fichier": nom, "licence": inf["licence"], "auteur": inf["auteur"], "page": inf["page"]}
+            credits[code] = {"fichier": nom, "licence": inf["licence"], "licence_url": inf["licence_url"],
+                             "auteur": inf["auteur"], "page": inf["page"]}
             ok += 1
         except Exception as e:  # un panneau en erreur n'arrête pas les autres
             absents.append(f"{code} (erreur : {e})")
-        time.sleep(0.5)
+        time.sleep(1.5)
     CREDITS.write_text(json.dumps(credits, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     resume = [f"## Panneaux : {ok} dessins sur {len(data['panneaux'])}",
-              f"Refusés (licence pas domaine public ni CC0) : {', '.join(refuses) or 'aucun'}",
+              f"Refusés (licence non libre) : {', '.join(refuses) or 'aucun'}",
               f"Introuvables : {', '.join(absents) or 'aucun'}"]
     print("\n".join(resume))
     summary = Path(__import__("os").environ.get("GITHUB_STEP_SUMMARY", "/dev/null"))

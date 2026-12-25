@@ -1,0 +1,25 @@
+{
+  "explication": "Liste PUBLIQUE des examens blancs payants (numéro, titre, nombre de questions). Les questions sont chiffrées dans data/code/prive/ et rangées dans Supabase par le robot : jamais en clair ici.",
+  "examens": [
+    {
+      "numero": 2,
+      "titre": "Examen blanc n° 2",
+      "nb": 40
+    },
+    {
+      "numero": 3,
+      "titre": "Examen blanc n° 3",
+      "nb": 40
+    },
+    {
+      "numero": 4,
+      "titre": "Examen blanc n° 4",
+      "nb": 40
+    },
+    {
+      "numero": 5,
+      "titre": "Examen blanc n° 5",
+      "nb": 40
+    }
+  ]
+}

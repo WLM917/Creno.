@@ -92,7 +92,9 @@ jobs:
       - name: Publier la liste des centres prêts
         if: inputs.mode != 'brut'
         run: |
-          git add data/parcours_index.json 2>/dev/null || true
+          # le menu des centres est écrit dans la page du pack : on régénère le site avec la nouvelle liste
+          python3 scripts/build_site.py
+          git add -A
           if git diff --cached --quiet; then
             echo "Rien à publier."
             exit 0

@@ -279,6 +279,7 @@ def main(argv=None):
         details += (f" · {len(et)} étapes dont {sans_nom} sans nom de rue, plus long trajet sans consigne "
                     f"{max(ecarts or [0]) / 1000:.1f} km · " + ", ".join(f"{k} {v}" for k, v in sorted(evts.items())))
         precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
+        precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
         lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
     if a.index and faits:
         try:

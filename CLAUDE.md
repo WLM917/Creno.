@@ -482,8 +482,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     importante), priorité à droite = intersection de petites rues sans contrôle connu avec une rue qui arrive de la droite.
     Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).
   - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
-  - Massy (91) : « Parking du centre commercial » introuvable dans la liste DRIEAT ; Choisy-le-Roi (94) : pas d'adresse.
-    Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle.
+  - 25 décembre 2026 : 36 centres sur 39 en Île-de-France (≈ 3 parcours chacun, 30 à 120 Ko par centre). Sans adresse
+    trouvable : Massy (91, « Parking du centre commercial »), Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone
+    industrielle, parking à l'entrée du stade »). Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source
+    officielle, puis relancer le robot sur ce département. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
+    Noisy-le-Grand) : affichées « environ ».
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

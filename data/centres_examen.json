@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire).",
+    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle).",
     "sources": {
       "drieat-2024": {
         "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
@@ -95,7 +95,8 @@
         },
         {
           "ville": "Massy",
-          "lieu": "Parking du centre commercial"
+          "lieu": "Parking du centre commercial X%, voie de Briis",
+          "precision": "La DRIEAT écrit « parking Centre commercial ». Le nom « centre commercial X% » vient de l'annuaire des centres d'examen de RdvPermis (ANTS) ; « voie de Briis » est l'adresse de ce centre commercial dans le répertoire Sirene de l'Insee (25 décembre 2026)."
         },
         {
           "ville": "Étampes",

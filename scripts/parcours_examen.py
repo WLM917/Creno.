@@ -107,6 +107,11 @@ def requetes(c):
     if not voies and lieu:
         for com in communes:
             qs.append(("poi", f"{lieu} {com}"))
+    for m in morceaux:  # « Parking du centre commercial X% » : le centre commercial par son nom, en dernier recours
+        nom = re.search(r"centre commercial\s+\S.*", m, re.I)
+        if voies and nom:
+            for com in communes[:1]:
+                qs.append(("poi", f"{nom.group(0)} {com}"))
     seen, uniques = set(), []
     for q in qs:
         if q not in seen:

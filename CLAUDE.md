@@ -497,9 +497,13 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).
   - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
   - 25 décembre 2026 : 36 centres sur 39 en Île-de-France (≈ 3 parcours chacun, 30 à 120 Ko par centre). Sans adresse
-    trouvable : Massy (91, « Parking du centre commercial »), Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone
-    industrielle, parking à l'entrée du stade »). Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source
-    officielle, puis relancer le robot sur ce département. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
+    trouvable : Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone industrielle, parking à l'entrée du stade »).
+    Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
+    « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
+    Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce
+    département. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
+    Noisy-le-Grand, Maisons-Alfort, Massy, Saint-Leu-la-Forêt, Vélizy, Créteil rue Emmanuel Chabrier, Rosny) est sans doute la
+    page « Paris » (centres des candidats parisiens) : à confirmer avec une capture du PDF avant de les ranger sous 75. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
     Noisy-le-Grand) : affichées « environ ».
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,

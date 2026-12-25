@@ -1,0 +1,420 @@
+{
+ "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
+ "centres": [
+  {
+   "id": "77-avon",
+   "dep": "77",
+   "ville": "Avon",
+   "nb": 3,
+   "minutes": [
+    24,
+    19,
+    28
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-coulommiers",
+   "dep": "77",
+   "ville": "Coulommiers",
+   "nb": 2,
+   "minutes": [
+    20,
+    23
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-lagny-sur-marne",
+   "dep": "77",
+   "ville": "Lagny-sur-Marne",
+   "nb": 3,
+   "minutes": [
+    25,
+    22,
+    30
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-meaux",
+   "dep": "77",
+   "ville": "Meaux (Villenoy)",
+   "nb": 3,
+   "minutes": [
+    21,
+    21,
+    29
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-nemours",
+   "dep": "77",
+   "ville": "Nemours",
+   "nb": 3,
+   "minutes": [
+    22,
+    28,
+    21
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-provins",
+   "dep": "77",
+   "ville": "Provins",
+   "nb": 3,
+   "minutes": [
+    22,
+    22,
+    23
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "77-vaux-le-penil",
+   "dep": "77",
+   "ville": "Vaux-le-Pénil (Melun)",
+   "nb": 3,
+   "minutes": [
+    19,
+    21,
+    25
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-acheres",
+   "dep": "78",
+   "ville": "Achères",
+   "nb": 2,
+   "minutes": [
+    19,
+    22
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-magnanville",
+   "dep": "78",
+   "ville": "Magnanville",
+   "nb": 3,
+   "minutes": [
+    27,
+    37,
+    27
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-rambouillet",
+   "dep": "78",
+   "ville": "Rambouillet",
+   "nb": 3,
+   "minutes": [
+    22,
+    22,
+    26
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-saint-germain-en-laye",
+   "dep": "78",
+   "ville": "Saint-Germain-en-Laye",
+   "nb": 3,
+   "minutes": [
+    20,
+    25,
+    19
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-trappes",
+   "dep": "78",
+   "ville": "Trappes",
+   "nb": 3,
+   "minutes": [
+    29,
+    25,
+    22
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "78-velizy-villacoublay",
+   "dep": "78",
+   "ville": "Vélizy-Villacoublay",
+   "nb": 3,
+   "minutes": [
+    23,
+    29,
+    23
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "91-montgeron",
+   "dep": "91",
+   "ville": "Montgeron",
+   "nb": 3,
+   "minutes": [
+    27,
+    28,
+    27
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "91-villabe",
+   "dep": "91",
+   "ville": "Villabé",
+   "nb": 3,
+   "minutes": [
+    25,
+    25,
+    19
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "91-etampes",
+   "dep": "91",
+   "ville": "Étampes",
+   "nb": 3,
+   "minutes": [
+    20,
+    21,
+    26
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "91-evry-courcouronnes",
+   "dep": "91",
+   "ville": "Évry-Courcouronnes",
+   "nb": 2,
+   "minutes": [
+    23,
+    22
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "92-antony",
+   "dep": "92",
+   "ville": "Antony",
+   "nb": 3,
+   "minutes": [
+    28,
+    23,
+    20
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "92-clamart",
+   "dep": "92",
+   "ville": "Clamart",
+   "nb": 3,
+   "minutes": [
+    35,
+    26,
+    33
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "92-gennevilliers",
+   "dep": "92",
+   "ville": "Gennevilliers",
+   "nb": 3,
+   "minutes": [
+    24,
+    26,
+    26
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "92-nanterre",
+   "dep": "92",
+   "ville": "Nanterre",
+   "nb": 3,
+   "minutes": [
+    36,
+    30,
+    37
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "92-saint-cloud",
+   "dep": "92",
+   "ville": "Saint-Cloud",
+   "nb": 3,
+   "minutes": [
+    15,
+    29,
+    22
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "93-bobigny",
+   "dep": "93",
+   "ville": "Bobigny",
+   "nb": 3,
+   "minutes": [
+    27,
+    25,
+    21
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "93-noisy-le-grand",
+   "dep": "93",
+   "ville": "Noisy-le-Grand",
+   "nb": 3,
+   "minutes": [
+    38,
+    29,
+    29
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "93-rosny-sous-bois",
+   "dep": "93",
+   "ville": "Rosny-sous-Bois",
+   "nb": 3,
+   "minutes": [
+    27,
+    29,
+    20
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "93-villepinte",
+   "dep": "93",
+   "ville": "Villepinte",
+   "nb": 3,
+   "minutes": [
+    19,
+    22,
+    24
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "94-creteil",
+   "dep": "94",
+   "ville": "Créteil",
+   "nb": 3,
+   "minutes": [
+    34,
+    21,
+    30
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "94-creteil-2",
+   "dep": "94",
+   "ville": "Créteil",
+   "nb": 3,
+   "minutes": [
+    26,
+    24,
+    25
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "94-maisons-alfort",
+   "dep": "94",
+   "ville": "Maisons-Alfort",
+   "nb": 3,
+   "minutes": [
+    23,
+    22,
+    18
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "94-rungis",
+   "dep": "94",
+   "ville": "Rungis",
+   "nb": 3,
+   "minutes": [
+    24,
+    19,
+    26
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "95-argenteuil",
+   "dep": "95",
+   "ville": "Argenteuil",
+   "nb": 3,
+   "minutes": [
+    29,
+    23,
+    24
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "95-cergy",
+   "dep": "95",
+   "ville": "Cergy",
+   "nb": 2,
+   "minutes": [
+    21,
+    21
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "95-gonesse",
+   "dep": "95",
+   "ville": "Gonesse",
+   "nb": 2,
+   "minutes": [
+    24,
+    27
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "95-persan",
+   "dep": "95",
+   "ville": "Persan",
+   "nb": 3,
+   "minutes": [
+    32,
+    28,
+    28
+   ],
+   "date": "2026-12-25"
+  },
+  {
+   "id": "95-saint-brice-sous-foret",
+   "dep": "95",
+   "ville": "Saint-Brice-sous-Forêt",
+   "nb": 3,
+   "minutes": [
+    27,
+    21,
+    22
+   ],
+   "date": "2026-12-25"
+  }
+ ]
+}

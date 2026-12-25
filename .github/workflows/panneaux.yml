@@ -1,0 +1,48 @@
+# Créno : télécharge les dessins des panneaux du code de la route (Wikimedia Commons, domaine public ou CC0 seulement).
+#
+# scripts/telecharger_panneaux.py lit data/code/panneaux.json, vérifie la licence de chaque dessin dans l'API de Commons,
+# nettoie le SVG et l'enregistre dans assets/panneaux/. Les auteurs vont dans data/panneaux_credits.json.
+# Aucun secret, gratuit. Onglet Actions > « Télécharger les panneaux » > Run workflow. Résultat sur la page Summary.
+name: Télécharger les panneaux
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  panneaux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Télécharger et vérifier les dessins
+        run: python3 scripts/telecharger_panneaux.py
+      - name: Régénérer le site et publier
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p "$RUNNER_TEMP/p"
+          cp -r assets/panneaux "$RUNNER_TEMP/p/"
+          cp data/panneaux_credits.json "$RUNNER_TEMP/p/"
+          for essai in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            mkdir -p assets/panneaux
+            cp "$RUNNER_TEMP"/p/panneaux/*.svg assets/panneaux/ 2>/dev/null || true
+            cp "$RUNNER_TEMP/p/panneaux_credits.json" data/
+            python3 scripts/build_site.py
+            rm -rf scripts/__pycache__
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Rien de nouveau."
+              exit 0
+            fi
+            git commit -q -m "Robot : dessins des panneaux (Wikimedia Commons, domaine public)"
+            git push -q origin HEAD:main && exit 0
+            sleep 15
+          done

@@ -1,0 +1,734 @@
+{
+ "categories": {
+  "danger": [
+   "Panneaux de danger",
+   "Triangle à bord rouge. Placé à environ 150 m avant le danger hors agglomération, et à environ 50 m en agglomération."
+  ],
+  "intersection": [
+   "Intersections et priorités",
+   "Ils disent qui passe en premier à la prochaine intersection."
+  ],
+  "interdiction": [
+   "Panneaux d'interdiction",
+   "Rond à bord rouge. Ils s'appliquent en général jusqu'à la prochaine intersection."
+  ],
+  "fin": [
+   "Fins d'interdiction",
+   "Rond blanc barré : l'interdiction s'arrête."
+  ],
+  "obligation": [
+   "Panneaux d'obligation",
+   "Rond bleu : ce que tu dois faire."
+  ],
+  "zone": [
+   "Zones",
+   "Ils valent pour toutes les rues de la zone, jusqu'au panneau de sortie."
+  ],
+  "indication": [
+   "Panneaux d'indication",
+   "Carré ou rectangle bleu (ou blanc en ville) : ils informent."
+  ],
+  "service": [
+   "Services",
+   "Ils signalent un service utile à proximité."
+  ]
+ },
+ "panneaux": [
+  {
+   "code": "A1a",
+   "cat": "danger",
+   "nom": "Virage à droite",
+   "texte": "Ralentis avant le virage et garde bien ta droite."
+  },
+  {
+   "code": "A1b",
+   "cat": "danger",
+   "nom": "Virage à gauche",
+   "texte": "Ralentis avant le virage et ne mords pas sur la voie d'en face."
+  },
+  {
+   "code": "A1c",
+   "cat": "danger",
+   "nom": "Succession de virages, le premier à droite",
+   "texte": "Plusieurs virages s'enchaînent : adapte ta vitesse pour tous, pas seulement pour le premier."
+  },
+  {
+   "code": "A1d",
+   "cat": "danger",
+   "nom": "Succession de virages, le premier à gauche",
+   "texte": "Plusieurs virages s'enchaînent, le premier part à gauche : ralentis avant."
+  },
+  {
+   "code": "A2a",
+   "cat": "danger",
+   "nom": "Cassis ou dos-d'âne",
+   "texte": "La route forme un creux ou une bosse : ralentis pour ne pas perdre le contrôle."
+  },
+  {
+   "code": "A2b",
+   "cat": "danger",
+   "nom": "Ralentisseur de type dos-d'âne",
+   "texte": "Un ralentisseur est installé sur la chaussée : passe-le doucement, en général à 30 km/h."
+  },
+  {
+   "code": "A3",
+   "cat": "danger",
+   "nom": "Chaussée rétrécie",
+   "texte": "La route devient plus étroite des deux côtés : ralentis, et attention aux véhicules en face."
+  },
+  {
+   "code": "A3a",
+   "cat": "danger",
+   "nom": "Chaussée rétrécie par la droite",
+   "texte": "La route se rétrécit par la droite : prépare-toi à te décaler."
+  },
+  {
+   "code": "A3b",
+   "cat": "danger",
+   "nom": "Chaussée rétrécie par la gauche",
+   "texte": "La route se rétrécit par la gauche."
+  },
+  {
+   "code": "A4",
+   "cat": "danger",
+   "nom": "Chaussée particulièrement glissante",
+   "texte": "Route glissante (feuilles, gravillons, verglas…) : ralentis, freine en douceur, augmente les distances."
+  },
+  {
+   "code": "A6",
+   "cat": "danger",
+   "nom": "Pont mobile",
+   "texte": "Un pont peut se lever ou tourner pour laisser passer les bateaux : sois prêt à t'arrêter."
+  },
+  {
+   "code": "A7",
+   "cat": "danger",
+   "nom": "Passage à niveau avec barrières",
+   "texte": "Les barrières se ferment quand un train arrive : ne t'engage jamais si elles commencent à baisser ou si le feu clignote."
+  },
+  {
+   "code": "A8",
+   "cat": "danger",
+   "nom": "Passage à niveau sans barrière",
+   "texte": "Pas de barrière : regarde bien des deux côtés et arrête-toi si un train approche."
+  },
+  {
+   "code": "A9b",
+   "cat": "danger",
+   "nom": "Traversée de voies de tramway",
+   "texte": "Des rails de tramway traversent la route : le tramway est prioritaire."
+  },
+  {
+   "code": "A13a",
+   "cat": "danger",
+   "nom": "Endroit fréquenté par les enfants",
+   "texte": "École ou aire de jeux proche : ralentis, un enfant peut traverser sans regarder."
+  },
+  {
+   "code": "A13b",
+   "cat": "danger",
+   "nom": "Passage pour piétons",
+   "texte": "Un passage piéton arrive : sois prêt à laisser passer les piétons."
+  },
+  {
+   "code": "A14",
+   "cat": "danger",
+   "nom": "Autres dangers",
+   "texte": "Un danger qui n'a pas de panneau à lui : un panonceau dessous dit lequel."
+  },
+  {
+   "code": "A15a1",
+   "cat": "danger",
+   "nom": "Passage d'animaux domestiques",
+   "texte": "Des animaux de ferme peuvent traverser : ralentis."
+  },
+  {
+   "code": "A15b",
+   "cat": "danger",
+   "nom": "Passage d'animaux sauvages",
+   "texte": "Des animaux sauvages (cerfs, sangliers…) peuvent traverser, surtout la nuit et à l'aube."
+  },
+  {
+   "code": "A15c",
+   "cat": "danger",
+   "nom": "Passage de cavaliers",
+   "texte": "Des chevaux peuvent traverser ou longer la route : ralentis et dépasse avec beaucoup de marge."
+  },
+  {
+   "code": "A16",
+   "cat": "danger",
+   "nom": "Descente dangereuse",
+   "texte": "Forte pente : utilise le frein moteur (rapport plus bas) pour ne pas trop chauffer les freins."
+  },
+  {
+   "code": "A17",
+   "cat": "danger",
+   "nom": "Feux tricolores",
+   "texte": "Annonce de feux : prépare-toi à t'arrêter."
+  },
+  {
+   "code": "A18",
+   "cat": "danger",
+   "nom": "Circulation dans les deux sens",
+   "texte": "Après une partie à sens unique, la route redevient à double sens : garde ta droite."
+  },
+  {
+   "code": "A19",
+   "cat": "danger",
+   "nom": "Risque de chute de pierres",
+   "texte": "Des pierres peuvent tomber ou être sur la route : ralentis et reste attentif."
+  },
+  {
+   "code": "A20",
+   "cat": "danger",
+   "nom": "Débouché sur un quai ou une berge",
+   "texte": "La route mène au bord de l'eau : attention au risque de chute."
+  },
+  {
+   "code": "A21",
+   "cat": "danger",
+   "nom": "Débouché de cyclistes",
+   "texte": "Des cyclistes peuvent arriver de droite ou de gauche."
+  },
+  {
+   "code": "A23",
+   "cat": "danger",
+   "nom": "Traversée d'une aire de danger aérien",
+   "texte": "Des avions peuvent passer à basse altitude : ne te laisse pas surprendre par le bruit."
+  },
+  {
+   "code": "A24",
+   "cat": "danger",
+   "nom": "Vent latéral",
+   "texte": "Rafales de vent de côté possibles : tiens bien ton volant, surtout en sortie de tunnel ou sur un pont."
+  },
+  {
+   "code": "AB1",
+   "cat": "intersection",
+   "nom": "Intersection avec priorité à droite",
+   "texte": "À la prochaine intersection, tu laisses passer les véhicules qui arrivent de ta droite."
+  },
+  {
+   "code": "AB2",
+   "cat": "intersection",
+   "nom": "Tu es prioritaire à la prochaine intersection",
+   "texte": "Les véhicules qui arrivent des routes de droite et de gauche doivent te laisser passer, à cette intersection seulement."
+  },
+  {
+   "code": "AB3a",
+   "cat": "intersection",
+   "nom": "Cédez le passage",
+   "texte": "Tu laisses passer les véhicules de la route que tu vas couper ou rejoindre. Tu ne t'arrêtes que si quelqu'un arrive."
+  },
+  {
+   "code": "AB3b",
+   "cat": "intersection",
+   "nom": "Annonce de cédez-le-passage",
+   "texte": "Un cédez-le-passage arrive à la distance indiquée sur le panonceau."
+  },
+  {
+   "code": "AB4",
+   "cat": "intersection",
+   "nom": "Stop",
+   "texte": "Arrêt obligatoire, roues immobilisées, à la limite de la chaussée, même si personne n'arrive. Ensuite, tu laisses passer tout le monde."
+  },
+  {
+   "code": "AB5",
+   "cat": "intersection",
+   "nom": "Annonce de stop",
+   "texte": "Un stop arrive à la distance indiquée sur le panonceau (souvent 150 m)."
+  },
+  {
+   "code": "AB6",
+   "cat": "intersection",
+   "nom": "Route prioritaire",
+   "texte": "Tu es prioritaire à toutes les intersections de cette route, jusqu'au panneau de fin."
+  },
+  {
+   "code": "AB7",
+   "cat": "intersection",
+   "nom": "Fin de route prioritaire",
+   "texte": "Tu n'es plus prioritaire : la priorité à droite s'applique de nouveau, sauf autre panneau."
+  },
+  {
+   "code": "AB25",
+   "cat": "intersection",
+   "nom": "Carrefour à sens giratoire",
+   "texte": "Rond-point : tu laisses passer les véhicules déjà engagés dans l'anneau, qui arrivent de ta gauche."
+  },
+  {
+   "code": "B0",
+   "cat": "interdiction",
+   "nom": "Circulation interdite à tout véhicule",
+   "texte": "Aucun véhicule ne peut entrer, dans un sens comme dans l'autre."
+  },
+  {
+   "code": "B1",
+   "cat": "interdiction",
+   "nom": "Sens interdit",
+   "texte": "Tu ne peux pas entrer dans cette rue par ce côté."
+  },
+  {
+   "code": "B2a",
+   "cat": "interdiction",
+   "nom": "Interdiction de tourner à gauche",
+   "texte": "Interdit de tourner à gauche à la prochaine intersection."
+  },
+  {
+   "code": "B2b",
+   "cat": "interdiction",
+   "nom": "Interdiction de tourner à droite",
+   "texte": "Interdit de tourner à droite à la prochaine intersection."
+  },
+  {
+   "code": "B2c",
+   "cat": "interdiction",
+   "nom": "Interdiction de faire demi-tour",
+   "texte": "Pas de demi-tour jusqu'à la prochaine intersection."
+  },
+  {
+   "code": "B3",
+   "cat": "interdiction",
+   "nom": "Interdiction de dépasser",
+   "texte": "Interdit de dépasser les véhicules à moteur, sauf les deux-roues sans side-car."
+  },
+  {
+   "code": "B3a",
+   "cat": "interdiction",
+   "nom": "Interdiction de dépasser pour les poids lourds",
+   "texte": "Les camions de plus de 3,5 tonnes ne peuvent pas dépasser."
+  },
+  {
+   "code": "B5c",
+   "cat": "interdiction",
+   "nom": "Arrêt au péage",
+   "texte": "Arrêt obligatoire au poste de péage."
+  },
+  {
+   "code": "B6a1",
+   "cat": "interdiction",
+   "nom": "Stationnement interdit",
+   "texte": "Tu peux t'arrêter un court instant (laisser descendre quelqu'un), mais pas stationner."
+  },
+  {
+   "code": "B6d",
+   "cat": "interdiction",
+   "nom": "Arrêt et stationnement interdits",
+   "texte": "Ni arrêt, ni stationnement, même quelques secondes."
+  },
+  {
+   "code": "B7b",
+   "cat": "interdiction",
+   "nom": "Accès interdit aux véhicules à moteur",
+   "texte": "Les véhicules à moteur ne peuvent pas entrer."
+  },
+  {
+   "code": "B8",
+   "cat": "interdiction",
+   "nom": "Accès interdit aux véhicules de marchandises",
+   "texte": "Les camions et camionnettes de transport de marchandises ne peuvent pas entrer."
+  },
+  {
+   "code": "B9a",
+   "cat": "interdiction",
+   "nom": "Accès interdit aux piétons",
+   "texte": "Les piétons ne peuvent pas passer."
+  },
+  {
+   "code": "B9b",
+   "cat": "interdiction",
+   "nom": "Accès interdit aux cycles",
+   "texte": "Les vélos ne peuvent pas passer."
+  },
+  {
+   "code": "B9g",
+   "cat": "interdiction",
+   "nom": "Accès interdit aux cyclomoteurs",
+   "texte": "Les cyclomoteurs (scooters 50 cm³) ne peuvent pas passer."
+  },
+  {
+   "code": "B10a",
+   "cat": "interdiction",
+   "nom": "Longueur limitée",
+   "texte": "Accès interdit aux véhicules plus longs que la longueur indiquée."
+  },
+  {
+   "code": "B11",
+   "cat": "interdiction",
+   "nom": "Largeur limitée",
+   "texte": "Accès interdit aux véhicules plus larges que la largeur indiquée."
+  },
+  {
+   "code": "B12",
+   "cat": "interdiction",
+   "nom": "Hauteur limitée",
+   "texte": "Accès interdit aux véhicules plus hauts que la hauteur indiquée (pont, tunnel)."
+  },
+  {
+   "code": "B13",
+   "cat": "interdiction",
+   "nom": "Poids limité",
+   "texte": "Accès interdit aux véhicules dont le poids total dépasse le poids indiqué."
+  },
+  {
+   "code": "B14",
+   "cat": "interdiction",
+   "nom": "Limitation de vitesse",
+   "texte": "Vitesse maximale autorisée, jusqu'au prochain panneau ou à la prochaine intersection."
+  },
+  {
+   "code": "B15",
+   "cat": "interdiction",
+   "nom": "Cédez le passage à la circulation en sens inverse",
+   "texte": "Passage étroit : tu laisses passer d'abord ceux qui arrivent en face."
+  },
+  {
+   "code": "B16",
+   "cat": "interdiction",
+   "nom": "Signaux sonores interdits",
+   "texte": "Klaxon interdit, sauf danger immédiat."
+  },
+  {
+   "code": "B17",
+   "cat": "interdiction",
+   "nom": "Distance minimale entre les véhicules",
+   "texte": "Tu dois garder au moins la distance indiquée avec le véhicule devant (souvent dans les tunnels)."
+  },
+  {
+   "code": "B31",
+   "cat": "fin",
+   "nom": "Fin de toutes les interdictions",
+   "texte": "Toutes les interdictions signalées avant (vitesse, dépassement…) s'arrêtent ici."
+  },
+  {
+   "code": "B33",
+   "cat": "fin",
+   "nom": "Fin de limitation de vitesse",
+   "texte": "La limitation indiquée s'arrête : la vitesse normale de la route s'applique de nouveau."
+  },
+  {
+   "code": "B34",
+   "cat": "fin",
+   "nom": "Fin d'interdiction de dépasser",
+   "texte": "Tu peux de nouveau dépasser, si les règles le permettent."
+  },
+  {
+   "code": "B35",
+   "cat": "fin",
+   "nom": "Fin d'interdiction des signaux sonores",
+   "texte": "Le klaxon n'est plus interdit."
+  },
+  {
+   "code": "B21-1",
+   "cat": "obligation",
+   "nom": "Obligation de tourner à droite avant le panneau",
+   "texte": "Tu dois tourner à droite avant d'arriver au panneau."
+  },
+  {
+   "code": "B21-2",
+   "cat": "obligation",
+   "nom": "Obligation de tourner à gauche avant le panneau",
+   "texte": "Tu dois tourner à gauche avant d'arriver au panneau."
+  },
+  {
+   "code": "B21a1",
+   "cat": "obligation",
+   "nom": "Contournement obligatoire par la droite",
+   "texte": "Passe à droite de l'obstacle ou de l'îlot."
+  },
+  {
+   "code": "B21a2",
+   "cat": "obligation",
+   "nom": "Contournement obligatoire par la gauche",
+   "texte": "Passe à gauche de l'obstacle ou de l'îlot."
+  },
+  {
+   "code": "B21b",
+   "cat": "obligation",
+   "nom": "Direction obligatoire : tout droit",
+   "texte": "À la prochaine intersection, tu dois aller tout droit."
+  },
+  {
+   "code": "B21c1",
+   "cat": "obligation",
+   "nom": "Direction obligatoire : à droite",
+   "texte": "À la prochaine intersection, tu dois tourner à droite."
+  },
+  {
+   "code": "B21c2",
+   "cat": "obligation",
+   "nom": "Direction obligatoire : à gauche",
+   "texte": "À la prochaine intersection, tu dois tourner à gauche."
+  },
+  {
+   "code": "B21d1",
+   "cat": "obligation",
+   "nom": "Tout droit ou à droite",
+   "texte": "À la prochaine intersection, tu peux aller tout droit ou à droite, rien d'autre."
+  },
+  {
+   "code": "B21d2",
+   "cat": "obligation",
+   "nom": "Tout droit ou à gauche",
+   "texte": "À la prochaine intersection, tu peux aller tout droit ou à gauche, rien d'autre."
+  },
+  {
+   "code": "B21e",
+   "cat": "obligation",
+   "nom": "À droite ou à gauche",
+   "texte": "À la prochaine intersection, tu dois tourner, à droite ou à gauche."
+  },
+  {
+   "code": "B22a",
+   "cat": "obligation",
+   "nom": "Piste ou bande cyclable obligatoire",
+   "texte": "Réservée aux vélos (et engins de déplacement personnel) : interdite aux voitures."
+  },
+  {
+   "code": "B22b",
+   "cat": "obligation",
+   "nom": "Chemin obligatoire pour piétons",
+   "texte": "Réservé aux piétons."
+  },
+  {
+   "code": "B22c",
+   "cat": "obligation",
+   "nom": "Chemin obligatoire pour cavaliers",
+   "texte": "Réservé aux cavaliers."
+  },
+  {
+   "code": "B25",
+   "cat": "obligation",
+   "nom": "Vitesse minimale obligatoire",
+   "texte": "Tu dois rouler au moins à la vitesse indiquée, si les conditions le permettent."
+  },
+  {
+   "code": "B26",
+   "cat": "obligation",
+   "nom": "Chaînes à neige obligatoires",
+   "texte": "Chaînes obligatoires sur au moins deux roues motrices."
+  },
+  {
+   "code": "B27a",
+   "cat": "obligation",
+   "nom": "Voie réservée aux bus",
+   "texte": "Voie réservée aux véhicules de transport en commun : interdite aux voitures."
+  },
+  {
+   "code": "B27b",
+   "cat": "obligation",
+   "nom": "Voie réservée aux tramways",
+   "texte": "Voie réservée aux tramways."
+  },
+  {
+   "code": "B30",
+   "cat": "zone",
+   "nom": "Entrée de zone 30",
+   "texte": "Dans toute la zone, la vitesse est limitée à 30 km/h. Les vélos peuvent souvent rouler dans les deux sens."
+  },
+  {
+   "code": "B51",
+   "cat": "zone",
+   "nom": "Sortie de zone 30",
+   "texte": "Fin de la zone 30."
+  },
+  {
+   "code": "B52",
+   "cat": "zone",
+   "nom": "Entrée de zone de rencontre",
+   "texte": "20 km/h maximum. Les piétons peuvent marcher sur la chaussée et sont prioritaires."
+  },
+  {
+   "code": "B53",
+   "cat": "zone",
+   "nom": "Sortie de zone de rencontre",
+   "texte": "Fin de la zone de rencontre."
+  },
+  {
+   "code": "B54",
+   "cat": "zone",
+   "nom": "Entrée d'aire piétonne",
+   "texte": "Réservée aux piétons. Les véhicules autorisés roulent au pas."
+  },
+  {
+   "code": "B55",
+   "cat": "zone",
+   "nom": "Sortie d'aire piétonne",
+   "texte": "Fin de l'aire piétonne."
+  },
+  {
+   "code": "B56",
+   "cat": "zone",
+   "nom": "Zone à faibles émissions (ZFE)",
+   "texte": "Seuls les véhicules qui ont la bonne vignette Crit'Air peuvent circuler, selon les règles de la zone."
+  },
+  {
+   "code": "C1a",
+   "cat": "indication",
+   "nom": "Parking",
+   "texte": "Lieu aménagé pour le stationnement."
+  },
+  {
+   "code": "C1b",
+   "cat": "indication",
+   "nom": "Stationnement à durée limitée (zone bleue)",
+   "texte": "Stationnement limité, avec un disque de stationnement."
+  },
+  {
+   "code": "C1c",
+   "cat": "indication",
+   "nom": "Stationnement payant",
+   "texte": "Stationnement payant : paie au parcmètre ou avec une appli."
+  },
+  {
+   "code": "C5",
+   "cat": "indication",
+   "nom": "Station de taxis",
+   "texte": "Emplacement réservé aux taxis."
+  },
+  {
+   "code": "C6",
+   "cat": "indication",
+   "nom": "Arrêt d'autobus",
+   "texte": "Arrêt de bus : tu ne peux pas t'y arrêter ni y stationner."
+  },
+  {
+   "code": "C8",
+   "cat": "indication",
+   "nom": "Emplacement d'arrêt d'urgence",
+   "texte": "Endroit où s'arrêter en cas de panne ou d'urgence."
+  },
+  {
+   "code": "C12",
+   "cat": "indication",
+   "nom": "Sens unique",
+   "texte": "La route est à sens unique dans le sens de la flèche."
+  },
+  {
+   "code": "C13a",
+   "cat": "indication",
+   "nom": "Impasse",
+   "texte": "Voie sans issue."
+  },
+  {
+   "code": "C18",
+   "cat": "indication",
+   "nom": "Priorité par rapport à la circulation en sens inverse",
+   "texte": "Passage étroit : c'est toi qui passes en premier, ceux d'en face attendent."
+  },
+  {
+   "code": "C20a",
+   "cat": "indication",
+   "nom": "Passage pour piétons",
+   "texte": "Indique l'emplacement d'un passage pour piétons."
+  },
+  {
+   "code": "C27",
+   "cat": "indication",
+   "nom": "Surélévation de chaussée",
+   "texte": "Plateau ou ralentisseur : ralentis."
+  },
+  {
+   "code": "C107",
+   "cat": "indication",
+   "nom": "Route à accès réglementé",
+   "texte": "Voie rapide (voie express) : interdite aux piétons, cyclistes, cyclomoteurs, tracteurs…"
+  },
+  {
+   "code": "C111",
+   "cat": "indication",
+   "nom": "Entrée de tunnel",
+   "texte": "Allume tes feux de croisement et garde tes distances."
+  },
+  {
+   "code": "C112",
+   "cat": "indication",
+   "nom": "Sortie de tunnel",
+   "texte": "Fin du tunnel : attention à l'éblouissement et au vent."
+  },
+  {
+   "code": "C113",
+   "cat": "indication",
+   "nom": "Piste ou bande cyclable conseillée",
+   "texte": "Réservée aux vélos, mais pas obligatoire pour eux."
+  },
+  {
+   "code": "C115",
+   "cat": "indication",
+   "nom": "Voie verte",
+   "texte": "Réservée aux piétons, vélos, rollers et cavaliers : interdite aux véhicules à moteur."
+  },
+  {
+   "code": "C207",
+   "cat": "indication",
+   "nom": "Début d'autoroute",
+   "texte": "Les règles de l'autoroute s'appliquent : 130 km/h maximum (110 km/h pour un jeune conducteur)."
+  },
+  {
+   "code": "C208",
+   "cat": "indication",
+   "nom": "Fin d'autoroute",
+   "texte": "Fin des règles de l'autoroute : attention au changement de vitesse."
+  },
+  {
+   "code": "C64a",
+   "cat": "indication",
+   "nom": "Péage",
+   "texte": "Annonce d'un poste de péage."
+  },
+  {
+   "code": "C65a",
+   "cat": "indication",
+   "nom": "Aire de service",
+   "texte": "Aire avec services (carburant, restaurant…)."
+  },
+  {
+   "code": "C65b",
+   "cat": "indication",
+   "nom": "Aire de repos",
+   "texte": "Aire pour faire une pause, sans services."
+  },
+  {
+   "code": "EB10",
+   "cat": "indication",
+   "nom": "Entrée d'agglomération",
+   "texte": "Tu entres en ville : 50 km/h maximum, sauf autre panneau."
+  },
+  {
+   "code": "EB20",
+   "cat": "indication",
+   "nom": "Sortie d'agglomération",
+   "texte": "Tu sors de la ville : la vitesse de la route s'applique de nouveau."
+  },
+  {
+   "code": "CE1",
+   "cat": "service",
+   "nom": "Poste de secours",
+   "texte": "Un poste de premiers secours est proche."
+  },
+  {
+   "code": "CE2a",
+   "cat": "service",
+   "nom": "Poste d'appel d'urgence",
+   "texte": "Borne pour appeler les secours."
+  },
+  {
+   "code": "CE7",
+   "cat": "service",
+   "nom": "Aire de pique-nique",
+   "texte": "Emplacement aménagé pour pique-niquer."
+  },
+  {
+   "code": "CE12",
+   "cat": "service",
+   "nom": "Toilettes",
+   "texte": "Toilettes ouvertes au public."
+  },
+  {
+   "code": "CE14",
+   "cat": "service",
+   "nom": "Accessible aux personnes handicapées",
+   "texte": "Installations accessibles aux personnes en fauteuil roulant."
+  }
+ ]
+}

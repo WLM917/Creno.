@@ -1,0 +1,57 @@
+# Créno : copie dans le site les bibliothèques qu'il utilise, pour ne dépendre d'aucun CDN.
+#
+# Leaflet (carte interactive des parcours d'examen, licence BSD-2) : téléchargé depuis le registre npm, dont
+# l'intégrité est vérifiée par npm, puis copié dans assets/vendor/leaflet/ et publié.
+# Lancement à la main : onglet Actions > « Bibliothèques du site » > Run workflow.
+name: Bibliothèques du site
+
+on:
+  workflow_dispatch:
+    inputs:
+      leaflet:
+        description: "Version de Leaflet"
+        default: "1.9.4"
+
+permissions:
+  contents: write
+
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Télécharger Leaflet
+        env:
+          VERSION: ${{ inputs.leaflet }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/npm" && cd "$RUNNER_TEMP/npm"
+          npm pack "leaflet@$VERSION" --silent
+          tar xzf leaflet-*.tgz
+          INTEGRITE=$(npm view "leaflet@$VERSION" dist.integrity)
+          cd "$GITHUB_WORKSPACE"
+          rm -rf assets/vendor/leaflet && mkdir -p assets/vendor/leaflet
+          cp "$RUNNER_TEMP/npm/package/dist/leaflet.js" "$RUNNER_TEMP/npm/package/dist/leaflet.css" assets/vendor/leaflet/
+          cp "$RUNNER_TEMP/npm/package/LICENSE" assets/vendor/leaflet/LICENSE
+          printf 'Leaflet %s (https://leafletjs.com), licence BSD-2-Clause.\nCopié depuis le registre npm, intégrité %s\n' \
+            "$VERSION" "$INTEGRITE" > assets/vendor/leaflet/VERSION.txt
+          {
+            echo "## Bibliothèques du site"
+            echo ""
+            echo "- Leaflet $VERSION copié dans assets/vendor/leaflet/ ($(wc -c < assets/vendor/leaflet/leaflet.js) octets)."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Publier
+        run: |
+          git add assets/vendor
+          if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Robot : Leaflet copié dans le site (carte des parcours)"
+          for essai in 1 2 3; do
+            if git push; then exit 0; fi
+            git pull --rebase
+          done
+          exit 1

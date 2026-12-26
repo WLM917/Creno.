@@ -81,6 +81,56 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Somme, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/080-somme"
+      },
+      "rdvpermis-08": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Ardennes, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/008-ardennes"
+      },
+      "rdvpermis-10": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Aube, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/010-aube"
+      },
+      "rdvpermis-51": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Marne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/051-marne"
+      },
+      "rdvpermis-52": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Marne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/052-haute-marne"
+      },
+      "rdvpermis-54": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Meurthe-et-Moselle, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/054-meurthe-et-moselle"
+      },
+      "rdvpermis-55": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Meuse, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/055-meuse"
+      },
+      "rdvpermis-57": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Moselle, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/057-moselle"
+      },
+      "rdvpermis-67": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Bas-Rhin, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/067-bas-rhin"
+      },
+      "rdvpermis-68": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haut-Rhin, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/068-haut-rhin"
+      },
+      "rdvpermis-88": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vosges, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/088-vosges"
       }
     }
   },
@@ -140,6 +190,54 @@
             ]
           ],
           "precision": "Le centre aquatique de l'Île Verte est chemin du Grand Taillis selon acceslibre (base publique des établissements recevant du public)."
+        }
+      ]
+    },
+    "08": {
+      "source": "rdvpermis-08",
+      "centres": [
+        {
+          "ville": "Charleville-Mézières",
+          "lieu": "Rue de la Vieille Meuse",
+          "note": "« Charleville Expo » dans l'annuaire."
+        },
+        {
+          "ville": "Sedan",
+          "lieu": "Esplanade du Lac"
+        },
+        {
+          "ville": "Rethel",
+          "lieu": "Place Victor Hugo (devant la gare)"
+        },
+        {
+          "ville": "Vouziers",
+          "lieu": "Rue Bara (parking derrière la mairie)"
+        },
+        {
+          "ville": "Revin",
+          "lieu": "Avenue Danton (parking de la gare SNCF)"
+        },
+        {
+          "ville": "Givet",
+          "lieu": "Rue Contamine"
+        }
+      ]
+    },
+    "10": {
+      "source": "rdvpermis-10",
+      "centres": [
+        {
+          "ville": "Romilly-sur-Seine",
+          "lieu": "Pépinière d'entreprises, 32 rue Milford Haven"
+        },
+        {
+          "ville": "Bar-sur-Aube",
+          "lieu": "Place du Jars"
+        },
+        {
+          "ville": "Troyes (Sainte-Savine)",
+          "lieu": "Chemin de la Noue Lutel",
+          "commune": "Sainte-Savine"
         }
       ]
     },
@@ -438,6 +536,113 @@
         }
       ]
     },
+    "51": {
+      "source": "rdvpermis-51",
+      "centres": [
+        {
+          "ville": "Châlons-en-Champagne",
+          "lieu": "Complexe Gérard Philipe, 19 avenue du Général Sarrail"
+        },
+        {
+          "ville": "Reims",
+          "lieu": "Croix-Blandin, rue Pierre Pflimlin"
+        },
+        {
+          "ville": "Sézanne",
+          "lieu": "Maison des Sports, avenue Aristide Briand"
+        },
+        {
+          "ville": "Épernay",
+          "lieu": "Rue Dom Pérignon",
+          "note": "Le quai de Marne est le centre réservé à la moto."
+        },
+        {
+          "ville": "Vitry-le-François",
+          "lieu": "Rue de la Couronne des Indes"
+        },
+        {
+          "ville": "Sainte-Menehould",
+          "lieu": "Place de Guise"
+        },
+        {
+          "ville": "Sainte-Menehould (rue des Prés)",
+          "lieu": "Rue des Prés",
+          "note": "« Ste Menehould Tempo » dans l'annuaire : sans doute un lieu temporaire."
+        }
+      ]
+    },
+    "52": {
+      "source": "rdvpermis-52",
+      "centres": [
+        {
+          "ville": "Chaumont",
+          "lieu": "Rue Eugène Dugrillon"
+        },
+        {
+          "ville": "Saint-Dizier",
+          "lieu": "51 rue de Vergy"
+        },
+        {
+          "ville": "Langres",
+          "lieu": "Place Bel Air (devant l'hôtel)"
+        },
+        {
+          "ville": "Bourbonne-les-Bains",
+          "lieu": "Place de la Gare"
+        }
+      ]
+    },
+    "54": {
+      "source": "rdvpermis-54",
+      "centres": [
+        {
+          "ville": "Toul",
+          "lieu": "Rue Balland"
+        },
+        {
+          "ville": "Lunéville",
+          "lieu": "Parking de la Maison des Associations, rue Cosson"
+        },
+        {
+          "ville": "Mont-Saint-Martin",
+          "lieu": "Avenue du Prieuré (parking nord)"
+        },
+        {
+          "ville": "Pont-à-Mousson",
+          "lieu": "500 avenue de Champagne"
+        },
+        {
+          "ville": "Ludres",
+          "lieu": "267 rue du Franclos"
+        },
+        {
+          "ville": "Jarny",
+          "lieu": "Espace Jules Romains, 29 bis rue Claude Debussy"
+        }
+      ]
+    },
+    "55": {
+      "source": "rdvpermis-55",
+      "centres": [
+        {
+          "ville": "Bar-le-Duc",
+          "lieu": "DDT, 14 rue Antoine Durenne"
+        },
+        {
+          "ville": "Commercy",
+          "lieu": "4 avenue Carcano"
+        },
+        {
+          "ville": "Belleville-sur-Meuse",
+          "lieu": "Rue Mathieu de Dombasle"
+        },
+        {
+          "ville": "Stenay",
+          "lieu": "CoDeCom, 6 avenue de Verdun",
+          "note": "« 6D avenue de Verdun » dans l'annuaire."
+        }
+      ]
+    },
     "56": {
       "source": "rdvpermis-56",
       "centres": [
@@ -475,6 +680,57 @@
             ]
           ],
           "precision": "Sirene (Insee) : l'établissement de la DIR Ouest à Ploërmel est déclaré « ZI de Camagnon, 56800 Ploërmel », sans numéro ni rue."
+        }
+      ]
+    },
+    "57": {
+      "source": "rdvpermis-57",
+      "centres": [
+        {
+          "ville": "Thionville",
+          "lieu": "15 rue des Corporations"
+        },
+        {
+          "ville": "Château-Salins",
+          "lieu": "Place de la République"
+        },
+        {
+          "ville": "Sarreguemines",
+          "lieu": "Rue de Sarreinsming"
+        },
+        {
+          "ville": "Boulay-Moselle",
+          "lieu": "Parking de la salle polyvalente, route de Bouzonville"
+        },
+        {
+          "ville": "Bitche",
+          "lieu": "Centre culturel Cassin"
+        },
+        {
+          "ville": "Hagondange",
+          "lieu": "Rue du Cimetière"
+        },
+        {
+          "ville": "Sarrebourg",
+          "lieu": "Rue Joseph Marie Jacquard"
+        },
+        {
+          "ville": "Pouilly",
+          "lieu": "D 913",
+          "recherche": [
+            [
+              "address",
+              "route départementale 913 Pouilly"
+            ]
+          ]
+        },
+        {
+          "ville": "Saint-Avold",
+          "lieu": "1 rue de la Chapelle"
+        },
+        {
+          "ville": "Forbach",
+          "lieu": "Place du Creutzberg"
         }
       ]
     },
@@ -719,6 +975,84 @@
         }
       ]
     },
+    "67": {
+      "source": "rdvpermis-67",
+      "centres": [
+        {
+          "ville": "Niederbronn-les-Bains",
+          "lieu": "Avenue de la Libération"
+        },
+        {
+          "ville": "Molsheim",
+          "lieu": "Maison de la Com Com, 2 route Écospace"
+        },
+        {
+          "ville": "Schirmeck",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Barr",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Erstein",
+          "lieu": "Place des Fêtes"
+        },
+        {
+          "ville": "Wissembourg",
+          "lieu": "2 rue du Tribunal"
+        },
+        {
+          "ville": "Strasbourg (Cronenbourg)",
+          "lieu": "DIR CISCT, rue du Zielbaum"
+        },
+        {
+          "ville": "Sarre-Union",
+          "lieu": "Place de la République"
+        },
+        {
+          "ville": "Haguenau",
+          "lieu": "9 rue du Moulin"
+        },
+        {
+          "ville": "Sélestat",
+          "lieu": "1 rue Oberlé"
+        },
+        {
+          "ville": "Saverne",
+          "lieu": "UT Conseil général, route de Maennolsheim"
+        }
+      ]
+    },
+    "68": {
+      "source": "rdvpermis-68",
+      "centres": [
+        {
+          "ville": "Colmar",
+          "lieu": "Saint-Christophe, 6 allée du Ladhof"
+        },
+        {
+          "ville": "Mulhouse",
+          "lieu": "Joseph Cugnot, village artisanal Drouot, 2 rue des Flandres"
+        },
+        {
+          "ville": "Altkirch",
+          "lieu": "Quartier Plessier"
+        },
+        {
+          "ville": "Guebwiller",
+          "lieu": "Foyer protestant"
+        },
+        {
+          "ville": "Sierentz",
+          "lieu": "Parking Hyper U, ZAC Hoell, 12 rue du Capitaine Dreyfus"
+        },
+        {
+          "ville": "Thann",
+          "lieu": "Centre socio-culturel"
+        }
+      ]
+    },
     "75": {
       "source": "drieat-2024",
       "centres": [
@@ -954,6 +1288,45 @@
         {
           "ville": "Doullens",
           "lieu": "18-20 rue Clemenceau"
+        }
+      ]
+    },
+    "88": {
+      "source": "rdvpermis-88",
+      "centres": [
+        {
+          "ville": "Épinal",
+          "lieu": "ZAC de la Roche, rue des Rapailles"
+        },
+        {
+          "ville": "Saint-Dié-des-Vosges",
+          "lieu": "Place Jules Ferry"
+        },
+        {
+          "ville": "Remiremont",
+          "lieu": "Conseil départemental, rue des 5e et 15e BCP",
+          "recherche": [
+            [
+              "address",
+              "rue des 5ème et 15ème BCP Remiremont"
+            ]
+          ]
+        },
+        {
+          "ville": "Neufchâteau",
+          "lieu": "Piscine municipale Bodenreider, place Pitet"
+        },
+        {
+          "ville": "Gérardmer",
+          "lieu": "Conseil général, rue de la République"
+        },
+        {
+          "ville": "Mirecourt",
+          "lieu": "90 allée du Stade"
+        },
+        {
+          "ville": "Vittel",
+          "lieu": "CPO, avenue du Haut de Fol"
         }
       ]
     },

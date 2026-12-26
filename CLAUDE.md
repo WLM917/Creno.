@@ -137,6 +137,10 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   26 décembre 2026 (demande de William, liste collée puis vérifiée) : Hauts-de-France, 48 centres (02 : 7,
                                   59 : 13, 60 : 8, 62 : 14, 80 : 6), même annuaire (identique ; « départ place Pierre Brossolette » à Douai
                                   écarté : absent de l'annuaire).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Grand Est, 64 centres (08 : 6, 10 : 3,
+                                  51 : 7, 52 : 4, 54 : 6, 55 : 4, 57 : 10, 67 : 11, 68 : 6, 88 : 7), même annuaire. Liste de William corrigée :
+                                  Épernay = rue Dom Pérignon (le quai de Marne est le centre moto), Sainte-Menehould = 2 centres (place de Guise
+                                  + « Tempo » rue des Prés, sans doute temporaire).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

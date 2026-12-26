@@ -720,6 +720,90 @@
    "date": "2026-12-26"
   },
   {
+   "id": "24-bergerac",
+   "dep": "24",
+   "ville": "Bergerac",
+   "nb": 3,
+   "minutes": [
+    24,
+    26,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-montpon-menesterol",
+   "dep": "24",
+   "ville": "Montpon-Ménestérol",
+   "nb": 3,
+   "minutes": [
+    22,
+    29,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-nontron",
+   "dep": "24",
+   "ville": "Nontron",
+   "nb": 3,
+   "minutes": [
+    26,
+    25,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-perigueux",
+   "dep": "24",
+   "ville": "Périgueux (Marsac-sur-l'Isle)",
+   "nb": 3,
+   "minutes": [
+    28,
+    11,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-riberac",
+   "dep": "24",
+   "ville": "Ribérac",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-sarlat-la-caneda",
+   "dep": "24",
+   "ville": "Sarlat-la-Canéda",
+   "nb": 3,
+   "minutes": [
+    29,
+    25,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "24-thiviers",
+   "dep": "24",
+   "ville": "Thiviers",
+   "nb": 3,
+   "minutes": [
+    26,
+    30,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "25-audincourt",
    "dep": "25",
    "ville": "Audincourt",
@@ -1067,6 +1151,133 @@
    "date": "2026-12-26"
   },
   {
+   "id": "33-artigues-pres-bordeaux",
+   "dep": "33",
+   "ville": "Artigues-près-Bordeaux",
+   "nb": 2,
+   "minutes": [
+    28,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-blaye",
+   "dep": "33",
+   "ville": "Blaye",
+   "nb": 3,
+   "minutes": [
+    19,
+    19,
+    10
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-bruges",
+   "dep": "33",
+   "ville": "Bruges (Tour de Gassies)",
+   "nb": 3,
+   "minutes": [
+    25,
+    22,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-bruges-2",
+   "dep": "33",
+   "ville": "Bruges (complexe sportif)",
+   "nb": 3,
+   "minutes": [
+    25,
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-cenon",
+   "dep": "33",
+   "ville": "Cenon",
+   "nb": 3,
+   "minutes": [
+    28,
+    25,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-la-teste-de-buch",
+   "dep": "33",
+   "ville": "La Teste-de-Buch",
+   "nb": 2,
+   "minutes": [
+    12,
+    12
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-langon",
+   "dep": "33",
+   "ville": "Langon",
+   "nb": 2,
+   "minutes": [
+    32,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-libourne",
+   "dep": "33",
+   "ville": "Libourne",
+   "nb": 2,
+   "minutes": [
+    25,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-merignac",
+   "dep": "33",
+   "ville": "Mérignac",
+   "nb": 2,
+   "minutes": [
+    27,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-pineuilh",
+   "dep": "33",
+   "ville": "Pineuilh",
+   "nb": 3,
+   "minutes": [
+    24,
+    29,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "33-villenave-d-ornon",
+   "dep": "33",
+   "ville": "Villenave-d'Ornon",
+   "nb": 3,
+   "minutes": [
+    30,
+    27,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "35-combourg",
    "dep": "35",
    "ville": "Combourg",
@@ -1396,6 +1607,50 @@
    "date": "2026-12-26"
   },
   {
+   "id": "40-dax",
+   "dep": "40",
+   "ville": "Dax",
+   "nb": 2,
+   "minutes": [
+    24,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "40-labouheyre",
+   "dep": "40",
+   "ville": "Labouheyre",
+   "nb": 2,
+   "minutes": [
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "40-mont-de-marsan",
+   "dep": "40",
+   "ville": "Mont-de-Marsan",
+   "nb": 2,
+   "minutes": [
+    22,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "40-mont-de-marsan-2",
+   "dep": "40",
+   "ville": "Mont-de-Marsan (rue Frédéric Estève)",
+   "nb": 2,
+   "minutes": [
+    41,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "41-blois",
    "dep": "41",
    "ville": "Blois",
@@ -1603,6 +1858,27 @@
    "minutes": [
     24,
     19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "47-agen",
+   "dep": "47",
+   "ville": "Agen (Boé)",
+   "nb": 2,
+   "minutes": [
+    29,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "47-marmande",
+   "dep": "47",
+   "ville": "Marmande",
+   "nb": 1,
+   "minutes": [
+    22
    ],
    "date": "2026-12-26"
   },

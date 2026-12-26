@@ -982,6 +982,88 @@
    "date": "2026-12-26"
   },
   {
+   "id": "44-blain",
+   "dep": "44",
+   "ville": "Blain",
+   "nb": 2,
+   "minutes": [
+    20,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-chateaubriant",
+   "dep": "44",
+   "ville": "Châteaubriant",
+   "nb": 3,
+   "minutes": [
+    20,
+    26,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-gorges",
+   "dep": "44",
+   "ville": "Gorges",
+   "nb": 3,
+   "minutes": [
+    26,
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-pontchateau",
+   "dep": "44",
+   "ville": "Pontchâteau",
+   "nb": 3,
+   "minutes": [
+    20,
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-saint-herblain-2",
+   "dep": "44",
+   "ville": "Saint-Herblain (Johardière)",
+   "nb": 3,
+   "minutes": [
+    29,
+    22,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-saint-herblain",
+   "dep": "44",
+   "ville": "Saint-Herblain (Rivaudière)",
+   "nb": 2,
+   "minutes": [
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "44-saint-nazaire",
+   "dep": "44",
+   "ville": "Saint-Nazaire",
+   "nb": 3,
+   "minutes": [
+    25,
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "45-beaugency",
    "dep": "45",
    "ville": "Beaugency",
@@ -1048,6 +1130,54 @@
    "minutes": [
     24,
     19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "49-angers",
+   "dep": "49",
+   "ville": "Angers",
+   "nb": 3,
+   "minutes": [
+    32,
+    23,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "49-cholet",
+   "dep": "49",
+   "ville": "Cholet",
+   "nb": 3,
+   "minutes": [
+    24,
+    20,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "49-saumur",
+   "dep": "49",
+   "ville": "Saumur",
+   "nb": 3,
+   "minutes": [
+    29,
+    24,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "49-segre",
+   "dep": "49",
+   "ville": "Segré",
+   "nb": 3,
+   "minutes": [
+    23,
+    15,
+    22
    ],
    "date": "2026-12-26"
   },
@@ -1241,6 +1371,85 @@
    "nb": 1,
    "minutes": [
     25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-chateau-gontier",
+   "dep": "53",
+   "ville": "Château-Gontier",
+   "nb": 2,
+   "minutes": [
+    23,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-ernee",
+   "dep": "53",
+   "ville": "Ernée",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-laval-2",
+   "dep": "53",
+   "ville": "Laval (Ferrié)",
+   "nb": 3,
+   "minutes": [
+    27,
+    27,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-laval",
+   "dep": "53",
+   "ville": "Laval (Mac Donald)",
+   "nb": 3,
+   "minutes": [
+    23,
+    29,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-mayenne",
+   "dep": "53",
+   "ville": "Mayenne",
+   "nb": 3,
+   "minutes": [
+    21,
+    19,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-villaines-la-juhel",
+   "dep": "53",
+   "ville": "Villaines-la-Juhel",
+   "nb": 2,
+   "minutes": [
+    26,
+    14
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "53-evron",
+   "dep": "53",
+   "ville": "Évron",
+   "nb": 2,
+   "minutes": [
+    24,
+    21
    ],
    "date": "2026-12-26"
   },

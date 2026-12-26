@@ -121,6 +121,12 @@ CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
 CODE_EXAMENS = _json("data/code/examens.json", {"examens": []}).get("examens", [])
 # Parcours d'entraînement autour des centres d'examen (Pack candidat libre) : liste publique des centres prêts.
 PARCOURS_CENTRES = [c for c in _json("data/parcours_index.json", {"centres": []}).get("centres", []) if c.get("nb")]
+# Un même centre sert parfois plusieurs départements (les candidats de Paris passent à Bobigny, Massy…) :
+# data/centres_examen.json le note avec meme_que ; le menu le montre aussi dans ce département, sans nouveau calcul.
+_ids_parcours = {c["id"] for c in PARCOURS_CENTRES}
+PARCOURS_ALIAS = [{"id": c["meme_que"], "dep": dep, "ville": c["ville"]}
+                  for dep, info in _json("data/centres_examen.json", {}).get("departements", {}).items()
+                  for c in info.get("centres", []) if c.get("meme_que") in _ids_parcours]
 # true : parcours ouverts à tous, sans compte (test de William) ; false : réservés aux acheteurs du pack.
 PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
 ONGLETS_CODE = [("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
@@ -1559,7 +1565,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     def section_parcours(L):
         """Parcours d'examen sur la page du pack : ouverts à tous (parcours_gratuits) ou réservés aux acheteurs."""
         par_dep = {}
-        for c in sorted(PARCOURS_CENTRES, key=lambda c: c["id"]):
+        for c in sorted(PARCOURS_CENTRES + PARCOURS_ALIAS, key=lambda c: (c["dep"], c["ville"], c["id"])):
             par_dep.setdefault(c["dep"], []).append(c)
         if par_dep:
             liste = '<ul class="parcours-deps">' + "".join(

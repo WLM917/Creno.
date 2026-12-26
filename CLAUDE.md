@@ -123,7 +123,12 @@ data/pros-reglages.json           généré depuis site.json : { paiement_au_con
                                   pros et compte (une seule source pour le site et le serveur)
 data/centres_examen.json          centres d'examen pratique B par département, SEULEMENT depuis une source officielle citée
                                   (meta.sources : nom, date, url). 11 décembre 2026 : Île-de-France (DRIEAT, avril 2024, 39 centres,
-                                  ville de chaque centre vérifiée dans le fichier des auto-écoles). Paris : aucun centre dans la liste.
+                                  ville de chaque centre vérifiée dans le fichier des auto-écoles). Rangés par département des CANDIDATS,
+                                  comme la carte DRIEAT (capture de William, 26 décembre 2026) : Paris (75) = 9 centres hors de Paris
+                                  (Noisy-le-Grand, Maisons-Alfort, Créteil rue Emmanuel Chabrier, Saint-Leu-la-Forêt + Bobigny, Gennevilliers,
+                                  Massy, Vélizy, Rosny, notés meme_que = même centre qu'un autre département, sans nouveau calcul, montrés
+                                  aussi dans le groupe Paris du menu : PARCOURS_ALIAS de build_site.py) ; Saint-Brice-sous-Forêt (95) sert la
+                                  Seine-Saint-Denis (93). cp = code postal du centre quand il est hors du département (le robot le suit).
                                   26 décembre 2026 (demande de William) : Normandie, 41 centres (14, 27, 50, 76 : annuaire des centres de
                                   RdvPermis tel que recopié par Beedriver ; 61 : liste de la préfecture de l'Orne du 4 avril 2023, citée par
                                   DevisPermis). La liste DDTM 76 du 21 février 2023 diffère pour Barentin et Elbeuf (champ precision).
@@ -513,9 +518,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Saint-Marcel 27950, Yvetot = Auzebosc), recherche (requêtes de secours [« address » | « poi », texte] tirées d'une source
     officielle, ex. Elbeuf : place Aristide Briand de la liste DDTM 2023). Un centre devenu introuvable est retiré de la liste et
     de Supabase (son ancien départ pouvait être faux). TOUJOURS relire « départ trouvé » dans le Summary : c'est ainsi qu'on a vu
-    Vernon et Yvetot partir de la mauvaise commune. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
-    Noisy-le-Grand, Maisons-Alfort, Massy, Saint-Leu-la-Forêt, Vélizy, Créteil rue Emmanuel Chabrier, Rosny) est sans doute la
-    page « Paris » (centres des candidats parisiens) : à confirmer avec une capture du PDF avant de les ranger sous 75. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
+    Vernon et Yvetot partir de la mauvaise commune. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; sa page « Paris »
+    (9 centres, confirmée par la capture de William) est rangée sous 75. Un identifiant qui n'existe plus dans
+    data/centres_examen.json (centre déplacé : 93-noisy-le-grand -> 75-noisy-le-grand) est retiré de la liste et de Supabase par le
+    robot (ligne 🧹 du Summary). Orne : page officielle retrouvée (nouvelle adresse du site de la préfecture, mise à jour du
+    4 avril 2023), mêmes 7 centres. Seine-Maritime : liste DDTM du 21 février 2023 (capture de William) ; Yvetot = 35 rue du Couvent,
+    Auzebosc ; Fécamp et Le Havre : même texte que l'annuaire, toujours sans départ trouvable. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
     Noisy-le-Grand) : affichées « environ ».
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,

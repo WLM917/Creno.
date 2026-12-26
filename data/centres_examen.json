@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle) ; commune + cp = commune et code postal exacts écrits par la source (le robot refuse un départ trouvé ailleurs) ; recherche = requêtes de secours [type, texte] pour placer le départ, tirées d'une source officielle.",
+    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle) ; commune + cp = commune et code postal exacts écrits par la source (le robot refuse un départ trouvé ailleurs) ; recherche = requêtes de secours [type, texte] pour placer le départ, tirées d'une source officielle ; meme_que = même centre qu'un autre département (identifiant), sans nouveau calcul : la DRIEAT range les centres par département des CANDIDATS (Paris passe à Bobigny, Massy… ; Saint-Brice-sous-Forêt, dans le 95, sert la Seine-Saint-Denis).",
     "sources": {
       "drieat-2024": {
         "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
@@ -28,9 +28,14 @@
         "url": "https://www.beedriver.fr/centres-examen-permis/076-seine-maritime"
       },
       "prefecture-61": {
-        "nom": "Préfecture de l'Orne, « Liste des centres d'examens de l'Orne » (citée et recopiée par DevisPermis ; page de la préfecture pas ouverte directement)",
-        "date": "mise à jour du 4 avril 2023",
-        "url": "https://www.orne.gouv.fr/index.php/Actions-de-l-Etat/Transports-deplacements-et-securite-routiere/Education-routiere/Usagers/Liste-des-centres-d-examen/Liste-des-centres-d-examens-de-l-Orne"
+        "nom": "Préfecture de l'Orne, « Liste des centres d'examens de l'Orne »",
+        "date": "mise à jour du 4 avril 2023 (page vue le 26 décembre 2026)",
+        "url": "https://www.orne.gouv.fr/Actions-de-l-Etat/Transports-et-deplacements/Education-routiere/Usagers/Liste-des-centres-d-examen/Liste-des-centres-d-examens-de-l-Orne"
+      },
+      "prefecture-76": {
+        "nom": "DDTM de Seine-Maritime, « Liste des centres d'examen du permis de conduire de la Seine-Maritime » (capture envoyée par William le 26 décembre 2026)",
+        "date": "mise à jour du 21 février 2023",
+        "url": "https://www.seine-maritime.gouv.fr/contenu/telechargement/55777/391911/file/Liste%20des%20centres%20d'examens%20du%20permis%20de%20conduire%20de%20Seine-Maritime.pdf"
       }
     }
   },
@@ -181,8 +186,57 @@
     },
     "75": {
       "source": "drieat-2024",
-      "centres": [],
-      "remarque": "La liste officielle ne donne aucun centre d'examen du permis B dans Paris."
+      "centres": [
+        {
+          "ville": "Bobigny",
+          "lieu": "320 avenue Paul Vaillant-Couturier",
+          "meme_que": "93-bobigny"
+        },
+        {
+          "ville": "Gennevilliers",
+          "lieu": "Centre de l'État",
+          "meme_que": "92-gennevilliers"
+        },
+        {
+          "ville": "Noisy-le-Grand",
+          "lieu": "Boulevard de Champy Richardets (parking public)",
+          "note": "Centre des candidats de Paris (page « Paris » de la DRIEAT, avril 2024).",
+          "cp": "93160"
+        },
+        {
+          "ville": "Maisons-Alfort",
+          "lieu": "Caserne CRS, face au 10 avenue Busteau (parking public)",
+          "note": "Centre des candidats de Paris (page « Paris » de la DRIEAT, avril 2024).",
+          "cp": "94700"
+        },
+        {
+          "ville": "Massy",
+          "lieu": "Parking du centre commercial",
+          "meme_que": "91-massy"
+        },
+        {
+          "ville": "Saint-Leu-la-Forêt",
+          "lieu": "Zone industrielle, parking à l'entrée du stade",
+          "note": "Centre des candidats de Paris (page « Paris » de la DRIEAT, avril 2024).",
+          "cp": "95320"
+        },
+        {
+          "ville": "Vélizy-Villacoublay",
+          "lieu": "Direction zonale des CRS, 1 avenue Sadi Lecointe",
+          "meme_que": "78-velizy-villacoublay"
+        },
+        {
+          "ville": "Créteil",
+          "lieu": "Rue Emmanuel Chabrier (parking Lidl)",
+          "note": "Centre des candidats de Paris (page « Paris » de la DRIEAT, avril 2024).",
+          "cp": "94000"
+        },
+        {
+          "ville": "Rosny-sous-Bois",
+          "lieu": "99 avenue du Général de Gaulle",
+          "meme_que": "93-rosny-sous-bois"
+        }
+      ]
     },
     "76": {
       "source": "rdvpermis-76",
@@ -204,13 +258,18 @@
           "recherche": [
             [
               "address",
+              "35 rue du Couvent Auzebosc"
+            ],
+            [
+              "address",
               "route d'Allouville Auzebosc"
             ],
             [
               "poi",
               "lycée agricole Auzebosc"
             ]
-          ]
+          ],
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Lycée agricole d'Yvetot, 35 rue du Couvent, Auzebosc »."
         },
         {
           "ville": "Dieppe",
@@ -401,8 +460,9 @@
           "lieu": "4 avenue Jean Fourgeaud (parking public)"
         },
         {
-          "ville": "Noisy-le-Grand",
-          "lieu": "Boulevard de Champy Richardets (parking public)"
+          "ville": "Saint-Brice-sous-Forêt",
+          "lieu": "Rue de la Forêt (parking public)",
+          "cp": "95350"
         }
       ]
     },
@@ -414,16 +474,8 @@
           "lieu": "12 rue des Archives"
         },
         {
-          "ville": "Créteil",
-          "lieu": "Rue Emmanuel Chabrier (parking Lidl)"
-        },
-        {
           "ville": "Rungis",
           "lieu": "Avenue Charles Lindbergh, zone Delta"
-        },
-        {
-          "ville": "Maisons-Alfort",
-          "lieu": "Caserne CRS, face au 10 avenue Busteau (parking public)"
         },
         {
           "ville": "Choisy-le-Roi",
@@ -449,14 +501,6 @@
         {
           "ville": "Persan",
           "lieu": "3 rue du Chemin Vert (parking de la mairie)"
-        },
-        {
-          "ville": "Saint-Brice-sous-Forêt",
-          "lieu": "Rue de la Forêt (parking public)"
-        },
-        {
-          "ville": "Saint-Leu-la-Forêt",
-          "lieu": "Zone industrielle, parking à l'entrée du stade"
         }
       ]
     }

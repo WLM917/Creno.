@@ -70,7 +70,7 @@ def lire(url, data=None, timeout=120):
 # ---------------------------------------------------------------- centres
 def charger_centres(deps):
     d = json.loads(CENTRES.read_text(encoding="utf-8"))
-    sources = d.get("sources", {})
+    sources = d.get("sources") or d.get("meta", {}).get("sources", {})
     out = []
     for dep in deps:
         info = d.get("departements", {}).get(dep)
@@ -78,6 +78,8 @@ def charger_centres(deps):
             continue
         vus = {}
         for c in info.get("centres", []):
+            if c.get("meme_que"):  # même centre qu'un autre département (Paris passe à Bobigny) : pas de nouveau calcul
+                continue
             base = f"{dep}-{slug(re.sub(r'[(].*?[)]', '', c['ville']))}"
             vus[base] = vus.get(base, 0) + 1
             ident = base if vus[base] == 1 else f"{base}-{vus[base]}"
@@ -139,6 +141,8 @@ def requetes(c):
 def geocoder(c):
     dep = c["dep"]
     prefixe = "20" if dep in ("2A", "2B") else dep
+    if c.get("cp"):  # centre situé hors du département des candidats (Paris passe à Bobigny) : on suit son code postal
+        prefixe = c["cp"][:2]
     meilleur = None
     for index, q in requetes(c):
         for base in GEOCODEURS:
@@ -306,6 +310,16 @@ def main(argv=None):
         precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
         precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
         lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
+    try:
+        tous_deps = list(json.loads(CENTRES.read_text(encoding="utf-8")).get("departements", {}))
+        valides = {c["id"] for c in charger_centres(tous_deps)}
+        anciens = {x["id"] for x in json.loads(INDEX.read_text(encoding="utf-8")).get("centres", [])}
+    except (OSError, ValueError):
+        valides, anciens = set(), set()
+    disparus = sorted(anciens - valides) if valides else []
+    for ident in disparus:
+        lignes.append(f"- 🧹 {ident} : n'existe plus dans data/centres_examen.json (centre déplacé ou retiré), parcours retirés.")
+    rates += [i for i in disparus if i not in rates]
     if a.supabase and rates and not a.brut:
         for ident in rates:
             try:

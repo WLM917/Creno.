@@ -2297,6 +2297,109 @@
    "date": "2026-12-26"
   },
   {
+   "id": "72-beaumont-sur-sarthe",
+   "dep": "72",
+   "ville": "Beaumont-sur-Sarthe",
+   "nb": 1,
+   "minutes": [
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-chateau-du-loir",
+   "dep": "72",
+   "ville": "Château-du-Loir (Montval-sur-Loir)",
+   "nb": 3,
+   "minutes": [
+    24,
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-la-ferte-bernard",
+   "dep": "72",
+   "ville": "La Ferté-Bernard",
+   "nb": 3,
+   "minutes": [
+    24,
+    27,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-la-fleche",
+   "dep": "72",
+   "ville": "La Flèche",
+   "nb": 2,
+   "minutes": [
+    22,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-le-mans",
+   "dep": "72",
+   "ville": "Le Mans (Molière)",
+   "nb": 3,
+   "minutes": [
+    21,
+    20,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-le-mans-2",
+   "dep": "72",
+   "ville": "Le Mans (Sud)",
+   "nb": 3,
+   "minutes": [
+    22,
+    20,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-mamers",
+   "dep": "72",
+   "ville": "Mamers",
+   "nb": 3,
+   "minutes": [
+    17,
+    25,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-sable-sur-sarthe",
+   "dep": "72",
+   "ville": "Sablé-sur-Sarthe (Solesmes)",
+   "nb": 3,
+   "minutes": [
+    19,
+    32,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "72-saint-calais",
+   "dep": "72",
+   "ville": "Saint-Calais",
+   "nb": 1,
+   "minutes": [
+    15
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "75-creteil",
    "dep": "75",
    "ville": "Créteil",
@@ -2667,6 +2770,100 @@
    "minutes": [
     29,
     12
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-challans",
+   "dep": "85",
+   "ville": "Challans",
+   "nb": 1,
+   "minutes": [
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-chantonnay",
+   "dep": "85",
+   "ville": "Chantonnay",
+   "nb": 3,
+   "minutes": [
+    28,
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-fontenay-le-comte",
+   "dep": "85",
+   "ville": "Fontenay-le-Comte",
+   "nb": 3,
+   "minutes": [
+    25,
+    23,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-la-roche-sur-yon",
+   "dep": "85",
+   "ville": "La Roche-sur-Yon",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-les-herbiers",
+   "dep": "85",
+   "ville": "Les Herbiers",
+   "nb": 3,
+   "minutes": [
+    23,
+    22,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-les-sables-d-olonne",
+   "dep": "85",
+   "ville": "Les Sables-d'Olonne",
+   "nb": 3,
+   "minutes": [
+    27,
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-lucon",
+   "dep": "85",
+   "ville": "Luçon",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "85-montaigu",
+   "dep": "85",
+   "ville": "Montaigu",
+   "nb": 3,
+   "minutes": [
+    26,
+    23,
+    23
    ],
    "date": "2026-12-26"
   },

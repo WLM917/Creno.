@@ -1283,6 +1283,73 @@
    "date": "2026-12-26"
   },
   {
+   "id": "26-crest",
+   "dep": "26",
+   "ville": "Crest",
+   "nb": 1,
+   "minutes": [
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "26-montelimar",
+   "dep": "26",
+   "ville": "Montélimar (Meyrol)",
+   "nb": 3,
+   "minutes": [
+    22,
+    28,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "26-pierrelatte",
+   "dep": "26",
+   "ville": "Pierrelatte",
+   "nb": 2,
+   "minutes": [
+    24,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "26-romans-sur-isere",
+   "dep": "26",
+   "ville": "Romans-sur-Isère",
+   "nb": 3,
+   "minutes": [
+    19,
+    27,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "26-tournon-sur-rhone",
+   "dep": "26",
+   "ville": "Tournon-sur-Rhône",
+   "nb": 2,
+   "minutes": [
+    22,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "26-valence",
+   "dep": "26",
+   "ville": "Valence",
+   "nb": 2,
+   "minutes": [
+    26,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "27-bernay",
    "dep": "27",
    "ville": "Bernay",
@@ -2285,6 +2352,111 @@
    "date": "2026-12-26"
   },
   {
+   "id": "38-bourgoin-jallieu",
+   "dep": "38",
+   "ville": "Bourgoin-Jallieu",
+   "nb": 3,
+   "minutes": [
+    25,
+    19,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-grenoble",
+   "dep": "38",
+   "ville": "Grenoble (La Tronche)",
+   "nb": 3,
+   "minutes": [
+    21,
+    30,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-la-mure",
+   "dep": "38",
+   "ville": "La Mure",
+   "nb": 2,
+   "minutes": [
+    25,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-les-abrets",
+   "dep": "38",
+   "ville": "Les Abrets",
+   "nb": 3,
+   "minutes": [
+    22,
+    27,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-roussillon",
+   "dep": "38",
+   "ville": "Roussillon",
+   "nb": 2,
+   "minutes": [
+    21,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-saint-marcellin",
+   "dep": "38",
+   "ville": "Saint-Marcellin",
+   "nb": 3,
+   "minutes": [
+    21,
+    19,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-vienne",
+   "dep": "38",
+   "ville": "Vienne",
+   "nb": 2,
+   "minutes": [
+    21,
+    35
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-vizille",
+   "dep": "38",
+   "ville": "Vizille",
+   "nb": 3,
+   "minutes": [
+    20,
+    20,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "38-voiron",
+   "dep": "38",
+   "ville": "Voiron",
+   "nb": 3,
+   "minutes": [
+    24,
+    30,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "39-champagnole",
    "dep": "39",
    "ville": "Champagnole",
@@ -2450,6 +2622,88 @@
     20,
     25,
     20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "42-le-chambon-feugerolles",
+   "dep": "42",
+   "ville": "Le Chambon-Feugerolles",
+   "nb": 3,
+   "minutes": [
+    19,
+    27,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "42-rive-de-gier",
+   "dep": "42",
+   "ville": "Rive-de-Gier",
+   "nb": 3,
+   "minutes": [
+    20,
+    28,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "42-roanne",
+   "dep": "42",
+   "ville": "Roanne",
+   "nb": 3,
+   "minutes": [
+    37,
+    26,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "43-brioude",
+   "dep": "43",
+   "ville": "Brioude",
+   "nb": 3,
+   "minutes": [
+    29,
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "43-langeac",
+   "dep": "43",
+   "ville": "Langeac",
+   "nb": 2,
+   "minutes": [
+    23,
+    18
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "43-le-puy-en-velay",
+   "dep": "43",
+   "ville": "Le Puy-en-Velay (Saint-Germain-Laprade)",
+   "nb": 3,
+   "minutes": [
+    26,
+    23,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "43-monistrol-sur-loire",
+   "dep": "43",
+   "ville": "Monistrol-sur-Loire",
+   "nb": 2,
+   "minutes": [
+    23,
+    23
    ],
    "date": "2026-12-26"
   },

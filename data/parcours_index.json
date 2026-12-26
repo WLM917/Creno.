@@ -258,6 +258,50 @@
    "date": "2026-12-26"
   },
   {
+   "id": "18-aubigny-sur-nere",
+   "dep": "18",
+   "ville": "Aubigny-sur-Nère",
+   "nb": 2,
+   "minutes": [
+    24,
+    18
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "18-bourges",
+   "dep": "18",
+   "ville": "Bourges",
+   "nb": 2,
+   "minutes": [
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "18-saint-amand-montrond",
+   "dep": "18",
+   "ville": "Saint-Amand-Montrond",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "18-vierzon",
+   "dep": "18",
+   "ville": "Vierzon",
+   "nb": 3,
+   "minutes": [
+    19,
+    19,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "22-dinan",
    "dep": "22",
    "ville": "Dinan",
@@ -414,6 +458,66 @@
     25,
     28,
     25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "28-chartres",
+   "dep": "28",
+   "ville": "Chartres (Mainvilliers)",
+   "nb": 3,
+   "minutes": [
+    28,
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "28-chateaudun",
+   "dep": "28",
+   "ville": "Châteaudun",
+   "nb": 3,
+   "minutes": [
+    17,
+    22,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "28-dreux",
+   "dep": "28",
+   "ville": "Dreux",
+   "nb": 3,
+   "minutes": [
+    23,
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "28-janville-en-beauce",
+   "dep": "28",
+   "ville": "Janville-en-Beauce",
+   "nb": 3,
+   "minutes": [
+    24,
+    12,
+    13
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "28-la-loupe",
+   "dep": "28",
+   "ville": "La Loupe",
+   "nb": 3,
+   "minutes": [
+    27,
+    28,
+    28
    ],
    "date": "2026-12-26"
   },
@@ -710,6 +814,62 @@
     23,
     22,
     23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "36-argenton-sur-creuse",
+   "dep": "36",
+   "ville": "Argenton-sur-Creuse",
+   "nb": 2,
+   "minutes": [
+    27,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "36-chateauroux",
+   "dep": "36",
+   "ville": "Châteauroux (Déols)",
+   "nb": 3,
+   "minutes": [
+    28,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "36-issoudun",
+   "dep": "36",
+   "ville": "Issoudun",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "36-issoudun-2",
+   "dep": "36",
+   "ville": "Issoudun (rue de la Limoise)",
+   "nb": 2,
+   "minutes": [
+    21,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "36-le-blanc",
+   "dep": "36",
+   "ville": "Le Blanc",
+   "nb": 3,
+   "minutes": [
+    21,
+    24,
+    24
    ],
    "date": "2026-12-26"
   },

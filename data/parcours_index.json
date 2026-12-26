@@ -1639,6 +1639,37 @@
    "date": "2026-12-26"
   },
   {
+   "id": "2A-ajaccio",
+   "dep": "2A",
+   "ville": "Ajaccio",
+   "nb": 1,
+   "minutes": [
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "2A-porto-vecchio",
+   "dep": "2A",
+   "ville": "Porto-Vecchio",
+   "nb": 1,
+   "minutes": [
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "2B-ghisonaccia",
+   "dep": "2B",
+   "ville": "Ghisonaccia",
+   "nb": 2,
+   "minutes": [
+    22,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "30-ales",
    "dep": "30",
    "ville": "Alès",
@@ -4007,6 +4038,99 @@
    "date": "2026-12-26"
   },
   {
+   "id": "63-ambert",
+   "dep": "63",
+   "ville": "Ambert",
+   "nb": 1,
+   "minutes": [
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-billom",
+   "dep": "63",
+   "ville": "Billom",
+   "nb": 3,
+   "minutes": [
+    27,
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-clermont-ferrand",
+   "dep": "63",
+   "ville": "Clermont-Ferrand",
+   "nb": 3,
+   "minutes": [
+    23,
+    21,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-issoire",
+   "dep": "63",
+   "ville": "Issoire",
+   "nb": 2,
+   "minutes": [
+    25,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-lezoux",
+   "dep": "63",
+   "ville": "Lezoux",
+   "nb": 3,
+   "minutes": [
+    22,
+    16,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-riom",
+   "dep": "63",
+   "ville": "Riom",
+   "nb": 3,
+   "minutes": [
+    24,
+    20,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-saint-eloy-les-mines",
+   "dep": "63",
+   "ville": "Saint-Éloy-les-Mines",
+   "nb": 3,
+   "minutes": [
+    21,
+    28,
+    34
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "63-thiers",
+   "dep": "63",
+   "ville": "Thiers",
+   "nb": 3,
+   "minutes": [
+    20,
+    24,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "64-mauleon-licharre",
    "dep": "64",
    "ville": "Mauléon-Licharre",
@@ -4321,6 +4445,98 @@
    "date": "2026-12-26"
   },
   {
+   "id": "69-belleville",
+   "dep": "69",
+   "ville": "Belleville",
+   "nb": 3,
+   "minutes": [
+    22,
+    21,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-dardilly",
+   "dep": "69",
+   "ville": "Dardilly",
+   "nb": 1,
+   "minutes": [
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-givors",
+   "dep": "69",
+   "ville": "Givors",
+   "nb": 3,
+   "minutes": [
+    24,
+    25,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-rillieux-la-pape",
+   "dep": "69",
+   "ville": "Rillieux-la-Pape",
+   "nb": 3,
+   "minutes": [
+    41,
+    19,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-saint-priest",
+   "dep": "69",
+   "ville": "Saint-Priest",
+   "nb": 3,
+   "minutes": [
+    21,
+    28,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-saint-symphorien-sur-coise",
+   "dep": "69",
+   "ville": "Saint-Symphorien-sur-Coise",
+   "nb": 3,
+   "minutes": [
+    30,
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-tarare",
+   "dep": "69",
+   "ville": "Tarare",
+   "nb": 1,
+   "minutes": [
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-venissieux",
+   "dep": "69",
+   "ville": "Vénissieux",
+   "nb": 3,
+   "minutes": [
+    26,
+    20,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "70-gray",
    "dep": "70",
    "ville": "Gray",
@@ -4585,6 +4801,129 @@
    "nb": 1,
    "minutes": [
     15
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "73-aix-les-bains",
+   "dep": "73",
+   "ville": "Aix-les-Bains",
+   "nb": 2,
+   "minutes": [
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "73-albertville",
+   "dep": "73",
+   "ville": "Albertville",
+   "nb": 2,
+   "minutes": [
+    21,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "73-chambery",
+   "dep": "73",
+   "ville": "Chambéry",
+   "nb": 2,
+   "minutes": [
+    27,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "73-saint-jean-de-maurienne",
+   "dep": "73",
+   "ville": "Saint-Jean-de-Maurienne",
+   "nb": 2,
+   "minutes": [
+    22,
+    34
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-annecy",
+   "dep": "74",
+   "ville": "Annecy",
+   "nb": 2,
+   "minutes": [
+    25,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-annecy-2",
+   "dep": "74",
+   "ville": "Annecy (Argonay)",
+   "nb": 1,
+   "minutes": [
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-annecy-3",
+   "dep": "74",
+   "ville": "Annecy (Epagny Metz-Tessy)",
+   "nb": 3,
+   "minutes": [
+    23,
+    27,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-cluses",
+   "dep": "74",
+   "ville": "Cluses",
+   "nb": 3,
+   "minutes": [
+    28,
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-cranves-sales",
+   "dep": "74",
+   "ville": "Cranves-Sales",
+   "nb": 2,
+   "minutes": [
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-sallanches",
+   "dep": "74",
+   "ville": "Sallanches",
+   "nb": 2,
+   "minutes": [
+    19,
+    44
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "74-thonon-les-bains",
+   "dep": "74",
+   "ville": "Thonon-les-Bains",
+   "nb": 3,
+   "minutes": [
+    24,
+    33,
+    19
    ],
    "date": "2026-12-26"
   },

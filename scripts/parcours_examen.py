@@ -168,7 +168,8 @@ def geocoder(c):
         prefixe = c["cp"][:2]
     meilleur = None
     # mots des communes, retirés des requêtes pour comparer seulement le nom de la rue
-    hors_rue = mots(" ".join(communes_de(c) + [c["ville"]]))
+    communes = communes_de(c)
+    hors_rue = mots(" ".join(communes + [c["ville"]]))
     for index, q in requetes(c):
         attendus = mots(q) - hors_rue if index == "address" else set()
         for base in GEOCODEURS:
@@ -192,11 +193,11 @@ def geocoder(c):
                     continue
                 if c.get("cp") and cp != c["cp"]:
                     continue
-                if c.get("commune"):
-                    ville_r = p.get("city") or p.get("municipality") or ""
-                    ville_r = " ".join(ville_r) if isinstance(ville_r, list) else str(ville_r)
-                    if ville_r and plat(c["commune"]) not in plat(ville_r) and plat(ville_r) not in plat(c["commune"]):
-                        continue
+                # même commune que la source (« route de Plouvorn » existe aussi à Saint-Martin-des-Champs)
+                ville_r = p.get("city") or p.get("municipality") or ""
+                ville_r = " ".join(ville_r) if isinstance(ville_r, list) else str(ville_r)
+                if ville_r and not any(plat(x) in plat(ville_r) or plat(ville_r) in plat(x) for x in communes):
+                    continue
                 if attendus:  # « 1 rond-point de Bréhuel » ne doit pas donner « 1 rond-point de Kerguesten »
                     trouve = mots(str(p.get("street") or p.get("name") or p.get("label") or ""))
                     if trouve and not meme_rue(attendus, trouve):
@@ -321,7 +322,8 @@ def main(argv=None):
         try:
             res = calculer(c, geo, elements)
         except Exception as e:  # un centre qui échoue n'arrête pas les autres
-            lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : calcul impossible ({str(e)[:150]}).")
+            lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : calcul impossible ({str(e)[:200]}) · départ trouvé : "
+                          f"« {geo.get('label', '?')} ».")
             continue
         res["genere_le"] = date.today().isoformat()
         taille = len(json.dumps(res, ensure_ascii=False)) // 1024

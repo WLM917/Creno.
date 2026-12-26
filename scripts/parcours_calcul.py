@@ -683,6 +683,7 @@ def lien_google(g, trajet, depart):
 def chercher_parcours(g, depart):
     dx, dy = g.xy(depart)
     cands = candidats(g, depart)
+    g.nb_candidats = len(cands)
     a_insertion = any(c[1] == "insertion" for c in cands)
     # orientation : celle qui donne le plus de situations intéressantes dans les 3 secteurs
     meilleur = None
@@ -758,7 +759,9 @@ def calculer(centre, geo, elements):
         if parcours:
             break
     if not parcours:
-        raise RuntimeError("aucun parcours trouvé")
+        px, py = g.xy(premier)
+        raise RuntimeError(f"aucun parcours trouvé : {len(g.actifs)} carrefours praticables, rue la plus proche à "
+                           f"{math.hypot(px, py):.0f} m de l'adresse, {getattr(g, 'nb_candidats', 0)} étapes possibles")
     dx, dy = g.xy(depart)
     deplace = round(math.hypot(dx, dy)) if depart != premier else 0
     if deplace:

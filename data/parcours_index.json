@@ -3539,6 +3539,87 @@
    "date": "2026-12-26"
   },
   {
+   "id": "65-bagneres-de-bigorre",
+   "dep": "65",
+   "ville": "Bagnères-de-Bigorre",
+   "nb": 2,
+   "minutes": [
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "65-borderes-sur-l-echez",
+   "dep": "65",
+   "ville": "Bordères-sur-l'Échez",
+   "nb": 2,
+   "minutes": [
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "65-lannemezan",
+   "dep": "65",
+   "ville": "Lannemezan",
+   "nb": 2,
+   "minutes": [
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "65-lourdes",
+   "dep": "65",
+   "ville": "Lourdes",
+   "nb": 3,
+   "minutes": [
+    23,
+    28,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "66-ceret",
+   "dep": "66",
+   "ville": "Céret",
+   "nb": 3,
+   "minutes": [
+    21,
+    21,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "66-perpignan",
+   "dep": "66",
+   "ville": "Perpignan",
+   "nb": 3,
+   "minutes": [
+    20,
+    27,
+    32
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "66-prades",
+   "dep": "66",
+   "ville": "Prades",
+   "nb": 3,
+   "minutes": [
+    26,
+    19,
+    15
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "67-barr",
    "dep": "67",
    "ville": "Barr",
@@ -4422,6 +4503,142 @@
    "minutes": [
     29,
     12
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-albi",
+   "dep": "81",
+   "ville": "Albi (Le Séquestre)",
+   "nb": 2,
+   "minutes": [
+    31,
+    10
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-carmaux",
+   "dep": "81",
+   "ville": "Carmaux",
+   "nb": 2,
+   "minutes": [
+    28,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-castres",
+   "dep": "81",
+   "ville": "Castres",
+   "nb": 3,
+   "minutes": [
+    29,
+    21,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-gaillac",
+   "dep": "81",
+   "ville": "Gaillac",
+   "nb": 2,
+   "minutes": [
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-graulhet",
+   "dep": "81",
+   "ville": "Graulhet",
+   "nb": 2,
+   "minutes": [
+    26,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-lavaur",
+   "dep": "81",
+   "ville": "Lavaur",
+   "nb": 3,
+   "minutes": [
+    30,
+    22,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "81-mazamet",
+   "dep": "81",
+   "ville": "Mazamet",
+   "nb": 3,
+   "minutes": [
+    23,
+    20,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "82-castelsarrasin",
+   "dep": "82",
+   "ville": "Castelsarrasin",
+   "nb": 2,
+   "minutes": [
+    28,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "82-moissac",
+   "dep": "82",
+   "ville": "Moissac",
+   "nb": 3,
+   "minutes": [
+    21,
+    20,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "82-montauban",
+   "dep": "82",
+   "ville": "Montauban",
+   "nb": 3,
+   "minutes": [
+    21,
+    27,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "82-valence-d-agen",
+   "dep": "82",
+   "ville": "Valence-d'Agen (lycée)",
+   "nb": 2,
+   "minutes": [
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "82-valence-d-agen-2",
+   "dep": "82",
+   "ville": "Valence-d'Agen (place du Château)",
+   "nb": 1,
+   "minutes": [
+    20
    ],
    "date": "2026-12-26"
   },

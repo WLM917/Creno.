@@ -1448,6 +1448,88 @@
    "date": "2026-12-26"
   },
   {
+   "id": "32-auch",
+   "dep": "32",
+   "ville": "Auch",
+   "nb": 3,
+   "minutes": [
+    21,
+    28,
+    40
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-condom",
+   "dep": "32",
+   "ville": "Condom",
+   "nb": 3,
+   "minutes": [
+    28,
+    23,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-fleurance",
+   "dep": "32",
+   "ville": "Fleurance",
+   "nb": 2,
+   "minutes": [
+    28,
+    9
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-l-isle-jourdain",
+   "dep": "32",
+   "ville": "L'Isle-Jourdain",
+   "nb": 3,
+   "minutes": [
+    22,
+    29,
+    15
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-mirande",
+   "dep": "32",
+   "ville": "Mirande",
+   "nb": 2,
+   "minutes": [
+    19,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-nogaro",
+   "dep": "32",
+   "ville": "Nogaro",
+   "nb": 3,
+   "minutes": [
+    28,
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "32-vic-fezensac",
+   "dep": "32",
+   "ville": "Vic-Fezensac",
+   "nb": 3,
+   "minutes": [
+    28,
+    20,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "33-artigues-pres-bordeaux",
    "dep": "33",
    "ville": "Artigues-près-Bordeaux",
@@ -1560,6 +1642,98 @@
     30,
     27,
     20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-bedarieux",
+   "dep": "34",
+   "ville": "Bédarieux",
+   "nb": 3,
+   "minutes": [
+    20,
+    26,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-beziers",
+   "dep": "34",
+   "ville": "Béziers",
+   "nb": 3,
+   "minutes": [
+    24,
+    29,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-ganges",
+   "dep": "34",
+   "ville": "Ganges (Cazilhac)",
+   "nb": 1,
+   "minutes": [
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-lodeve",
+   "dep": "34",
+   "ville": "Lodève",
+   "nb": 2,
+   "minutes": [
+    10,
+    44
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-lunel",
+   "dep": "34",
+   "ville": "Lunel",
+   "nb": 3,
+   "minutes": [
+    19,
+    20,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-montpellier",
+   "dep": "34",
+   "ville": "Montpellier",
+   "nb": 3,
+   "minutes": [
+    22,
+    25,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-pezenas",
+   "dep": "34",
+   "ville": "Pézenas",
+   "nb": 3,
+   "minutes": [
+    24,
+    28,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "34-saint-pons-de-thomieres",
+   "dep": "34",
+   "ville": "Saint-Pons-de-Thomières",
+   "nb": 2,
+   "minutes": [
+    19,
+    10
    ],
    "date": "2026-12-26"
   },
@@ -2148,6 +2322,52 @@
    "date": "2026-12-26"
   },
   {
+   "id": "46-biars-sur-cere",
+   "dep": "46",
+   "ville": "Biars-sur-Cère",
+   "nb": 2,
+   "minutes": [
+    24,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "46-cahors",
+   "dep": "46",
+   "ville": "Cahors",
+   "nb": 2,
+   "minutes": [
+    26,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "46-figeac",
+   "dep": "46",
+   "ville": "Figeac",
+   "nb": 3,
+   "minutes": [
+    27,
+    30,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "46-gourdon",
+   "dep": "46",
+   "ville": "Gourdon",
+   "nb": 3,
+   "minutes": [
+    21,
+    27,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "47-agen",
    "dep": "47",
    "ville": "Agen (Boé)",
@@ -2165,6 +2385,40 @@
    "nb": 1,
    "minutes": [
     22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "48-florac",
+   "dep": "48",
+   "ville": "Florac",
+   "nb": 3,
+   "minutes": [
+    18,
+    30,
+    18
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "48-langogne",
+   "dep": "48",
+   "ville": "Langogne",
+   "nb": 2,
+   "minutes": [
+    21,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "48-mende",
+   "dep": "48",
+   "ville": "Mende",
+   "nb": 2,
+   "minutes": [
+    14,
+    23
    ],
    "date": "2026-12-26"
   },

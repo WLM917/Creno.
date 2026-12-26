@@ -2653,6 +2653,76 @@
    "date": "2026-12-26"
   },
   {
+   "id": "64-mauleon-licharre",
+   "dep": "64",
+   "ville": "Mauléon-Licharre",
+   "nb": 1,
+   "minutes": [
+    14
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "64-orthez",
+   "dep": "64",
+   "ville": "Orthez",
+   "nb": 3,
+   "minutes": [
+    24,
+    26,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "64-pau",
+   "dep": "64",
+   "ville": "Pau (Lescar)",
+   "nb": 3,
+   "minutes": [
+    21,
+    19,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "64-saint-jean-pied-de-port",
+   "dep": "64",
+   "ville": "Saint-Jean-Pied-de-Port",
+   "nb": 3,
+   "minutes": [
+    21,
+    30,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "64-saint-jean-de-luz",
+   "dep": "64",
+   "ville": "Saint-Jean-de-Luz",
+   "nb": 3,
+   "minutes": [
+    22,
+    24,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "64-saint-palais",
+   "dep": "64",
+   "ville": "Saint-Palais",
+   "nb": 3,
+   "minutes": [
+    29,
+    28,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "67-barr",
    "dep": "67",
    "ville": "Barr",
@@ -3389,6 +3459,88 @@
    "date": "2026-12-25"
   },
   {
+   "id": "79-bressuire",
+   "dep": "79",
+   "ville": "Bressuire",
+   "nb": 2,
+   "minutes": [
+    21,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-la-creche",
+   "dep": "79",
+   "ville": "La Crèche",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-melle",
+   "dep": "79",
+   "ville": "Melle",
+   "nb": 2,
+   "minutes": [
+    17,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-niort",
+   "dep": "79",
+   "ville": "Niort",
+   "nb": 3,
+   "minutes": [
+    30,
+    17,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-parthenay",
+   "dep": "79",
+   "ville": "Parthenay",
+   "nb": 3,
+   "minutes": [
+    23,
+    20,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-saint-maixent-l-ecole",
+   "dep": "79",
+   "ville": "Saint-Maixent-l'École",
+   "nb": 3,
+   "minutes": [
+    28,
+    21,
+    15
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "79-thouars",
+   "dep": "79",
+   "ville": "Thouars (Sainte-Verge)",
+   "nb": 3,
+   "minutes": [
+    24,
+    33,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "80-abbeville",
    "dep": "80",
    "ville": "Abbeville",
@@ -3548,6 +3700,123 @@
     26,
     23,
     23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "86-chatellerault",
+   "dep": "86",
+   "ville": "Châtellerault",
+   "nb": 3,
+   "minutes": [
+    23,
+    27,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "86-loudun",
+   "dep": "86",
+   "ville": "Loudun",
+   "nb": 3,
+   "minutes": [
+    26,
+    20,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "86-montmorillon",
+   "dep": "86",
+   "ville": "Montmorillon",
+   "nb": 2,
+   "minutes": [
+    23,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "86-poitiers",
+   "dep": "86",
+   "ville": "Poitiers (Saint-Georges-lès-Baillargeaux)",
+   "nb": 3,
+   "minutes": [
+    26,
+    26,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-chateauneuf-la-foret",
+   "dep": "87",
+   "ville": "Châteauneuf-la-Forêt",
+   "nb": 3,
+   "minutes": [
+    23,
+    32,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-chateauponsac",
+   "dep": "87",
+   "ville": "Châteauponsac",
+   "nb": 3,
+   "minutes": [
+    22,
+    32,
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-limoges-3",
+   "dep": "87",
+   "ville": "Limoges (Le Palais-sur-Vienne)",
+   "nb": 3,
+   "minutes": [
+    29,
+    28,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-limoges",
+   "dep": "87",
+   "ville": "Limoges (lycée Saint-Exupéry)",
+   "nb": 2,
+   "minutes": [
+    27,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-saint-junien",
+   "dep": "87",
+   "ville": "Saint-Junien",
+   "nb": 3,
+   "minutes": [
+    20,
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "87-saint-yrieix-la-perche",
+   "dep": "87",
+   "ville": "Saint-Yrieix-la-Perche",
+   "nb": 2,
+   "minutes": [
+    24,
+    28
    ],
    "date": "2026-12-26"
   },

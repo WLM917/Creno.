@@ -161,6 +161,31 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Loiret, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/045-loiret"
+      },
+      "rdvpermis-44": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Loire-Atlantique, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/044-loire-atlantique"
+      },
+      "rdvpermis-49": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Maine-et-Loire, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/049-maine-et-loire"
+      },
+      "rdvpermis-53": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Mayenne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/053-mayenne"
+      },
+      "rdvpermis-72": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Sarthe, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/072-sarthe"
+      },
+      "rdvpermis-85": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vendée, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/085-vendee"
       }
     }
   },
@@ -708,6 +733,59 @@
         }
       ]
     },
+    "44": {
+      "source": "rdvpermis-44",
+      "centres": [
+        {
+          "ville": "Châteaubriant",
+          "lieu": "Sous-préfecture, 22 rue Gabriel Delatour"
+        },
+        {
+          "ville": "Blain",
+          "lieu": "Parking du centre Henry Dunant, rue Saint-Laurent"
+        },
+        {
+          "ville": "Ancenis",
+          "lieu": "1 rue de la Providence"
+        },
+        {
+          "ville": "Pontchâteau",
+          "lieu": "2 bis rue des Châtaigniers"
+        },
+        {
+          "ville": "Gorges",
+          "lieu": "3 rue de la Cité des Sports"
+        },
+        {
+          "ville": "Machecoul",
+          "lieu": "Maison de l'Intercommunalité"
+        },
+        {
+          "ville": "Bouguenais",
+          "lieu": "Allée des Ponts et Chaussées",
+          "recherche": [
+            [
+              "address",
+              "allée des Ponts et Chaussées Bouguenais"
+            ]
+          ]
+        },
+        {
+          "ville": "Saint-Nazaire",
+          "lieu": "4 place Henri Poincaré"
+        },
+        {
+          "ville": "Saint-Herblain (Rivaudière)",
+          "lieu": "27 rue de la Rivaudière",
+          "commune": "Saint-Herblain"
+        },
+        {
+          "ville": "Saint-Herblain (Johardière)",
+          "lieu": "3 rue de la Johardière",
+          "commune": "Saint-Herblain"
+        }
+      ]
+    },
     "45": {
       "source": "rdvpermis-45",
       "centres": [
@@ -734,6 +812,32 @@
         {
           "ville": "Gien",
           "lieu": "Rue de la Bosserie"
+        }
+      ]
+    },
+    "49": {
+      "source": "rdvpermis-49",
+      "centres": [
+        {
+          "ville": "Angers",
+          "lieu": "5 rue Jean Dixméras"
+        },
+        {
+          "ville": "Angers (Écouflant)",
+          "lieu": "Rond-point Gatignole",
+          "commune": "Écouflant"
+        },
+        {
+          "ville": "Cholet",
+          "lieu": "Rue René Descartes"
+        },
+        {
+          "ville": "Saumur",
+          "lieu": "117 rue Schweitzer"
+        },
+        {
+          "ville": "Segré",
+          "lieu": "Allée de la Grindolière"
         }
       ]
     },
@@ -827,6 +931,51 @@
         {
           "ville": "Bourbonne-les-Bains",
           "lieu": "Place de la Gare"
+        }
+      ]
+    },
+    "53": {
+      "source": "rdvpermis-53",
+      "centres": [
+        {
+          "ville": "Laval (Mac Donald)",
+          "lieu": "Cité administrative, rue Mac Donald",
+          "commune": "Laval"
+        },
+        {
+          "ville": "Laval (Ferrié)",
+          "lieu": "Maison des associations, 17 rue de Rastatt",
+          "commune": "Laval"
+        },
+        {
+          "ville": "Mayenne",
+          "lieu": "10 avenue Paul Guyard"
+        },
+        {
+          "ville": "Château-Gontier",
+          "lieu": "Maison de l'État, 4 rue de la Petite Lande"
+        },
+        {
+          "ville": "Ernée",
+          "lieu": "Communauté de communes de l'Ernée, ZA Hainaud Querminais",
+          "recherche": [
+            [
+              "poi",
+              "Hainaud Querminais Ernée"
+            ],
+            [
+              "address",
+              "Querminais Ernée"
+            ]
+          ]
+        },
+        {
+          "ville": "Évron",
+          "lieu": "Centre social Le Trait d'Union, 32 bis rue de Montaigu"
+        },
+        {
+          "ville": "Villaines-la-Juhel",
+          "lieu": "17 boulevard du Général de Gaulle"
         }
       ]
     },
@@ -1291,6 +1440,50 @@
         }
       ]
     },
+    "72": {
+      "source": "rdvpermis-72",
+      "centres": [
+        {
+          "ville": "Le Mans (Molière)",
+          "lieu": "92-94 rue Molière",
+          "commune": "Le Mans"
+        },
+        {
+          "ville": "Le Mans (Sud)",
+          "lieu": "AFPA, 366 avenue Georges Durand",
+          "commune": "Le Mans"
+        },
+        {
+          "ville": "Saint-Calais",
+          "lieu": "5 avenue Charles de Gaulle"
+        },
+        {
+          "ville": "Beaumont-sur-Sarthe",
+          "lieu": "Stade des Voves, avenue de Beaulieu"
+        },
+        {
+          "ville": "La Flèche",
+          "lieu": "Complexe sportif de la Monnerie, allée des Fromenteaux"
+        },
+        {
+          "ville": "Sablé-sur-Sarthe (Solesmes)",
+          "lieu": "Mairie, place Madame Cécile Bruyère",
+          "commune": "Solesmes"
+        },
+        {
+          "ville": "La Ferté-Bernard",
+          "lieu": "Place du Général de Gaulle"
+        },
+        {
+          "ville": "Château-du-Loir (Montval-sur-Loir)",
+          "lieu": "Place des Récollets, rue de la Bascule"
+        },
+        {
+          "ville": "Mamers",
+          "lieu": "Espace culturel Saugonna, 4 rue de la Gare"
+        }
+      ]
+    },
     "75": {
       "source": "drieat-2024",
       "centres": [
@@ -1526,6 +1719,43 @@
         {
           "ville": "Doullens",
           "lieu": "18-20 rue Clemenceau"
+        }
+      ]
+    },
+    "85": {
+      "source": "rdvpermis-85",
+      "centres": [
+        {
+          "ville": "La Roche-sur-Yon",
+          "lieu": "19 rue Montesquieu"
+        },
+        {
+          "ville": "Les Sables-d'Olonne",
+          "lieu": "Olonne Espace, 3 allée des Aulnes"
+        },
+        {
+          "ville": "Chantonnay",
+          "lieu": "Rue Voltaire"
+        },
+        {
+          "ville": "Fontenay-le-Comte",
+          "lieu": "6 chemin de l'Abattoir"
+        },
+        {
+          "ville": "Challans",
+          "lieu": "Rue du Bois Fossé"
+        },
+        {
+          "ville": "Luçon",
+          "lieu": "Parking de la gare, avenue Émile Beaussire"
+        },
+        {
+          "ville": "Les Herbiers",
+          "lieu": "Zone industrielle, rue de la Guerche"
+        },
+        {
+          "ville": "Montaigu",
+          "lieu": "Place de l'Hôtel de Ville"
         }
       ]
     },

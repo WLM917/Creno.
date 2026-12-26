@@ -148,6 +148,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   29 avec parcours. Sans départ trouvable : La Guerche-sur-l'Aubois (quai du Canal), Saint-Amand-Montrond
                                   (place de SAM Expo), Nogent-le-Rotrou (1 rue de la Cloche, Margon), La Châtre et Buzançais (parkings sans
                                   rue), Parçay-Meslay (ZA de la Coudrière). Romorantin part du camping de Tournefeuille (à vérifier).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Pays de la Loire, 39 centres (44 : 10,
+                                  49 : 5, 53 : 7, 72 : 9, 85 : 8), même annuaire (identique à la liste de William). Bouguenais : « allée des Ponts
+                                  et Chaussées » en requête de secours (le « et » coupe la voie dans requetes).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

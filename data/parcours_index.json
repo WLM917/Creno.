@@ -347,6 +347,42 @@
    "date": "2026-12-26"
   },
   {
+   "id": "75-creteil",
+   "dep": "75",
+   "ville": "Créteil",
+   "nb": 3,
+   "minutes": [
+    26,
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "75-maisons-alfort",
+   "dep": "75",
+   "ville": "Maisons-Alfort",
+   "nb": 3,
+   "minutes": [
+    23,
+    22,
+    18
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "75-noisy-le-grand",
+   "dep": "75",
+   "ville": "Noisy-le-Grand",
+   "nb": 3,
+   "minutes": [
+    38,
+    29,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "76-barentin",
    "dep": "76",
    "ville": "Barentin",
@@ -744,19 +780,7 @@
     25,
     21
    ],
-   "date": "2026-12-25"
-  },
-  {
-   "id": "93-noisy-le-grand",
-   "dep": "93",
-   "ville": "Noisy-le-Grand",
-   "nb": 3,
-   "minutes": [
-    38,
-    29,
-    29
-   ],
-   "date": "2026-12-25"
+   "date": "2026-12-26"
   },
   {
    "id": "93-rosny-sous-bois",
@@ -768,7 +792,19 @@
     29,
     20
    ],
-   "date": "2026-12-25"
+   "date": "2026-12-26"
+  },
+  {
+   "id": "93-saint-brice-sous-foret",
+   "dep": "93",
+   "ville": "Saint-Brice-sous-Forêt",
+   "nb": 3,
+   "minutes": [
+    27,
+    21,
+    22
+   ],
+   "date": "2026-12-26"
   },
   {
    "id": "93-villepinte",
@@ -780,7 +816,7 @@
     22,
     24
    ],
-   "date": "2026-12-25"
+   "date": "2026-12-26"
   },
   {
    "id": "94-creteil",
@@ -791,30 +827,6 @@
     34,
     21,
     30
-   ],
-   "date": "2026-12-25"
-  },
-  {
-   "id": "94-creteil-2",
-   "dep": "94",
-   "ville": "Créteil",
-   "nb": 3,
-   "minutes": [
-    26,
-    24,
-    25
-   ],
-   "date": "2026-12-25"
-  },
-  {
-   "id": "94-maisons-alfort",
-   "dep": "94",
-   "ville": "Maisons-Alfort",
-   "nb": 3,
-   "minutes": [
-    23,
-    22,
-    18
    ],
    "date": "2026-12-25"
   },
@@ -873,18 +885,6 @@
     32,
     28,
     28
-   ],
-   "date": "2026-12-25"
-  },
-  {
-   "id": "95-saint-brice-sous-foret",
-   "dep": "95",
-   "ville": "Saint-Brice-sous-Forêt",
-   "nb": 3,
-   "minutes": [
-    27,
-    21,
-    22
    ],
    "date": "2026-12-25"
   }

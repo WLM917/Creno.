@@ -537,7 +537,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     500 m (« départ décalé de N m » dans le Summary). Input « centres » du robot (ex. 29-brest,35-redon) : relancer seulement
     ces centres. Tréguier (22, « salle des fêtes ») reste sans parcours : seuls des annuaires non officiels donnent la rue
     (rue de Minihy). Une requête sans nom de rue (« avenue Béthune ») n'est plus envoyée : la commune ajoutée à la fin de la
-    requête est retirée avant de comparer les noms (nom_de_rue). Hauts-de-France lancés le même jour (02,59,60 puis 62,80).
+    requête est retirée avant de comparer les noms (nom_de_rue). Un lieu nommé (poi) doit aussi partager un mot avec la
+    requête, hors noms de communes (« Pont de Petite Synthe » refusé pour la mairie de Petite-Synthe), et le Summary donne sa
+    commune. Hauts-de-France lancés le même jour (02,59,60 puis 62,80). Sans départ sûr (aucune source officielle ne donne la
+    rue) : Vervins (ZI de la Briqueterie), Prouvy (centre routier, Sirene sans rue), Proville (complexe Saint-Exupéry),
+    Avesnes-sur-Helpe (« 563 route d'Avesnes » absent de la BAN), Dunkerque si la mairie de Petite-Synthe n'est pas trouvée.
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

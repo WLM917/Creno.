@@ -178,6 +178,8 @@ def geocoder(c):
         return q
     for index, q in requetes(c):
         attendus = mots(nom_de_rue(q)) if index == "address" else set()
+        # lieu nommé (« Aérodrome de Laon-Chambry ») : un mot commun hors noms de communes (« Pont de Petite Synthe » refusé)
+        attendus_poi = (mots(nom_de_rue(q)) - mots(" ".join(fins))) if index == "poi" else set()
         if index == "address" and not attendus:  # « avenue Béthune » : aucun nom de rue, la réponse serait n'importe quelle avenue
             continue
         for base in GEOCODEURS:
@@ -210,9 +212,19 @@ def geocoder(c):
                     trouve = mots(str(p.get("street") or p.get("name") or p.get("label") or ""))
                     if trouve and not meme_rue(attendus, trouve):
                         continue
+                if attendus_poi:
+                    nom_p = p.get("name") or p.get("label") or ""
+                    trouve_p = mots(" ".join(map(str, nom_p)) if isinstance(nom_p, list) else str(nom_p)) - mots(" ".join(fins))
+                    if trouve_p and not meme_rue(attendus_poi, trouve_p):
+                        continue
                 lon, lat = f["geometry"]["coordinates"][:2]
                 rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score
-                cand = {"lat": round(lat, 6), "lon": round(lon, 6), "label": p.get("label") or p.get("name") or q,
+                nom = p.get("label") or p.get("name") or q
+                nom = ", ".join(map(str, nom)) if isinstance(nom, list) else str(nom)
+                if index == "poi" and p.get("city"):  # « Pont de Petite Synthe » -> avec sa commune, pour la relecture
+                    ville_p = p["city"]
+                    nom += " (" + (", ".join(map(str, ville_p)) if isinstance(ville_p, list) else str(ville_p)) + ")"
+                cand = {"lat": round(lat, 6), "lon": round(lon, 6), "label": nom,
                         "score": round(score, 2), "type": p.get("type") or index, "requete": q, "rang": rang}
                 if meilleur is None or cand["rang"] > meilleur["rang"]:
                     meilleur = cand

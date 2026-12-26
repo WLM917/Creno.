@@ -89,8 +89,19 @@
       "source": "rdvpermis-02",
       "centres": [
         {
-          "ville": "Laon",
-          "lieu": "Aérodrome de Laon-Chambry, route de Crécy"
+          "ville": "Laon (Chambry)",
+          "lieu": "Aérodrome de Laon-Chambry",
+          "note": "Route de Crécy, d'après l'annuaire.",
+          "recherche": [
+            [
+              "poi",
+              "Aérodrome de Laon-Chambry"
+            ],
+            [
+              "address",
+              "route de Crécy Chambry"
+            ]
+          ]
         },
         {
           "ville": "Saint-Quentin",
@@ -124,14 +135,11 @@
           "lieu": "Centre aquatique, ZAC les Taillis",
           "recherche": [
             [
-              "poi",
-              "Centre aquatique Hirson"
-            ],
-            [
               "address",
-              "les Taillis Hirson"
+              "chemin du Grand Taillis Hirson"
             ]
-          ]
+          ],
+          "precision": "Le centre aquatique de l'Île Verte est chemin du Grand Taillis selon acceslibre (base publique des établissements recevant du public)."
         }
       ]
     },
@@ -530,10 +538,11 @@
           "lieu": "Sous-préfecture de Douai",
           "recherche": [
             [
-              "poi",
-              "Sous-préfecture Douai"
+              "address",
+              "642 boulevard Albert 1er Douai"
             ]
-          ]
+          ],
+          "precision": "Adresse de la sous-préfecture de Douai : 642 boulevard Albert 1er (préfecture du Nord, nord.gouv.fr)."
         },
         {
           "ville": "Maubeuge",
@@ -541,13 +550,7 @@
         },
         {
           "ville": "Dunkerque (Petite-Synthe)",
-          "lieu": "Parking de la salle de la Concorde, mairie de Petite-Synthe",
-          "recherche": [
-            [
-              "poi",
-              "Mairie de Petite-Synthe Dunkerque"
-            ]
-          ]
+          "lieu": "Parking de la salle de la Concorde, mairie de Petite-Synthe"
         }
       ]
     },

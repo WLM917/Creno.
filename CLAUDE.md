@@ -124,7 +124,10 @@ data/pros-reglages.json           généré depuis site.json : { paiement_au_con
 data/centres_examen.json          centres d'examen pratique B par département, SEULEMENT depuis une source officielle citée
                                   (meta.sources : nom, date, url). 11 décembre 2026 : Île-de-France (DRIEAT, avril 2024, 39 centres,
                                   ville de chaque centre vérifiée dans le fichier des auto-écoles). Paris : aucun centre dans la liste.
-                                  PLUS AFFICHÉ depuis le 12 décembre 2026 (onglet retiré, voir plus bas) : gardé pour plus tard.
+                                  26 décembre 2026 (demande de William) : Normandie, 41 centres (14, 27, 50, 76 : annuaire des centres de
+                                  RdvPermis tel que recopié par Beedriver ; 61 : liste de la préfecture de l'Orne du 4 avril 2023, citée par
+                                  DevisPermis). La liste DDTM 76 du 21 février 2023 diffère pour Barentin et Elbeuf (champ precision).
+                                  Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.
                                   17 décembre 2026 : Villabé (91), leçon TikTok @mdf_autoecole (pas un parcours d'examen).
@@ -501,7 +504,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce
-    département. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
+    département. 26 décembre 2026 : Normandie ajoutée (41 centres, robot lancé avec departements 14,27,50,61,76) ; le robot
+    cherche aussi un lieu-dit numéroté (« 2 le Haut Dick ») comme une adresse, et la « sente » comme une voie. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
     Noisy-le-Grand, Maisons-Alfort, Massy, Saint-Leu-la-Forêt, Vélizy, Créteil rue Emmanuel Chabrier, Rosny) est sans doute la
     page « Paris » (centres des candidats parisiens) : à confirmer avec une capture du PDF avant de les ranger sous 75. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
     Noisy-le-Grand) : affichées « environ ».

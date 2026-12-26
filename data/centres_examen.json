@@ -6,14 +6,235 @@
         "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
         "date": "avril 2024",
         "url": "https://www.drieat.ile-de-france.developpement-durable.gouv.fr/IMG/pdf/centre_examen_b_pc.pdf"
+      },
+      "rdvpermis-14": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Calvados, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/014-calvados"
+      },
+      "rdvpermis-27": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Eure, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/027-eure"
+      },
+      "rdvpermis-50": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Manche, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/050-manche"
+      },
+      "rdvpermis-76": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Seine-Maritime, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/076-seine-maritime"
+      },
+      "prefecture-61": {
+        "nom": "Préfecture de l'Orne, « Liste des centres d'examens de l'Orne » (citée et recopiée par DevisPermis ; page de la préfecture pas ouverte directement)",
+        "date": "mise à jour du 4 avril 2023",
+        "url": "https://www.orne.gouv.fr/index.php/Actions-de-l-Etat/Transports-deplacements-et-securite-routiere/Education-routiere/Usagers/Liste-des-centres-d-examen/Liste-des-centres-d-examens-de-l-Orne"
       }
     }
   },
   "departements": {
+    "14": {
+      "source": "rdvpermis-14",
+      "centres": [
+        {
+          "ville": "Caen",
+          "lieu": "DDTM, 10 boulevard Général Vanier"
+        },
+        {
+          "ville": "Lisieux",
+          "lieu": "10 rue Creton"
+        },
+        {
+          "ville": "Pont-l'Évêque",
+          "lieu": "7 rue Eugène Pian"
+        },
+        {
+          "ville": "Bayeux",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Bayeux",
+          "lieu": "Lycée professionnel, 3 rue Baron Gérard",
+          "note": "Centre du lycée professionnel (« LEP de Bayeux » dans l'annuaire)."
+        },
+        {
+          "ville": "Vire (Vire-Normandie)",
+          "lieu": "Délégation territoriale des Bocages, rue Bellevue"
+        },
+        {
+          "ville": "Falaise",
+          "lieu": "Place Guillaume le Conquérant"
+        },
+        {
+          "ville": "Démouville",
+          "lieu": "Allée Lou Borelli (route de Cagny)",
+          "precision": "« Route de Cagny » : mémento 2023 de la DDTM du Calvados."
+        }
+      ]
+    },
+    "27": {
+      "source": "rdvpermis-27",
+      "centres": [
+        {
+          "ville": "Évreux",
+          "lieu": "Parking de la salle omnisports Jean Fourré, 1 avenue Aristide Briand"
+        },
+        {
+          "ville": "Verneuil-sur-Avre (Verneuil d'Avre et d'Iton)",
+          "lieu": "MJC, 103 avenue Maurice de Vlaminck"
+        },
+        {
+          "ville": "Bernay",
+          "lieu": "37 rue Louis Gillain"
+        },
+        {
+          "ville": "Louviers",
+          "lieu": "Agence routière départementale, rue des Vallots"
+        },
+        {
+          "ville": "Pont-Audemer",
+          "lieu": "La Cartonnerie, pépinière d'entreprises, 163 rue du Canal"
+        },
+        {
+          "ville": "Les Andelys",
+          "lieu": "Gare routière, rue Sadi Carnot"
+        },
+        {
+          "ville": "Vernon (Saint-Marcel)",
+          "lieu": "Agence routière départementale, rue Romain Rolland"
+        }
+      ]
+    },
+    "50": {
+      "source": "rdvpermis-50",
+      "centres": [
+        {
+          "ville": "Saint-Lô",
+          "lieu": "Parking au pied de la DDTM, 477 boulevard de la Dollée"
+        },
+        {
+          "ville": "Tourlaville (Cherbourg-en-Cotentin)",
+          "lieu": "Rue de la Moignerie"
+        },
+        {
+          "ville": "Coutances",
+          "lieu": "Foyer des jeunes travailleurs, rue Régis Messac"
+        },
+        {
+          "ville": "Avranches",
+          "lieu": "Subdivision sud, 9 rue Saint-Saturnin"
+        },
+        {
+          "ville": "Granville",
+          "lieu": "Centre social l'Agora, rue Saint-Nicolas"
+        },
+        {
+          "ville": "Carentan (Carentan-les-Marais)",
+          "lieu": "Subdivision, 2 le Haut Dick"
+        },
+        {
+          "ville": "Saint-Hilaire-du-Harcouët",
+          "lieu": "Salle de la Pêcherie, rue de la Pêcherie"
+        },
+        {
+          "ville": "Valognes",
+          "lieu": "Place du Château"
+        }
+      ]
+    },
+    "61": {
+      "source": "prefecture-61",
+      "centres": [
+        {
+          "ville": "Alençon",
+          "lieu": "Sente des Larrons, avenue de Quakenbrück"
+        },
+        {
+          "ville": "Argentan",
+          "lieu": "3 impasse Général Giraud, en face de l'espace socio-culturel René Cassin"
+        },
+        {
+          "ville": "Flers",
+          "lieu": "Place de la Gare, parking de la gare"
+        },
+        {
+          "ville": "Mortagne-au-Perche",
+          "lieu": "Carré du Perche, 23 rue Ferdinand de Boyeres"
+        },
+        {
+          "ville": "L'Aigle",
+          "lieu": "5 place du Parc"
+        },
+        {
+          "ville": "La Ferté-Macé",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Domfront-en-Poiraie",
+          "lieu": "Place de la Roierie"
+        }
+      ]
+    },
     "75": {
       "source": "drieat-2024",
       "centres": [],
       "remarque": "La liste officielle ne donne aucun centre d'examen du permis B dans Paris."
+    },
+    "76": {
+      "source": "rdvpermis-76",
+      "centres": [
+        {
+          "ville": "Rouen",
+          "lieu": "Centre Jean Texcier, rue Jean Texcier",
+          "note": "Rouen rive droite."
+        },
+        {
+          "ville": "Le Grand-Quevilly (Rouen rive gauche)",
+          "lieu": "Place Gabriel Péri, parking de la mairie annexe"
+        },
+        {
+          "ville": "Yvetot (Auzebosc)",
+          "lieu": "Parking des cars scolaires du lycée agricole, route d'Allouville-Bellefosse"
+        },
+        {
+          "ville": "Dieppe",
+          "lieu": "Service territorial de Dieppe, route du Vallon"
+        },
+        {
+          "ville": "Gournay-en-Bray",
+          "lieu": "Parking de la médiathèque, 42 avenue du Général Leclerc"
+        },
+        {
+          "ville": "Eu",
+          "lieu": "Salle Michel Audiard, allée Duc de Nemours"
+        },
+        {
+          "ville": "Neufchâtel-en-Bray",
+          "lieu": "Parking de la Boutonnière, boulevard Maréchal Joffre",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Maison des services, boulevard du Maréchal Joffre »."
+        },
+        {
+          "ville": "Barentin",
+          "lieu": "Parking sous le viaduc, rue de l'Ingénieur Locke",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Maison de la citoyenneté, rue Émile Zola » ; la convocation fait foi."
+        },
+        {
+          "ville": "Fécamp",
+          "lieu": "Rue Traversière, parking du gymnase"
+        },
+        {
+          "ville": "Elbeuf",
+          "lieu": "Allée du Front de Seine",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « place Aristide Briand (départ devant la mairie) » ; la convocation fait foi."
+        },
+        {
+          "ville": "Le Havre (Octeville-sur-Mer)",
+          "lieu": "Parking de l'aéroport",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Aéroport Octeville, parking devant l'aérogare »."
+        }
+      ]
     },
     "77": {
       "source": "drieat-2024",

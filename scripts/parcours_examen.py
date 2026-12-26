@@ -48,7 +48,7 @@ GEOCODEURS = ["https://data.geopf.fr/geocodage/search", "https://api-adresse.dat
 ROUTES = ("motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|"
           "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link")
 TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|impasse|quai|cours|square|esplanade|voie|"
-              r"sentier|parvis|rond-point|promenade|mail|chaussée|chaussee")
+              r"sentier|sente|parvis|rond-point|promenade|mail|chaussée|chaussee")
 
 
 def slug(s):
@@ -104,6 +104,11 @@ def requetes(c):
         if sans != v.strip():
             for com in communes:
                 qs.append(("address", f"{sans} {com}"))
+    if not voies:  # lieu-dit numéroté (« Subdivision, 2 le Haut Dick ») : cherché comme une adresse
+        for m in morceaux:
+            if re.match(r"^\d+\s*(?:bis|ter)?\s+(?:le|la|les|l')\b", m, re.I):
+                for com in communes:
+                    qs.append(("address", f"{m} {com}"))
     if not voies and lieu:
         for com in communes:
             qs.append(("poi", f"{lieu} {com}"))

@@ -95,6 +95,74 @@
    "date": "2026-12-26"
   },
   {
+   "id": "22-dinan",
+   "dep": "22",
+   "ville": "Dinan",
+   "nb": 2,
+   "minutes": [
+    19,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "22-guingamp",
+   "dep": "22",
+   "ville": "Guingamp (Ploumagoar)",
+   "nb": 2,
+   "minutes": [
+    28,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "22-lamballe",
+   "dep": "22",
+   "ville": "Lamballe (Lamballe-Armor)",
+   "nb": 3,
+   "minutes": [
+    21,
+    21,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "22-lannion",
+   "dep": "22",
+   "ville": "Lannion",
+   "nb": 2,
+   "minutes": [
+    28,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "22-paimpol",
+   "dep": "22",
+   "ville": "Paimpol",
+   "nb": 2,
+   "minutes": [
+    23,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "22-saint-brieuc",
+   "dep": "22",
+   "ville": "Saint-Brieuc",
+   "nb": 3,
+   "minutes": [
+    29,
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "27-bernay",
    "dep": "27",
    "ville": "Bernay",
@@ -172,6 +240,295 @@
     25,
     28,
     25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-brest",
+   "dep": "29",
+   "ville": "Brest",
+   "nb": 3,
+   "minutes": [
+    30,
+    19,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-carhaix-plouguer",
+   "dep": "29",
+   "ville": "Carhaix-Plouguer",
+   "nb": 2,
+   "minutes": [
+    24,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-chateaulin",
+   "dep": "29",
+   "ville": "Châteaulin",
+   "nb": 2,
+   "minutes": [
+    24,
+    17
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-crozon",
+   "dep": "29",
+   "ville": "Crozon",
+   "nb": 3,
+   "minutes": [
+    27,
+    23,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-douarnenez",
+   "dep": "29",
+   "ville": "Douarnenez",
+   "nb": 3,
+   "minutes": [
+    19,
+    17,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-guilers",
+   "dep": "29",
+   "ville": "Guilers",
+   "nb": 2,
+   "minutes": [
+    24,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-kernevel",
+   "dep": "29",
+   "ville": "Kernével (Rosporden)",
+   "nb": 3,
+   "minutes": [
+    27,
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-landivisiau",
+   "dep": "29",
+   "ville": "Landivisiau",
+   "nb": 3,
+   "minutes": [
+    24,
+    26,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-lesneven",
+   "dep": "29",
+   "ville": "Lesneven",
+   "nb": 2,
+   "minutes": [
+    13,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-morlaix",
+   "dep": "29",
+   "ville": "Morlaix (Saint-Martin-des-Champs)",
+   "nb": 3,
+   "minutes": [
+    26,
+    25,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-pont-l-abbe",
+   "dep": "29",
+   "ville": "Pont-l'Abbé",
+   "nb": 2,
+   "minutes": [
+    21,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-quimper",
+   "dep": "29",
+   "ville": "Quimper",
+   "nb": 3,
+   "minutes": [
+    29,
+    26,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "29-quimperle",
+   "dep": "29",
+   "ville": "Quimperlé",
+   "nb": 3,
+   "minutes": [
+    29,
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-combourg",
+   "dep": "35",
+   "ville": "Combourg",
+   "nb": 3,
+   "minutes": [
+    25,
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-dinard",
+   "dep": "35",
+   "ville": "Dinard",
+   "nb": 3,
+   "minutes": [
+    28,
+    23,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-dol-de-bretagne",
+   "dep": "35",
+   "ville": "Dol-de-Bretagne",
+   "nb": 3,
+   "minutes": [
+    20,
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-fougeres",
+   "dep": "35",
+   "ville": "Fougères",
+   "nb": 3,
+   "minutes": [
+    22,
+    22,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-janze",
+   "dep": "35",
+   "ville": "Janzé",
+   "nb": 1,
+   "minutes": [
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-la-guerche-de-bretagne",
+   "dep": "35",
+   "ville": "La Guerche-de-Bretagne",
+   "nb": 2,
+   "minutes": [
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-le-rheu",
+   "dep": "35",
+   "ville": "Le Rheu",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-redon",
+   "dep": "35",
+   "ville": "Redon",
+   "nb": 3,
+   "minutes": [
+    28,
+    28,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-rennes",
+   "dep": "35",
+   "ville": "Rennes",
+   "nb": 3,
+   "minutes": [
+    26,
+    23,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-saint-jacques-de-la-lande",
+   "dep": "35",
+   "ville": "Saint-Jacques-de-la-Lande",
+   "nb": 2,
+   "minutes": [
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-saint-malo",
+   "dep": "35",
+   "ville": "Saint-Malo",
+   "nb": 3,
+   "minutes": [
+    28,
+    29,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "35-vitre",
+   "dep": "35",
+   "ville": "Vitré",
+   "nb": 3,
+   "minutes": [
+    23,
+    22,
+    23
    ],
    "date": "2026-12-26"
   },
@@ -263,6 +620,53 @@
     27,
     20,
     26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "56-auray",
+   "dep": "56",
+   "ville": "Auray",
+   "nb": 3,
+   "minutes": [
+    23,
+    23,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "56-kervignac",
+   "dep": "56",
+   "ville": "Kervignac",
+   "nb": 3,
+   "minutes": [
+    28,
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "56-pontivy",
+   "dep": "56",
+   "ville": "Pontivy",
+   "nb": 3,
+   "minutes": [
+    27,
+    26,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "56-vannes",
+   "dep": "56",
+   "ville": "Vannes",
+   "nb": 2,
+   "minutes": [
+    20,
+    28
    ],
    "date": "2026-12-26"
   },

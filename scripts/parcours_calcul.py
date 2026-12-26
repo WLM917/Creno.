@@ -35,6 +35,7 @@ PROFILS = [
     ("mixte", {"stop": 3, "giratoire": 2, "feux": 2, "cedez": 2, "priorite": 2, "zone30": 1}),
 ]
 CIBLE_MIN, CIBLE_MAX = 19 * 60, 30 * 60  # durée visée d'un parcours (secondes)
+DUREE_PLANCHER = 8 * 60  # en dessous, la boucle n'est pas gardée (pas un parcours d'entraînement)
 
 
 # ---------------------------------------------------------------- outils
@@ -738,6 +739,8 @@ def chercher_parcours(g, depart):
                     continue
             break
         if not trajet:
+            continue
+        if duree(g, trajet) < DUREE_PLANCHER:  # boucle de quelques minutes (Salbris : 4 min) : inutile pour s'entraîner
             continue
         for k in trajet:
             utilises_avant[k] = utilises_avant.get(k, 0) + 1

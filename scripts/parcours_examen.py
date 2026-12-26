@@ -217,6 +217,8 @@ def geocoder(c):
                 score = float(p.get("score") or 0)
                 if not cp.startswith(prefixe) or score < 0.5:
                     continue
+                if p.get("type") == "municipality":  # le centre de la commune n'est pas le centre d'examen
+                    continue
                 if c.get("cp") and cp != c["cp"]:
                     continue
                 # même commune que la source (« route de Plouvorn » existe aussi à Saint-Martin-des-Champs)
@@ -231,7 +233,8 @@ def geocoder(c):
                 if attendus_poi:
                     nom_p = p.get("name") or p.get("label") or ""
                     trouve_p = mots(" ".join(map(str, nom_p)) if isinstance(nom_p, list) else str(nom_p)) - mots(" ".join(fins))
-                    if trouve_p and not meme_rue(attendus_poi, trouve_p):
+                    # nom fait seulement de la commune (« SAM Expo » donnait « Saint-Amand-Montrond ») : refusé
+                    if not trouve_p or not meme_rue(attendus_poi, trouve_p):
                         continue
                 lon, lat = f["geometry"]["coordinates"][:2]
                 rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score

@@ -554,7 +554,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Champ facultatif point { lat, lon, source } : position de secours quand la BAN ne trouve rien (Bruay-la-Buissière :
     « place Henri Bodelot », code plus FHG5+G2 de la fiche Google Maps envoyée par William, décodé = 50.476312, 2.557562).
     Le dernier mot du nom de rue demandé (le nom principal) doit se retrouver dans la réponse : « place Henri Bodelot » avait donné
-    « place Henri Cadot » (la mairie) avec le seul prénom en commun.
+    « place Henri Cadot » (la mairie) avec le seul prénom en commun. Refusés aussi : un résultat « commune » (le centre-ville) et
+    un lieu nommé dont le nom n'est que la commune (« SAM Expo » avait donné « Saint-Amand-Montrond »). Une boucle de moins de
+    8 min n'est pas gardée (DUREE_PLANCHER de parcours_calcul.py ; Salbris en avait une de 4 min).
     Publication du robot (26 décembre 2026, après une liste écrasée) : checkout de main à jour (ref: main, pas le commit du
     moment de la demande) ; si le push échoue, reset sur origin/main puis --appliquer /tmp/parcours_changements.json (seuls
     les centres ajoutés ou retirés par CE lancement sont rejoués), build_site.py, push. Grand Est lancé en deux lots

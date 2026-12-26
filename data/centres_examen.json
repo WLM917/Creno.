@@ -449,7 +449,7 @@
         {
           "ville": "Nogent-le-Rotrou (Margon)",
           "lieu": "Parking de la Halle, 1 rue de la Cloche",
-          "commune": "Margon"
+          "note": "L'annuaire écrit « 28400 Margon » pour le centre de Nogent-le-Rotrou."
         }
       ]
     },
@@ -620,15 +620,33 @@
         },
         {
           "ville": "La Châtre",
-          "lieu": "Parking de la salle des fêtes"
+          "lieu": "Parking de la salle des fêtes",
+          "recherche": [
+            [
+              "poi",
+              "Salle des fêtes La Châtre"
+            ]
+          ]
         },
         {
           "ville": "Buzançais",
-          "lieu": "Parking de la piscine"
+          "lieu": "Parking de la piscine",
+          "recherche": [
+            [
+              "poi",
+              "Piscine Buzançais"
+            ]
+          ]
         },
         {
           "ville": "Valençay",
-          "lieu": "La Gare"
+          "lieu": "La Gare",
+          "recherche": [
+            [
+              "address",
+              "La Gare Valençay"
+            ]
+          ]
         }
       ]
     },
@@ -671,7 +689,13 @@
         },
         {
           "ville": "Romorantin-Lanthenay",
-          "lieu": "Stade municipal de Tournefeuille, rue du Stade"
+          "lieu": "Stade municipal de Tournefeuille, rue du Stade",
+          "recherche": [
+            [
+              "poi",
+              "Stade de Tournefeuille Romorantin-Lanthenay"
+            ]
+          ]
         },
         {
           "ville": "Salbris",

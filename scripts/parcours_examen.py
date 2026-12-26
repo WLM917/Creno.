@@ -26,7 +26,6 @@ import os
 import re
 import sys
 import time
-import difflib
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -73,8 +72,22 @@ def mots_liste(s):
     return [m for m in plat(s).split() if len(m) > 1 and not m.isdigit() and m not in MOTS_VIDES]
 
 
+def distance(a, t):
+    """Nombre de lettres à changer, ajouter ou enlever (Levenshtein), arrêté à 2."""
+    if abs(len(a) - len(t)) > 1:
+        return 2
+    avant = list(range(len(t) + 1))
+    for i, ca in enumerate(a, 1):
+        ligne = [i]
+        for j, ct in enumerate(t, 1):
+            ligne.append(min(avant[j] + 1, ligne[j - 1] + 1, avant[j - 1] + (ca != ct)))
+        avant = ligne
+    return avant[-1]
+
+
 def proches(a, t):
-    return a == t or difflib.SequenceMatcher(None, a, t).ratio() >= 0.8
+    # une seule faute permise, et seulement pour un mot d'au moins 4 lettres (« marche » n'est pas « mace »)
+    return a == t or (min(len(a), len(t)) >= 4 and distance(a, t) <= 1)
 
 
 def meme_rue(attendus, trouves, dernier=None):

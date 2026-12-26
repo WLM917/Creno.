@@ -1379,7 +1379,8 @@
         },
         {
           "ville": "Porto-Vecchio",
-          "lieu": "DDEA de Corse-du-Sud"
+          "lieu": "DDEA",
+          "note": "« DDEA de Corse-du-Sud » dans l'annuaire."
         }
       ]
     },
@@ -2965,8 +2966,10 @@
           "note": "« Belleville sur Saône » dans l'annuaire (commune de Belleville-en-Beaujolais depuis 2019)."
         },
         {
-          "ville": "Villefranche-sur-Saône",
-          "lieu": "282 avenue des Charmilles"
+          "ville": "Villefranche-sur-Saône (Gleizé)",
+          "lieu": "282 avenue des Charmilles",
+          "cp": "69400",
+          "note": "L'annuaire écrit « 69400 Villefranche-sur-Saône » ; l'avenue des Charmilles peut être du côté de Gleizé (même code postal)."
         },
         {
           "ville": "Dardilly",

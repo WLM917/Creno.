@@ -186,6 +186,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Feugerolles (pas La Ricamarie), Chambéry = 680 avenue des Landiers (pas « Adoma »), Fillière = piste moto,
                                   Tarare = place de la Gare (pas rue de Serbie). Drôme : Tournon-sur-Rhône est en Ardèche (cp 07300).
                                   Annecy-Argonay et Annecy-Epagny = « Annecy Travaux » (sans doute provisoires).
+                                  Une faute permise dans un nom de rue = UNE lettre (distance de Levenshtein), mot de 4 lettres au moins :
+                                  « place du Marché » avait donné « rue Jean Macé » à Belleville (ancienne règle difflib 0,8). Porto-Vecchio :
+                                  « DDEA de Corse-du-Sud » avait donné la « Clinique du Sud de la Corse » : lieu réduit à « DDEA ».
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

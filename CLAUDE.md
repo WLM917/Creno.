@@ -200,7 +200,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   (pas « chemin de la Farlède »), Apt sans « Maison de la Boucheyronne », Cavaillon = parking du Bistrot ; ajoutés :
                                   Sisteron, Barcelonnette, Briançon, Embrun. « traverse » et « montée » comptent comme types de voie (Grasse).
                                   Hyères : « avenue du Mont Soleil » refusée (eviter). Istres : « chemin de la Combe aux Fées » refusé, départ avenue des
-                                  Bolles (adresse de la sous-préfecture dans Sirene).
+                                  Bolles (adresse de la sous-préfecture dans Sirene). Hyères part alors de l'avenue du Soleil Levant.
+                                  40 avec parcours. Sans départ trouvable : Barcelonnette, Briançon (place de la Gare), Tarascon (quartier Kilmaine),
+                                  Fréjus (parking des Arènes), Vaison-la-Romaine (place François Cevert), Cavaillon (MIN).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

@@ -286,6 +286,71 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Vienne, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/087-haute-vienne"
+      },
+      "rdvpermis-09": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Ariège, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/009-ariege"
+      },
+      "rdvpermis-11": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Aude, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/011-aude"
+      },
+      "rdvpermis-12": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Aveyron, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/012-aveyron"
+      },
+      "rdvpermis-30": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Gard, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/030-gard"
+      },
+      "rdvpermis-31": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Garonne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/031-haute-garonne"
+      },
+      "rdvpermis-32": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Gers, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/032-gers"
+      },
+      "rdvpermis-34": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Hérault, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/034-herault"
+      },
+      "rdvpermis-46": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Lot, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/046-lot"
+      },
+      "rdvpermis-48": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Lozère, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/048-lozere"
+      },
+      "rdvpermis-65": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Hautes-Pyrénées, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/065-hautes-pyrenees"
+      },
+      "rdvpermis-66": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Pyrénées-Orientales, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/066-pyrenees-orientales"
+      },
+      "rdvpermis-81": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Tarn, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/081-tarn"
+      },
+      "rdvpermis-82": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Tarn-et-Garonne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/082-tarn-et-garonne"
       }
     }
   },
@@ -378,6 +443,29 @@
         }
       ]
     },
+    "09": {
+      "source": "rdvpermis-09",
+      "centres": [
+        {
+          "ville": "Foix",
+          "lieu": "PAAJIP, boulevard François Mitterrand"
+        },
+        {
+          "ville": "Pamiers",
+          "lieu": "Chemin de l'Agnelet"
+        },
+        {
+          "ville": "Saint-Girons",
+          "lieu": "Champ de Mars",
+          "recherche": [
+            [
+              "address",
+              "Champ de Mars Saint-Girons"
+            ]
+          ]
+        }
+      ]
+    },
     "10": {
       "source": "rdvpermis-10",
       "centres": [
@@ -393,6 +481,66 @@
           "ville": "Troyes (Sainte-Savine)",
           "lieu": "Chemin de la Noue Lutel",
           "commune": "Sainte-Savine"
+        }
+      ]
+    },
+    "11": {
+      "source": "rdvpermis-11",
+      "centres": [
+        {
+          "ville": "Carcassonne",
+          "lieu": "Annexe de la DDTM, ZI de l'Estagnol, boulevard Benjamin Franklin"
+        },
+        {
+          "ville": "Narbonne",
+          "lieu": "DDTM, rue du Pont de l'Avenir"
+        },
+        {
+          "ville": "Lézignan-Corbières",
+          "lieu": "ZI de Gaujac, rue Gustave Eiffel"
+        },
+        {
+          "ville": "Limoux",
+          "lieu": "Avenue André Chénier"
+        },
+        {
+          "ville": "Castelnaudary",
+          "lieu": "Avenue de Lattre de Tassigny"
+        }
+      ]
+    },
+    "12": {
+      "source": "rdvpermis-12",
+      "centres": [
+        {
+          "ville": "Rodez",
+          "lieu": "Quartier Bourran, 9 rue de Bruxelles"
+        },
+        {
+          "ville": "Millau",
+          "lieu": "Gare SNCF",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Millau"
+            ]
+          ]
+        },
+        {
+          "ville": "Villefranche-de-Rouergue",
+          "lieu": "Sous-préfecture, Maison de l'État, quai du Temple"
+        },
+        {
+          "ville": "Decazeville",
+          "lieu": "Avenue de la Piscine"
+        },
+        {
+          "ville": "Saint-Affrique",
+          "lieu": "Gare routière"
+        },
+        {
+          "ville": "Espalion",
+          "lieu": "Place Pierre Frontin"
         }
       ]
     },
@@ -928,6 +1076,119 @@
         }
       ]
     },
+    "30": {
+      "source": "rdvpermis-30",
+      "centres": [
+        {
+          "ville": "Nîmes",
+          "lieu": "210 rue Octave Camplan"
+        },
+        {
+          "ville": "Alès",
+          "lieu": "ZI de Bruèges, avenue des Frères Lumière"
+        },
+        {
+          "ville": "Le Vigan",
+          "lieu": "Avenue du Sergent Triaire"
+        },
+        {
+          "ville": "Bagnols-sur-Cèze",
+          "lieu": "Place Guy Coutel"
+        },
+        {
+          "ville": "Sommières",
+          "lieu": "Place de la Libération"
+        },
+        {
+          "ville": "Beaucaire",
+          "lieu": "Allée François Canto"
+        },
+        {
+          "ville": "Villeneuve-lès-Avignon",
+          "lieu": "Place du Marché"
+        },
+        {
+          "ville": "Uzès",
+          "lieu": "Avenue du 8 Mai"
+        }
+      ]
+    },
+    "31": {
+      "source": "rdvpermis-31",
+      "centres": [
+        {
+          "ville": "Toulouse (Lalande)",
+          "lieu": "Subdivision Toulouse Nord, 2 rue de Lalande",
+          "commune": "Toulouse"
+        },
+        {
+          "ville": "Cazères",
+          "lieu": "Quai des Fusillés"
+        },
+        {
+          "ville": "Revel",
+          "lieu": "Parking de la salle polyvalente, avenue de Castres"
+        },
+        {
+          "ville": "Villemur-sur-Tarn",
+          "lieu": "Parking de la salle Bernadou, 64 bis avenue du Général Leclerc"
+        },
+        {
+          "ville": "Toulouse (Limayrac)",
+          "lieu": "Salle des fêtes de Limayrac, rue Xavier Darasse",
+          "commune": "Toulouse"
+        },
+        {
+          "ville": "Muret",
+          "lieu": "80 boulevard de Lamasquère"
+        },
+        {
+          "ville": "Colomiers",
+          "lieu": "DREAL, 4 avenue Didier Daurat"
+        },
+        {
+          "ville": "Saint-Gaudens",
+          "lieu": "DREAL, ZI Bordebasse, rue des Hirondelles"
+        }
+      ]
+    },
+    "32": {
+      "source": "rdvpermis-32",
+      "centres": [
+        {
+          "ville": "Auch",
+          "lieu": "DDT, 19 place de l'Ancien Foirail"
+        },
+        {
+          "ville": "Condom",
+          "lieu": "Maison de l'État, 2 rue Anatole France"
+        },
+        {
+          "ville": "Nogaro",
+          "lieu": "Gîte d'étape, avenue des Sports"
+        },
+        {
+          "ville": "Vic-Fezensac",
+          "lieu": "Place du Cheval Blanc"
+        },
+        {
+          "ville": "Mirande",
+          "lieu": "Parking de la salle André Beaudran, route de Montesquiou"
+        },
+        {
+          "ville": "Fleurance",
+          "lieu": "Moulin du Roy, avenue Pierre de Coubertin"
+        },
+        {
+          "ville": "L'Isle-Jourdain",
+          "lieu": "Place de Compostelle"
+        },
+        {
+          "ville": "Eauze",
+          "lieu": "Esplanade Belle Marie"
+        }
+      ]
+    },
     "33": {
       "source": "rdvpermis-33",
       "centres": [
@@ -990,6 +1251,64 @@
         {
           "ville": "Mérignac",
           "lieu": "Rue Thierry Sabine"
+        }
+      ]
+    },
+    "34": {
+      "source": "rdvpermis-34",
+      "centres": [
+        {
+          "ville": "Montpellier",
+          "lieu": "Maison de la sécurité routière, 500 rue Alfred Nobel"
+        },
+        {
+          "ville": "Pézenas",
+          "lieu": "Allée du Général Montagne"
+        },
+        {
+          "ville": "Ganges (Cazilhac)",
+          "lieu": "Place de la Mairie, 15 rue des Combattants",
+          "commune": "Cazilhac"
+        },
+        {
+          "ville": "Sète",
+          "lieu": "Centre routier, avenue de la Bordelaise"
+        },
+        {
+          "ville": "Saint-Pons-de-Thomières",
+          "lieu": "Place du Foirail"
+        },
+        {
+          "ville": "Lunel",
+          "lieu": "Parking de la halle des sports, 220 avenue Louis Médard"
+        },
+        {
+          "ville": "Béziers",
+          "lieu": "DDTM, impasse Joseph Barrière"
+        },
+        {
+          "ville": "Bédarieux",
+          "lieu": "Parking de la gare",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Bédarieux"
+            ]
+          ]
+        },
+        {
+          "ville": "Lodève",
+          "lieu": "Parking municipal, 8 avenue du Docteur Joseph Maury"
+        },
+        {
+          "ville": "Clermont-l'Hérault",
+          "lieu": "Parking de la gare routière",
+          "recherche": [
+            [
+              "poi",
+              "Gare routière Clermont-l'Hérault"
+            ]
+          ]
         }
       ]
     },
@@ -1312,6 +1631,27 @@
         }
       ]
     },
+    "46": {
+      "source": "rdvpermis-46",
+      "centres": [
+        {
+          "ville": "Cahors",
+          "lieu": "Chemin du Moulin de Labéraudie"
+        },
+        {
+          "ville": "Figeac",
+          "lieu": "Avenue Claude Huet"
+        },
+        {
+          "ville": "Biars-sur-Cère",
+          "lieu": "6 rue de la Cère"
+        },
+        {
+          "ville": "Gourdon",
+          "lieu": "Avenue de la Gare"
+        }
+      ]
+    },
     "47": {
       "source": "rdvpermis-47",
       "centres": [
@@ -1334,6 +1674,33 @@
             ]
           ],
           "precision": "12 bis rue Pierre Mendès-France : adresse que le même annuaire donne pour la Maison de l'éducation routière (centre moto de Boé)."
+        }
+      ]
+    },
+    "48": {
+      "source": "rdvpermis-48",
+      "centres": [
+        {
+          "ville": "Mende",
+          "lieu": "Aire de la gare routière, 5 allée des Soupirs"
+        },
+        {
+          "ville": "Marvejols",
+          "lieu": "Esplanade"
+        },
+        {
+          "ville": "Saint-Chély-d'Apcher",
+          "lieu": "Parking de la piscine, boulevard Péchaud"
+        },
+        {
+          "ville": "Langogne",
+          "lieu": "Place de la Gare",
+          "note": "« Place de la gare SNCF » dans l'annuaire."
+        },
+        {
+          "ville": "Florac",
+          "lieu": "Place de la Gare",
+          "note": "« Place de la gare SNCF » dans l'annuaire."
         }
       ]
     },
@@ -1957,6 +2324,66 @@
         }
       ]
     },
+    "65": {
+      "source": "rdvpermis-65",
+      "centres": [
+        {
+          "ville": "Tarbes",
+          "lieu": "Autoport des Pyrénées, centre routier Kennedy",
+          "recherche": [
+            [
+              "poi",
+              "Autoport Tarbes"
+            ]
+          ]
+        },
+        {
+          "ville": "Lourdes",
+          "lieu": "Place Jean-Marie de la Mennais"
+        },
+        {
+          "ville": "Bagnères-de-Bigorre",
+          "lieu": "Place du Foirail"
+        },
+        {
+          "ville": "Lannemezan",
+          "lieu": "88 rue Laurent Tailhade"
+        },
+        {
+          "ville": "Bordères-sur-l'Échez",
+          "lieu": "Place du Monument aux Morts, rue Victor Hugo"
+        }
+      ]
+    },
+    "66": {
+      "source": "rdvpermis-66",
+      "centres": [
+        {
+          "ville": "Perpignan",
+          "lieu": "Avenue de la Salanque"
+        },
+        {
+          "ville": "Ille-sur-Têt",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Céret",
+          "lieu": "Parking de la Maison de l'État, 6 boulevard Simon Batlle"
+        },
+        {
+          "ville": "Prades",
+          "lieu": "Parking du syndicat mixte Canigou, avenue Guy Malé"
+        },
+        {
+          "ville": "Argelès-sur-Mer",
+          "lieu": "Place de la Mairie"
+        },
+        {
+          "ville": "Bourg-Madame",
+          "lieu": "Place du Foirail, route de Perpignan"
+        }
+      ]
+    },
     "67": {
       "source": "rdvpermis-67",
       "centres": [
@@ -2415,6 +2842,90 @@
         {
           "ville": "Doullens",
           "lieu": "18-20 rue Clemenceau"
+        }
+      ]
+    },
+    "81": {
+      "source": "rdvpermis-81",
+      "centres": [
+        {
+          "ville": "Castres",
+          "lieu": "Maison des syndicats et des associations, place du 1er Mai"
+        },
+        {
+          "ville": "Réalmont",
+          "lieu": "Zone artisanale",
+          "note": "« Realmont Ce-Pl » dans l'annuaire.",
+          "recherche": [
+            [
+              "poi",
+              "ZA de la Prade Réalmont"
+            ]
+          ],
+          "precision": "ZA de la Prade : zone que le même annuaire donne pour le centre moto de Réalmont."
+        },
+        {
+          "ville": "Mazamet",
+          "lieu": "Maison des associations, 41 rue Galibert Pons"
+        },
+        {
+          "ville": "Graulhet",
+          "lieu": "Place Bosquet"
+        },
+        {
+          "ville": "Carmaux",
+          "lieu": "Parking de la gare SNCF",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Carmaux"
+            ]
+          ]
+        },
+        {
+          "ville": "Lavaur",
+          "lieu": "Halle d'Occitanie, face au 12 quai de la Tour des Rondes"
+        },
+        {
+          "ville": "Gaillac",
+          "lieu": "Parking de la piscine municipale, avenue Aspirant Buffet"
+        },
+        {
+          "ville": "Albi (Le Séquestre)",
+          "lieu": "Aire de covoiturage, rue Robert Raynal",
+          "commune": "Le Séquestre"
+        }
+      ]
+    },
+    "82": {
+      "source": "rdvpermis-82",
+      "centres": [
+        {
+          "ville": "Montauban",
+          "lieu": "41 rue des Arts"
+        },
+        {
+          "ville": "Castelsarrasin",
+          "lieu": "Avenue Léon Brun"
+        },
+        {
+          "ville": "Moissac",
+          "lieu": "18 avenue du Chasselas"
+        },
+        {
+          "ville": "Caussade",
+          "lieu": "Rue des Républicains Espagnols"
+        },
+        {
+          "ville": "Valence-d'Agen (lycée)",
+          "lieu": "Lycée professionnel, 20 avenue du Maréchal Leclerc",
+          "commune": "Valence",
+          "note": "« Lep-Valence, 20 Av. du Maréchal Leclerc de Hau[teclocque] » dans l'annuaire."
+        },
+        {
+          "ville": "Valence-d'Agen (place du Château)",
+          "lieu": "Place du Château",
+          "commune": "Valence"
         }
       ]
     },

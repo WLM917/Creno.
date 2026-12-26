@@ -58,7 +58,7 @@ MOTS_VIDES = set("rue avenue av boulevard bd chemin route allee place impasse qu
 
 
 # mots trop courants pour identifier un lieu nommé : « Parking Intermarché » ne doit pas donner n'importe quel « Parking »
-GENERIQUES_POI = set("parking salle centre espace complexe maison zone sports jeux aire stade place gare".split())
+GENERIQUES_POI = set("parking salle centre espace complexe maison zone sports jeux aire stade place gare sncf".split())
 
 
 def mots(s):
@@ -201,6 +201,8 @@ def geocoder(c):
         # lieu nommé (« Aérodrome de Laon-Chambry ») : un mot commun hors noms de communes (« Pont de Petite Synthe » refusé)
         attendus_poi = (mots(nom_de_rue(q)) - mots(" ".join(fins))) if index == "poi" else set()
         if index == "address" and not attendus:  # « avenue Béthune » : aucun nom de rue, la réponse serait n'importe quelle avenue
+            continue
+        if index == "poi" and not attendus_poi:  # « Zone artisanale » : aucun nom propre, la réponse serait n'importe quel lieu
             continue
         for base in GEOCODEURS:
             if index == "poi" and "geopf" not in base:

@@ -171,6 +171,12 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Hasparren, Oloron, Saint-Pierre-d'Irube, Civray, Limoges Beaubreuil (même rue d'Anguernaud que Le Palais), Bellac.
                                   Approximatifs : Mauléon (rue au lieu de place de la Résistance), Sarlat (avenue de la Gare), Barbezieux
                                   (avenue de Plaisance), Égletons (cité des Combes).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Occitanie, 82 centres (09 : 3, 11 : 5,
+                                  12 : 6, 30 : 8, 31 : 8, 32 : 8, 34 : 10, 46 : 4, 48 : 5, 65 : 5, 66 : 6, 81 : 8, 82 : 6), même annuaire. Liste de
+                                  William (Gemini) : seulement 31, 12, 82 et Béziers ; corrigée : Capdenac-Gare n'existe pas, Montauban = 41 (pas 43)
+                                  rue des Arts, Valence-d'Agen = 2 centres (lycée, 20 av. du Maréchal Leclerc ; place du Château), pas « cours de Verdun ».
+                                  Réalmont = « Realmont Ce-Pl » (ZA de la Prade, tirée du centre moto). Lieu nommé sans mot propre (« Zone
+                                  artisanale ») : requête sautée, comme pour une rue sans nom.
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

@@ -1912,6 +1912,52 @@
    "date": "2026-12-26"
   },
   {
+   "id": "58-chateau-chinon",
+   "dep": "58",
+   "ville": "Château-Chinon",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "58-corbigny",
+   "dep": "58",
+   "ville": "Corbigny",
+   "nb": 3,
+   "minutes": [
+    24,
+    19,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "58-cosne-cours-sur-loire",
+   "dep": "58",
+   "ville": "Cosne-Cours-sur-Loire",
+   "nb": 3,
+   "minutes": [
+    23,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "58-nevers",
+   "dep": "58",
+   "ville": "Nevers",
+   "nb": 3,
+   "minutes": [
+    18,
+    25,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "59-avesnes-sur-helpe",
    "dep": "59",
    "ville": "Avesnes-sur-Helpe",
@@ -2510,6 +2556,171 @@
    "nb": 1,
    "minutes": [
     19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "70-gray",
+   "dep": "70",
+   "ville": "Gray",
+   "nb": 3,
+   "minutes": [
+    17,
+    24,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "70-hericourt",
+   "dep": "70",
+   "ville": "Héricourt",
+   "nb": 2,
+   "minutes": [
+    20,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "70-lure",
+   "dep": "70",
+   "ville": "Lure",
+   "nb": 3,
+   "minutes": [
+    28,
+    27,
+    12
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "70-luxeuil-les-bains",
+   "dep": "70",
+   "ville": "Luxeuil-les-Bains",
+   "nb": 3,
+   "minutes": [
+    20,
+    15,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "70-vesoul",
+   "dep": "70",
+   "ville": "Vesoul",
+   "nb": 3,
+   "minutes": [
+    23,
+    13,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-autun",
+   "dep": "71",
+   "ville": "Autun",
+   "nb": 3,
+   "minutes": [
+    22,
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-chalon-sur-saone",
+   "dep": "71",
+   "ville": "Chalon-sur-Saône",
+   "nb": 3,
+   "minutes": [
+    21,
+    27,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-gueugnon",
+   "dep": "71",
+   "ville": "Gueugnon",
+   "nb": 3,
+   "minutes": [
+    27,
+    20,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-la-clayette",
+   "dep": "71",
+   "ville": "La Clayette",
+   "nb": 1,
+   "minutes": [
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-le-creusot",
+   "dep": "71",
+   "ville": "Le Creusot",
+   "nb": 3,
+   "minutes": [
+    19,
+    33,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-louhans",
+   "dep": "71",
+   "ville": "Louhans",
+   "nb": 3,
+   "minutes": [
+    20,
+    29,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-montceau-les-mines",
+   "dep": "71",
+   "ville": "Montceau-les-Mines",
+   "nb": 3,
+   "minutes": [
+    22,
+    20,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-macon",
+   "dep": "71",
+   "ville": "Mâcon",
+   "nb": 3,
+   "minutes": [
+    32,
+    19,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "71-paray-le-monial",
+   "dep": "71",
+   "ville": "Paray-le-Monial",
+   "nb": 3,
+   "minutes": [
+    22,
+    23,
+    24
    ],
    "date": "2026-12-26"
   },
@@ -3198,6 +3409,30 @@
     26,
     18,
     29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "90-belfort",
+   "dep": "90",
+   "ville": "Belfort",
+   "nb": 3,
+   "minutes": [
+    19,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "90-delle",
+   "dep": "90",
+   "ville": "Delle",
+   "nb": 3,
+   "minutes": [
+    23,
+    30,
+    20
    ],
    "date": "2026-12-26"
   },

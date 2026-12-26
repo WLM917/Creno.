@@ -36,6 +36,7 @@ PROFILS = [
 ]
 CIBLE_MIN, CIBLE_MAX = 19 * 60, 30 * 60  # durée visée d'un parcours (secondes)
 DUREE_PLANCHER = 8 * 60  # en dessous, la boucle n'est pas gardée (pas un parcours d'entraînement)
+DUREE_PLAFOND = 45 * 60  # au-dessus non plus : l'examen dure environ 30 min (Toulouse Lalande avait une boucle de 59 min)
 
 
 # ---------------------------------------------------------------- outils
@@ -740,7 +741,7 @@ def chercher_parcours(g, depart):
             break
         if not trajet:
             continue
-        if duree(g, trajet) < DUREE_PLANCHER:  # boucle de quelques minutes (Salbris : 4 min) : inutile pour s'entraîner
+        if not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND:  # boucle de quelques minutes (Salbris : 4 min) : inutile pour s'entraîner
             continue
         for k in trajet:
             utilises_avant[k] = utilises_avant.get(k, 0) + 1

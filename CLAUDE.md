@@ -177,6 +177,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   rue des Arts, Valence-d'Agen = 2 centres (lycée, 20 av. du Maréchal Leclerc ; place du Château), pas « cours de Verdun ».
                                   Réalmont = « Realmont Ce-Pl » (ZA de la Prade, tirée du centre moto). Lieu nommé sans mot propre (« Zone
                                   artisanale ») : requête sautée, comme pour une rue sans nom.
+                                  68 avec parcours. Sans départ trouvable : Decazeville, Beaucaire, Villeneuve-lès-Avignon, Eauze, Sète, Clermont-
+                                  l'Hérault, Marvejols, Saint-Chély-d'Apcher, Tarbes (autoport), Ille-sur-Têt, Argelès, Bourg-Madame, Réalmont,
+                                  Caussade. Approximatif : Langogne (avenue de la Gare au lieu de la place).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.
@@ -588,7 +591,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Le dernier mot du nom de rue demandé (le nom principal) doit se retrouver dans la réponse : « place Henri Bodelot » avait donné
     « place Henri Cadot » (la mairie) avec le seul prénom en commun. Refusés aussi : un résultat « commune » (le centre-ville) et
     un lieu nommé dont le nom n'est que la commune (« SAM Expo » avait donné « Saint-Amand-Montrond »). Une boucle de moins de
-    8 min n'est pas gardée (DUREE_PLANCHER de parcours_calcul.py ; Salbris en avait une de 4 min).
+    8 min n'est pas gardée (DUREE_PLANCHER de parcours_calcul.py ; Salbris en avait une de 4 min), ni une de plus de 45 min
+    (DUREE_PLAFOND ; Toulouse Lalande en avait une de 59 min).
     Lieu nommé : un mot propre demandé (« Intermarché ») doit se retrouver, un mot courant (GENERIQUES_POI : parking, salle,
     gare…) ne suffit pas (Montpon était parti d'un « Parking » quelconque). Champ facultatif eviter (liste de mots) : départ refusé
     s'il les contient (La Teste-de-Buch : « 9 rue du Maréchal Leclerc » de Cazaux, à 12 km, au lieu de l'allée près du port).

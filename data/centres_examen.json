@@ -561,7 +561,14 @@
         },
         {
           "ville": "Dunkerque (Petite-Synthe)",
-          "lieu": "Parking de la salle de la Concorde, mairie de Petite-Synthe"
+          "lieu": "Parking de la salle de la Concorde, mairie de Petite-Synthe",
+          "recherche": [
+            [
+              "address",
+              "rue de la Concorde Dunkerque"
+            ]
+          ],
+          "precision": "Fiche Google Maps « Parking Mairie de Petite-Synthe », rue de la Concorde, 59640 Dunkerque, entre la mairie de Petite-Synthe et la salle de la Concorde (capture de William, 26 décembre 2026)."
         }
       ]
     },

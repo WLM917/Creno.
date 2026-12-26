@@ -541,7 +541,7 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     requête, hors noms de communes (« Pont de Petite Synthe » refusé pour la mairie de Petite-Synthe), et le Summary donne sa
     commune. Hauts-de-France lancés le même jour (02,59,60 puis 62,80). Sans départ sûr (aucune source officielle ne donne la
     rue) : Vervins (ZI de la Briqueterie), Prouvy (centre routier, Sirene sans rue), Proville (complexe Saint-Exupéry),
-    Dunkerque si la mairie de Petite-Synthe n'est pas trouvée. Avesnes-sur-Helpe : « 563 route d'Avesnes » absent de la BAN ;
+    Dunkerque : rue de la Concorde (fiche Google Maps « Parking Mairie de Petite-Synthe », capture de William). Avesnes-sur-Helpe : « 563 route d'Avesnes » absent de la BAN ;
     départ = 1 plateau Chémerault, fiche Google Maps du centre à côté de la maison de l'État (capture de William).
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,

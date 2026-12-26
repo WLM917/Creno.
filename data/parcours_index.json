@@ -258,6 +258,121 @@
    "date": "2026-12-26"
   },
   {
+   "id": "16-angouleme",
+   "dep": "16",
+   "ville": "Angoulême (Nersac)",
+   "nb": 2,
+   "minutes": [
+    25,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "16-barbezieux-saint-hilaire",
+   "dep": "16",
+   "ville": "Barbezieux-Saint-Hilaire",
+   "nb": 1,
+   "minutes": [
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "16-cognac",
+   "dep": "16",
+   "ville": "Cognac",
+   "nb": 3,
+   "minutes": [
+    23,
+    20,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "16-ruffec",
+   "dep": "16",
+   "ville": "Ruffec",
+   "nb": 3,
+   "minutes": [
+    22,
+    30,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-la-rochelle",
+   "dep": "17",
+   "ville": "La Rochelle",
+   "nb": 3,
+   "minutes": [
+    36,
+    21,
+    42
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-le-chateau-d-oleron",
+   "dep": "17",
+   "ville": "Le Château-d'Oléron",
+   "nb": 2,
+   "minutes": [
+    21,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-rochefort",
+   "dep": "17",
+   "ville": "Rochefort",
+   "nb": 2,
+   "minutes": [
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-royan",
+   "dep": "17",
+   "ville": "Royan",
+   "nb": 3,
+   "minutes": [
+    21,
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-saint-jean-d-angely",
+   "dep": "17",
+   "ville": "Saint-Jean-d'Angély",
+   "nb": 3,
+   "minutes": [
+    30,
+    28,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "17-saintes",
+   "dep": "17",
+   "ville": "Saintes",
+   "nb": 3,
+   "minutes": [
+    23,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "18-aubigny-sur-nere",
    "dep": "18",
    "ville": "Aubigny-sur-Nère",
@@ -288,6 +403,88 @@
     19,
     19,
     23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-argentat",
+   "dep": "19",
+   "ville": "Argentat",
+   "nb": 2,
+   "minutes": [
+    29,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-brive-la-gaillarde",
+   "dep": "19",
+   "ville": "Brive-la-Gaillarde",
+   "nb": 3,
+   "minutes": [
+    22,
+    26,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-lubersac",
+   "dep": "19",
+   "ville": "Lubersac",
+   "nb": 3,
+   "minutes": [
+    26,
+    13,
+    14
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-tulle",
+   "dep": "19",
+   "ville": "Tulle",
+   "nb": 3,
+   "minutes": [
+    26,
+    30,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-ussel",
+   "dep": "19",
+   "ville": "Ussel",
+   "nb": 2,
+   "minutes": [
+    24,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-uzerche",
+   "dep": "19",
+   "ville": "Uzerche",
+   "nb": 3,
+   "minutes": [
+    25,
+    27,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "19-egletons",
+   "dep": "19",
+   "ville": "Égletons",
+   "nb": 3,
+   "minutes": [
+    21,
+    18,
+    18
    ],
    "date": "2026-12-26"
   },
@@ -459,6 +656,65 @@
    "minutes": [
     29,
     24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "23-aubusson",
+   "dep": "23",
+   "ville": "Aubusson",
+   "nb": 2,
+   "minutes": [
+    26,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "23-bourganeuf",
+   "dep": "23",
+   "ville": "Bourganeuf",
+   "nb": 3,
+   "minutes": [
+    22,
+    24,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "23-gouzon",
+   "dep": "23",
+   "ville": "Gouzon",
+   "nb": 3,
+   "minutes": [
+    15,
+    28,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "23-gueret",
+   "dep": "23",
+   "ville": "Guéret",
+   "nb": 3,
+   "minutes": [
+    25,
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "23-la-souterraine",
+   "dep": "23",
+   "ville": "La Souterraine",
+   "nb": 3,
+   "minutes": [
+    26,
+    27,
     25
    ],
    "date": "2026-12-26"

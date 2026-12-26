@@ -915,7 +915,18 @@
         },
         {
           "ville": "Istres",
-          "lieu": "Parking de la sous-préfecture, chemin de la Combe"
+          "lieu": "Parking de la sous-préfecture, chemin de la Combe",
+          "eviter": [
+            "Fées",
+            "Fees"
+          ],
+          "recherche": [
+            [
+              "address",
+              "avenue des Bolles Istres"
+            ]
+          ],
+          "precision": "Avenue des Bolles : adresse de la sous-préfecture d'Istres dans Sirene (Insee). Le « chemin de la Combe aux Fées » trouvé d'abord est une autre rue."
         }
       ]
     },
@@ -3730,7 +3741,10 @@
         {
           "ville": "Hyères",
           "lieu": "Subdivision du conseil général, avenue du Soleil",
-          "note": "L'annuaire écrit « avenuedu soleil le » : le nom est coupé."
+          "note": "L'annuaire écrit « avenuedu soleil le » : le nom est coupé.",
+          "eviter": [
+            "Mont Soleil"
+          ]
         },
         {
           "ville": "Saint-Maximin-la-Sainte-Baume",

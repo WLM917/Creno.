@@ -199,6 +199,8 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Soleil… » (nom coupé dans l'annuaire, pas « rue du Soldat Ferrari »), La Seyne = stade Fernand Sastre « Six-Fours »
                                   (pas « chemin de la Farlède »), Apt sans « Maison de la Boucheyronne », Cavaillon = parking du Bistrot ; ajoutés :
                                   Sisteron, Barcelonnette, Briançon, Embrun. « traverse » et « montée » comptent comme types de voie (Grasse).
+                                  Hyères : « avenue du Mont Soleil » refusée (eviter). Istres : « chemin de la Combe aux Fées » refusé, départ avenue des
+                                  Bolles (adresse de la sous-préfecture dans Sirene).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

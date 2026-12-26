@@ -158,8 +158,8 @@
    "ville": "Vernon (Saint-Marcel)",
    "nb": 2,
    "minutes": [
-    14,
-    26
+    29,
+    25
    ],
    "date": "2026-12-26"
   },
@@ -370,6 +370,18 @@
    "date": "2026-12-26"
   },
   {
+   "id": "76-elbeuf",
+   "dep": "76",
+   "ville": "Elbeuf",
+   "nb": 3,
+   "minutes": [
+    27,
+    26,
+    34
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "76-eu",
    "dep": "76",
    "ville": "Eu",
@@ -429,10 +441,11 @@
    "id": "76-yvetot",
    "dep": "76",
    "ville": "Yvetot (Auzebosc)",
-   "nb": 2,
+   "nb": 3,
    "minutes": [
-    27,
-    28
+    19,
+    20,
+    21
    ],
    "date": "2026-12-26"
   },

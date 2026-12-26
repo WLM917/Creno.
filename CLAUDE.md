@@ -154,6 +154,10 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   35 avec parcours. Sans départ trouvable : Ancenis (1 rue de la Providence), Machecoul (maison de
                                   l'intercommunalité), Bouguenais (allée des Ponts et Chaussées), Écouflant (rond-point Gatignole).
                                   Approximatifs : La Ferté-Bernard (avenue du Général de Gaulle au lieu de la place), Ernée (rue de la Querminais).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Bourgogne-Franche-Comté, 48 centres (21 : 8,
+                                  25 : 8, 39 : 6, 58 : 6, 70 : 5, 71 : 9, 89 : 4, 90 : 2), même annuaire. Liste de William corrigée : « Dijon,
+                                  21 bd Voltaire » n'existe pas (Dijon = Longvic), Champforgeuil = moto seulement, 15 centres manquants ajoutés.
+                                  Pages /methode/ et parcours : « pour les autres régions, l'annuaire des centres de RdvPermis ».
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

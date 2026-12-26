@@ -186,6 +186,46 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vendée, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/085-vendee"
+      },
+      "rdvpermis-21": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Côte-d'Or, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/021-cote-dor"
+      },
+      "rdvpermis-25": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Doubs, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/025-doubs"
+      },
+      "rdvpermis-39": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Jura, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/039-jura"
+      },
+      "rdvpermis-58": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Nièvre, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/058-nievre"
+      },
+      "rdvpermis-70": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Saône, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/070-haute-saone"
+      },
+      "rdvpermis-71": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Saône-et-Loire, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/071-saone-et-loire"
+      },
+      "rdvpermis-89": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Yonne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/089-yonne"
+      },
+      "rdvpermis-90": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Territoire de Belfort, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/090-territoire-de-belfort"
       }
     }
   },
@@ -366,6 +406,44 @@
         }
       ]
     },
+    "21": {
+      "source": "rdvpermis-21",
+      "centres": [
+        {
+          "ville": "Auxonne",
+          "lieu": "3 rue du Château"
+        },
+        {
+          "ville": "Semur-en-Auxois",
+          "lieu": "Parking de la maison des jeunes, 44 rue des Vignes"
+        },
+        {
+          "ville": "Beaune",
+          "lieu": "Mission locale, 6 bis avenue Guigone de Salins"
+        },
+        {
+          "ville": "Saulieu",
+          "lieu": "Espace Jean Bertin, 17 avenue de la Gare"
+        },
+        {
+          "ville": "Arnay-le-Duc",
+          "lieu": "Antenne du parc départemental, 7 rue du 11 Novembre 1918"
+        },
+        {
+          "ville": "Châtillon-sur-Seine",
+          "lieu": "Antenne du conseil départemental, 23 boulevard Morizot"
+        },
+        {
+          "ville": "Montbard",
+          "lieu": "2 rue du Champfleury"
+        },
+        {
+          "ville": "Dijon (Longvic)",
+          "lieu": "Rue de l'Ingénieur Bertin",
+          "commune": "Longvic"
+        }
+      ]
+    },
     "22": {
       "source": "rdvpermis-22",
       "centres": [
@@ -408,6 +486,54 @@
             ]
           ],
           "precision": "La CIDERAL est devenue Loudéac Communauté en 2017 ; son siège est au 4-6 boulevard de la Gare (Banatic, ministère de l'Intérieur). Le parking du centre est sans doute celui de ce bâtiment."
+        }
+      ]
+    },
+    "25": {
+      "source": "rdvpermis-25",
+      "centres": [
+        {
+          "ville": "Besançon",
+          "lieu": "39 rue du Docteur Mouras"
+        },
+        {
+          "ville": "Besançon (Mallarmé)",
+          "lieu": "Parking Mallarmé",
+          "commune": "Besançon"
+        },
+        {
+          "ville": "Baume-les-Dames",
+          "lieu": "Place Jean Ferrat"
+        },
+        {
+          "ville": "Maîche",
+          "lieu": "Place de l'Église"
+        },
+        {
+          "ville": "Pontarlier",
+          "lieu": "Parking de l'espace Pourny"
+        },
+        {
+          "ville": "Audincourt",
+          "lieu": "14 avenue Foch"
+        },
+        {
+          "ville": "Arbouans",
+          "lieu": "Es Courbières, plaine du Redon",
+          "recherche": [
+            [
+              "address",
+              "Es Courbières Arbouans"
+            ],
+            [
+              "poi",
+              "Plaine du Redon Arbouans"
+            ]
+          ]
+        },
+        {
+          "ville": "Morteau",
+          "lieu": "Rue de la Gare"
         }
       ]
     },
@@ -698,6 +824,36 @@
         {
           "ville": "Loches",
           "lieu": "Zone d'activités de Vauzelles, 1 rue Viollet-le-Duc"
+        }
+      ]
+    },
+    "39": {
+      "source": "rdvpermis-39",
+      "centres": [
+        {
+          "ville": "Dole",
+          "lieu": "DDT, 35 rue de Crissey"
+        },
+        {
+          "ville": "Salins-les-Bains",
+          "lieu": "Avenue Charles de Gaulle"
+        },
+        {
+          "ville": "Saint-Claude",
+          "lieu": "Rue de Bonneville"
+        },
+        {
+          "ville": "Champagnole",
+          "lieu": "DDT, 22 rue Gédéon David"
+        },
+        {
+          "ville": "Morez (Hauts de Bienne)",
+          "lieu": "1 rue de l'Industrie"
+        },
+        {
+          "ville": "Lons-le-Saunier (Perrigny)",
+          "lieu": "200 rue du Ladoz",
+          "commune": "Perrigny"
         }
       ]
     },
@@ -1121,6 +1277,36 @@
         }
       ]
     },
+    "58": {
+      "source": "rdvpermis-58",
+      "centres": [
+        {
+          "ville": "Nevers",
+          "lieu": "Angle de la rue Francis Garnier et de la rue Noël Pointe"
+        },
+        {
+          "ville": "Château-Chinon",
+          "lieu": "Parking, 4 rue Alain Fournier"
+        },
+        {
+          "ville": "Cosne-Cours-sur-Loire",
+          "lieu": "Parking face au centre social, 15 rue du Berry"
+        },
+        {
+          "ville": "Decize (Saint-Léger-des-Vignes)",
+          "lieu": "Centre social",
+          "commune": "Saint-Léger-des-Vignes"
+        },
+        {
+          "ville": "Clamecy",
+          "lieu": "Centre social"
+        },
+        {
+          "ville": "Corbigny",
+          "lieu": "Place du Champ de Foire"
+        }
+      ]
+    },
     "59": {
       "source": "rdvpermis-59",
       "centres": [
@@ -1437,6 +1623,72 @@
         {
           "ville": "Thann",
           "lieu": "Centre socio-culturel"
+        }
+      ]
+    },
+    "70": {
+      "source": "rdvpermis-70",
+      "centres": [
+        {
+          "ville": "Vesoul",
+          "lieu": "DDT, 24 boulevard des Alliés"
+        },
+        {
+          "ville": "Gray",
+          "lieu": "Foyer AFSAME, 9 rue André Maginot"
+        },
+        {
+          "ville": "Lure",
+          "lieu": "Sous-préfecture, 12 rue Kléber"
+        },
+        {
+          "ville": "Luxeuil-les-Bains",
+          "lieu": "Centre social Georges Taiclet, place du 8 Mai 1945"
+        },
+        {
+          "ville": "Héricourt",
+          "lieu": "Place Brossolette"
+        }
+      ]
+    },
+    "71": {
+      "source": "rdvpermis-71",
+      "centres": [
+        {
+          "ville": "Mâcon",
+          "lieu": "DDE, 37 boulevard Henri Dunant"
+        },
+        {
+          "ville": "Chalon-sur-Saône",
+          "lieu": "1 rue Georges Feydeau"
+        },
+        {
+          "ville": "Gueugnon",
+          "lieu": "Place du Général de Gaulle"
+        },
+        {
+          "ville": "Le Creusot",
+          "lieu": "Maison des associations, rue Saint-Henri"
+        },
+        {
+          "ville": "Montceau-les-Mines",
+          "lieu": "Quai Jules Chagot"
+        },
+        {
+          "ville": "Autun",
+          "lieu": "Espace Simone Veil, 21 rue du 11 Novembre"
+        },
+        {
+          "ville": "Louhans",
+          "lieu": "Sous-préfecture, 11 rue des Bordes"
+        },
+        {
+          "ville": "Paray-le-Monial",
+          "lieu": "9 rue Lathuilière"
+        },
+        {
+          "ville": "La Clayette",
+          "lieu": "Place Maréchal de Lattre, rue des Framboisiers"
         }
       ]
     },
@@ -1795,6 +2047,46 @@
         {
           "ville": "Vittel",
           "lieu": "CPO, avenue du Haut de Fol"
+        }
+      ]
+    },
+    "89": {
+      "source": "rdvpermis-89",
+      "centres": [
+        {
+          "ville": "Auxerre",
+          "lieu": "DDT, 3 rue Monge"
+        },
+        {
+          "ville": "Sens",
+          "lieu": "Boulevard des Castors"
+        },
+        {
+          "ville": "Avallon",
+          "lieu": "Sous-préfecture"
+        },
+        {
+          "ville": "Joigny",
+          "lieu": "Place Cassini"
+        }
+      ]
+    },
+    "90": {
+      "source": "rdvpermis-90",
+      "centres": [
+        {
+          "ville": "Belfort",
+          "lieu": "DDT, place de la Révolution Française"
+        },
+        {
+          "ville": "Delle",
+          "lieu": "Parking de la gare",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Delle"
+            ]
+          ]
         }
       ]
     },

@@ -194,6 +194,11 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Moûtiers, Propriano, Porto-Vecchio, L'Île-Rousse, Corte, Bastia. Villefranche = 282 avenue des Charmilles à Gleizé.
                                   Approximatifs : Clermont-Ferrand (avenue du Brézet, adresse du centre moto), Dardilly (avenue de la Porte de Lyon),
                                   Ajaccio (quartier Vignetta).
+                                  26 décembre 2026 (demande de William, fichier collé puis vérifié) : Provence-Alpes-Côte d'Azur, 46 centres (04 : 5,
+                                  05 : 3, 06 : 6, 13 : 15, 83 : 8, 84 : 9), même annuaire. Liste de William (Gemini) corrigée : Hyères = « avenue du
+                                  Soleil… » (nom coupé dans l'annuaire, pas « rue du Soldat Ferrari »), La Seyne = stade Fernand Sastre « Six-Fours »
+                                  (pas « chemin de la Farlède »), Apt sans « Maison de la Boucheyronne », Cavaillon = parking du Bistrot ; ajoutés :
+                                  Sisteron, Barcelonnette, Briançon, Embrun. « traverse » et « montée » comptent comme types de voie (Grasse).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

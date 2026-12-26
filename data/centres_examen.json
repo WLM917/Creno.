@@ -421,6 +421,36 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Corse, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/02B-haute-corse"
+      },
+      "rdvpermis-04": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Alpes-de-Haute-Provence, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/004-alpes-de-haute-provence"
+      },
+      "rdvpermis-05": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Hautes-Alpes, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/005-hautes-alpes"
+      },
+      "rdvpermis-06": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Alpes-Maritimes, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/006-alpes-maritimes"
+      },
+      "rdvpermis-13": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Bouches-du-Rhône, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/013-bouches-du-rhone"
+      },
+      "rdvpermis-83": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Var, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/083-var"
+      },
+      "rdvpermis-84": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vaucluse, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/084-vaucluse"
       }
     }
   },
@@ -557,6 +587,80 @@
         {
           "ville": "Gannat",
           "lieu": "Avenue de la Gare"
+        }
+      ]
+    },
+    "04": {
+      "source": "rdvpermis-04",
+      "centres": [
+        {
+          "ville": "Digne-les-Bains",
+          "lieu": "Parking de la DDT, avenue Demontzey"
+        },
+        {
+          "ville": "Manosque",
+          "lieu": "Parking des Prés Combaux, impasse de la Bégude"
+        },
+        {
+          "ville": "Sisteron",
+          "lieu": "Parking de la salle Alain Prieur, 73 avenue de la Durance"
+        },
+        {
+          "ville": "Forcalquier",
+          "lieu": "Antenne de la DDEA, avenue Thierry d'Argenlieu"
+        },
+        {
+          "ville": "Barcelonnette",
+          "lieu": "Place Aimée Grassier"
+        }
+      ]
+    },
+    "05": {
+      "source": "rdvpermis-05",
+      "centres": [
+        {
+          "ville": "Gap",
+          "lieu": "DDT, bâtiment Queyras, 2 rue Forest d'Entrais"
+        },
+        {
+          "ville": "Briançon",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Embrun",
+          "lieu": "Place de la Gare"
+        }
+      ]
+    },
+    "06": {
+      "source": "rdvpermis-06",
+      "centres": [
+        {
+          "ville": "Grasse",
+          "lieu": "Parking visiteurs du centre des Finances, traverse de la Paoute"
+        },
+        {
+          "ville": "Nice (Les Iscles)",
+          "lieu": "90 boulevard Jean Luciano",
+          "commune": "Nice"
+        },
+        {
+          "ville": "Nice (Vauban)",
+          "lieu": "18 rue du Maréchal Vauban",
+          "commune": "Nice"
+        },
+        {
+          "ville": "Cannes (La Bocca)",
+          "lieu": "Avenue Pierre Poesi",
+          "commune": "Cannes"
+        },
+        {
+          "ville": "Menton",
+          "lieu": "Allée de Borrigo, cours René Coty"
+        },
+        {
+          "ville": "Antibes",
+          "lieu": "288 chemin Saint-Claude"
         }
       ]
     },
@@ -732,6 +836,86 @@
         {
           "ville": "Espalion",
           "lieu": "Place Pierre Frontin"
+        }
+      ]
+    },
+    "13": {
+      "source": "rdvpermis-13",
+      "centres": [
+        {
+          "ville": "Marseille (Saint-Henri)",
+          "lieu": "Centre d'exploitation DDE, 99 chemin de la Pelouque",
+          "commune": "Marseille"
+        },
+        {
+          "ville": "Aix-en-Provence",
+          "lieu": "Hall des sports Louison Bobet, impasse des Frères Pratesi"
+        },
+        {
+          "ville": "Port-de-Bouc",
+          "lieu": "Parking de la gare SNCF",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Port-de-Bouc"
+            ]
+          ]
+        },
+        {
+          "ville": "Gardanne",
+          "lieu": "Parking des Halles, avenue du 8 Mai 1945"
+        },
+        {
+          "ville": "Vitrolles",
+          "lieu": "CEPC, rue François Dumouriez"
+        },
+        {
+          "ville": "Tarascon",
+          "lieu": "Parking du centre socioculturel, quartier Kilmaine",
+          "recherche": [
+            [
+              "address",
+              "Kilmaine Tarascon"
+            ]
+          ]
+        },
+        {
+          "ville": "Châteaurenard",
+          "lieu": "Parking des Allées"
+        },
+        {
+          "ville": "Arles",
+          "lieu": "26 rue Copernic"
+        },
+        {
+          "ville": "Saint-Rémy-de-Provence",
+          "lieu": "Parking du stade Sans Souci, avenue Charles Mauron"
+        },
+        {
+          "ville": "Salon-de-Provence",
+          "lieu": "DDE, 191 rue des Canesteu"
+        },
+        {
+          "ville": "Aubagne",
+          "lieu": "Esplanade du Cimetière, chemin des Passons"
+        },
+        {
+          "ville": "Aubagne (Les Lignières)",
+          "lieu": "Les Lignières, promenade Pierre Blancard",
+          "commune": "Aubagne",
+          "note": "« Marseille DDTM Aubagne » dans l'annuaire."
+        },
+        {
+          "ville": "Martigues",
+          "lieu": "Parking du tribunal de proximité, avenue Urdy Milou"
+        },
+        {
+          "ville": "La Ciotat",
+          "lieu": "Parking du rond-point de Saint-Jean, avenue Théodore Aubanel"
+        },
+        {
+          "ville": "Istres",
+          "lieu": "Parking de la sous-préfecture, chemin de la Combe"
         }
       ]
     },
@@ -3521,6 +3705,100 @@
           "ville": "Valence-d'Agen (place du Château)",
           "lieu": "Place du Château",
           "commune": "Valence"
+        }
+      ]
+    },
+    "83": {
+      "source": "rdvpermis-83",
+      "centres": [
+        {
+          "ville": "Toulon",
+          "lieu": "Aire de covoiturage de Sainte-Musse, rue Henri Matisse"
+        },
+        {
+          "ville": "Sainte-Maxime",
+          "lieu": "Avenue Georges Pompidou"
+        },
+        {
+          "ville": "Brignoles",
+          "lieu": "Boulevard Just Marie Raynouard"
+        },
+        {
+          "ville": "Draguignan",
+          "lieu": "955 boulevard Léon Blum"
+        },
+        {
+          "ville": "Hyères",
+          "lieu": "Subdivision du conseil général, avenue du Soleil",
+          "note": "L'annuaire écrit « avenuedu soleil le » : le nom est coupé."
+        },
+        {
+          "ville": "Saint-Maximin-la-Sainte-Baume",
+          "lieu": "Zone d'activité de la Laouve, RD 560",
+          "recherche": [
+            [
+              "address",
+              "La Laouve Saint-Maximin-la-Sainte-Baume"
+            ]
+          ]
+        },
+        {
+          "ville": "La Seyne-sur-Mer (Six-Fours-les-Plages)",
+          "lieu": "Parking du stade Fernand Sastre",
+          "note": "L'annuaire écrit « Parking du stade Fernand Sastre, Six-Fours, 83500 La Seyne-sur-Mer »."
+        },
+        {
+          "ville": "Fréjus",
+          "lieu": "Parking des Arènes"
+        }
+      ]
+    },
+    "84": {
+      "source": "rdvpermis-84",
+      "centres": [
+        {
+          "ville": "Orange",
+          "lieu": "Marché aux primeurs, avenue Pierre de Coubertin"
+        },
+        {
+          "ville": "Vaison-la-Romaine",
+          "lieu": "Place François Cevert"
+        },
+        {
+          "ville": "Pertuis",
+          "lieu": "Place Garcin"
+        },
+        {
+          "ville": "Carpentras",
+          "lieu": "Gare",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Carpentras"
+            ]
+          ],
+          "note": "« Pôle échange multimodal gare » dans l'annuaire."
+        },
+        {
+          "ville": "Cavaillon",
+          "lieu": "Marché d'intérêt national, parking du Bistrot",
+          "note": "« MIN - Parking du Bistrot » dans l'annuaire."
+        },
+        {
+          "ville": "Apt",
+          "lieu": "Parking en face de la base de loisirs du plan d'eau, avenue Frédéric Mistral"
+        },
+        {
+          "ville": "Bollène",
+          "lieu": "Place du 18 Juin 1940"
+        },
+        {
+          "ville": "Valréas",
+          "lieu": "Avenue du Général Leclerc"
+        },
+        {
+          "ville": "Sorgues",
+          "lieu": "Parking Bouscarle, angle de la rue de la Coquille et de l'avenue Pablo Picasso"
         }
       ]
     },

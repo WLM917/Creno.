@@ -48,16 +48,16 @@ GEOCODEURS = ["https://data.geopf.fr/geocodage/search", "https://api-adresse.dat
 ROUTES = ("motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|"
           "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link")
 TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|impasse|quai|cours|square|esplanade|voie|"
-              r"sentier|sente|parvis|rond-point|rocade|promenade|mail|chaussée|chaussee")
+              r"sentier|sente|parvis|rond-point|rocade|promenade|mail|chaussée|chaussee|traverse|montée|montee")
 
 
 MOTS_VIDES = set("rue avenue av boulevard bd chemin route allee place impasse quai cours square esplanade voie sentier sente "
-                 "parvis rond point rocade promenade mail zone za zi zac artisanale industrielle "
+                 "parvis rond point rocade promenade mail traverse montee zone za zi zac artisanale industrielle "
                  "de du des la le les l d au aux et en sur sous bis ter saint sainte st ste".split())
 
 
 # mots trop courants pour identifier un lieu nommé : « Parking Intermarché » ne doit pas donner n'importe quel « Parking »
-GENERIQUES_POI = set("parking salle centre espace complexe maison zone sports jeux aire stade place gare sncf".split())
+GENERIQUES_POI = set("parking salle centre espace complexe maison zone sports jeux aire stade place gare sncf quartier".split())
 
 
 def mots(s):

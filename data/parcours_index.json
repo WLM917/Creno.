@@ -292,6 +292,99 @@
    "date": "2026-12-26"
   },
   {
+   "id": "21-arnay-le-duc",
+   "dep": "21",
+   "ville": "Arnay-le-Duc",
+   "nb": 3,
+   "minutes": [
+    22,
+    23,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-auxonne",
+   "dep": "21",
+   "ville": "Auxonne",
+   "nb": 2,
+   "minutes": [
+    21,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-beaune",
+   "dep": "21",
+   "ville": "Beaune",
+   "nb": 3,
+   "minutes": [
+    21,
+    21,
+    33
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-chatillon-sur-seine",
+   "dep": "21",
+   "ville": "Châtillon-sur-Seine",
+   "nb": 2,
+   "minutes": [
+    19,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-dijon",
+   "dep": "21",
+   "ville": "Dijon (Longvic)",
+   "nb": 3,
+   "minutes": [
+    23,
+    26,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-montbard",
+   "dep": "21",
+   "ville": "Montbard",
+   "nb": 3,
+   "minutes": [
+    26,
+    28,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-saulieu",
+   "dep": "21",
+   "ville": "Saulieu",
+   "nb": 2,
+   "minutes": [
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "21-semur-en-auxois",
+   "dep": "21",
+   "ville": "Semur-en-Auxois",
+   "nb": 3,
+   "minutes": [
+    25,
+    28,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "22-dinan",
    "dep": "22",
    "ville": "Dinan",
@@ -367,6 +460,64 @@
     29,
     24,
     25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "25-audincourt",
+   "dep": "25",
+   "ville": "Audincourt",
+   "nb": 3,
+   "minutes": [
+    21,
+    25,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "25-besancon",
+   "dep": "25",
+   "ville": "Besançon",
+   "nb": 3,
+   "minutes": [
+    23,
+    23,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "25-maiche",
+   "dep": "25",
+   "ville": "Maîche",
+   "nb": 2,
+   "minutes": [
+    23,
+    17
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "25-morteau",
+   "dep": "25",
+   "ville": "Morteau",
+   "nb": 2,
+   "minutes": [
+    23,
+    37
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "25-pontarlier",
+   "dep": "25",
+   "ville": "Pontarlier",
+   "nb": 3,
+   "minutes": [
+    20,
+    21,
+    16
    ],
    "date": "2026-12-26"
   },
@@ -918,6 +1069,72 @@
    "minutes": [
     13,
     23,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-champagnole",
+   "dep": "39",
+   "ville": "Champagnole",
+   "nb": 2,
+   "minutes": [
+    26,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-dole",
+   "dep": "39",
+   "ville": "Dole",
+   "nb": 2,
+   "minutes": [
+    25,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-lons-le-saunier",
+   "dep": "39",
+   "ville": "Lons-le-Saunier (Perrigny)",
+   "nb": 3,
+   "minutes": [
+    20,
+    19,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-morez",
+   "dep": "39",
+   "ville": "Morez (Hauts de Bienne)",
+   "nb": 1,
+   "minutes": [
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-saint-claude",
+   "dep": "39",
+   "ville": "Saint-Claude",
+   "nb": 2,
+   "minutes": [
+    24,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "39-salins-les-bains",
+   "dep": "39",
+   "ville": "Salins-les-Bains",
+   "nb": 2,
+   "minutes": [
+    16,
     19
    ],
    "date": "2026-12-26"
@@ -2945,6 +3162,42 @@
     19,
     29,
     30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "89-auxerre",
+   "dep": "89",
+   "ville": "Auxerre",
+   "nb": 3,
+   "minutes": [
+    25,
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "89-joigny",
+   "dep": "89",
+   "ville": "Joigny",
+   "nb": 3,
+   "minutes": [
+    28,
+    29,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "89-sens",
+   "dep": "89",
+   "ville": "Sens",
+   "nb": 3,
+   "minutes": [
+    26,
+    18,
+    29
    ],
    "date": "2026-12-26"
   },

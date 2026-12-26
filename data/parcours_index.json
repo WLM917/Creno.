@@ -2,6 +2,65 @@
  "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
  "centres": [
   {
+   "id": "02-chauny",
+   "dep": "02",
+   "ville": "Chauny",
+   "nb": 2,
+   "minutes": [
+    25,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "02-chateau-thierry",
+   "dep": "02",
+   "ville": "Château-Thierry",
+   "nb": 3,
+   "minutes": [
+    23,
+    26,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "02-laon",
+   "dep": "02",
+   "ville": "Laon",
+   "nb": 3,
+   "minutes": [
+    21,
+    26,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "02-saint-quentin",
+   "dep": "02",
+   "ville": "Saint-Quentin",
+   "nb": 3,
+   "minutes": [
+    24,
+    22,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "02-soissons",
+   "dep": "02",
+   "ville": "Soissons (Mercin-et-Vaux)",
+   "nb": 3,
+   "minutes": [
+    19,
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "14-bayeux",
    "dep": "14",
    "ville": "Bayeux",
@@ -685,6 +744,201 @@
    "minutes": [
     20,
     28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-dunkerque",
+   "dep": "59",
+   "ville": "Dunkerque (Petite-Synthe)",
+   "nb": 3,
+   "minutes": [
+    22,
+    24,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-erquinghem-lys",
+   "dep": "59",
+   "ville": "Erquinghem-Lys",
+   "nb": 2,
+   "minutes": [
+    29,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-hazebrouck",
+   "dep": "59",
+   "ville": "Hazebrouck",
+   "nb": 1,
+   "minutes": [
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-lezennes",
+   "dep": "59",
+   "ville": "Lezennes",
+   "nb": 3,
+   "minutes": [
+    27,
+    29,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-lomme",
+   "dep": "59",
+   "ville": "Lomme (Lille)",
+   "nb": 3,
+   "minutes": [
+    25,
+    25,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-maubeuge",
+   "dep": "59",
+   "ville": "Maubeuge",
+   "nb": 2,
+   "minutes": [
+    22,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-phalempin",
+   "dep": "59",
+   "ville": "Phalempin",
+   "nb": 3,
+   "minutes": [
+    20,
+    35,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-roubaix",
+   "dep": "59",
+   "ville": "Roubaix",
+   "nb": 2,
+   "minutes": [
+    24,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "59-tourcoing",
+   "dep": "59",
+   "ville": "Tourcoing",
+   "nb": 2,
+   "minutes": [
+    29,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-beauvais",
+   "dep": "60",
+   "ville": "Beauvais (Tillé)",
+   "nb": 3,
+   "minutes": [
+    28,
+    27,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-clermont",
+   "dep": "60",
+   "ville": "Clermont (Agnetz)",
+   "nb": 3,
+   "minutes": [
+    27,
+    20,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-crepy-en-valois",
+   "dep": "60",
+   "ville": "Crépy-en-Valois",
+   "nb": 2,
+   "minutes": [
+    17,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-margny-les-compiegne",
+   "dep": "60",
+   "ville": "Margny-lès-Compiègne",
+   "nb": 2,
+   "minutes": [
+    28,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-monchy-saint-eloi",
+   "dep": "60",
+   "ville": "Monchy-Saint-Éloi",
+   "nb": 3,
+   "minutes": [
+    26,
+    21,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-meru",
+   "dep": "60",
+   "ville": "Méru",
+   "nb": 3,
+   "minutes": [
+    23,
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-noyon",
+   "dep": "60",
+   "ville": "Noyon",
+   "nb": 3,
+   "minutes": [
+    23,
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "60-saint-just-en-chaussee",
+   "dep": "60",
+   "ville": "Saint-Just-en-Chaussée",
+   "nb": 2,
+   "minutes": [
+    23,
+    17
    ],
    "date": "2026-12-26"
   },

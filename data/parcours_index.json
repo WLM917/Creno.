@@ -732,18 +732,6 @@
    "date": "2026-12-26"
   },
   {
-   "id": "24-montpon-menesterol",
-   "dep": "24",
-   "ville": "Montpon-Ménestérol",
-   "nb": 3,
-   "minutes": [
-    22,
-    29,
-    20
-   ],
-   "date": "2026-12-26"
-  },
-  {
    "id": "24-nontron",
    "dep": "24",
    "ville": "Nontron",
@@ -1206,17 +1194,6 @@
     28,
     25,
     28
-   ],
-   "date": "2026-12-26"
-  },
-  {
-   "id": "33-la-teste-de-buch",
-   "dep": "33",
-   "ville": "La Teste-de-Buch",
-   "nb": 2,
-   "minutes": [
-    12,
-    12
    ],
    "date": "2026-12-26"
   },

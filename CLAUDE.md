@@ -141,6 +141,10 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   51 : 7, 52 : 4, 54 : 6, 55 : 4, 57 : 10, 67 : 11, 68 : 6, 88 : 7), même annuaire. Liste de William corrigée :
                                   Épernay = rue Dom Pérignon (le quai de Marne est le centre moto), Sainte-Menehould = 2 centres (place de Guise
                                   + « Tempo » rue des Prés, sans doute temporaire).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Centre-Val de Loire, 35 centres (18 : 5,
+                                  28 : 6, 36 : 8, 37 : 5, 41 : 5, 45 : 6), même annuaire. Liste de William corrigée : Brou n'existe pas, Issoudun
+                                  = 2 centres (place de la Chaume + « Issoudun Lep » rue de la Limoise), Loir-et-Cher : Vendôme, Romorantin,
+                                  Salbris, Montrichard ajoutés (pas Saint-Aignan), Saint-Amand-Montrond = place de SAM Expo.
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

@@ -131,6 +131,36 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vosges, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/088-vosges"
+      },
+      "rdvpermis-18": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Cher, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/018-cher"
+      },
+      "rdvpermis-28": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Eure-et-Loir, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/028-eure-et-loir"
+      },
+      "rdvpermis-36": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Indre, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/036-indre"
+      },
+      "rdvpermis-37": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Indre-et-Loire, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/037-indre-et-loire"
+      },
+      "rdvpermis-41": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Loir-et-Cher, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/041-loir-et-cher"
+      },
+      "rdvpermis-45": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Loiret, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/045-loiret"
       }
     }
   },
@@ -280,6 +310,37 @@
         }
       ]
     },
+    "18": {
+      "source": "rdvpermis-18",
+      "centres": [
+        {
+          "ville": "Bourges",
+          "lieu": "6 place de la Pyrotechnie"
+        },
+        {
+          "ville": "Vierzon",
+          "lieu": "Sous-préfecture, rue de la Petite Noue"
+        },
+        {
+          "ville": "La Guerche-sur-l'Aubois",
+          "lieu": "Quai du Canal"
+        },
+        {
+          "ville": "Saint-Amand-Montrond",
+          "lieu": "Place de SAM Expo",
+          "recherche": [
+            [
+              "poi",
+              "SAM Expo Saint-Amand-Montrond"
+            ]
+          ]
+        },
+        {
+          "ville": "Aubigny-sur-Nère",
+          "lieu": "Centre socioculturel, mail Guichard, route d'Orléans"
+        }
+      ]
+    },
     "22": {
       "source": "rdvpermis-22",
       "centres": [
@@ -357,6 +418,38 @@
           "lieu": "Agence routière départementale, rue Romain Rolland",
           "commune": "Saint-Marcel",
           "cp": "27950"
+        }
+      ]
+    },
+    "28": {
+      "source": "rdvpermis-28",
+      "centres": [
+        {
+          "ville": "Dreux",
+          "lieu": "Maison Proximum, 41 rue du Lièvre d'Or"
+        },
+        {
+          "ville": "Châteaudun",
+          "lieu": "Parking de la médiathèque, 36 boulevard Grindelle"
+        },
+        {
+          "ville": "La Loupe",
+          "lieu": "Place du 8 Mai"
+        },
+        {
+          "ville": "Chartres (Mainvilliers)",
+          "lieu": "2 chemin rural les Hautaines",
+          "commune": "Mainvilliers"
+        },
+        {
+          "ville": "Janville-en-Beauce",
+          "lieu": "Statue Colardeau, place d'Orléans",
+          "commune": "Janville"
+        },
+        {
+          "ville": "Nogent-le-Rotrou (Margon)",
+          "lieu": "Parking de la Halle, 1 rue de la Cloche",
+          "commune": "Margon"
         }
       ]
     },
@@ -496,6 +589,127 @@
         {
           "ville": "Dinard",
           "lieu": "COSEC, rue Gouyon Matignon"
+        }
+      ]
+    },
+    "36": {
+      "source": "rdvpermis-36",
+      "centres": [
+        {
+          "ville": "Issoudun",
+          "lieu": "Place de la Chaume"
+        },
+        {
+          "ville": "Issoudun (rue de la Limoise)",
+          "lieu": "Rue de la Limoise",
+          "commune": "Issoudun",
+          "note": "« Issoudun Lep » dans l'annuaire (lycée professionnel)."
+        },
+        {
+          "ville": "Châteauroux (Déols)",
+          "lieu": "ZAC du Grandéols, avenue Gustave Eiffel",
+          "commune": "Déols"
+        },
+        {
+          "ville": "Argenton-sur-Creuse",
+          "lieu": "Place du Champ de Foire"
+        },
+        {
+          "ville": "Le Blanc",
+          "lieu": "Place de la Sous-Préfecture"
+        },
+        {
+          "ville": "La Châtre",
+          "lieu": "Parking de la salle des fêtes"
+        },
+        {
+          "ville": "Buzançais",
+          "lieu": "Parking de la piscine"
+        },
+        {
+          "ville": "Valençay",
+          "lieu": "La Gare"
+        }
+      ]
+    },
+    "37": {
+      "source": "rdvpermis-37",
+      "centres": [
+        {
+          "ville": "Château-Renault",
+          "lieu": "Rue de Vauchevrier"
+        },
+        {
+          "ville": "Tours (Parçay-Meslay)",
+          "lieu": "ZA de la Coudrière",
+          "commune": "Parçay-Meslay"
+        },
+        {
+          "ville": "Amboise",
+          "lieu": "14 rue de la Malétrenne"
+        },
+        {
+          "ville": "Chinon",
+          "lieu": "14 rue Paul Huet"
+        },
+        {
+          "ville": "Loches",
+          "lieu": "Zone d'activités de Vauzelles, 1 rue Viollet-le-Duc"
+        }
+      ]
+    },
+    "41": {
+      "source": "rdvpermis-41",
+      "centres": [
+        {
+          "ville": "Blois",
+          "lieu": "47 rue Laplace"
+        },
+        {
+          "ville": "Vendôme",
+          "lieu": "37 avenue Georges Clemenceau"
+        },
+        {
+          "ville": "Romorantin-Lanthenay",
+          "lieu": "Stade municipal de Tournefeuille, rue du Stade"
+        },
+        {
+          "ville": "Salbris",
+          "lieu": "CRJS, impasse de la Cotonnerie"
+        },
+        {
+          "ville": "Montrichard",
+          "lieu": "Espace social et culturel du Cher à la Loire, 6 rue Basse de Nanteuil",
+          "commune": "Montrichard Val de Cher"
+        }
+      ]
+    },
+    "45": {
+      "source": "rdvpermis-45",
+      "centres": [
+        {
+          "ville": "Olivet",
+          "lieu": "3110 rue Paulin Labarre"
+        },
+        {
+          "ville": "Beaugency",
+          "lieu": "Espace Agora, 59 avenue de Vendôme"
+        },
+        {
+          "ville": "Montargis",
+          "lieu": "Gymnase du Puiseaux, 5 rue du Puiseaux"
+        },
+        {
+          "ville": "Pithiviers",
+          "lieu": "Centre social municipal, 2 rue Madeleine Rolland"
+        },
+        {
+          "ville": "Fleury-les-Aubrais",
+          "lieu": "Parc de la DDE du Loiret, 69 rue Victor Hugo"
+        },
+        {
+          "ville": "Gien",
+          "lieu": "Rue de la Bosserie"
         }
       ]
     },

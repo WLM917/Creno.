@@ -2,6 +2,441 @@
  "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
  "centres": [
   {
+   "id": "14-bayeux",
+   "dep": "14",
+   "ville": "Bayeux",
+   "nb": 3,
+   "minutes": [
+    22,
+    20,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-bayeux-2",
+   "dep": "14",
+   "ville": "Bayeux",
+   "nb": 3,
+   "minutes": [
+    30,
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-caen",
+   "dep": "14",
+   "ville": "Caen",
+   "nb": 2,
+   "minutes": [
+    26,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-demouville",
+   "dep": "14",
+   "ville": "Démouville",
+   "nb": 2,
+   "minutes": [
+    20,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-falaise",
+   "dep": "14",
+   "ville": "Falaise",
+   "nb": 3,
+   "minutes": [
+    22,
+    27,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-lisieux",
+   "dep": "14",
+   "ville": "Lisieux",
+   "nb": 3,
+   "minutes": [
+    18,
+    21,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-pont-l-eveque",
+   "dep": "14",
+   "ville": "Pont-l'Évêque",
+   "nb": 3,
+   "minutes": [
+    21,
+    19,
+    32
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "14-vire",
+   "dep": "14",
+   "ville": "Vire (Vire-Normandie)",
+   "nb": 2,
+   "minutes": [
+    22,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-bernay",
+   "dep": "27",
+   "ville": "Bernay",
+   "nb": 3,
+   "minutes": [
+    21,
+    22,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-les-andelys",
+   "dep": "27",
+   "ville": "Les Andelys",
+   "nb": 2,
+   "minutes": [
+    21,
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-louviers",
+   "dep": "27",
+   "ville": "Louviers",
+   "nb": 2,
+   "minutes": [
+    30,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-pont-audemer",
+   "dep": "27",
+   "ville": "Pont-Audemer",
+   "nb": 3,
+   "minutes": [
+    23,
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-verneuil-sur-avre",
+   "dep": "27",
+   "ville": "Verneuil-sur-Avre (Verneuil d'Avre et d'Iton)",
+   "nb": 3,
+   "minutes": [
+    30,
+    26,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-vernon",
+   "dep": "27",
+   "ville": "Vernon (Saint-Marcel)",
+   "nb": 2,
+   "minutes": [
+    14,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "27-evreux",
+   "dep": "27",
+   "ville": "Évreux",
+   "nb": 3,
+   "minutes": [
+    25,
+    28,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-avranches",
+   "dep": "50",
+   "ville": "Avranches",
+   "nb": 3,
+   "minutes": [
+    29,
+    28,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-carentan",
+   "dep": "50",
+   "ville": "Carentan (Carentan-les-Marais)",
+   "nb": 3,
+   "minutes": [
+    29,
+    26,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-coutances",
+   "dep": "50",
+   "ville": "Coutances",
+   "nb": 2,
+   "minutes": [
+    24,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-granville",
+   "dep": "50",
+   "ville": "Granville",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-saint-hilaire-du-harcouet",
+   "dep": "50",
+   "ville": "Saint-Hilaire-du-Harcouët",
+   "nb": 3,
+   "minutes": [
+    25,
+    28,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-saint-lo",
+   "dep": "50",
+   "ville": "Saint-Lô",
+   "nb": 3,
+   "minutes": [
+    25,
+    23,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-tourlaville",
+   "dep": "50",
+   "ville": "Tourlaville (Cherbourg-en-Cotentin)",
+   "nb": 1,
+   "minutes": [
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "50-valognes",
+   "dep": "50",
+   "ville": "Valognes",
+   "nb": 3,
+   "minutes": [
+    27,
+    20,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-alencon",
+   "dep": "61",
+   "ville": "Alençon",
+   "nb": 3,
+   "minutes": [
+    21,
+    22,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-argentan",
+   "dep": "61",
+   "ville": "Argentan",
+   "nb": 1,
+   "minutes": [
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-domfront-en-poiraie",
+   "dep": "61",
+   "ville": "Domfront-en-Poiraie",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-flers",
+   "dep": "61",
+   "ville": "Flers",
+   "nb": 3,
+   "minutes": [
+    29,
+    29,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-l-aigle",
+   "dep": "61",
+   "ville": "L'Aigle",
+   "nb": 3,
+   "minutes": [
+    22,
+    17,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-la-ferte-mace",
+   "dep": "61",
+   "ville": "La Ferté-Macé",
+   "nb": 3,
+   "minutes": [
+    14,
+    22,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "61-mortagne-au-perche",
+   "dep": "61",
+   "ville": "Mortagne-au-Perche",
+   "nb": 3,
+   "minutes": [
+    27,
+    26,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-barentin",
+   "dep": "76",
+   "ville": "Barentin",
+   "nb": 2,
+   "minutes": [
+    23,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-dieppe",
+   "dep": "76",
+   "ville": "Dieppe",
+   "nb": 3,
+   "minutes": [
+    31,
+    21,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-eu",
+   "dep": "76",
+   "ville": "Eu",
+   "nb": 2,
+   "minutes": [
+    23,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-gournay-en-bray",
+   "dep": "76",
+   "ville": "Gournay-en-Bray",
+   "nb": 2,
+   "minutes": [
+    29,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-le-grand-quevilly",
+   "dep": "76",
+   "ville": "Le Grand-Quevilly (Rouen rive gauche)",
+   "nb": 3,
+   "minutes": [
+    23,
+    21,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-neufchatel-en-bray",
+   "dep": "76",
+   "ville": "Neufchâtel-en-Bray",
+   "nb": 2,
+   "minutes": [
+    24,
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-rouen",
+   "dep": "76",
+   "ville": "Rouen",
+   "nb": 2,
+   "minutes": [
+    20,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "76-yvetot",
+   "dep": "76",
+   "ville": "Yvetot (Auzebosc)",
+   "nb": 2,
+   "minutes": [
+    27,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "77-avon",
    "dep": "77",
    "ville": "Avon",

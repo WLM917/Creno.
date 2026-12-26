@@ -166,6 +166,11 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Mont-de-Marsan rue Frédéric Estève = « Zz Lep Medard Mdm » dans l'annuaire (le « Zz » laisse penser qu'il sert peu) ;
                                   La Crèche = « ECF ETG Titres Pro ». Boé et Saint-Georges-lès-Baillargeaux : rue tirée du centre moto du même lieu
                                   dans le même annuaire (champ precision).
+                                  67 avec parcours. Sans départ trouvable : Chasseneuil, Confolens (gares), Jonzac, Lesparre (place de la Gare),
+                                  Surgères (salle du Lavoir), Montpon (parking Intermarché), La Teste-de-Buch, Hagetmau, Villeneuve-sur-Lot,
+                                  Hasparren, Oloron, Saint-Pierre-d'Irube, Civray, Limoges Beaubreuil (même rue d'Anguernaud que Le Palais), Bellac.
+                                  Approximatifs : Mauléon (rue au lieu de place de la Résistance), Sarlat (avenue de la Gare), Barbezieux
+                                  (avenue de Plaisance), Égletons (cité des Combes).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

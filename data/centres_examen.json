@@ -531,7 +531,18 @@
         },
         {
           "ville": "Avesnes-sur-Helpe",
-          "lieu": "Maison de l'État Claude Érignac, 563 route d'Avesnes"
+          "lieu": "Maison de l'État Claude Érignac, 563 route d'Avesnes",
+          "recherche": [
+            [
+              "address",
+              "1 plateau Chémerault Avesnes-sur-Helpe"
+            ],
+            [
+              "address",
+              "plateau Chémerault Avesnes-sur-Helpe"
+            ]
+          ],
+          "precision": "Fiche Google Maps « Centre d'examen du permis de conduire d'Avesnes-sur-Helpe », 1 plateau Chémerault, juste à côté de la maison de l'État (capture de William, 26 décembre 2026). La Base Adresse Nationale ne connaît pas le « 563 route d'Avesnes » de l'annuaire."
         },
         {
           "ville": "Douai",

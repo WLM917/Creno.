@@ -25,14 +25,25 @@
    "date": "2026-12-26"
   },
   {
+   "id": "02-hirson",
+   "dep": "02",
+   "ville": "Hirson",
+   "nb": 2,
+   "minutes": [
+    20,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "02-laon",
    "dep": "02",
-   "ville": "Laon",
+   "ville": "Laon (Chambry)",
    "nb": 3,
    "minutes": [
+    23,
     21,
-    26,
-    21
+    20
    ],
    "date": "2026-12-26"
   },
@@ -748,14 +759,14 @@
    "date": "2026-12-26"
   },
   {
-   "id": "59-dunkerque",
+   "id": "59-douai",
    "dep": "59",
-   "ville": "Dunkerque (Petite-Synthe)",
+   "ville": "Douai",
    "nb": 3,
    "minutes": [
-    22,
-    24,
-    29
+    23,
+    27,
+    24
    ],
    "date": "2026-12-26"
   },

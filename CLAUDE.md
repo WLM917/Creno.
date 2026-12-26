@@ -145,6 +145,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   28 : 6, 36 : 8, 37 : 5, 41 : 5, 45 : 6), même annuaire. Liste de William corrigée : Brou n'existe pas, Issoudun
                                   = 2 centres (place de la Chaume + « Issoudun Lep » rue de la Limoise), Loir-et-Cher : Vendôme, Romorantin,
                                   Salbris, Montrichard ajoutés (pas Saint-Aignan), Saint-Amand-Montrond = place de SAM Expo.
+                                  29 avec parcours. Sans départ trouvable : La Guerche-sur-l'Aubois (quai du Canal), Saint-Amand-Montrond
+                                  (place de SAM Expo), Nogent-le-Rotrou (1 rue de la Cloche, Margon), La Châtre et Buzançais (parkings sans
+                                  rue), Parçay-Meslay (ZA de la Coudrière). Romorantin part du camping de Tournefeuille (à vérifier).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

@@ -1862,6 +1862,18 @@
    "date": "2026-12-26"
   },
   {
+   "id": "88-saint-die-des-vosges",
+   "dep": "88",
+   "ville": "Saint-Dié-des-Vosges",
+   "nb": 3,
+   "minutes": [
+    24,
+    23,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "88-vittel",
    "dep": "88",
    "ville": "Vittel",

@@ -63,9 +63,23 @@ def mots(s):
     return {m for m in plat(s).split() if len(m) > 1 and not m.isdigit() and m not in MOTS_VIDES}
 
 
-def meme_rue(attendus, trouves):
-    """Un mot en commun, à une faute près (« Penherr » / « Penher », « Roierie » / « Roirie »)."""
-    return any(a == t or difflib.SequenceMatcher(None, a, t).ratio() >= 0.8 for a in attendus for t in trouves)
+def mots_liste(s):
+    """Comme mots(), dans l'ordre du texte."""
+    s = re.sub(r"[’'`-]", " ", str(s))
+    return [m for m in plat(s).split() if len(m) > 1 and not m.isdigit() and m not in MOTS_VIDES]
+
+
+def proches(a, t):
+    return a == t or difflib.SequenceMatcher(None, a, t).ratio() >= 0.8
+
+
+def meme_rue(attendus, trouves, dernier=None):
+    """Un mot en commun, à une faute près (« Penherr » / « Penher », « Roierie » / « Roirie »). Avec dernier : ce mot-là
+    (le nom principal, en fin de nom de rue) doit se retrouver, pas seulement un prénom (« place Henri Bodelot » n'est pas
+    « place Henri Cadot »)."""
+    if dernier:
+        return any(proches(dernier, t) for t in trouves)
+    return any(proches(a, t) for a in attendus for t in trouves)
 
 
 def plat(s):  # « Saint-Marcel » et « saint marcel » se comparent pareil
@@ -179,6 +193,7 @@ def geocoder(c):
         return q
     for index, q in requetes(c):
         attendus = mots(nom_de_rue(q)) if index == "address" else set()
+        dernier = (mots_liste(nom_de_rue(q)) or [None])[-1] if index == "address" else None
         # lieu nommé (« Aérodrome de Laon-Chambry ») : un mot commun hors noms de communes (« Pont de Petite Synthe » refusé)
         attendus_poi = (mots(nom_de_rue(q)) - mots(" ".join(fins))) if index == "poi" else set()
         if index == "address" and not attendus:  # « avenue Béthune » : aucun nom de rue, la réponse serait n'importe quelle avenue
@@ -211,7 +226,7 @@ def geocoder(c):
                     continue
                 if attendus:  # « 1 rond-point de Bréhuel » ne doit pas donner « 1 rond-point de Kerguesten »
                     trouve = mots(str(p.get("street") or p.get("name") or p.get("label") or ""))
-                    if trouve and not meme_rue(attendus, trouve):
+                    if trouve and not meme_rue(attendus, trouve, dernier):
                         continue
                 if attendus_poi:
                     nom_p = p.get("name") or p.get("label") or ""

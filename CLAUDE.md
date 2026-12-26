@@ -545,6 +545,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     départ = 1 plateau Chémerault, fiche Google Maps du centre à côté de la maison de l'État (capture de William).
     Champ facultatif point { lat, lon, source } : position de secours quand la BAN ne trouve rien (Bruay-la-Buissière :
     « place Henri Bodelot », code plus FHG5+G2 de la fiche Google Maps envoyée par William, décodé = 50.476312, 2.557562).
+    Le dernier mot du nom de rue demandé (le nom principal) doit se retrouver dans la réponse : « place Henri Bodelot » avait donné
+    « place Henri Cadot » (la mairie) avec le seul prénom en commun.
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

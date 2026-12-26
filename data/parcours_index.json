@@ -759,6 +759,18 @@
    "date": "2026-12-26"
   },
   {
+   "id": "59-avesnes-sur-helpe",
+   "dep": "59",
+   "ville": "Avesnes-sur-Helpe",
+   "nb": 3,
+   "minutes": [
+    22,
+    25,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "59-douai",
    "dep": "59",
    "ville": "Douai",

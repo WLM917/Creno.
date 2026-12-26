@@ -351,10 +351,119 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Tarn-et-Garonne, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/082-tarn-et-garonne"
+      },
+      "rdvpermis-01": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Ain, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/001-ain"
+      },
+      "rdvpermis-03": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Allier, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/003-allier"
+      },
+      "rdvpermis-07": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Ardèche, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/007-ardeche"
+      },
+      "rdvpermis-15": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Cantal, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/015-cantal"
+      },
+      "rdvpermis-26": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Drôme, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/026-drome"
+      },
+      "rdvpermis-38": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Isère, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/038-isere"
+      },
+      "rdvpermis-42": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Loire, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/042-loire"
+      },
+      "rdvpermis-43": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Loire, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/043-haute-loire"
+      },
+      "rdvpermis-63": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Puy-de-Dôme, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/063-puy-de-dome"
+      },
+      "rdvpermis-69": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Rhône, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/069-rhone"
+      },
+      "rdvpermis-73": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Savoie, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/073-savoie"
+      },
+      "rdvpermis-74": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Savoie, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/074-haute-savoie"
+      },
+      "rdvpermis-2A": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Corse-du-Sud, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/02A-corse-du-sud"
+      },
+      "rdvpermis-2B": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Corse, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/02B-haute-corse"
       }
     }
   },
   "departements": {
+    "01": {
+      "source": "rdvpermis-01",
+      "centres": [
+        {
+          "ville": "Bourg-en-Bresse (Saint-Denis-lès-Bourg)",
+          "lieu": "Le Foirail, 523 rue de la Charolaise",
+          "commune": "Saint-Denis-lès-Bourg"
+        },
+        {
+          "ville": "Bellignat",
+          "lieu": "Impasse des Merciers"
+        },
+        {
+          "ville": "Montluel",
+          "lieu": "Communauté de communes de la Côtière, 485 rue des Valets"
+        },
+        {
+          "ville": "Gex",
+          "lieu": "Parking du gymnase du Turet, avenue des Alpes"
+        },
+        {
+          "ville": "Bellegarde (Valserhône)",
+          "lieu": "20 avenue du Maréchal Leclerc",
+          "commune": "Valserhône"
+        },
+        {
+          "ville": "Belley",
+          "lieu": "Parking de l'Intégral, 422 avenue Hoff"
+        },
+        {
+          "ville": "Ambérieu-en-Bugey",
+          "lieu": "19 rue René Panhard"
+        },
+        {
+          "ville": "Trévoux",
+          "lieu": "Parking en face de l'école des Corbettes, chemin des Corbettes"
+        }
+      ]
+    },
     "02": {
       "source": "rdvpermis-02",
       "centres": [
@@ -410,6 +519,88 @@
             ]
           ],
           "precision": "Le centre aquatique de l'Île Verte est chemin du Grand Taillis selon acceslibre (base publique des établissements recevant du public)."
+        }
+      ]
+    },
+    "03": {
+      "source": "rdvpermis-03",
+      "centres": [
+        {
+          "ville": "Montluçon",
+          "lieu": "Rue Eugène Sue"
+        },
+        {
+          "ville": "Lapalisse",
+          "lieu": "Place Jean Bécaud"
+        },
+        {
+          "ville": "Cusset",
+          "lieu": "Parking public en face du n° 8, rue du Bief"
+        },
+        {
+          "ville": "Cérilly",
+          "lieu": "Place du Champ de Foire"
+        },
+        {
+          "ville": "Moulins (Yzeure)",
+          "lieu": "Rue des Cheminots",
+          "commune": "Yzeure"
+        },
+        {
+          "ville": "Saint-Pourçain-sur-Sioule",
+          "lieu": "Place Charles de Gaulle"
+        },
+        {
+          "ville": "Commentry",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Gannat",
+          "lieu": "Avenue de la Gare"
+        }
+      ]
+    },
+    "07": {
+      "source": "rdvpermis-07",
+      "centres": [
+        {
+          "ville": "Privas",
+          "lieu": "Maison des sports, 125 avenue René Privat"
+        },
+        {
+          "ville": "Annonay",
+          "lieu": "Près du gymnase de la Lombardière, rue Jacques Prévert"
+        },
+        {
+          "ville": "Le Cheylard",
+          "lieu": "Direction des routes, ZI la Palisse, allée des Vergers"
+        },
+        {
+          "ville": "Aubenas",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Tournon-sur-Rhône",
+          "lieu": "Unité territoriale Nord Ardèche",
+          "recherche": [
+            [
+              "address",
+              "La Pichonnière Tournon-sur-Rhône"
+            ],
+            [
+              "poi",
+              "La Pichonnière Tournon-sur-Rhône"
+            ]
+          ],
+          "precision": "La Pichonnière : zone où le même annuaire place l'unité territoriale de la DDT à Tournon (centre de la Drôme)."
+        },
+        {
+          "ville": "Le Teil",
+          "lieu": "Espace Avon, allée Paul Avon"
+        },
+        {
+          "ville": "Bourg-Saint-Andéol",
+          "lieu": "4 quai Madier de Montjau"
         }
       ]
     },
@@ -580,6 +771,41 @@
           "ville": "Démouville",
           "lieu": "Allée Lou Borelli (route de Cagny)",
           "precision": "« Route de Cagny » : mémento 2023 de la DDTM du Calvados."
+        }
+      ]
+    },
+    "15": {
+      "source": "rdvpermis-15",
+      "centres": [
+        {
+          "ville": "Aurillac",
+          "lieu": "Rue Django Reinhardt"
+        },
+        {
+          "ville": "Saint-Flour",
+          "lieu": "La Combe de Volzac",
+          "recherche": [
+            [
+              "address",
+              "La Combe de Volzac Saint-Flour"
+            ],
+            [
+              "address",
+              "Volzac Saint-Flour"
+            ]
+          ]
+        },
+        {
+          "ville": "Mauriac",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Murat",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Riom-ès-Montagnes",
+          "lieu": "Place de la Gare"
         }
       ]
     },
@@ -928,6 +1154,60 @@
         }
       ]
     },
+    "26": {
+      "source": "rdvpermis-26",
+      "centres": [
+        {
+          "ville": "Tournon-sur-Rhône",
+          "lieu": "Unité territoriale de la DDT, ZA la Pichonnière",
+          "commune": "Tournon-sur-Rhône",
+          "cp": "07300",
+          "recherche": [
+            [
+              "address",
+              "La Pichonnière Tournon-sur-Rhône"
+            ]
+          ],
+          "note": "Centre de la Drôme situé en Ardèche, d'après l'annuaire."
+        },
+        {
+          "ville": "Valence",
+          "lieu": "ZI des Auréats, allée Paul Decauville"
+        },
+        {
+          "ville": "Romans-sur-Isère",
+          "lieu": "Maison de quartier des Ors, 26 rue Magnard"
+        },
+        {
+          "ville": "Nyons",
+          "lieu": "Maison de Pays"
+        },
+        {
+          "ville": "Montélimar (Meyrol)",
+          "lieu": "42 chemin de la Nitrière",
+          "commune": "Montélimar"
+        },
+        {
+          "ville": "Montélimar (lycée des Catalins)",
+          "lieu": "Lycée des Catalins, 6 allée Henri Dunant",
+          "commune": "Montélimar"
+        },
+        {
+          "ville": "Crest",
+          "lieu": "Champ de Mars",
+          "recherche": [
+            [
+              "address",
+              "Champ de Mars Crest"
+            ]
+          ]
+        },
+        {
+          "ville": "Pierrelatte",
+          "lieu": "Rue François Mansart"
+        }
+      ]
+    },
     "27": {
       "source": "rdvpermis-27",
       "centres": [
@@ -1073,6 +1353,62 @@
         {
           "ville": "Guilers",
           "lieu": "Espace Jean Mobian Agora, 79 rue Charles de Gaulle"
+        }
+      ]
+    },
+    "2A": {
+      "source": "rdvpermis-2A",
+      "centres": [
+        {
+          "ville": "Ajaccio",
+          "lieu": "Vignetta, complexe sportif Jean Nicoli",
+          "recherche": [
+            [
+              "poi",
+              "Vignetta Ajaccio"
+            ],
+            [
+              "address",
+              "Vignetta Ajaccio"
+            ]
+          ]
+        },
+        {
+          "ville": "Propriano",
+          "lieu": "Parking Géant Casino"
+        },
+        {
+          "ville": "Porto-Vecchio",
+          "lieu": "DDEA de Corse-du-Sud"
+        }
+      ]
+    },
+    "2B": {
+      "source": "rdvpermis-2B",
+      "centres": [
+        {
+          "ville": "L'Île-Rousse",
+          "lieu": "Parking E. Leclerc, col de Fogata",
+          "note": "« Ile Rousse Moto » dans l'annuaire, aussi pour le permis B."
+        },
+        {
+          "ville": "Ghisonaccia",
+          "lieu": "Mairie",
+          "recherche": [
+            [
+              "poi",
+              "Mairie de Ghisonaccia"
+            ]
+          ],
+          "note": "« Hôtel de ville » dans l'annuaire."
+        },
+        {
+          "ville": "Corte",
+          "lieu": "Parking Géant Casino"
+        },
+        {
+          "ville": "Bastia",
+          "lieu": "Centre commercial Le Polygone"
         }
       ]
     },
@@ -1454,6 +1790,48 @@
         }
       ]
     },
+    "38": {
+      "source": "rdvpermis-38",
+      "centres": [
+        {
+          "ville": "Roussillon",
+          "lieu": "6 rue Henri Barbusse"
+        },
+        {
+          "ville": "Saint-Marcellin",
+          "lieu": "Parking de la salle Le Diapason, 11 rue Jean Rony"
+        },
+        {
+          "ville": "Vienne",
+          "lieu": "Espace Saint-Germain, parking Le Manège, 30 avenue du Général Leclerc"
+        },
+        {
+          "ville": "Vizille",
+          "lieu": "Parking de l'Équipement, 90 chemin du Prieuré"
+        },
+        {
+          "ville": "Bourgoin-Jallieu",
+          "lieu": "Parking du stade de rugby de la Plaine, 7 rue du Pont Rouge"
+        },
+        {
+          "ville": "La Mure",
+          "lieu": "Face au cinéma-théâtre, avenue du Général de Gaulle"
+        },
+        {
+          "ville": "Les Abrets",
+          "lieu": "Parking, 14 rue Carr Pierrat"
+        },
+        {
+          "ville": "Voiron",
+          "lieu": "Devant le Carrefour Market, 38 rue du Général Rambeaud"
+        },
+        {
+          "ville": "Grenoble (La Tronche)",
+          "lieu": "17 avenue du Grand Sablon",
+          "commune": "La Tronche"
+        }
+      ]
+    },
     "39": {
       "source": "rdvpermis-39",
       "centres": [
@@ -1546,6 +1924,53 @@
           "ville": "Montrichard",
           "lieu": "Espace social et culturel du Cher à la Loire, 6 rue Basse de Nanteuil",
           "commune": "Montrichard Val de Cher"
+        }
+      ]
+    },
+    "42": {
+      "source": "rdvpermis-42",
+      "centres": [
+        {
+          "ville": "Roanne",
+          "lieu": "Rue de l'Oudan"
+        },
+        {
+          "ville": "Le Chambon-Feugerolles",
+          "lieu": "2 rue Rémi Moïse"
+        },
+        {
+          "ville": "Montbrison",
+          "lieu": "Survaure Nord, ZI de Vaure"
+        },
+        {
+          "ville": "Rive-de-Gier",
+          "lieu": "173 rue Grange Burlat"
+        }
+      ]
+    },
+    "43": {
+      "source": "rdvpermis-43",
+      "centres": [
+        {
+          "ville": "Brioude",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Monistrol-sur-Loire",
+          "lieu": "Parking du centre aquatique Ozen, 25 boulevard François Mitterrand"
+        },
+        {
+          "ville": "Yssingeaux",
+          "lieu": "Parking de l'Auberge d'Yssingeaux, ZI de la Guide"
+        },
+        {
+          "ville": "Langeac",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Le Puy-en-Velay (Saint-Germain-Laprade)",
+          "lieu": "Rue René Descartes",
+          "commune": "Saint-Germain-Laprade"
         }
       ]
     },
@@ -2281,6 +2706,62 @@
         }
       ]
     },
+    "63": {
+      "source": "rdvpermis-63",
+      "centres": [
+        {
+          "ville": "Clermont-Ferrand",
+          "lieu": "Lieu-dit Gandaillat",
+          "recherche": [
+            [
+              "address",
+              "Gandaillat Clermont-Ferrand"
+            ],
+            [
+              "address",
+              "318 avenue du Brézet Clermont-Ferrand"
+            ]
+          ],
+          "precision": "318 avenue du Brézet : adresse que le même annuaire donne pour le centre moto de Gandaillat."
+        },
+        {
+          "ville": "La Bourboule",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Billom",
+          "lieu": "Place Joseph Claussat"
+        },
+        {
+          "ville": "Lezoux",
+          "lieu": "Place de Prague"
+        },
+        {
+          "ville": "Riom",
+          "lieu": "Parking du gymnase du Parc des Fêtes, avenue de Clermont"
+        },
+        {
+          "ville": "Puy-Guillaume",
+          "lieu": "Place de l'Hôtel de Ville"
+        },
+        {
+          "ville": "Thiers",
+          "lieu": "Quartier des Molles, rue du Ruisseau"
+        },
+        {
+          "ville": "Issoire",
+          "lieu": "Parking derrière la gare, rue de l'Union Soviétique"
+        },
+        {
+          "ville": "Ambert",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Saint-Éloy-les-Mines",
+          "lieu": "Rue Jean Moulin"
+        }
+      ]
+    },
     "64": {
       "source": "rdvpermis-64",
       "centres": [
@@ -2462,6 +2943,49 @@
         }
       ]
     },
+    "69": {
+      "source": "rdvpermis-69",
+      "centres": [
+        {
+          "ville": "Rillieux-la-Pape",
+          "lieu": "18 avenue du Mont Blanc"
+        },
+        {
+          "ville": "Tarare",
+          "lieu": "Place de la Gare (devant la salle des fêtes Joseph Triomphe)"
+        },
+        {
+          "ville": "Vénissieux",
+          "lieu": "9 rue Aristide Bruant"
+        },
+        {
+          "ville": "Belleville",
+          "lieu": "Place du Marché",
+          "commune": "Belleville-en-Beaujolais",
+          "note": "« Belleville sur Saône » dans l'annuaire (commune de Belleville-en-Beaujolais depuis 2019)."
+        },
+        {
+          "ville": "Villefranche-sur-Saône",
+          "lieu": "282 avenue des Charmilles"
+        },
+        {
+          "ville": "Dardilly",
+          "lieu": "Place de la Porte de Lyon"
+        },
+        {
+          "ville": "Saint-Symphorien-sur-Coise",
+          "lieu": "Allée du Château de Pluvy"
+        },
+        {
+          "ville": "Givors",
+          "lieu": "1 rue de la Commune de Paris"
+        },
+        {
+          "ville": "Saint-Priest",
+          "lieu": "29 chemin de la Pierre Blanche"
+        }
+      ]
+    },
     "70": {
       "source": "rdvpermis-70",
       "centres": [
@@ -2569,6 +3093,74 @@
         {
           "ville": "Mamers",
           "lieu": "Espace culturel Saugonna, 4 rue de la Gare"
+        }
+      ]
+    },
+    "73": {
+      "source": "rdvpermis-73",
+      "centres": [
+        {
+          "ville": "Chambéry",
+          "lieu": "680 avenue des Landiers"
+        },
+        {
+          "ville": "Aix-les-Bains",
+          "lieu": "Site de la CALB, boulevard Lepic"
+        },
+        {
+          "ville": "Albertville",
+          "lieu": "Campus des métiers de la montagne, 334 chemin des Trois Poiriers"
+        },
+        {
+          "ville": "Saint-Jean-de-Maurienne",
+          "lieu": "Unité territoriale de la DDT, 151 avenue Samuel Pasquier"
+        },
+        {
+          "ville": "Moûtiers",
+          "lieu": "Place de la Mairie"
+        }
+      ]
+    },
+    "74": {
+      "source": "rdvpermis-74",
+      "centres": [
+        {
+          "ville": "Annecy",
+          "lieu": "15 rue Henry Bordeaux"
+        },
+        {
+          "ville": "Thonon-les-Bains",
+          "lieu": "Parking de la Maison des sports (derrière l'hôtel Ibis), avenue de la Grangette"
+        },
+        {
+          "ville": "Cluses",
+          "lieu": "Parking de la gare SNCF, place des Anciens Combattants d'AFN",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Cluses"
+            ]
+          ]
+        },
+        {
+          "ville": "Annecy (Argonay)",
+          "lieu": "Parking de la salle polyvalente, 535 route du Parmelan",
+          "commune": "Argonay",
+          "note": "« Annecy Travaux » dans l'annuaire : lieu sans doute provisoire, le temps de travaux."
+        },
+        {
+          "ville": "Annecy (Epagny Metz-Tessy)",
+          "lieu": "Parking du complexe Sous-Lettraz, 95 route des Rebattes",
+          "commune": "Epagny Metz-Tessy",
+          "note": "« Annecy Travaux » dans l'annuaire : lieu sans doute provisoire, le temps de travaux."
+        },
+        {
+          "ville": "Cranves-Sales",
+          "lieu": "La Bergue, route de Thonon (après le centre de loisirs)"
+        },
+        {
+          "ville": "Sallanches",
+          "lieu": "Parking du gymnase du Rosay, 418 rue du Capitaine Bulle"
         }
       ]
     },

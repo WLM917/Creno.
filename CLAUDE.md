@@ -180,6 +180,12 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   68 avec parcours. Sans départ trouvable : Decazeville, Beaucaire, Villeneuve-lès-Avignon, Eauze, Sète, Clermont-
                                   l'Hérault, Marvejols, Saint-Chély-d'Apcher, Tarbes (autoport), Ille-sur-Têt, Argelès, Bourg-Madame, Réalmont,
                                   Caussade. Approximatif : Langogne (avenue de la Gare au lieu de la place).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Auvergne-Rhône-Alpes, 85 centres (01 : 8,
+                                  03 : 8, 07 : 7, 15 : 5, 26 : 8, 38 : 9, 42 : 4, 43 : 5, 63 : 10, 69 : 9, 73 : 5, 74 : 7) et Corse, 7 centres
+                                  (2A : 3, 2B : 4), même annuaire. Liste de William (Gemini) corrigée : Loire = 2 rue Rémi Moïse au Chambon-
+                                  Feugerolles (pas La Ricamarie), Chambéry = 680 avenue des Landiers (pas « Adoma »), Fillière = piste moto,
+                                  Tarare = place de la Gare (pas rue de Serbie). Drôme : Tournon-sur-Rhône est en Ardèche (cp 07300).
+                                  Annecy-Argonay et Annecy-Epagny = « Annecy Travaux » (sans doute provisoires).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

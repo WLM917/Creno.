@@ -504,7 +504,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce
-    département. 26 décembre 2026 : Normandie ajoutée (41 centres, robot lancé avec departements 14,27,50,61,76) ; le robot
+    département. 26 décembre 2026 : Normandie ajoutée (41 centres, robot lancé avec departements 14,27,50,61,76 ; 39 avec parcours,
+    76 centres en tout avec l'Île-de-France). Sans départ trouvable : Fécamp (« rue Traversière » absente de la Base Adresse
+    Nationale) et Le Havre (« parking de l'aéroport », Octeville-sur-Mer) ; Flers part de la rue de la Gare (« place de la Gare »
+    absente de la BAN). Le robot
     cherche aussi un lieu-dit numéroté (« 2 le Haut Dick ») comme une adresse, et la « sente » comme une voie. Champs facultatifs
     d'un centre : commune + cp (commune et code postal exacts de la source : le départ trouvé ailleurs est refusé, ex. Vernon =
     Saint-Marcel 27950, Yvetot = Auzebosc), recherche (requêtes de secours [« address » | « poi », texte] tirées d'une source

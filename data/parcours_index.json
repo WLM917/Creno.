@@ -280,16 +280,6 @@
    "date": "2026-12-26"
   },
   {
-   "id": "18-saint-amand-montrond",
-   "dep": "18",
-   "ville": "Saint-Amand-Montrond",
-   "nb": 1,
-   "minutes": [
-    21
-   ],
-   "date": "2026-12-26"
-  },
-  {
    "id": "18-vierzon",
    "dep": "18",
    "ville": "Vierzon",
@@ -874,6 +864,18 @@
    "date": "2026-12-26"
   },
   {
+   "id": "36-valencay",
+   "dep": "36",
+   "ville": "Valençay",
+   "nb": 3,
+   "minutes": [
+    19,
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "37-amboise",
    "dep": "37",
    "ville": "Amboise",
@@ -945,14 +947,25 @@
    "date": "2026-12-26"
   },
   {
-   "id": "41-salbris",
+   "id": "41-romorantin-lanthenay",
    "dep": "41",
-   "ville": "Salbris",
+   "ville": "Romorantin-Lanthenay",
    "nb": 3,
    "minutes": [
     22,
-    15,
-    4
+    24,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "41-salbris",
+   "dep": "41",
+   "ville": "Salbris",
+   "nb": 2,
+   "minutes": [
+    22,
+    15
    ],
    "date": "2026-12-26"
   },

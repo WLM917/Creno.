@@ -2,3 +2,7 @@ dist/
 __pycache__/
 .DS_Store
 supabase/.temp/
+
+# rues téléchargées par le robot des parcours (cache GitHub Actions, jamais dans le dépôt)
+cache-osm/
+parcours-brut/

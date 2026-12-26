@@ -1,12 +1,15 @@
 # Créno : calcule les parcours d'entraînement autour des centres d'examen (réservés au Pack candidat libre).
 #
 # Pour chaque centre de data/centres_examen.json : adresse trouvée avec la Base Adresse Nationale, rues autour
-# lues dans OpenStreetMap, puis 3 parcours en boucle de 20 à 30 minutes avec leurs étapes et les endroits à
+# lues dans OpenStreetMap, puis au moins 5 parcours en boucle de 20 à 30 minutes avec leurs étapes et les endroits à
 # travailler (scripts/parcours_examen.py). Les parcours vont dans Supabase (table parcours_centres) : ils ne sont
 # PAS dans le dépôt public, seulement la liste des centres prêts (data/parcours_index.json).
 #
 # Lancement à la main : onglet Actions > « Parcours d'examen » > Run workflow.
-#   departements : idf (par défaut) ou une liste, par exemple 91,92
+#   departements : idf (par défaut), tout (toute la France), ou une liste, par exemple 91,92
+#   moins_de     : seulement les centres qui ont moins de N parcours (0 = tous)
+# Les rues téléchargées sont gardées 120 jours dans le cache du robot (actions/cache) : un nouveau calcul ne
+# redemande à OpenStreetMap que les centres nouveaux ou déplacés.
 #   mode         : complet (calcule et range dans Supabase) ou brut (télécharge seulement, en artefact, pour Claude)
 # Résultat de chaque centre (adresse trouvée, nombre de parcours, erreurs) sur la page « Summary » du lancement.
 name: Parcours d'examen
@@ -15,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       departements:
-        description: "Départements : idf, ou une liste comme 91,92"
+        description: "Départements : idf, tout, ou une liste comme 91,92"
         default: "idf"
       mode:
         description: "complet (calcule et range dans Supabase) ou brut (données seules, pour la mise au point)"
@@ -26,6 +29,9 @@ on:
       centres:
         description: "Seulement ces centres (identifiants comme 29-brest,35-redon ; vide = tous ceux des départements)"
         default: ""
+      moins_de:
+        description: "Seulement les centres qui ont moins de N parcours (0 = tous)"
+        default: "0"
 
 permissions:
   contents: write
@@ -37,7 +43,7 @@ concurrency:
 jobs:
   parcours:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
         with:
@@ -59,7 +65,14 @@ jobs:
         if: steps.prep.outputs.cli == 'oui'
         with:
           version: 2.90.0
+      - name: Rues déjà téléchargées (cache du robot)
+        uses: actions/cache/restore@v4
+        with:
+          path: cache-osm
+          key: parcours-osm-${{ github.run_id }}
+          restore-keys: parcours-osm-
       - name: Calculer les parcours
+        timeout-minutes: 320   # au-delà, on publie quand même ce qui est fait (liste mise à jour après chaque centre)
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
@@ -69,9 +82,10 @@ jobs:
           MODE: ${{ inputs.mode }}
           MAX: ${{ inputs.max }}
           CENTRES: ${{ inputs.centres }}
+          MOINS_DE: ${{ inputs.moins_de }}
         run: |
           if [ "$MODE" = "brut" ]; then
-            python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --brut parcours-brut
+            python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --cache cache-osm --brut parcours-brut
             exit 0
           fi
           PROJET=$(printf '%s' "$SUPABASE_PROJECT_ID" | tr -d '[:space:]' | sed -E 's#^https?://##; s#\.supabase\.co.*$##; s#^.*/project/##; s#/.*$##')
@@ -87,7 +101,14 @@ jobs:
             fi
             rm -f "$RUNNER_TEMP/cles.json"
           fi
-          python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --supabase --index
+          python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --moins-de "${MOINS_DE:-0}" \
+            --cache cache-osm --supabase --index
+      - name: Garder les rues téléchargées pour la prochaine fois
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: cache-osm
+          key: parcours-osm-${{ github.run_id }}
       - name: Garder les données téléchargées (mode brut)
         if: inputs.mode == 'brut'
         uses: actions/upload-artifact@v4
@@ -96,7 +117,7 @@ jobs:
           path: parcours-brut/
           retention-days: 3
       - name: Publier la liste des centres prêts
-        if: inputs.mode != 'brut'
+        if: ${{ !cancelled() && inputs.mode != 'brut' }}
         run: |
           # le menu des centres est écrit dans la page du pack : on régénère le site avec la nouvelle liste
           python3 scripts/build_site.py

@@ -16,7 +16,7 @@ import math
 import re
 import sys
 
-VERSION = 1
+VERSION = 2  # 2 : au moins 5 parcours par centre (27 décembre 2026)
 CLASSES = {
     "motorway": ("grand", 110), "trunk": ("grand", 90), "primary": ("grand", 50), "secondary": ("moyen", 50),
     "tertiary": ("moyen", 45), "unclassified": ("rue", 40), "residential": ("rue", 30), "living_street": ("rue", 15),
@@ -33,7 +33,11 @@ PROFILS = [
     ("en ville", {"feux": 3, "priorite": 3, "zone30": 2, "stop": 2, "giratoire": 1, "cedez": 1}),
     ("giratoires et voie rapide", {"insertion": 4, "giratoire": 3, "cedez": 2, "feux": 1}),
     ("mixte", {"stop": 3, "giratoire": 2, "feux": 2, "cedez": 2, "priorite": 2, "zone30": 1}),
+    ("priorités et stops", {"priorite": 4, "stop": 3, "cedez": 2, "zone30": 2, "feux": 1}),
+    ("feux et carrefours", {"feux": 4, "giratoire": 2, "cedez": 2, "stop": 2, "insertion": 1}),
 ]
+NB_MIN = 5  # au moins 5 parcours par centre (demande de William, 27 décembre 2026)
+RECOUVREMENT_MAX = 0.6  # un parcours qui reprend plus de 60 % d'un autre n'en est pas un nouveau
 CIBLE_MIN, CIBLE_MAX = 19 * 60, 30 * 60  # durée visée d'un parcours (secondes)
 DUREE_PLANCHER = 8 * 60  # en dessous, la boucle n'est pas gardée (pas un parcours d'entraînement)
 DUREE_PLAFOND = 45 * 60  # au-dessus non plus : l'examen dure environ 30 min (Toulouse Lalande avait une boucle de 59 min)
@@ -693,67 +697,155 @@ def lien_google(g, trajet, depart):
 
 
 # ---------------------------------------------------------------- tout
-def chercher_parcours(g, depart):
+DIRECTIONS = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"]
+
+
+def nom_parcours(resume, cap):
+    """Nom tiré de ce que le parcours contient vraiment (pas de « giratoires » sans giratoire) et de son côté."""
+    traits = []
+    if resume.get("insertion"):
+        traits.append((10 + resume["insertion"], "voie rapide"))
+    if resume.get("giratoire", 0) >= 2:
+        traits.append((1.5 * resume["giratoire"], "giratoires"))
+    if resume.get("feux", 0) >= 2:
+        traits.append((resume["feux"], "feux"))
+    if resume.get("priorite", 0) >= 2:
+        traits.append((1.2 * resume["priorite"], "priorités à droite"))
+    sc = resume.get("stop", 0) + resume.get("cedez", 0)
+    if sc >= 2:
+        traits.append((1.2 * sc, "stops" if resume.get("stop", 0) >= resume.get("cedez", 0) else "cédez-le-passage"))
+    if resume.get("pn"):
+        traits.append((5, "passage à niveau"))
+    traits.sort(key=lambda t: -t[0])
+    quoi = " et ".join(t[1] for t in traits[:2]) or "rues calmes"
+    return f"{DIRECTIONS[int(((cap + 22.5) % 360) // 45)]}, {quoi}"
+
+
+def chercher_parcours(g, depart, nb_min=NB_MIN):
+    """Au moins nb_min boucles différentes autour du départ (si les rues le permettent).
+    1er tour : un secteur par profil (5 secteurs de 72°). S'il en manque : secteurs décalés d'un demi-secteur, puis
+    secteurs deux fois plus larges (étapes déjà servies permises), puis simples points de passage (carrefours) dans
+    8 directions et à 3 distances. Chaque boucle doit durer de DUREE_PLANCHER à DUREE_PLAFOND et ne pas reprendre plus
+    de RECOUVREMENT_MAX d'une boucle déjà gardée."""
     dx, dy = g.xy(depart)
     cands = candidats(g, depart)
     g.nb_candidats = len(cands)
     a_insertion = any(c[1] == "insertion" for c in cands)
-    # orientation : celle qui donne le plus de situations intéressantes dans les 3 secteurs
+    n = len(PROFILS)
+    largeur = 360.0 / n
+    # orientation : celle qui donne le plus de situations intéressantes dans les secteurs
     meilleur = None
-    for base in range(0, 120, 20):
-        secteurs = [(base + 120 * i, base + 120 * i + 120) for i in range(3)]
-        sc = 0
-        for i, s in enumerate(secteurs):
-            sc += len(choisir_etapes(cands, s, PROFILS[i], set()))
+    for base in range(0, int(largeur), 12):
+        secteurs = [(base + largeur * i, base + largeur * i + largeur) for i in range(n)]
+        sc = sum(len(choisir_etapes(cands, sct, PROFILS[i], set())) for i, sct in enumerate(secteurs))
         if meilleur is None or sc > meilleur[0]:
             meilleur = (sc, secteurs)
     secteurs = meilleur[1]
-    utilises_avant, deja, parcours = {}, set(), []
-    for i, profil in enumerate(PROFILS):
-        etapes = choisir_etapes(cands, secteurs[i], profil, deja)
-        if not etapes:
-            # rien de cartographié dans ce secteur : un point de passage simple à 1,5 km
-            loin = [(n, "passage", math.hypot(g.xy(n)[0] - dx, g.xy(n)[1] - dy),
-                     angle(g.xy(n)[0] - dx, g.xy(n)[1] - dy)) for n in g.actifs if g.degre(n) >= 3]
-            loin = [c for c in loin if 1200 <= c[2] <= 2200 and (c[3] - secteurs[i][0]) % 360 <= 120]
-            etapes = [c + (c[0],) for c in loin[:1]]
+    utilises_avant, deja, gardes, essais = {}, set(), [], set()
+    carrefours = [(m, "passage", math.hypot(g.xy(m)[0] - dx, g.xy(m)[1] - dy), angle(g.xy(m)[0] - dx, g.xy(m)[1] - dy))
+                  for m in g.actifs if g.degre(m) >= 3]
+
+    def dans(c, secteur):
+        return (c[3] - secteur[0]) % 360 <= (secteur[1] - secteur[0]) % 360
+
+    def passages(secteur, d_min, d_max, combien=1):
+        """Carrefours simples dans le secteur, entre d_min et d_max (les plus proches du milieu de la plage d'abord)."""
+        milieu = (d_min + d_max) / 2
+        ps = sorted((c for c in carrefours if d_min <= c[2] <= d_max and dans(c, secteur) and c[0] not in deja),
+                    key=lambda c: (abs(c[2] - milieu), c[0]))
+        return [c + (c[0],) for c in ps[:combien]]
+
+    def essayer(etapes, secteur, profil):
         rapide_ok = profil[0].startswith("giratoires") and a_insertion
         trajet = None
-        for essai in range(6):
+        for _ in range(6):
             trajet, echec = boucle(g, depart, etapes, utilises_avant, rapide_ok)
             if not trajet:
                 if etapes and echec is not None and len(etapes) > 1:
                     etapes = etapes[:echec] + etapes[echec + 1:]  # étape impossible à rejoindre sans demi-tour
                     continue
-                break
+                return None, etapes
             t = duree(g, trajet)
             if t > CIBLE_MAX and len(etapes) > 1:
                 etapes = sorted(etapes, key=lambda c: c[2])[:-1]
-                etapes.sort(key=lambda c: (c[3] - secteurs[i][0]) % 360)
+                etapes.sort(key=lambda c: (c[3] - secteur[0]) % 360)
                 continue
-            if t < CIBLE_MIN:
+            if t < CIBLE_MIN and etapes:
                 plus = [c for c in cands if c[0] not in {e[0] for e in etapes} and c[2] > max(e[2] for e in etapes) + 300
-                        and (c[3] - secteurs[i][0]) % 360 <= 120]
+                        and dans(c, secteur)]
+                if not plus:
+                    plus = [c + (c[0],) for c in carrefours if c[2] > max(e[2] for e in etapes) + 300 and c[2] <= 3400
+                            and dans(c, secteur)]
                 if plus:
-                    plus.sort(key=lambda c: c[2])
-                    etapes = sorted(etapes + [plus[0]], key=lambda c: (c[3] - secteurs[i][0]) % 360)
+                    plus.sort(key=lambda c: (c[2], c[0]))
+                    etapes = sorted(etapes + [plus[0]], key=lambda c: (c[3] - secteur[0]) % 360)
                     continue
             break
-        if not trajet:
-            continue
-        if not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND:  # boucle de quelques minutes (Salbris : 4 min) : inutile pour s'entraîner
-            continue
+        return trajet, etapes
+
+    def cles(trajet):
+        return {min(k, g.inverse.get(k, k)) for k in trajet}
+
+    def part_commune(trajet, autres):
+        lg = sum(g.long[k] for k in trajet) or 1
+        return sum(g.long[k] for k in trajet if min(k, g.inverse.get(k, k)) in autres) / lg
+
+    def garder(etapes, secteur, profil):
+        if not etapes:
+            return False
+        signature = tuple(sorted(e[0] for e in etapes))
+        if signature in essais:  # mêmes étapes que lors d'un essai précédent : même boucle
+            return False
+        essais.add(signature)
+        trajet, etapes = essayer(etapes, secteur, profil)
+        if not trajet or not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND:
+            return False  # boucle de quelques minutes (Salbris : 4 min) ou trop longue : inutile pour s'entraîner
+        ks = cles(trajet)
+        for _, autre_ks, autre in gardes:
+            if part_commune(trajet, autre_ks) > RECOUVREMENT_MAX or part_commune(autre, ks) > RECOUVREMENT_MAX:
+                return False
         for k in trajet:
             utilises_avant[k] = utilises_avant.get(k, 0) + 1
-        deja |= {e[0] for e in etapes}
-        txt_etapes, evts, total = decrire(g, trajet, depart)
+        deja.update(e[0] for e in etapes)
+        gardes.append((profil, ks, trajet))
+        return True
+
+    # 1er tour : un secteur par profil
+    for i, profil in enumerate(PROFILS):
+        garder(choisir_etapes(cands, secteurs[i], profil, deja) or passages(secteurs[i], 1200, 2200), secteurs[i], profil)
+    # tours suivants, tant qu'il en manque
+    decales = [(s0 + largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
+    larges = [(s0 - largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
+    for tour, libre in ((decales, False), (larges, True)):
+        for j, sct in enumerate(tour):
+            if len(gardes) >= nb_min:
+                break
+            profil = PROFILS[(j + 2) % n]
+            etapes = choisir_etapes(cands, sct, profil, set() if libre else deja)
+            garder(etapes or passages(sct, 1200, 2200), sct, profil)
+    # dernier recours : de simples carrefours à rejoindre, dans 8 directions, à plusieurs distances
+    for d_min, d_max in ((1200, 2200), (700, 1400), (2000, 3300), (500, 900)):
+        for j in range(8):
+            if len(gardes) >= nb_min:
+                break
+            sct = (secteurs[0][0] + 45 * j, secteurs[0][0] + 45 * j + 45)
+            for combien in (2, 1):
+                if garder(passages(sct, d_min, d_max, combien), sct, PROFILS[2]):
+                    break
+    faits = []
+    for profil, _, trajet in gardes:
         pts = [g.xy(g.de[trajet[0]])] + [g.xy(g.vers[k]) for k in trajet]
+        cap = angle(sum(p[0] for p in pts) / len(pts) - dx, sum(p[1] for p in pts) / len(pts) - dy)
+        faits.append((cap, trajet, pts))
+    faits.sort(key=lambda f: f[0])  # du nord, dans le sens des aiguilles d'une montre
+    parcours = []
+    for cap, trajet, pts in faits:
+        txt_etapes, evts, total = decrire(g, trajet, depart)
         resume = {}
         for e in evts + [x for x in txt_etapes if x["t"] == "giratoire"]:
             resume[e["t"]] = resume.get(e["t"], 0) + 1
         parcours.append({
-            "nom": f"Parcours {len(parcours) + 1} : {profil[0]}" if not (profil[0].startswith("giratoires") and not a_insertion)
-            else f"Parcours {len(parcours) + 1} : giratoires",
+            "nom": f"Parcours {len(parcours) + 1} : {nom_parcours(resume, cap)}",
             "km": round(total / 1000, 1), "min": max(1, round(duree(g, trajet) / 60)),
             "d": chemin_svg(rdp(pts, 2.0)), "etapes": txt_etapes, "points": evts, "resume": resume,
             "gmaps": lien_google(g, trajet, depart),
@@ -773,6 +865,14 @@ def calculer(centre, geo, elements):
         parcours = chercher_parcours(g, depart)
         if parcours:
             break
+    if parcours and len(parcours) < NB_MIN:
+        # moins de NB_MIN boucles : on essaie aussi les carrefours tout proches (150 m) et on garde le meilleur départ
+        for autre in [n for n in g.plus_proches(0.0, 0.0, rayon=150) if n != depart][:4]:
+            p2 = chercher_parcours(g, autre)
+            if len(p2) > len(parcours):
+                parcours, depart = p2, autre
+            if len(parcours) >= NB_MIN:
+                break
     if not parcours:
         px, py = g.xy(premier)
         raise RuntimeError(f"aucun parcours trouvé : {len(g.actifs)} carrefours praticables, rue la plus proche à "

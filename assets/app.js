@@ -3100,8 +3100,11 @@
         (c.precision && c.precision !== "housenumber" ? '<p class="small">Point de départ approximatif : la rue du centre, sans numéro. Le vrai départ peut être un peu plus loin.</p>' : "") +
         "</div>" +
         '<div class="parcours-onglets" role="tablist">' + ps.map(function (p, i) {
-          return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '">' +
-            esc(p.nom) + '<span class="sub">' + km.format(p.km) + " km · environ " + p.min + " min</span></button>";
+          // « Parcours 1 : au nord-est, priorités à droite et feux » -> onglet court « Parcours 1 / au nord-est · 23 min »
+          var m = /^(Parcours \d+)\s*:\s*(.*)$/.exec(p.nom || "") || [null, p.nom || "Parcours " + (i + 1), ""];
+          var cote = m[2].split(", ")[0];
+          return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '" title="' + esc(p.nom) + '">' +
+            esc(m[1]) + '<span class="sub">' + (cote ? esc(cote) + " · " : "") + p.min + " min</span></button>";
         }).join("") + "</div>" +
         '<div class="parcours-carte"><div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
         '<div class="parcours-detail"></div>' +
@@ -3128,7 +3131,8 @@
           return "<li>" + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
         }).join("");
         var nbEtapes = (p.etapes || []).length;
-        $(".parcours-detail", zone).innerHTML = (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
+        $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
+          " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
           (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' : "") +
           '<details class="parcours-details"' + (detailsOuverts ? " open" : "") + '><summary><span class="pd-titre">Voir les détails du parcours' +
           '<span class="sub">' + nbEtapes + " étapes, rue par rue</span></span>" +

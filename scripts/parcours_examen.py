@@ -20,6 +20,7 @@ Modes :
 Données : © les contributeurs d'OpenStreetMap, licence ODbL (attribution sur la page des parcours et /methode/).
 """
 import argparse
+import gzip
 import json
 import math
 import os
@@ -34,7 +35,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from parcours_calcul import calculer  # noqa: E402
+from parcours_calcul import NB_MIN, calculer  # noqa: E402
 
 RACINE = Path(__file__).resolve().parent.parent
 CENTRES = RACINE / "data" / "centres_examen.json"
@@ -304,6 +305,28 @@ def osm(lat, lon, rayon=RAYON):
     raise RuntimeError(f"OpenStreetMap ne répond pas ({derniere})")
 
 
+def osm_cache(dossier, c, geo, jours=120):
+    """Rues déjà téléchargées pour ce centre (cache du robot, actions/cache) : gardées 120 jours, et seulement si le départ
+    n'a pas bougé de plus de 30 m. Évite de redemander toute la France à OpenStreetMap à chaque réglage du calcul."""
+    f = Path(dossier) / f"{c['id']}.json.gz"
+    try:
+        d = json.loads(gzip.decompress(f.read_bytes()).decode("utf-8"))
+        age = (date.today() - date.fromisoformat(d["date"])).days
+        dist = math.hypot((d["lat"] - geo["lat"]) * 110540, (d["lon"] - geo["lon"]) * 111320 * math.cos(math.radians(geo["lat"])))
+        if age <= jours and dist <= 30 and d.get("elements"):
+            return d["elements"]
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
+
+
+def osm_garder(dossier, c, geo, elements):
+    Path(dossier).mkdir(parents=True, exist_ok=True)
+    corps = json.dumps({"lat": geo["lat"], "lon": geo["lon"], "date": date.today().isoformat(), "elements": elements},
+                       separators=(",", ":")).encode("utf-8")
+    (Path(dossier) / f"{c['id']}.json.gz").write_bytes(gzip.compress(corps, 6))
+
+
 # ---------------------------------------------------------------- Supabase
 def supabase(methode, chemin, corps=None, prefer=None):
     url = os.environ["SUPABASE_URL"].strip().rstrip("/")
@@ -328,8 +351,16 @@ def supabase(methode, chemin, corps=None, prefer=None):
         raise RuntimeError(f"Supabase a répondu {e.code} {quoi}") from None
 
 
+_DEJA_ECRITES = [0]
+
+
 def resume(lignes):
-    texte = "\n".join(lignes) + "\n"
+    """Écrit dans le Summary les lignes pas encore écrites (appelé après chaque centre : un lancement coupé garde son bilan)."""
+    nouvelles = lignes[_DEJA_ECRITES[0]:]
+    _DEJA_ECRITES[0] = len(lignes)
+    if not nouvelles:
+        return
+    texte = "\n".join(nouvelles) + "\n"
     print(texte)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
@@ -346,6 +377,9 @@ def main(argv=None):
     ap.add_argument("--supabase", action="store_true")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--centres", default="", help="seulement ces centres (identifiants séparés par des virgules)")
+    ap.add_argument("--cache", default="", help="dossier des rues déjà téléchargées (lu puis complété)")
+    ap.add_argument("--moins-de", type=int, default=0,
+                    help="seulement les centres qui ont moins de N parcours dans data/parcours_index.json (ou aucun)")
     ap.add_argument("--changements", default="/tmp/parcours_changements.json",
                     help="où noter les changements de la liste des centres faits par ce lancement")
     ap.add_argument("--appliquer", default="", help="rejoue un fichier de changements sur data/parcours_index.json, puis s'arrête")
@@ -358,8 +392,17 @@ def main(argv=None):
     choisis = {x.strip() for x in a.centres.split(",") if x.strip()}
     if choisis and a.dep.strip().lower() == "idf":  # départements tirés des identifiants (« 29-brest » -> 29)
         a.dep = ",".join(sorted({x.split("-")[0] for x in choisis}))
-    deps = IDF if a.dep.strip().lower() == "idf" else [x.strip().upper() for x in a.dep.split(",") if x.strip()]
+    if a.dep.strip().lower() == "tout":  # tous les départements de data/centres_examen.json
+        deps = sorted(json.loads(CENTRES.read_text(encoding="utf-8")).get("departements", {}))
+    else:
+        deps = IDF if a.dep.strip().lower() == "idf" else [x.strip().upper() for x in a.dep.split(",") if x.strip()]
     centres = charger_centres(deps)
+    if a.moins_de:
+        try:
+            nb_avant = {x["id"]: x.get("nb", 0) for x in json.loads(INDEX.read_text(encoding="utf-8")).get("centres", [])}
+        except (OSError, ValueError):
+            nb_avant = {}
+        centres = [c for c in centres if nb_avant.get(c["id"], 0) < a.moins_de]
     if choisis:
         inconnus = choisis - {c["id"] for c in centres}
         if inconnus:
@@ -371,6 +414,7 @@ def main(argv=None):
     faits = []
     rates = []  # centres non trouvés cette fois : on retire leur ancien résultat (il pourrait être faux)
     for c in centres:
+        resume(lignes)
         print(f"== {c['id']} : {c['ville']} | {c['lieu']}")
         if a.depuis:
             brut = json.loads((Path(a.depuis) / f"{c['id']}.json").read_text(encoding="utf-8"))
@@ -386,12 +430,16 @@ def main(argv=None):
                 lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : adresse introuvable (« {c['lieu'] or 'aucun lieu dans la source'} »).")
                 rates.append(c["id"])
                 continue
-            try:
-                elements = osm(geo["lat"], geo["lon"])
-            except RuntimeError as e:
-                lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : {e}")
-                continue
-            time.sleep(2)  # poli avec les serveurs gratuits
+            elements = osm_cache(a.cache, c, geo) if a.cache else None
+            if elements is None:
+                try:
+                    elements = osm(geo["lat"], geo["lon"])
+                except RuntimeError as e:
+                    lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : {e}")
+                    continue
+                if a.cache:
+                    osm_garder(a.cache, c, geo, elements)
+                time.sleep(2)  # poli avec les serveurs gratuits
         if a.brut:
             Path(a.brut).mkdir(parents=True, exist_ok=True)
             (Path(a.brut) / f"{c['id']}.json").write_text(json.dumps({"centre": c, "geo": geo, "osm": elements}), encoding="utf-8")
@@ -431,7 +479,11 @@ def main(argv=None):
         precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
         if res.get("deplace"):
             precision += f" (départ décalé de {res['deplace']} m pour pouvoir faire une boucle)"
-        lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
+        alerte = "✅" if len(res["parcours"]) >= NB_MIN else "⚠️"
+        lignes.append(f"- {alerte} {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
+        if a.index:  # liste mise à jour après chaque centre : un lancement coupé (temps dépassé) garde ce qui est fait
+            appliquer_changements(faits[-1:], [])
+            Path(a.changements).write_text(json.dumps({"faits": faits, "retires": []}, ensure_ascii=False), encoding="utf-8")
     try:
         tous_deps = list(json.loads(CENTRES.read_text(encoding="utf-8")).get("departements", {}))
         valides = {c["id"] for c in charger_centres(tous_deps)}

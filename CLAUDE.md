@@ -575,8 +575,17 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     artefact, mais Claude ne peut pas télécharger les artefacts : blob.core.windows.net refusé par le proxy). Pour chaque centre
     de data/centres_examen.json : Base Adresse Nationale (data.geopf.fr, sinon api-adresse.data.gouv.fr, requêtes tirées du
     « lieu » de la DRIEAT), OpenStreetMap (Overpass, 4 km), puis parcours_calcul.py : graphe des rues (sens uniques, accès
-    interdits exclus, plus grande partie connectée), plus court chemin PAR ARÊTES sans aucun demi-tour, 3 boucles de 19 à 30 min
-    (en ville / giratoires et voie rapide / mixte) dans 3 secteurs de 120°, étapes en français (noms de rues, « prends la
+    interdits exclus, plus grande partie connectée), plus court chemin PAR ARÊTES sans aucun demi-tour, AU MOINS 5 boucles
+    (NB_MIN, demande de William du 27 décembre 2026 ; avant : 3) de 19 à 30 min visés : 1er tour = 5 secteurs de 72° (profils en
+    ville / giratoires et voie rapide / mixte / priorités et stops / feux et carrefours), puis s'il en manque secteurs décalés,
+    secteurs deux fois plus larges, simples carrefours dans 8 directions à 4 distances, puis départs voisins à moins de 150 m ;
+    une boucle qui reprend plus de 60 % d'une autre est refusée (RECOUVREMENT_MAX). Nom = ce que la boucle contient VRAIMENT et
+    son côté (nom_parcours : « Parcours 2 : au nord-est, giratoires et feux », plus de « giratoires » sans giratoire), rangées du
+    nord dans le sens des aiguilles d'une montre ; onglets courts « Parcours 2 / au nord-est · 23 min » (2 colonnes sur téléphone),
+    nom complet au-dessus du résumé. Rues téléchargées gardées 120 jours dans le cache du robot (actions/cache, dossier
+    cache-osm, --cache) : un nouveau réglage du calcul se relance sans redemander OpenStreetMap. Inputs : departements « tout »,
+    moins_de N (seulement les centres qui ont moins de N parcours). Liste et Summary écrits après chaque centre (un lancement
+    coupé à 320 min publie ce qui est fait). Étapes en français (noms de rues, « prends la
     2e sortie »), stops et cédez-le-passage seulement s'ils sont pour nous (direction OSM, ou on arrive par la rue la moins
     importante), priorité à droite = intersection de petites rues sans contrôle connu avec une rue qui arrive de la droite.
     Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).

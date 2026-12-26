@@ -2,6 +2,87 @@
  "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
  "centres": [
   {
+   "id": "01-amberieu-en-bugey",
+   "dep": "01",
+   "ville": "Ambérieu-en-Bugey",
+   "nb": 3,
+   "minutes": [
+    19,
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-bellegarde",
+   "dep": "01",
+   "ville": "Bellegarde (Valserhône)",
+   "nb": 3,
+   "minutes": [
+    18,
+    21,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-belley",
+   "dep": "01",
+   "ville": "Belley",
+   "nb": 3,
+   "minutes": [
+    29,
+    18,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-bellignat",
+   "dep": "01",
+   "ville": "Bellignat",
+   "nb": 3,
+   "minutes": [
+    26,
+    26,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-gex",
+   "dep": "01",
+   "ville": "Gex",
+   "nb": 1,
+   "minutes": [
+    38
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-montluel",
+   "dep": "01",
+   "ville": "Montluel",
+   "nb": 3,
+   "minutes": [
+    18,
+    28,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "01-trevoux",
+   "dep": "01",
+   "ville": "Trévoux",
+   "nb": 2,
+   "minutes": [
+    26,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "02-chauny",
    "dep": "02",
    "ville": "Chauny",
@@ -68,6 +149,167 @@
     19,
     19,
     20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-cusset",
+   "dep": "03",
+   "ville": "Cusset",
+   "nb": 3,
+   "minutes": [
+    21,
+    22,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-cerilly",
+   "dep": "03",
+   "ville": "Cérilly",
+   "nb": 3,
+   "minutes": [
+    24,
+    26,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-gannat",
+   "dep": "03",
+   "ville": "Gannat",
+   "nb": 3,
+   "minutes": [
+    14,
+    27,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-lapalisse",
+   "dep": "03",
+   "ville": "Lapalisse",
+   "nb": 1,
+   "minutes": [
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-montlucon",
+   "dep": "03",
+   "ville": "Montluçon",
+   "nb": 3,
+   "minutes": [
+    31,
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-moulins",
+   "dep": "03",
+   "ville": "Moulins (Yzeure)",
+   "nb": 3,
+   "minutes": [
+    25,
+    18,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "03-saint-pourcain-sur-sioule",
+   "dep": "03",
+   "ville": "Saint-Pourçain-sur-Sioule",
+   "nb": 2,
+   "minutes": [
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-annonay",
+   "dep": "07",
+   "ville": "Annonay",
+   "nb": 3,
+   "minutes": [
+    22,
+    20,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-aubenas",
+   "dep": "07",
+   "ville": "Aubenas",
+   "nb": 3,
+   "minutes": [
+    30,
+    22,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-bourg-saint-andeol",
+   "dep": "07",
+   "ville": "Bourg-Saint-Andéol",
+   "nb": 3,
+   "minutes": [
+    29,
+    24,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-le-cheylard",
+   "dep": "07",
+   "ville": "Le Cheylard",
+   "nb": 2,
+   "minutes": [
+    36,
+    37
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-le-teil",
+   "dep": "07",
+   "ville": "Le Teil",
+   "nb": 3,
+   "minutes": [
+    25,
+    17,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-privas",
+   "dep": "07",
+   "ville": "Privas",
+   "nb": 1,
+   "minutes": [
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "07-tournon-sur-rhone",
+   "dep": "07",
+   "ville": "Tournon-sur-Rhône",
+   "nb": 2,
+   "minutes": [
+    22,
+    26
    ],
    "date": "2026-12-26"
   },
@@ -402,6 +644,49 @@
    "minutes": [
     22,
     27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "15-aurillac",
+   "dep": "15",
+   "ville": "Aurillac",
+   "nb": 2,
+   "minutes": [
+    24,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "15-mauriac",
+   "dep": "15",
+   "ville": "Mauriac",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "15-riom-es-montagnes",
+   "dep": "15",
+   "ville": "Riom-ès-Montagnes",
+   "nb": 2,
+   "minutes": [
+    26,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "15-saint-flour",
+   "dep": "15",
+   "ville": "Saint-Flour",
+   "nb": 2,
+   "minutes": [
+    21,
+    14
    ],
    "date": "2026-12-26"
   },

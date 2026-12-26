@@ -234,6 +234,140 @@
    "date": "2026-12-26"
   },
   {
+   "id": "04-digne-les-bains",
+   "dep": "04",
+   "ville": "Digne-les-Bains",
+   "nb": 1,
+   "minutes": [
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "04-forcalquier",
+   "dep": "04",
+   "ville": "Forcalquier",
+   "nb": 2,
+   "minutes": [
+    10,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "04-manosque",
+   "dep": "04",
+   "ville": "Manosque",
+   "nb": 2,
+   "minutes": [
+    20,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "04-sisteron",
+   "dep": "04",
+   "ville": "Sisteron",
+   "nb": 2,
+   "minutes": [
+    24,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "05-embrun",
+   "dep": "05",
+   "ville": "Embrun",
+   "nb": 2,
+   "minutes": [
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "05-gap",
+   "dep": "05",
+   "ville": "Gap",
+   "nb": 2,
+   "minutes": [
+    25,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-antibes",
+   "dep": "06",
+   "ville": "Antibes",
+   "nb": 3,
+   "minutes": [
+    22,
+    22,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-cannes",
+   "dep": "06",
+   "ville": "Cannes (La Bocca)",
+   "nb": 3,
+   "minutes": [
+    25,
+    26,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-grasse",
+   "dep": "06",
+   "ville": "Grasse",
+   "nb": 1,
+   "minutes": [
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-menton",
+   "dep": "06",
+   "ville": "Menton",
+   "nb": 3,
+   "minutes": [
+    28,
+    25,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-nice",
+   "dep": "06",
+   "ville": "Nice (Les Iscles)",
+   "nb": 2,
+   "minutes": [
+    26,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "06-nice-2",
+   "dep": "06",
+   "ville": "Nice (Vauban)",
+   "nb": 3,
+   "minutes": [
+    31,
+    24,
+    34
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "07-annonay",
    "dep": "07",
    "ville": "Annonay",
@@ -551,6 +685,165 @@
    "nb": 1,
    "minutes": [
     24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-aix-en-provence",
+   "dep": "13",
+   "ville": "Aix-en-Provence",
+   "nb": 3,
+   "minutes": [
+    33,
+    28,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-arles",
+   "dep": "13",
+   "ville": "Arles",
+   "nb": 2,
+   "minutes": [
+    16,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-aubagne",
+   "dep": "13",
+   "ville": "Aubagne",
+   "nb": 3,
+   "minutes": [
+    27,
+    35,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-aubagne-2",
+   "dep": "13",
+   "ville": "Aubagne (Les Lignières)",
+   "nb": 1,
+   "minutes": [
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-chateaurenard",
+   "dep": "13",
+   "ville": "Châteaurenard",
+   "nb": 3,
+   "minutes": [
+    22,
+    18,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-gardanne",
+   "dep": "13",
+   "ville": "Gardanne",
+   "nb": 2,
+   "minutes": [
+    26,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-istres",
+   "dep": "13",
+   "ville": "Istres",
+   "nb": 3,
+   "minutes": [
+    17,
+    20,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-la-ciotat",
+   "dep": "13",
+   "ville": "La Ciotat",
+   "nb": 2,
+   "minutes": [
+    21,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-marseille",
+   "dep": "13",
+   "ville": "Marseille (Saint-Henri)",
+   "nb": 3,
+   "minutes": [
+    20,
+    25,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-martigues",
+   "dep": "13",
+   "ville": "Martigues",
+   "nb": 2,
+   "minutes": [
+    30,
+    41
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-port-de-bouc",
+   "dep": "13",
+   "ville": "Port-de-Bouc",
+   "nb": 2,
+   "minutes": [
+    17,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-saint-remy-de-provence",
+   "dep": "13",
+   "ville": "Saint-Rémy-de-Provence",
+   "nb": 3,
+   "minutes": [
+    22,
+    24,
+    16
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-salon-de-provence",
+   "dep": "13",
+   "ville": "Salon-de-Provence",
+   "nb": 2,
+   "minutes": [
+    25,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "13-vitrolles",
+   "dep": "13",
+   "ville": "Vitrolles",
+   "nb": 2,
+   "minutes": [
+    23,
+    29
    ],
    "date": "2026-12-26"
   },

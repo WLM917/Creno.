@@ -281,8 +281,9 @@ class Graphe:
                 meilleur, d = n, dd
         return meilleur
 
-    def plus_proches(self, x, y, nombre=6, rayon=300):
-        """Les nœuds praticables les plus proches (le premier = plus_proche), dans un rayon en mètres."""
+    def plus_proches(self, x, y, nombre=10, rayon=500):
+        """Points de départ de secours, du plus proche au plus loin (rayon en mètres) : d'abord des carrefours,
+        écartés d'au moins 40 m les uns des autres, pour essayer des rues différentes."""
         tous = []
         for n in self.actifs:
             if not self.sortants.get(n) or not self.entrants.get(n):
@@ -292,7 +293,17 @@ class Graphe:
             if dd <= rayon * rayon:
                 tous.append((dd, n))
         tous.sort()
-        return [n for _, n in tous[:nombre]]
+        choisis = []
+        for carrefour_seulement in (True, False):
+            for _, n in tous:
+                if len(choisis) >= nombre:
+                    return choisis
+                if n in choisis or (carrefour_seulement and self.degre(n) < 3):
+                    continue
+                nx, ny = self.xy(n)
+                if all((nx - self.xy(m)[0]) ** 2 + (ny - self.xy(m)[1]) ** 2 >= 40 ** 2 for m in choisis):
+                    choisis.append(n)
+        return choisis
 
     # -- recherche du plus court chemin par arêtes (pas de demi-tour)
     def chemin(self, depart_aretes, cible, poids):
@@ -752,7 +763,7 @@ def calculer(centre, geo, elements):
     if premier is None:
         raise RuntimeError("aucune rue praticable autour du point de départ")
     # d'abord le point le plus proche de l'adresse ; s'il ne permet aucune boucle sans demi-tour (bout d'impasse,
-    # morceau de sens unique...), les points praticables suivants, à moins de 300 m
+    # morceau de sens unique...), des carrefours voisins, à moins de 500 m
     parcours, depart = [], premier
     for depart in [premier] + [n for n in g.plus_proches(0.0, 0.0) if n != premier]:
         parcours = chercher_parcours(g, depart)

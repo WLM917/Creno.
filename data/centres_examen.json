@@ -225,7 +225,17 @@
         {
           "ville": "Landivisiau",
           "lieu": "Champ de courses de Quillivant, route de Plouvorn",
-          "cp": "29400"
+          "cp": "29400",
+          "recherche": [
+            [
+              "address",
+              "Quillivant Landivisiau"
+            ],
+            [
+              "poi",
+              "Quillivant Landivisiau"
+            ]
+          ]
         },
         {
           "ville": "Lesneven",
@@ -375,6 +385,10 @@
             [
               "address",
               "Zone Industrielle de Camagnon Ploërmel"
+            ],
+            [
+              "poi",
+              "Camagnon Ploërmel"
             ]
           ],
           "precision": "Sirene (Insee) : l'établissement de la DIR Ouest à Ploërmel est déclaré « ZI de Camagnon, 56800 Ploërmel », sans numéro ni rue."

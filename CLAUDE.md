@@ -530,8 +530,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     26 décembre 2026 : Bretagne (40 centres, robot lancé avec departements 22,29,35,56). Le robot refuse maintenant un résultat
     de la Base Adresse Nationale dont le nom de rue ne ressemble pas à celui demandé (« 1 rond-point de Bréhuel » donnait
     « 1 rond-point de Kerguesten » à Douarnenez ; fonction meme_rue, une faute permise : « Penherr » = « Penher ») ; s'il ne
-    trouve aucune boucle depuis le point le plus proche de l'adresse, il essaie les points praticables suivants à moins de
-    300 m (« départ décalé de N m » dans le Summary). Input « centres » du robot (ex. 29-brest,35-redon) : relancer seulement
+    trouve aucune boucle depuis le point le plus proche de l'adresse, il essaie des carrefours voisins à moins de
+    500 m (« départ décalé de N m » dans le Summary). Input « centres » du robot (ex. 29-brest,35-redon) : relancer seulement
     ces centres. Tréguier (22, « salle des fêtes ») reste sans parcours : seuls des annuaires non officiels donnent la rue
     (rue de Minihy).
 

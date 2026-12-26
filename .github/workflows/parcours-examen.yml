@@ -40,6 +40,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # la dernière version, pas celle du moment où le lancement a été demandé (un autre lancement a pu pousser depuis)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -108,13 +110,14 @@ jobs:
           git commit -m "Robot : parcours d'examen calculés (liste des centres)"
           for essai in 1 2 3 4; do
             if git push; then exit 0; fi
-            # quelqu'un a poussé pendant le calcul : les pages générées entreraient en conflit. On garde la liste des
-            # centres du robot (seul à l'écrire, les lancements passent un par un), on repart de la dernière version
-            # du dépôt et on régénère le site.
-            cp data/parcours_index.json /tmp/parcours_index.json
+            # quelqu'un a poussé pendant le calcul : les pages générées entreraient en conflit. On repart de la
+            # dernière version du dépôt, on y rejoue seulement les changements de ce lancement (centres ajoutés ou
+            # retirés), puis on régénère le site.
             git fetch origin main
             git reset --hard origin/main
-            cp /tmp/parcours_index.json data/parcours_index.json
+            if [ -f /tmp/parcours_changements.json ]; then
+              python3 scripts/parcours_examen.py --appliquer /tmp/parcours_changements.json
+            fi
             python3 scripts/build_site.py
             git add -A
             git diff --cached --quiet && exit 0

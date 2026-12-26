@@ -551,6 +551,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     « place Henri Bodelot », code plus FHG5+G2 de la fiche Google Maps envoyée par William, décodé = 50.476312, 2.557562).
     Le dernier mot du nom de rue demandé (le nom principal) doit se retrouver dans la réponse : « place Henri Bodelot » avait donné
     « place Henri Cadot » (la mairie) avec le seul prénom en commun.
+    Publication du robot (26 décembre 2026, après une liste écrasée) : checkout de main à jour (ref: main, pas le commit du
+    moment de la demande) ; si le push échoue, reset sur origin/main puis --appliquer /tmp/parcours_changements.json (seuls
+    les centres ajoutés ou retirés par CE lancement sont rejoués), build_site.py, push. Grand Est lancé en deux lots
+    (08,10,51,52,54,55 puis 57,67,68,88) : la liste du 1er lot, écrasée par le 2e, a été remise depuis le Summary.
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

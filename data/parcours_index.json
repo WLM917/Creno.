@@ -72,6 +72,99 @@
    "date": "2026-12-26"
   },
   {
+   "id": "08-charleville-mezieres",
+   "dep": "08",
+   "ville": "Charleville-Mézières",
+   "nb": 3,
+   "minutes": [
+    20,
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "08-givet",
+   "dep": "08",
+   "ville": "Givet",
+   "nb": 2,
+   "minutes": [
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "08-rethel",
+   "dep": "08",
+   "ville": "Rethel",
+   "nb": 2,
+   "minutes": [
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "08-revin",
+   "dep": "08",
+   "ville": "Revin",
+   "nb": 3,
+   "minutes": [
+    25,
+    8,
+    10
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "08-sedan",
+   "dep": "08",
+   "ville": "Sedan",
+   "nb": 3,
+   "minutes": [
+    28,
+    21,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "08-vouziers",
+   "dep": "08",
+   "ville": "Vouziers",
+   "nb": 2,
+   "minutes": [
+    21,
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "10-romilly-sur-seine",
+   "dep": "10",
+   "ville": "Romilly-sur-Seine",
+   "nb": 3,
+   "minutes": [
+    20,
+    19,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "10-troyes",
+   "dep": "10",
+   "ville": "Troyes (Sainte-Savine)",
+   "nb": 3,
+   "minutes": [
+    27,
+    22,
+    28
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "14-bayeux",
    "dep": "14",
    "ville": "Bayeux",
@@ -708,6 +801,222 @@
     27,
     20,
     26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-chalons-en-champagne",
+   "dep": "51",
+   "ville": "Châlons-en-Champagne",
+   "nb": 2,
+   "minutes": [
+    29,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-reims",
+   "dep": "51",
+   "ville": "Reims",
+   "nb": 3,
+   "minutes": [
+    25,
+    21,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-sainte-menehould",
+   "dep": "51",
+   "ville": "Sainte-Menehould",
+   "nb": 3,
+   "minutes": [
+    18,
+    26,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-sainte-menehould-2",
+   "dep": "51",
+   "ville": "Sainte-Menehould (rue des Prés)",
+   "nb": 3,
+   "minutes": [
+    21,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-vitry-le-francois",
+   "dep": "51",
+   "ville": "Vitry-le-François",
+   "nb": 2,
+   "minutes": [
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "51-epernay",
+   "dep": "51",
+   "ville": "Épernay",
+   "nb": 2,
+   "minutes": [
+    25,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "52-bourbonne-les-bains",
+   "dep": "52",
+   "ville": "Bourbonne-les-Bains",
+   "nb": 2,
+   "minutes": [
+    10,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "52-chaumont",
+   "dep": "52",
+   "ville": "Chaumont",
+   "nb": 3,
+   "minutes": [
+    29,
+    27,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "52-saint-dizier",
+   "dep": "52",
+   "ville": "Saint-Dizier",
+   "nb": 1,
+   "minutes": [
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-jarny",
+   "dep": "54",
+   "ville": "Jarny",
+   "nb": 3,
+   "minutes": [
+    16,
+    13,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-ludres",
+   "dep": "54",
+   "ville": "Ludres",
+   "nb": 2,
+   "minutes": [
+    23,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-luneville",
+   "dep": "54",
+   "ville": "Lunéville",
+   "nb": 2,
+   "minutes": [
+    17,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-mont-saint-martin",
+   "dep": "54",
+   "ville": "Mont-Saint-Martin",
+   "nb": 3,
+   "minutes": [
+    19,
+    26,
+    11
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-pont-a-mousson",
+   "dep": "54",
+   "ville": "Pont-à-Mousson",
+   "nb": 3,
+   "minutes": [
+    19,
+    24,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "54-toul",
+   "dep": "54",
+   "ville": "Toul",
+   "nb": 2,
+   "minutes": [
+    27,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "55-bar-le-duc",
+   "dep": "55",
+   "ville": "Bar-le-Duc",
+   "nb": 3,
+   "minutes": [
+    23,
+    27,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "55-belleville-sur-meuse",
+   "dep": "55",
+   "ville": "Belleville-sur-Meuse",
+   "nb": 1,
+   "minutes": [
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "55-commercy",
+   "dep": "55",
+   "ville": "Commercy",
+   "nb": 3,
+   "minutes": [
+    21,
+    24,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "55-stenay",
+   "dep": "55",
+   "ville": "Stenay",
+   "nb": 2,
+   "minutes": [
+    23,
+    27
    ],
    "date": "2026-12-26"
   },

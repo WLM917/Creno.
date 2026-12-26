@@ -316,7 +316,15 @@ def main(argv=None):
     ap.add_argument("--supabase", action="store_true")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--centres", default="", help="seulement ces centres (identifiants séparés par des virgules)")
+    ap.add_argument("--changements", default="/tmp/parcours_changements.json",
+                    help="où noter les changements de la liste des centres faits par ce lancement")
+    ap.add_argument("--appliquer", default="", help="rejoue un fichier de changements sur data/parcours_index.json, puis s'arrête")
     a = ap.parse_args(argv)
+    if a.appliquer:
+        ch = json.loads(Path(a.appliquer).read_text(encoding="utf-8"))
+        appliquer_changements(ch.get("faits", []), ch.get("retires", []))
+        print(f"Liste des centres : {len(ch.get('faits', []))} ajoutés ou remplacés, {len(ch.get('retires', []))} retirés.")
+        return 0
     choisis = {x.strip() for x in a.centres.split(",") if x.strip()}
     if choisis and a.dep.strip().lower() == "idf":  # départements tirés des identifiants (« 29-brest » -> 29)
         a.dep = ",".join(sorted({x.split("-")[0] for x in choisis}))
@@ -411,21 +419,29 @@ def main(argv=None):
             except RuntimeError as e:
                 lignes.append(f"- ⚠ {ident} : ancien parcours pas retiré ({e}).")
     if a.index and (faits or rates):
-        try:
-            ancien = json.loads(INDEX.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            ancien = {}
-        tous = {x["id"]: x for x in ancien.get("centres", [])}
-        tous.update({x["id"]: x for x in faits})
-        for ident in rates:
-            tous.pop(ident, None)
-        INDEX.write_text(json.dumps({
-            "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat "
-                           "libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
-            "centres": sorted(tous.values(), key=lambda x: (x["dep"], x["ville"]))}, ensure_ascii=False, indent=1) + "\n",
-            encoding="utf-8")
+        appliquer_changements(faits, rates)
+        # les changements de ce lancement, pour les rejouer sur une liste plus récente si quelqu'un a poussé entre-temps
+        Path(a.changements).write_text(json.dumps({"faits": faits, "retires": rates}, ensure_ascii=False), encoding="utf-8")
     resume(lignes)
     return 0
+
+
+def appliquer_changements(faits, retires):
+    """Fusionne dans data/parcours_index.json : centres calculés ajoutés ou remplacés, centres retirés enlevés,
+    tous les autres gardés (un autre lancement a pu en ajouter)."""
+    try:
+        ancien = json.loads(INDEX.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        ancien = {}
+    tous = {x["id"]: x for x in ancien.get("centres", [])}
+    tous.update({x["id"]: x for x in faits})
+    for ident in retires:
+        tous.pop(ident, None)
+    INDEX.write_text(json.dumps({
+        "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat "
+                       "libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",
+        "centres": sorted(tous.values(), key=lambda x: (x["dep"], x["ville"]))}, ensure_ascii=False, indent=1) + "\n",
+        encoding="utf-8")
 
 
 if __name__ == "__main__":

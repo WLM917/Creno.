@@ -5803,6 +5803,166 @@
    "date": "2026-12-26"
   },
   {
+   "id": "83-brignoles",
+   "dep": "83",
+   "ville": "Brignoles",
+   "nb": 2,
+   "minutes": [
+    38,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-draguignan",
+   "dep": "83",
+   "ville": "Draguignan",
+   "nb": 2,
+   "minutes": [
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-hyeres",
+   "dep": "83",
+   "ville": "Hyères",
+   "nb": 3,
+   "minutes": [
+    26,
+    27,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-la-seyne-sur-mer",
+   "dep": "83",
+   "ville": "La Seyne-sur-Mer (Six-Fours-les-Plages)",
+   "nb": 2,
+   "minutes": [
+    30,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-saint-maximin-la-sainte-baume",
+   "dep": "83",
+   "ville": "Saint-Maximin-la-Sainte-Baume",
+   "nb": 3,
+   "minutes": [
+    25,
+    21,
+    17
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-sainte-maxime",
+   "dep": "83",
+   "ville": "Sainte-Maxime",
+   "nb": 3,
+   "minutes": [
+    27,
+    21,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "83-toulon",
+   "dep": "83",
+   "ville": "Toulon",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-apt",
+   "dep": "84",
+   "ville": "Apt",
+   "nb": 3,
+   "minutes": [
+    25,
+    23,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-bollene",
+   "dep": "84",
+   "ville": "Bollène",
+   "nb": 2,
+   "minutes": [
+    26,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-carpentras",
+   "dep": "84",
+   "ville": "Carpentras",
+   "nb": 2,
+   "minutes": [
+    27,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-orange",
+   "dep": "84",
+   "ville": "Orange",
+   "nb": 3,
+   "minutes": [
+    29,
+    27,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-pertuis",
+   "dep": "84",
+   "ville": "Pertuis",
+   "nb": 3,
+   "minutes": [
+    21,
+    24,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-sorgues",
+   "dep": "84",
+   "ville": "Sorgues",
+   "nb": 3,
+   "minutes": [
+    32,
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "84-valreas",
+   "dep": "84",
+   "ville": "Valréas",
+   "nb": 2,
+   "minutes": [
+    22,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "85-challans",
    "dep": "85",
    "ville": "Challans",

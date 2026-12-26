@@ -133,7 +133,14 @@
         },
         {
           "ville": "Loudéac",
-          "lieu": "Parking de la CIDERAL"
+          "lieu": "Parking de la CIDERAL",
+          "recherche": [
+            [
+              "address",
+              "4 boulevard de la Gare Loudéac"
+            ]
+          ],
+          "precision": "La CIDERAL est devenue Loudéac Communauté en 2017 ; son siège est au 4-6 boulevard de la Gare (Banatic, ministère de l'Intérieur). Le parking du centre est sans doute celui de ce bâtiment."
         }
       ]
     },
@@ -181,7 +188,14 @@
         },
         {
           "ville": "Douarnenez",
-          "lieu": "Salle multisports, 1 rond-point de Bréhuel (derrière la piscine)"
+          "lieu": "Salle multisports, 1 rond-point de Bréhuel (derrière la piscine)",
+          "recherche": [
+            [
+              "address",
+              "route de Bréhuel Douarnenez"
+            ]
+          ],
+          "precision": "Le stade aquatique voisin (la piscine) est au 2 route de Bréhuel selon acceslibre (base publique des établissements recevant du public)."
         },
         {
           "ville": "Pont-l'Abbé",
@@ -210,7 +224,8 @@
         },
         {
           "ville": "Landivisiau",
-          "lieu": "Champ de courses de Quillivant, route de Plouvorn"
+          "lieu": "Champ de courses de Quillivant, route de Plouvorn",
+          "cp": "29400"
         },
         {
           "ville": "Lesneven",
@@ -355,9 +370,14 @@
           "recherche": [
             [
               "address",
-              "Camagnon Ploërmel"
+              "Zone Artisanale de Camagnon Ploërmel"
+            ],
+            [
+              "address",
+              "Zone Industrielle de Camagnon Ploërmel"
             ]
-          ]
+          ],
+          "precision": "Sirene (Insee) : l'établissement de la DIR Ouest à Ploërmel est déclaré « ZI de Camagnon, 56800 Ploërmel », sans numéro ni rue."
         }
       ]
     },

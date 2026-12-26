@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import time
+import difflib
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -49,6 +50,22 @@ ROUTES = ("motorway|trunk|primary|secondary|tertiary|unclassified|residential|li
           "motorway_link|trunk_link|primary_link|secondary_link|tertiary_link")
 TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|impasse|quai|cours|square|esplanade|voie|"
               r"sentier|sente|parvis|rond-point|rocade|promenade|mail|chaussée|chaussee")
+
+
+MOTS_VIDES = set("rue avenue av boulevard bd chemin route allee place impasse quai cours square esplanade voie sentier sente "
+                 "parvis rond point rocade promenade mail chaussee zone za zi zac artisanale industrielle "
+                 "de du des la le les l d au aux et en sur sous bis ter saint sainte st ste".split())
+
+
+def mots(s):
+    """Mots utiles d'un nom de rue (« 1 rond-point de Bréhuel » -> {« brehuel »}) : sans type de voie, article ni numéro."""
+    s = re.sub(r"[’'`-]", " ", str(s))
+    return {m for m in plat(s).split() if len(m) > 1 and not m.isdigit() and m not in MOTS_VIDES}
+
+
+def meme_rue(attendus, trouves):
+    """Un mot en commun, à une faute près (« Penherr » / « Penher », « Roierie » / « Roirie »)."""
+    return any(a == t or difflib.SequenceMatcher(None, a, t).ratio() >= 0.8 for a in attendus for t in trouves)
 
 
 def plat(s):  # « Saint-Marcel » et « saint marcel » se comparent pareil
@@ -91,19 +108,25 @@ def charger_centres(deps):
 
 
 # ---------------------------------------------------------------- géocodage (Base Adresse Nationale)
-def requetes(c):
+def communes_de(c):
     ville = c["ville"]
     principale = re.sub(r"\s*\(.*?\)", "", ville).strip()
     communes = [principale] + [x.strip() for x in re.findall(r"\((.*?)\)", ville)]
     if c.get("commune"):  # commune exacte donnée par la source (« Vernon » est à Saint-Marcel)
         communes = [c["commune"]]
-    lieu = c.get("lieu") or ""
-    morceaux = [x.strip() for x in re.split(r"[,()]", lieu) if x.strip()]
+    morceaux = [x.strip() for x in re.split(r"[,()]", c.get("lieu") or "") if x.strip()]
     if len(morceaux) > 1:  # « …, chemin du Moulin Rouge, Villenoy » : le dernier morceau peut être la commune
         m = morceaux[-1]
-        if (not re.search(r"\d|\b(" + TYPES_VOIE + r")\b|parking|zone|parc|centre|caserne|direction|angle|face|stade|public|priv",
+        if (not re.search(r"\d|\b(" + TYPES_VOIE + r")\b|parking|zone|\bz[ai]c?\b|parc|centre|caserne|direction|angle|face|stade|public|priv",
                           m, re.I) and len(m) < 40 and m[0].isupper()):
             communes.append(m)
+    return communes
+
+
+def requetes(c):
+    communes = communes_de(c)
+    lieu = c.get("lieu") or ""
+    morceaux = [x.strip() for x in re.split(r"[,()]", lieu) if x.strip()]
     voies = re.findall(r"((?:\d+\s*(?:bis|ter)?\s+)?\b(?:" + TYPES_VOIE + r")\b[^,;()]*?)(?=\s+et\s+|\s*[,;()]|$)", lieu, re.I)
     qs = []
     for v in voies:
@@ -144,7 +167,10 @@ def geocoder(c):
     if c.get("cp"):  # centre situé hors du département des candidats (Paris passe à Bobigny) : on suit son code postal
         prefixe = c["cp"][:2]
     meilleur = None
+    # mots des communes, retirés des requêtes pour comparer seulement le nom de la rue
+    hors_rue = mots(" ".join(communes_de(c) + [c["ville"]]))
     for index, q in requetes(c):
+        attendus = mots(q) - hors_rue if index == "address" else set()
         for base in GEOCODEURS:
             if index == "poi" and "geopf" not in base:
                 continue
@@ -170,6 +196,10 @@ def geocoder(c):
                     ville_r = p.get("city") or p.get("municipality") or ""
                     ville_r = " ".join(ville_r) if isinstance(ville_r, list) else str(ville_r)
                     if ville_r and plat(c["commune"]) not in plat(ville_r) and plat(ville_r) not in plat(c["commune"]):
+                        continue
+                if attendus:  # « 1 rond-point de Bréhuel » ne doit pas donner « 1 rond-point de Kerguesten »
+                    trouve = mots(str(p.get("street") or p.get("name") or p.get("label") or ""))
+                    if trouve and not meme_rue(attendus, trouve):
                         continue
                 lon, lat = f["geometry"]["coordinates"][:2]
                 rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score
@@ -248,9 +278,18 @@ def main(argv=None):
     ap.add_argument("--sortie")
     ap.add_argument("--supabase", action="store_true")
     ap.add_argument("--index", action="store_true")
+    ap.add_argument("--centres", default="", help="seulement ces centres (identifiants séparés par des virgules)")
     a = ap.parse_args(argv)
+    choisis = {x.strip() for x in a.centres.split(",") if x.strip()}
+    if choisis and a.dep.strip().lower() == "idf":  # départements tirés des identifiants (« 29-brest » -> 29)
+        a.dep = ",".join(sorted({x.split("-")[0] for x in choisis}))
     deps = IDF if a.dep.strip().lower() == "idf" else [x.strip().upper() for x in a.dep.split(",") if x.strip()]
     centres = charger_centres(deps)
+    if choisis:
+        inconnus = choisis - {c["id"] for c in centres}
+        if inconnus:
+            print(f"Centres inconnus : {', '.join(sorted(inconnus))}", file=sys.stderr)
+        centres = [c for c in centres if c["id"] in choisis]
     if a.max:
         centres = centres[:a.max]
     lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
@@ -309,6 +348,8 @@ def main(argv=None):
                     f"{max(ecarts or [0]) / 1000:.1f} km · " + ", ".join(f"{k} {v}" for k, v in sorted(evts.items())))
         precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
         precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
+        if res.get("deplace"):
+            precision += f" (départ décalé de {res['deplace']} m pour pouvoir faire une boucle)"
         lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
     try:
         tous_deps = list(json.loads(CENTRES.read_text(encoding="utf-8")).get("departements", {}))

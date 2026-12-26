@@ -14,6 +14,7 @@ Méthode (pas de magie, et pas les parcours de l'inspecteur) :
 import heapq
 import math
 import re
+import sys
 
 VERSION = 1
 CLASSES = {
@@ -279,6 +280,19 @@ class Graphe:
             if dd < d:
                 meilleur, d = n, dd
         return meilleur
+
+    def plus_proches(self, x, y, nombre=6, rayon=300):
+        """Les nœuds praticables les plus proches (le premier = plus_proche), dans un rayon en mètres."""
+        tous = []
+        for n in self.actifs:
+            if not self.sortants.get(n) or not self.entrants.get(n):
+                continue
+            nx, ny = self.xy(n)
+            dd = (nx - x) ** 2 + (ny - y) ** 2
+            if dd <= rayon * rayon:
+                tous.append((dd, n))
+        tous.sort()
+        return [n for _, n in tous[:nombre]]
 
     # -- recherche du plus court chemin par arêtes (pas de demi-tour)
     def chemin(self, depart_aretes, cible, poids):
@@ -666,11 +680,7 @@ def lien_google(g, trajet, depart):
 
 
 # ---------------------------------------------------------------- tout
-def calculer(centre, geo, elements):
-    g = Graphe(elements, geo["lat"], geo["lon"])
-    depart = g.plus_proche(0.0, 0.0)
-    if depart is None:
-        raise RuntimeError("aucune rue praticable autour du point de départ")
+def chercher_parcours(g, depart):
     dx, dy = g.xy(depart)
     cands = candidats(g, depart)
     a_insertion = any(c[1] == "insertion" for c in cands)
@@ -732,8 +742,27 @@ def calculer(centre, geo, elements):
             "d": chemin_svg(rdp(pts, 2.0)), "etapes": txt_etapes, "points": evts, "resume": resume,
             "gmaps": lien_google(g, trajet, depart),
         })
+    return parcours
+
+
+def calculer(centre, geo, elements):
+    g = Graphe(elements, geo["lat"], geo["lon"])
+    premier = g.plus_proche(0.0, 0.0)
+    if premier is None:
+        raise RuntimeError("aucune rue praticable autour du point de départ")
+    # d'abord le point le plus proche de l'adresse ; s'il ne permet aucune boucle sans demi-tour (bout d'impasse,
+    # morceau de sens unique...), les points praticables suivants, à moins de 300 m
+    parcours, depart = [], premier
+    for depart in [premier] + [n for n in g.plus_proches(0.0, 0.0) if n != premier]:
+        parcours = chercher_parcours(g, depart)
+        if parcours:
+            break
     if not parcours:
         raise RuntimeError("aucun parcours trouvé")
+    dx, dy = g.xy(depart)
+    deplace = round(math.hypot(dx, dy)) if depart != premier else 0
+    if deplace:
+        print(f"  départ déplacé de {deplace} m (aucune boucle possible depuis le point le plus proche)", file=sys.stderr)
     # fond de carte : les rues dans le cadre des parcours (+ 250 m)
     xs, ys = [], []
     for p in parcours:  # cadre à partir des tracés (coordonnées absolues)
@@ -761,5 +790,6 @@ def calculer(centre, geo, elements):
                   # les tracés sur une vraie carte (lat = lat0 - y / 110540, lon = lon0 + x / (cos(lat0) × 111320))
                   "origine": [round(g.lat0, 7), round(g.lon0, 7)]},
         "parcours": parcours,
+        "deplace": deplace,
         "attribution": "Données © les contributeurs d'OpenStreetMap (licence ODbL)",
     }

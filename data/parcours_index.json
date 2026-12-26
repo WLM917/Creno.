@@ -1034,6 +1034,134 @@
    "date": "2026-12-26"
   },
   {
+   "id": "62-aire-sur-la-lys",
+   "dep": "62",
+   "ville": "Aire-sur-la-Lys",
+   "nb": 3,
+   "minutes": [
+    25,
+    21,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-arras",
+   "dep": "62",
+   "ville": "Arras",
+   "nb": 2,
+   "minutes": [
+    27,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-boulogne-sur-mer",
+   "dep": "62",
+   "ville": "Boulogne-sur-Mer",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    31
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-bethune",
+   "dep": "62",
+   "ville": "Béthune",
+   "nb": 2,
+   "minutes": [
+    24,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-calais",
+   "dep": "62",
+   "ville": "Calais",
+   "nb": 3,
+   "minutes": [
+    19,
+    24,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-dainville",
+   "dep": "62",
+   "ville": "Dainville",
+   "nb": 3,
+   "minutes": [
+    29,
+    21,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-henin-beaumont",
+   "dep": "62",
+   "ville": "Hénin-Beaumont",
+   "nb": 2,
+   "minutes": [
+    22,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-lens",
+   "dep": "62",
+   "ville": "Lens",
+   "nb": 3,
+   "minutes": [
+    26,
+    24,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-montreuil-sur-mer",
+   "dep": "62",
+   "ville": "Montreuil-sur-Mer (Écuires)",
+   "nb": 3,
+   "minutes": [
+    21,
+    21,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-saint-omer",
+   "dep": "62",
+   "ville": "Saint-Omer",
+   "nb": 2,
+   "minutes": [
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "62-saint-pol-sur-ternoise",
+   "dep": "62",
+   "ville": "Saint-Pol-sur-Ternoise",
+   "nb": 3,
+   "minutes": [
+    29,
+    19,
+    34
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "75-creteil",
    "dep": "75",
    "ville": "Créteil",
@@ -1337,6 +1465,75 @@
     23
    ],
    "date": "2026-12-25"
+  },
+  {
+   "id": "80-abbeville",
+   "dep": "80",
+   "ville": "Abbeville",
+   "nb": 3,
+   "minutes": [
+    20,
+    19,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "80-albert",
+   "dep": "80",
+   "ville": "Albert",
+   "nb": 3,
+   "minutes": [
+    19,
+    29,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "80-amiens",
+   "dep": "80",
+   "ville": "Amiens",
+   "nb": 2,
+   "minutes": [
+    25,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "80-doullens",
+   "dep": "80",
+   "ville": "Doullens",
+   "nb": 2,
+   "minutes": [
+    23,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "80-montdidier",
+   "dep": "80",
+   "ville": "Montdidier",
+   "nb": 3,
+   "minutes": [
+    24,
+    22,
+    15
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "80-peronne",
+   "dep": "80",
+   "ville": "Péronne",
+   "nb": 2,
+   "minutes": [
+    29,
+    12
+   ],
+   "date": "2026-12-26"
   },
   {
    "id": "91-massy",

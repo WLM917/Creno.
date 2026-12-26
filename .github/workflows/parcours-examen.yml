@@ -106,8 +106,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Robot : parcours d'examen calculés (liste des centres)"
-          for essai in 1 2 3; do
+          for essai in 1 2 3 4; do
             if git push; then exit 0; fi
-            git pull --rebase
+            # quelqu'un a poussé pendant le calcul : les pages générées entreraient en conflit. On garde la liste des
+            # centres du robot (seul à l'écrire, les lancements passent un par un), on repart de la dernière version
+            # du dépôt et on régénère le site.
+            cp data/parcours_index.json /tmp/parcours_index.json
+            git fetch origin main
+            git reset --hard origin/main
+            cp /tmp/parcours_index.json data/parcours_index.json
+            python3 scripts/build_site.py
+            git add -A
+            git diff --cached --quiet && exit 0
+            git commit -m "Robot : parcours d'examen calculés (liste des centres)"
           done
           exit 1

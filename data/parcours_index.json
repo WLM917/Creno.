@@ -874,6 +874,171 @@
    "date": "2026-12-26"
   },
   {
+   "id": "37-amboise",
+   "dep": "37",
+   "ville": "Amboise",
+   "nb": 3,
+   "minutes": [
+    29,
+    20,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "37-chinon",
+   "dep": "37",
+   "ville": "Chinon",
+   "nb": 3,
+   "minutes": [
+    20,
+    30,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "37-chateau-renault",
+   "dep": "37",
+   "ville": "Château-Renault",
+   "nb": 2,
+   "minutes": [
+    22,
+    38
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "37-loches",
+   "dep": "37",
+   "ville": "Loches",
+   "nb": 3,
+   "minutes": [
+    13,
+    23,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "41-blois",
+   "dep": "41",
+   "ville": "Blois",
+   "nb": 3,
+   "minutes": [
+    21,
+    20,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "41-montrichard",
+   "dep": "41",
+   "ville": "Montrichard",
+   "nb": 3,
+   "minutes": [
+    29,
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "41-salbris",
+   "dep": "41",
+   "ville": "Salbris",
+   "nb": 3,
+   "minutes": [
+    22,
+    15,
+    4
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "41-vendome",
+   "dep": "41",
+   "ville": "Vendôme",
+   "nb": 3,
+   "minutes": [
+    20,
+    25,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-beaugency",
+   "dep": "45",
+   "ville": "Beaugency",
+   "nb": 2,
+   "minutes": [
+    23,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-fleury-les-aubrais",
+   "dep": "45",
+   "ville": "Fleury-les-Aubrais",
+   "nb": 3,
+   "minutes": [
+    26,
+    20,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-gien",
+   "dep": "45",
+   "ville": "Gien",
+   "nb": 3,
+   "minutes": [
+    26,
+    21,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-montargis",
+   "dep": "45",
+   "ville": "Montargis",
+   "nb": 3,
+   "minutes": [
+    24,
+    23,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-olivet",
+   "dep": "45",
+   "ville": "Olivet",
+   "nb": 3,
+   "minutes": [
+    29,
+    22,
+    24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "45-pithiviers",
+   "dep": "45",
+   "ville": "Pithiviers",
+   "nb": 2,
+   "minutes": [
+    24,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "50-avranches",
    "dep": "50",
    "ville": "Avranches",

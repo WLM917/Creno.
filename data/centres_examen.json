@@ -36,6 +36,26 @@
         "nom": "DDTM de Seine-Maritime, « Liste des centres d'examen du permis de conduire de la Seine-Maritime » (capture envoyée par William le 26 décembre 2026)",
         "date": "mise à jour du 21 février 2023",
         "url": "https://www.seine-maritime.gouv.fr/contenu/telechargement/55777/391911/file/Liste%20des%20centres%20d'examens%20du%20permis%20de%20conduire%20de%20Seine-Maritime.pdf"
+      },
+      "rdvpermis-22": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Côtes-d'Armor, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/022-cotes-darmor"
+      },
+      "rdvpermis-29": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Finistère, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/029-finistere"
+      },
+      "rdvpermis-35": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Ille-et-Vilaine, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/035-ille-et-vilaine"
+      },
+      "rdvpermis-56": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Morbihan, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
+        "url": "https://www.beedriver.fr/centres-examen-permis/056-morbihan"
       }
     }
   },
@@ -79,6 +99,44 @@
         }
       ]
     },
+    "22": {
+      "source": "rdvpermis-22",
+      "centres": [
+        {
+          "ville": "Saint-Brieuc",
+          "lieu": "5 rue Jules Vallès"
+        },
+        {
+          "ville": "Dinan",
+          "lieu": "Subdivision DDE, 13 promenade de la Fontaine des Eaux"
+        },
+        {
+          "ville": "Guingamp (Ploumagoar)",
+          "lieu": "1 rue de la Poste",
+          "commune": "Ploumagoar"
+        },
+        {
+          "ville": "Tréguier",
+          "lieu": "Salle des fêtes"
+        },
+        {
+          "ville": "Lannion",
+          "lieu": "8 rue Bourseul"
+        },
+        {
+          "ville": "Lamballe (Lamballe-Armor)",
+          "lieu": "Maison associative du Bief, rue du Bief"
+        },
+        {
+          "ville": "Paimpol",
+          "lieu": "Mairie, 10 rue Pierre Feutren"
+        },
+        {
+          "ville": "Loudéac",
+          "lieu": "Parking de la CIDERAL"
+        }
+      ]
+    },
     "27": {
       "source": "rdvpermis-27",
       "centres": [
@@ -111,6 +169,127 @@
           "lieu": "Agence routière départementale, rue Romain Rolland",
           "commune": "Saint-Marcel",
           "cp": "27950"
+        }
+      ]
+    },
+    "29": {
+      "source": "rdvpermis-29",
+      "centres": [
+        {
+          "ville": "Quimper",
+          "lieu": "Rue du Maréchal Joffre"
+        },
+        {
+          "ville": "Douarnenez",
+          "lieu": "Salle multisports, 1 rond-point de Bréhuel (derrière la piscine)"
+        },
+        {
+          "ville": "Pont-l'Abbé",
+          "lieu": "17 rue Raymonde Folgoas Guillou"
+        },
+        {
+          "ville": "Quimperlé",
+          "lieu": "3 avenue du Coat Kaër"
+        },
+        {
+          "ville": "Kernével (Rosporden)",
+          "lieu": "Terrain des sports de la Boissière, rue du Stade"
+        },
+        {
+          "ville": "Châteaulin",
+          "lieu": "Bâtiment sur pilotis, rocade de Parc Bihan (à côté de Gilap)"
+        },
+        {
+          "ville": "Crozon",
+          "lieu": "Maison du Temps Libre, place de la Gare"
+        },
+        {
+          "ville": "Brest",
+          "lieu": "9 rue Bourdon",
+          "note": "« Brest Guipavas » dans l'annuaire."
+        },
+        {
+          "ville": "Landivisiau",
+          "lieu": "Champ de courses de Quillivant, route de Plouvorn"
+        },
+        {
+          "ville": "Lesneven",
+          "lieu": "Communauté de communes, 12 boulevard des Frères Lumière"
+        },
+        {
+          "ville": "Carhaix-Plouguer",
+          "lieu": "Pépinière d'entreprises, 6 rue Jean Monnet"
+        },
+        {
+          "ville": "Morlaix (Saint-Martin-des-Champs)",
+          "lieu": "Espace Binigou, rue de Tunes",
+          "commune": "Saint-Martin-des-Champs"
+        },
+        {
+          "ville": "Landerneau",
+          "lieu": "Salle Mille Clubs, quai du Léon"
+        },
+        {
+          "ville": "Guilers",
+          "lieu": "Espace Jean Mobian Agora, 79 rue Charles de Gaulle"
+        }
+      ]
+    },
+    "35": {
+      "source": "rdvpermis-35",
+      "centres": [
+        {
+          "ville": "Rennes",
+          "lieu": "12 rue Maurice Fabre",
+          "note": "« Rennes Ouest » dans l'annuaire."
+        },
+        {
+          "ville": "Dol-de-Bretagne",
+          "lieu": "Parking de la salle des arts martiaux, chemin de la Chaussée"
+        },
+        {
+          "ville": "La Guerche-de-Bretagne",
+          "lieu": "Centre social, 23 bis avenue du Général Leclerc"
+        },
+        {
+          "ville": "Saint-Jacques-de-la-Lande",
+          "lieu": "Allée de la Gautrais"
+        },
+        {
+          "ville": "Janzé",
+          "lieu": "Espace Brûlon, 5 avenue du Général de Gaulle"
+        },
+        {
+          "ville": "Montfort-sur-Meu",
+          "lieu": "Parc municipal, 2 place Saint-Nicolas (proche du bâtiment SSIAD)"
+        },
+        {
+          "ville": "Combourg",
+          "lieu": "Espace Malouas, rue Malouas"
+        },
+        {
+          "ville": "Fougères",
+          "lieu": "Sous-préfecture, 9 avenue François Mitterrand"
+        },
+        {
+          "ville": "Saint-Malo",
+          "lieu": "Parking de la maison de quartier, allée Magritte"
+        },
+        {
+          "ville": "Vitré",
+          "lieu": "Maison de l'État (SET DDTM 35), rue de l'Octroi"
+        },
+        {
+          "ville": "Redon",
+          "lieu": "Parking de la maison des fêtes de Bellevue, rue Galerne"
+        },
+        {
+          "ville": "Le Rheu",
+          "lieu": "ZA le Chêne Vert, avenue de la Croix Verte"
+        },
+        {
+          "ville": "Dinard",
+          "lieu": "COSEC, rue Gouyon Matignon"
         }
       ]
     },
@@ -148,6 +327,37 @@
         {
           "ville": "Valognes",
           "lieu": "Place du Château"
+        }
+      ]
+    },
+    "56": {
+      "source": "rdvpermis-56",
+      "centres": [
+        {
+          "ville": "Vannes",
+          "lieu": "DDTM, 1 allée du Général Le Troadec"
+        },
+        {
+          "ville": "Pontivy",
+          "lieu": "1 place Ernest Jan"
+        },
+        {
+          "ville": "Auray",
+          "lieu": "18 rue du Penherr"
+        },
+        {
+          "ville": "Kervignac",
+          "lieu": "Centre Henry Joubioux, rue des Fleurs"
+        },
+        {
+          "ville": "Ploërmel",
+          "lieu": "DIRO, ZI de Camagnon",
+          "recherche": [
+            [
+              "address",
+              "Camagnon Ploërmel"
+            ]
+          ]
         }
       ]
     },

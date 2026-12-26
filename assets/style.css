@@ -2223,6 +2223,28 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .parcours-deps strong { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.2rem; }
 .parcours-deps .dep-code { display: inline-grid; margin-block: 0; min-height: 1.8rem; min-width: 2.6rem; font-size: 1rem; border-radius: 4px; }
 .parcours-tete p { margin: 0.6rem 0 0; }
+/* recherche du centre d'examen (ville, département, code postal) */
+.centre-finder { max-width: 36rem; }
+.centre-boite { position: relative; }
+.centre-finder input[type="search"] { min-height: 50px; font-size: 1.1rem; border-width: 2px; }
+.centre-liste {
+  position: absolute; z-index: 1100; left: 0; right: 0; top: calc(100% + 0.25rem);
+  margin: 0; padding: 0.3rem; list-style: none;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-field);
+  box-shadow: 0 14px 34px rgba(10, 20, 30, 0.28);
+  max-height: min(24rem, 60vh); overflow-y: auto; overscroll-behavior: contain;
+}
+.centre-liste [role="option"] {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name count" "sub count";
+  column-gap: 0.8rem; padding: 0.55rem 0.7rem; border-radius: 5px; cursor: pointer;
+}
+.centre-liste [role="option"][aria-selected="true"], .centre-liste [role="option"]:hover { background: var(--signal-soft); }
+.centre-liste .opt-sub { overflow-wrap: anywhere; }
+.centre-liste .sans-parcours .opt-name { font-weight: 400; }
+.centre-liste .sans-parcours .opt-count { font-style: italic; }
+.centre-msg { margin: 0; font-size: 0.95rem; }
+.centre-msg:empty { display: none; }
 .parcours-onglets { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.5rem; margin: 0.8rem 0; }
 .parcours-onglet {
   display: grid; gap: 0.15rem; text-align: left; padding: 0.6rem 0.8rem; border-radius: var(--radius-field);

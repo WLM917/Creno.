@@ -14,10 +14,18 @@
     </div>
 
     <div class="parcours-app" id="parcours-app"{{parcours_app_cache}}>
-      <div class="field">
-        <label for="parcours-centre">Ton centre d'examen</label>
-        <select id="parcours-centre">{{parcours_options}}</select>
+      <div class="field centre-finder">
+        <label for="parcours-recherche">Trouve ton centre d'examen</label>
+        <div class="centre-boite">
+          <input id="parcours-recherche" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search"
+            placeholder="Ville, département ou code postal" aria-describedby="parcours-aide"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="parcours-resultats">
+          <ul class="centre-liste" id="parcours-resultats" role="listbox" aria-label="Centres d'examen trouvés" hidden></ul>
+        </div>
+        <p class="centre-msg" id="parcours-recherche-msg" role="status"></p>
+        <p class="small" id="parcours-aide">Exemples : « Évry », « Essonne », « 91 » ou « 91000 ». {{nb_centres_parcours}} centres ont déjà leurs parcours.</p>
       </div>
+      <script type="application/json" id="parcours-centres">{{parcours_recherche}}</script>
       <p class="form-status" id="parcours-etat" aria-live="polite"></p>
       <noscript><p class="note">Active JavaScript pour voir le plan et les étapes.</p></noscript>
       <div id="parcours-zone"></div>

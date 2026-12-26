@@ -2891,23 +2891,183 @@
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
+  // Recherche d'un centre d'examen (section des parcours) : ville, commune, département (nom ou numéro) ou code postal.
+  // La liste des centres est écrite dans la page (#parcours-centres) : rien à télécharger, rien n'est envoyé.
+  function depDuCodePostal(cp) {
+    if (/^97\d/.test(cp)) return cp.slice(0, 3);
+    if (/^20\d/.test(cp)) return cp.charAt(2) <= "1" ? "2A" : "2B";
+    return cp.slice(0, 2);
+  }
+  function rechercheCentres(sec, quandChoisi) {
+    var input = $("#parcours-recherche", sec), list = $("#parcours-resultats", sec), msg = $("#parcours-recherche-msg", sec);
+    var brut = $("#parcours-centres", sec);
+    var donnees = { centres: [], deps: {} };
+    try { donnees = JSON.parse(brut.textContent); } catch (e) { /* liste absente : la recherche reste vide */ }
+    var deps = donnees.deps || {};
+    var centres = (donnees.centres || []).map(function (c) {
+      var vrai = c.r || c.d;
+      return {
+        c: c, vrai: vrai,
+        k: norm(c.v + " " + (c.c || "")), dn: norm(deps[c.d] || ""), l: norm(c.l || ""),
+        nom: c.v, sous: (deps[vrai] || "") + " (" + vrai + ")" + (c.r ? " · pour les candidats du " + c.d : "")
+      };
+    });
+    var resultats = [], actif = -1;
+
+    function motDebut(champ, t) { return (" " + champ).indexOf(" " + t) !== -1; }
+    function noteMot(x, t) {
+      var d = x.c.d.toLowerCase();
+      if (/^\d+$/.test(t)) {
+        if (t.length === 5) return x.c.p === t ? 9 : (x.c.d === depDuCodePostal(t) ? 6 : 0);
+        if (t.length >= 3) {
+          if (deps[t]) return d === t ? 6 : 0;                       // 971, 974…
+          return x.c.p && x.c.p.indexOf(t) === 0 ? 7 : (x.c.d === depDuCodePostal(t) ? 5 : 0);
+        }
+        if (t === "20") return d === "2a" || d === "2b" ? 5 : 0;
+        if (t.length === 2) return d === t ? 6 : 0;
+        return d.indexOf(t) === 0 ? 1 : 0;                           // un seul chiffre : « 9 » -> 91, 92…
+      }
+      if (t === "2a" || t === "2b") return d === t ? 6 : 0;
+      if (x.k.indexOf(t) === 0) return 6;
+      if (motDebut(x.k, t)) return 4;
+      if (motDebut(x.dn, t)) return 3;
+      if (t.length >= 3 && x.k.indexOf(t) !== -1) return 2;
+      if (t.length >= 3 && motDebut(x.l, t)) return 1;
+      return 0;
+    }
+    function chercher(q) {
+      var mots = norm(q).split(" ").filter(Boolean);
+      if (!mots.length) return [];
+      var meilleurs = {};
+      centres.forEach(function (x) {
+        var total = 0;
+        for (var i = 0; i < mots.length; i++) {
+          var n = noteMot(x, mots[i]);
+          if (!n) return;
+          total += n;
+        }
+        if (x.c.r) total -= 0.1;                                     // centre situé dans un autre département (Paris) : ceux du département d'abord
+        var avant = meilleurs[x.c.i];
+        if (!avant || total > avant.score) meilleurs[x.c.i] = { x: x, score: total };
+      });
+      var liste = Object.keys(meilleurs).map(function (k) { return meilleurs[k]; });
+      var haut = liste.reduce(function (m, r) { return Math.max(m, r.score); }, 0);
+      // « paris » ne doit pas sortir Givors (« rue de la Commune de Paris ») au milieu des centres des Parisiens
+      return liste.filter(function (r) { return r.score >= haut / 2; }).sort(function (a, b) {
+        return b.score - a.score || (b.x.c.n ? 1 : 0) - (a.x.c.n ? 1 : 0) ||
+          a.x.vrai.localeCompare(b.x.vrai) || a.x.nom.localeCompare(b.x.nom, "fr");
+      }).slice(0, 40).map(function (r) { return r.x; });
+    }
+    function fermer() {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      actif = -1;
+    }
+    function activer(i) {
+      var items = $all("[role=option]", list);
+      items.forEach(function (el, j) { el.setAttribute("aria-selected", j === i ? "true" : "false"); });
+      actif = i;
+      if (items[i]) {
+        input.setAttribute("aria-activedescendant", items[i].id);
+        var el = items[i], haut = el.offsetTop, bas = haut + el.offsetHeight;
+        if (haut < list.scrollTop) list.scrollTop = haut;
+        else if (bas > list.scrollTop + list.clientHeight) list.scrollTop = bas - list.clientHeight;
+      }
+    }
+    function messageVide(q) {
+      var t = norm(q).replace(/\s/g, "");
+      var dep = /^\d{5}$/.test(t) ? depDuCodePostal(t) : (/^(\d{2,3}|2[ab])$/.test(t) ? t.toUpperCase() : "");
+      if (dep && /^97/.test(dep)) return "Les centres d'outre-mer ne sont pas encore dans Créno.";
+      return "Aucun centre trouvé pour « " + q.trim() + " ». Essaie le nom de la ville, le département ou le code postal.";
+    }
+    function afficher() {
+      var q = input.value;
+      msg.textContent = "";
+      resultats = norm(q) ? chercher(q) : [];
+      if (!resultats.length) {
+        fermer();
+        list.innerHTML = "";
+        if (norm(q)) msg.textContent = messageVide(q);
+        return;
+      }
+      list.innerHTML = resultats.map(function (x, i) {
+        var etat = x.c.n ? plural(x.c.n, "parcours", "parcours") : "pas encore prêt";
+        return '<li role="option" id="centre-opt-' + i + '" aria-selected="false" data-i="' + i + '"' + (x.c.n ? "" : ' class="sans-parcours"') + ">" +
+          '<span class="opt-name">' + esc(x.nom) + "</span>" +
+          '<span class="opt-sub">' + esc(x.sous) + (x.c.l ? " · " + esc(x.c.l) : "") + "</span>" +
+          '<span class="opt-count">' + esc(etat) + "</span></li>";
+      }).join("");
+      list.scrollTop = 0;
+      list.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      activer(0);
+    }
+    function prendre(x) {
+      input.value = x.nom + " (" + x.vrai + ")";
+      fermer();
+      msg.textContent = "";
+      quandChoisi(x.c);
+    }
+    input.addEventListener("input", afficher);
+    input.addEventListener("focus", function () { if (input.value) input.select(); });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown") {
+        ev.preventDefault();
+        if (list.hidden) { afficher(); return; }
+        activer(Math.min(actif + 1, resultats.length - 1));
+      } else if (ev.key === "ArrowUp") {
+        if (list.hidden) return;
+        ev.preventDefault();
+        activer(Math.max(actif - 1, 0));
+      } else if (ev.key === "Enter") {
+        ev.preventDefault();
+        if (!list.hidden && resultats[actif < 0 ? 0 : actif]) prendre(resultats[actif < 0 ? 0 : actif]);
+        else if (norm(input.value)) { afficher(); if (resultats.length === 1) prendre(resultats[0]); }
+      } else if (ev.key === "Escape") {
+        if (!list.hidden) { ev.preventDefault(); fermer(); }
+      }
+    });
+    list.addEventListener("mousedown", function (ev) { ev.preventDefault(); }); // garde le focus dans le champ
+    list.addEventListener("click", function (ev) {
+      var li = ev.target.closest("[role=option]");
+      if (li) prendre(resultats[+li.getAttribute("data-i")]);
+    });
+    document.addEventListener("click", function (ev) { if (!sec.contains(ev.target) || (!list.contains(ev.target) && ev.target !== input)) fermer(); });
+    return {
+      choisir: function (id) {
+        var x = centres.filter(function (y) { return y.c.i === id && !y.c.a; })[0] || centres.filter(function (y) { return y.c.i === id; })[0];
+        if (x) prendre(x);
+      }
+    };
+  }
+
   function initParcours() {
     var sec = $("[data-parcours]");
     if (!sec) return;
-    var app = $("#parcours-app"), verrou = $("#parcours-verrou"), sel = $("#parcours-centre"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
+    var app = $("#parcours-app"), verrou = $("#parcours-verrou"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
     // data-gratuit="1" (site.json parcours_gratuits) : ouverts à tous, sans compte. Sinon : compte qui a acheté le pack.
     var gratuit = sec.getAttribute("data-gratuit") === "1";
     var appel = function (corps) { return gratuit ? callFn("compte", corps) : callFnCompte("compte", corps); };
     var km = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
     function distance(m) { return m < 1000 ? Math.round(m / 10) * 10 + " m" : km.format(m / 1000) + " km"; }
+    var recherche = rechercheCentres(sec, function (c) {
+      if (history.replaceState) history.replaceState(null, "", "#centre-" + c.i);
+      if (c.n) { charger(c.i); return; }
+      if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
+      etatEl.textContent = "";
+      zone.innerHTML = '<div class="notice"><p><strong>' + esc(c.v) + "</strong>" + (c.l ? " · " + esc(c.l) : "") + "</p>" +
+        "<p>Pas encore de parcours pour ce centre : la liste officielle ne donne pas assez précisément son point de départ " +
+        "(un parking, une salle, une zone sans adresse), alors on préfère ne rien inventer.</p>" +
+        '<p>Tu connais l\'endroit exact du départ ? <a href="' + esc(link("contact/")) + '">Écris-nous</a> avec l\'adresse ou le lien Google Maps : ' +
+        "on l'ajoute après vérification.</p></div>";
+    });
     function depart() {
       var voulu = (/^#centre-([0-9A-Za-z-]+)$/.exec(location.hash) || [])[1] || sec.getAttribute("data-defaut") || "";
-      if (voulu && $('option[value="' + voulu + '"]', sel)) { sel.value = voulu; charger(voulu); }
+      if (voulu) recherche.choisir(voulu);
     }
-    sel.addEventListener("change", function () {
-      if (!sel.value) return;
-      if (history.replaceState) history.replaceState(null, "", "#centre-" + sel.value);
-      charger(sel.value);
+    window.addEventListener("hashchange", function () {   // lien #centre-… suivi sans recharger la page
+      if (/^#centre-/.test(location.hash) && !app.hidden) depart();
     });
     if (gratuit) { depart(); }
     else if (auth.session()) {

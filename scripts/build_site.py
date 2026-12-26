@@ -1575,15 +1575,39 @@ def build(out_dir=ROOT, explicit=False, only=None):
                 + "</li>" for d, cs in sorted(par_dep.items())) + "</ul>"
         else:
             liste = "<p>Les premiers centres arrivent très bientôt.</p>"
-        # liste des centres écrite dans la page : le menu marche tout de suite, même avant la réponse du serveur
-        options = '<option value="">Choisis un centre</option>' + "".join(
-            f'<optgroup label="{esc(d)} · {esc(noms_deps.get(d, ""))}">' + "".join(
-                f'<option value="{esc(c["id"])}">{esc(c["ville"])}</option>' for c in cs) + "</optgroup>"
-            for d, cs in sorted(par_dep.items()))
+        # recherche des centres (ville, commune, département, code postal), écrite dans la page : elle marche tout de suite,
+        # même avant la réponse du serveur. Les centres connus sans parcours y sont aussi, marqués « pas encore prêt ».
+        from parcours_examen import charger_centres
+        nb = {c["id"]: c.get("nb", 0) for c in PARCOURS_CENTRES}
+        tous = charger_centres(sorted(_json("data/centres_examen.json", {}).get("departements", {})))
+        lieux = {c["id"]: c for c in tous}
+        donnees = []
+        def dep_du_cp(cp):  # « cp » n'est donné que pour un centre hors du département de ses candidats (Créteil pour Paris)
+            if not cp:
+                return ""
+            if cp.startswith("97"):
+                return cp[:3]
+            if cp.startswith("20"):
+                return "2A" if cp[2] in "01" else "2B"
+            return cp[:2]
+        for c in tous:
+            hors = dep_du_cp(c.get("cp", ""))
+            donnees.append({"i": c["id"], "v": c["ville"], "d": c["dep"], "c": c.get("commune", ""), "p": c.get("cp", ""),
+                            "l": c.get("lieu", ""), "n": nb.get(c["id"], 0), "r": hors if hors != c["dep"] else ""})
+        for a in PARCOURS_ALIAS:  # Paris passe aussi à Bobigny, Massy… : même centre, montré dans les deux départements
+            cible = lieux.get(a["id"], {})
+            donnees.append({"i": a["id"], "v": a["ville"], "d": a["dep"], "c": cible.get("commune", ""), "p": cible.get("cp", ""),
+                            "l": cible.get("lieu", ""), "n": nb.get(a["id"], 0), "r": dep_du_cp(cible.get("cp", "")) or cible.get("dep", ""),
+                            "a": 1})
+        donnees = [{k: v for k, v in x.items() if v or k in ("i", "v", "d", "n")} for x in donnees]
+        # le centre-ville « Paris » d'un alias n'est pas un vrai centre parisien : « r » = département où se trouve le centre
+        recherche_json = json.dumps({"centres": donnees, "deps": {d: noms_deps.get(d, "") for d in sorted({x["d"] for x in donnees} | {x.get("r", "") for x in donnees} - {""})}},
+                                    ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         tries = sorted(PARCOURS_CENTRES, key=lambda c: c["id"])
         defaut = next((c["id"] for c in tries if c["dep"] == DEP_DEFAUT), tries[0]["id"] if tries else "")
         return fill((TPL / "parcours-section.html").read_text(encoding="utf-8"), {
-            "root": L.root, "parcours_liste": liste, "parcours_options": options, "parcours_defaut": esc(defaut),
+            "root": L.root, "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
+            "nb_centres_parcours": fr_int(len(PARCOURS_CENTRES)),
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
             "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack",
             "parcours_verrou_cache": " hidden" if PARCOURS_GRATUITS else "",

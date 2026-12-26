@@ -548,8 +548,14 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - **GRATUITS POUR L'INSTANT** (site.json `parcours_gratuits: true`, 25 décembre 2026 au soir : William les teste et donne son avis
     avant de les rendre payants). Ensuite : `false` = réservés au pack (les deux formules), sans autre changement de code.
   - Section #parcours en haut de la PAGE DU PACK (templates/parcours-section.html, fonction section_parcours de build_site.py ;
-    l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Menu des centres écrit dans la
-    page (data/parcours_index.json, liste PUBLIQUE écrite par le robot), centre par défaut = le 1er du département par défaut.
+    l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Recherche des centres écrite dans
+    la page (27 décembre 2026, demande de William, à la place du menu déroulant devenu trop long) : champ « Trouve ton centre
+    d'examen » (combobox accessible, clavier ↑ ↓ Entrée Échap), par ville, commune, nom ou numéro du département, ou code postal
+    (2A/2B : 200xx-201xx = 2A) ; JSON #parcours-centres construit par section_parcours depuis data/centres_examen.json
+    (charger_centres de parcours_examen.py, mêmes identifiants) + data/parcours_index.json (nombre de parcours) ; les centres sans
+    parcours y sont, marqués « pas encore prêt », avec un message qui invite à envoyer le lieu exact (Nous contacter) ; un centre
+    hors du département de ses candidats (cp, ou meme_que pour Paris) affiche son vrai département et « pour les candidats du 75 »
+    (rechercheCentres d'app.js, rien n'est envoyé). Centre par défaut = le 1er du département par défaut ; lien #centre-<id> gardé.
     Gratuit : appel sans compte (callFn), la fonction compte (action parcours { id }) lit parcours_gratuits dans
     data/pros-reglages.json du site. Payant : encadré « Réservé au Pack », compte + packAchete. Textes « compris dans le pack »
     (formule, « ce que le pack n'est pas », CGV) affichés seulement quand ce n'est plus gratuit. Le robot « Ranger les examens du

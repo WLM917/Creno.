@@ -130,8 +130,8 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   aussi dans le groupe Paris du menu : PARCOURS_ALIAS de build_site.py) ; Saint-Brice-sous-Forêt (95) sert la
                                   Seine-Saint-Denis (93). cp = code postal du centre quand il est hors du département (le robot le suit).
                                   26 décembre 2026 (demande de William) : Normandie, 41 centres (14, 27, 50, 76 : annuaire des centres de
-                                  RdvPermis tel que recopié par Beedriver ; 61 : liste de la préfecture de l'Orne du 4 avril 2023, citée par
-                                  DevisPermis). La liste DDTM 76 du 21 février 2023 diffère pour Barentin et Elbeuf (champ precision).
+                                  RdvPermis tel que recopié par Beedriver ; 61 : page officielle de la préfecture de l'Orne, mise à jour du
+                                  4 avril 2023, nouvelle adresse orne.gouv.fr/Actions-de-l-Etat/Transports-et-deplacements/…). La liste DDTM 76 du 21 février 2023 diffère pour Barentin et Elbeuf (champ precision).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

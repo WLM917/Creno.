@@ -53,7 +53,7 @@ TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|imp
 
 
 MOTS_VIDES = set("rue avenue av boulevard bd chemin route allee place impasse quai cours square esplanade voie sentier sente "
-                 "parvis rond point rocade promenade mail chaussee zone za zi zac artisanale industrielle "
+                 "parvis rond point rocade promenade mail zone za zi zac artisanale industrielle "
                  "de du des la le les l d au aux et en sur sous bis ter saint sainte st ste".split())
 
 
@@ -169,9 +169,17 @@ def geocoder(c):
     meilleur = None
     # mots des communes, retirés des requêtes pour comparer seulement le nom de la rue
     communes = communes_de(c)
-    hors_rue = mots(" ".join(communes + [c["ville"]]))
+    fins = sorted(communes + [c["ville"]], key=len, reverse=True)
+
+    def nom_de_rue(q):  # la requête sans la commune ajoutée à la fin (« Rue de la Forêt Saint-Brice-sous-Forêt »)
+        for f in fins:
+            if q.lower().endswith(" " + f.lower()):
+                return q[: -len(f) - 1]
+        return q
     for index, q in requetes(c):
-        attendus = mots(q) - hors_rue if index == "address" else set()
+        attendus = mots(nom_de_rue(q)) if index == "address" else set()
+        if index == "address" and not attendus:  # « avenue Béthune » : aucun nom de rue, la réponse serait n'importe quelle avenue
+            continue
         for base in GEOCODEURS:
             if index == "poi" and "geopf" not in base:
                 continue

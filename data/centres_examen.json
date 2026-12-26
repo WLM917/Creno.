@@ -56,10 +56,85 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Morbihan, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026 (relevée environ 5 mois plus tôt)",
         "url": "https://www.beedriver.fr/centres-examen-permis/056-morbihan"
+      },
+      "rdvpermis-02": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Aisne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/002-aisne"
+      },
+      "rdvpermis-59": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Nord, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/059-nord"
+      },
+      "rdvpermis-60": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Oise, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/060-oise"
+      },
+      "rdvpermis-62": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Pas-de-Calais, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/062-pas-de-calais"
+      },
+      "rdvpermis-80": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Somme, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/080-somme"
       }
     }
   },
   "departements": {
+    "02": {
+      "source": "rdvpermis-02",
+      "centres": [
+        {
+          "ville": "Laon",
+          "lieu": "Aérodrome de Laon-Chambry, route de Crécy"
+        },
+        {
+          "ville": "Saint-Quentin",
+          "lieu": "Bibliothèque annexe Benjamin Rouché, 282 rue Jacques Blanchot"
+        },
+        {
+          "ville": "Vervins",
+          "lieu": "Parking Croc Affaires, ZI de la Briqueterie",
+          "recherche": [
+            [
+              "address",
+              "Briqueterie Vervins"
+            ]
+          ]
+        },
+        {
+          "ville": "Soissons (Mercin-et-Vaux)",
+          "lieu": "Parking Bricoman, 4 route de Compiègne",
+          "commune": "Mercin-et-Vaux"
+        },
+        {
+          "ville": "Chauny",
+          "lieu": "Hôtel des formations, 10 rue Jean Monnet"
+        },
+        {
+          "ville": "Château-Thierry",
+          "lieu": "Parking de Carrefour, 37 avenue d'Essômes"
+        },
+        {
+          "ville": "Hirson",
+          "lieu": "Centre aquatique, ZAC les Taillis",
+          "recherche": [
+            [
+              "poi",
+              "Centre aquatique Hirson"
+            ],
+            [
+              "address",
+              "les Taillis Hirson"
+            ]
+          ]
+        }
+      ]
+    },
     "14": {
       "source": "rdvpermis-14",
       "centres": [
@@ -395,6 +470,126 @@
         }
       ]
     },
+    "59": {
+      "source": "rdvpermis-59",
+      "centres": [
+        {
+          "ville": "Roubaix",
+          "lieu": "Avenue Maxence Van der Meersch"
+        },
+        {
+          "ville": "Prouvy",
+          "lieu": "Centre routier Ouest, bâtiment Aéroval",
+          "recherche": [
+            [
+              "poi",
+              "Aéroval Prouvy"
+            ]
+          ]
+        },
+        {
+          "ville": "Phalempin",
+          "lieu": "Place Coget"
+        },
+        {
+          "ville": "Lomme (Lille)",
+          "lieu": "Parking visiteurs du centre AFPA, 35 rue de la Mitterie"
+        },
+        {
+          "ville": "Hazebrouck",
+          "lieu": "DDTM, 41 rue du Milieu"
+        },
+        {
+          "ville": "Erquinghem-Lys",
+          "lieu": "Rue Francis Leuwers"
+        },
+        {
+          "ville": "Tourcoing",
+          "lieu": "Maison des services du Pont Rompu, 8 rue de l'Europe"
+        },
+        {
+          "ville": "Lezennes",
+          "lieu": "111 rue Chanzy"
+        },
+        {
+          "ville": "Proville",
+          "lieu": "Complexe sportif Saint-Exupéry",
+          "recherche": [
+            [
+              "poi",
+              "Complexe sportif Saint-Exupéry Proville"
+            ]
+          ]
+        },
+        {
+          "ville": "Avesnes-sur-Helpe",
+          "lieu": "Maison de l'État Claude Érignac, 563 route d'Avesnes"
+        },
+        {
+          "ville": "Douai",
+          "lieu": "Sous-préfecture de Douai",
+          "recherche": [
+            [
+              "poi",
+              "Sous-préfecture Douai"
+            ]
+          ]
+        },
+        {
+          "ville": "Maubeuge",
+          "lieu": "Délégation territoriale de l'Avesnois, rue d'Élesmes"
+        },
+        {
+          "ville": "Dunkerque (Petite-Synthe)",
+          "lieu": "Parking de la salle de la Concorde, mairie de Petite-Synthe",
+          "recherche": [
+            [
+              "poi",
+              "Mairie de Petite-Synthe Dunkerque"
+            ]
+          ]
+        }
+      ]
+    },
+    "60": {
+      "source": "rdvpermis-60",
+      "centres": [
+        {
+          "ville": "Beauvais (Tillé)",
+          "lieu": "Avenue de l'Europe",
+          "commune": "Tillé"
+        },
+        {
+          "ville": "Méru",
+          "lieu": "Place du Jeu de Paume (en face du poste de police municipale)"
+        },
+        {
+          "ville": "Saint-Just-en-Chaussée",
+          "lieu": "Rue de Sarrail"
+        },
+        {
+          "ville": "Margny-lès-Compiègne",
+          "lieu": "EPIDE, 2317 avenue Octave Butin"
+        },
+        {
+          "ville": "Monchy-Saint-Éloi",
+          "lieu": "6 rue de la République"
+        },
+        {
+          "ville": "Noyon",
+          "lieu": "Centre culturel des Guyons, rue Hoche"
+        },
+        {
+          "ville": "Clermont (Agnetz)",
+          "lieu": "Mission locale Centre Oise, 313 chaussée Traversière",
+          "commune": "Agnetz"
+        },
+        {
+          "ville": "Crépy-en-Valois",
+          "lieu": "La Passerelle, 62 route de Soissons"
+        }
+      ]
+    },
     "61": {
       "source": "prefecture-61",
       "centres": [
@@ -425,6 +620,69 @@
         {
           "ville": "Domfront-en-Poiraie",
           "lieu": "Place de la Roierie"
+        }
+      ]
+    },
+    "62": {
+      "source": "rdvpermis-62",
+      "centres": [
+        {
+          "ville": "Arras",
+          "lieu": "DDTM 62, 100 avenue Winston Churchill"
+        },
+        {
+          "ville": "Dainville",
+          "lieu": "17 rue James Watt"
+        },
+        {
+          "ville": "Calais",
+          "lieu": "Salle des sports Nouvelle France, rue Guillaume Apollinaire"
+        },
+        {
+          "ville": "Hénin-Beaumont",
+          "lieu": "Parking de la boulangerie Ange, 1 rue Mélusine"
+        },
+        {
+          "ville": "Aire-sur-la-Lys",
+          "lieu": "Pôle de la CAPSO, 45 bis rue du Fort Gassion"
+        },
+        {
+          "ville": "Saint-Pol-sur-Ternoise",
+          "lieu": "Place de l'Hôtel de Ville"
+        },
+        {
+          "ville": "Montreuil-sur-Mer (Écuires)",
+          "lieu": "66 chaussée Marcadée",
+          "commune": "Écuires"
+        },
+        {
+          "ville": "Boulogne-sur-Mer",
+          "lieu": "Maison des associations, rue de Wicardenne"
+        },
+        {
+          "ville": "Carvin",
+          "lieu": "Parking du complexe sportif, route de Meurchin"
+        },
+        {
+          "ville": "Lens",
+          "lieu": "Centre social Alexandre Dumas, rue Gustave Courbet"
+        },
+        {
+          "ville": "Béthune",
+          "lieu": "Avenue de Lisbonne",
+          "note": "Au bout de l'avenue, d'après l'annuaire."
+        },
+        {
+          "ville": "Saint-Omer",
+          "lieu": "Allée des Glacis"
+        },
+        {
+          "ville": "Bruay-la-Buissière",
+          "lieu": "Espace Brias, place Bodelot"
+        },
+        {
+          "ville": "Liévin",
+          "lieu": "Rue Raymond Poincaré (Éleu-Thiers)"
         }
       ]
     },
@@ -634,6 +892,35 @@
         {
           "ville": "Saint-Germain-en-Laye",
           "lieu": "36 bis rue du Pontel"
+        }
+      ]
+    },
+    "80": {
+      "source": "rdvpermis-80",
+      "centres": [
+        {
+          "ville": "Amiens",
+          "lieu": "137 rue Terral"
+        },
+        {
+          "ville": "Abbeville",
+          "lieu": "82-84 rue Saint-Gilles"
+        },
+        {
+          "ville": "Péronne",
+          "lieu": "Espace Patrice Dupont, 1 avenue de l'Europe"
+        },
+        {
+          "ville": "Albert",
+          "lieu": "Parking du gymnase Lamarck, chemin Croisé de la Justice"
+        },
+        {
+          "ville": "Montdidier",
+          "lieu": "Complexe Moulin Cardenier, rue Pasteur"
+        },
+        {
+          "ville": "Doullens",
+          "lieu": "18-20 rue Clemenceau"
         }
       ]
     },

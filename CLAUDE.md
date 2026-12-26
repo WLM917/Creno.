@@ -134,6 +134,9 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   4 avril 2023, nouvelle adresse orne.gouv.fr/Actions-de-l-Etat/Transports-et-deplacements/…). La liste DDTM 76 du 21 février 2023 diffère pour Barentin et Elbeuf (champ precision).
                                   26 décembre 2026 (demande de William, liste collée puis vérifiée) : Bretagne, 40 centres (22 : 8, 29 : 14,
                                   35 : 13, 56 : 5), annuaire des centres de RdvPermis tel que recopié par Beedriver (identique à la liste de William).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Hauts-de-France, 48 centres (02 : 7,
+                                  59 : 13, 60 : 8, 62 : 14, 80 : 6), même annuaire (identique ; « départ place Pierre Brossolette » à Douai
+                                  écarté : absent de l'annuaire).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.
@@ -533,7 +536,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     trouve aucune boucle depuis le point le plus proche de l'adresse, il essaie des carrefours voisins à moins de
     500 m (« départ décalé de N m » dans le Summary). Input « centres » du robot (ex. 29-brest,35-redon) : relancer seulement
     ces centres. Tréguier (22, « salle des fêtes ») reste sans parcours : seuls des annuaires non officiels donnent la rue
-    (rue de Minihy).
+    (rue de Minihy). Une requête sans nom de rue (« avenue Béthune ») n'est plus envoyée : la commune ajoutée à la fin de la
+    requête est retirée avant de comparer les noms (nom_de_rue). Hauts-de-France lancés le même jour (02,59,60 puis 62,80).
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

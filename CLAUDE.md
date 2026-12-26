@@ -543,6 +543,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     rue) : Vervins (ZI de la Briqueterie), Prouvy (centre routier, Sirene sans rue), Proville (complexe Saint-Exupéry),
     Dunkerque : rue de la Concorde (fiche Google Maps « Parking Mairie de Petite-Synthe », capture de William). Avesnes-sur-Helpe : « 563 route d'Avesnes » absent de la BAN ;
     départ = 1 plateau Chémerault, fiche Google Maps du centre à côté de la maison de l'État (capture de William).
+    Champ facultatif point { lat, lon, source } : position de secours quand la BAN ne trouve rien (Bruay-la-Buissière :
+    « place Henri Bodelot », code plus FHG5+G2 de la fiche Google Maps envoyée par William, décodé = 50.476312, 2.557562).
 
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :

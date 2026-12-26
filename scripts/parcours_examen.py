@@ -103,6 +103,7 @@ def charger_centres(deps):
             src = sources.get(info.get("source"), {})
             out.append({"id": ident, "dep": dep, "ville": c["ville"], "lieu": c.get("lieu", ""), "note": c.get("note", ""),
                         "commune": c.get("commune", ""), "cp": c.get("cp", ""), "recherche": c.get("recherche", []),
+                        "point": c.get("point"),
                         "source": {"nom": src.get("nom", ""), "date": src.get("date", ""), "url": src.get("url", "")}})
     return out
 
@@ -323,6 +324,11 @@ def main(argv=None):
             geo, elements = brut["geo"], brut["osm"]
         else:
             geo = geocoder(c) if c["lieu"] else None
+            if not geo and c.get("point"):
+                # place absente de la Base Adresse Nationale : position donnée dans data/centres_examen.json (code plus d'une capture)
+                pt = c["point"]
+                geo = {"lat": float(pt["lat"]), "lon": float(pt["lon"]), "type": "point", "score": 1,
+                       "label": f"point fixé ({pt.get('source', 'centres_examen.json')})"}
             if not geo:
                 lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : adresse introuvable (« {c['lieu'] or 'aucun lieu dans la source'} »).")
                 rates.append(c["id"])
@@ -368,7 +374,7 @@ def main(argv=None):
                 evts[k] = evts.get(k, 0) + v
         details += (f" · {len(et)} étapes dont {sans_nom} sans nom de rue, plus long trajet sans consigne "
                     f"{max(ecarts or [0]) / 1000:.1f} km · " + ", ".join(f"{k} {v}" for k, v in sorted(evts.items())))
-        precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
+        precision = ("" if geo.get("type") in ("housenumber", "point") else " (départ approximatif : rue, sans numéro)")
         precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
         if res.get("deplace"):
             precision += f" (départ décalé de {res['deplace']} m pour pouvoir faire une boucle)"

@@ -699,7 +699,19 @@
         },
         {
           "ville": "Bruay-la-Buissière",
-          "lieu": "Espace Brias, place Bodelot"
+          "lieu": "Espace Brias, place Bodelot",
+          "recherche": [
+            [
+              "address",
+              "place Henri Bodelot Bruay-la-Buissière"
+            ]
+          ],
+          "point": {
+            "lat": 50.476312,
+            "lon": 2.557562,
+            "source": "code plus FHG5+G2 Bruay-la-Buissière (= 9F24FHG5+G2) de la fiche Google Maps « Place Henri Bodelot », capture de William, 26 décembre 2026"
+          },
+          "precision": "La place Bodelot s'appelle « place Henri Bodelot » (écoquartier des Alouettes, au bord de la rue Raoul Briquet)."
         },
         {
           "ville": "Liévin",

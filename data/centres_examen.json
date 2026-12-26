@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle) ; commune + cp = commune et code postal exacts écrits par la source (le robot refuse un départ trouvé ailleurs) ; recherche = requêtes de secours [type, texte] pour placer le départ, tirées d'une source officielle ; meme_que = même centre qu'un autre département (identifiant), sans nouveau calcul : la DRIEAT range les centres par département des CANDIDATS (Paris passe à Bobigny, Massy… ; Saint-Brice-sous-Forêt, dans le 95, sert la Seine-Saint-Denis).",
+    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle) ; commune + cp = commune et code postal exacts écrits par la source (le robot refuse un départ trouvé ailleurs) ; recherche = requêtes de secours [type, texte] pour placer le départ, tirées d'une source officielle ; eviter = mots qui ne doivent pas être dans le départ trouvé (quartier homonyme) ; meme_que = même centre qu'un autre département (identifiant), sans nouveau calcul : la DRIEAT range les centres par département des CANDIDATS (Paris passe à Bobigny, Massy… ; Saint-Brice-sous-Forêt, dans le 95, sert la Seine-Saint-Denis).",
     "sources": {
       "drieat-2024": {
         "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
@@ -955,7 +955,11 @@
         },
         {
           "ville": "La Teste-de-Buch",
-          "lieu": "Parking à côté de la Cabane Pinpin, 9 allée du Maréchal Leclerc"
+          "lieu": "Parking à côté de la Cabane Pinpin, 9 allée du Maréchal Leclerc",
+          "eviter": [
+            "Cazaux"
+          ],
+          "note": "La rue du Maréchal Leclerc de Cazaux (12 km au sud) n'est pas ce centre : l'annuaire dit « allée » et « à côté de la Cabane Pinpin », au port de La Teste."
         },
         {
           "ville": "Lesparre-Médoc",

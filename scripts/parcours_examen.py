@@ -57,6 +57,10 @@ MOTS_VIDES = set("rue avenue av boulevard bd chemin route allee place impasse qu
                  "de du des la le les l d au aux et en sur sous bis ter saint sainte st ste".split())
 
 
+# mots trop courants pour identifier un lieu nommé : « Parking Intermarché » ne doit pas donner n'importe quel « Parking »
+GENERIQUES_POI = set("parking salle centre espace complexe maison zone sports jeux aire stade place gare".split())
+
+
 def mots(s):
     """Mots utiles d'un nom de rue (« 1 rond-point de Bréhuel » -> {« brehuel »}) : sans type de voie, article ni numéro."""
     s = re.sub(r"[’'`-]", " ", str(s))
@@ -117,7 +121,7 @@ def charger_centres(deps):
             src = sources.get(info.get("source"), {})
             out.append({"id": ident, "dep": dep, "ville": c["ville"], "lieu": c.get("lieu", ""), "note": c.get("note", ""),
                         "commune": c.get("commune", ""), "cp": c.get("cp", ""), "recherche": c.get("recherche", []),
-                        "point": c.get("point"),
+                        "point": c.get("point"), "eviter": c.get("eviter", []),
                         "source": {"nom": src.get("nom", ""), "date": src.get("date", ""), "url": src.get("url", "")}})
     return out
 
@@ -235,6 +239,14 @@ def geocoder(c):
                     trouve_p = mots(" ".join(map(str, nom_p)) if isinstance(nom_p, list) else str(nom_p)) - mots(" ".join(fins))
                     # nom fait seulement de la commune (« SAM Expo » donnait « Saint-Amand-Montrond ») : refusé
                     if not trouve_p or not meme_rue(attendus_poi, trouve_p):
+                        continue
+                    # un mot propre demandé (« Intermarché ») doit se retrouver : un mot courant (« Parking ») ne suffit pas
+                    propres = attendus_poi - GENERIQUES_POI
+                    if propres and not ((trouve_p - GENERIQUES_POI) and meme_rue(propres, trouve_p - GENERIQUES_POI)):
+                        continue
+                if c.get("eviter"):  # lieu de même nom ailleurs dans la commune (La Teste : « rue du Maréchal Leclerc » à Cazaux)
+                    tout = " ".join(str(p.get(k) or "") for k in ("label", "name", "district", "locality", "oldcity", "context"))
+                    if any(plat(e) in plat(tout) for e in c["eviter"]):
                         continue
                 lon, lat = f["geometry"]["coordinates"][:2]
                 rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score

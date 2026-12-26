@@ -578,6 +578,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     « place Henri Cadot » (la mairie) avec le seul prénom en commun. Refusés aussi : un résultat « commune » (le centre-ville) et
     un lieu nommé dont le nom n'est que la commune (« SAM Expo » avait donné « Saint-Amand-Montrond »). Une boucle de moins de
     8 min n'est pas gardée (DUREE_PLANCHER de parcours_calcul.py ; Salbris en avait une de 4 min).
+    Lieu nommé : un mot propre demandé (« Intermarché ») doit se retrouver, un mot courant (GENERIQUES_POI : parking, salle,
+    gare…) ne suffit pas (Montpon était parti d'un « Parking » quelconque). Champ facultatif eviter (liste de mots) : départ refusé
+    s'il les contient (La Teste-de-Buch : « 9 rue du Maréchal Leclerc » de Cazaux, à 12 km, au lieu de l'allée près du port).
     Publication du robot (26 décembre 2026, après une liste écrasée) : checkout de main à jour (ref: main, pas le commit du
     moment de la demande) ; si le push échoue, reset sur origin/main puis --appliquer /tmp/parcours_changements.json (seuls
     les centres ajoutés ou retirés par CE lancement sont rejoués), build_site.py, push. Grand Est lancé en deux lots

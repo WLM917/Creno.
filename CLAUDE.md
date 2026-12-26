@@ -160,6 +160,12 @@ data/centres_examen.json          centres d'examen pratique B par département, 
                                   Pages /methode/ et parcours : « pour les autres régions, l'annuaire des centres de RdvPermis ».
                                   42 avec parcours. Sans départ trouvable : Besançon (parking Mallarmé), Baume-les-Dames (place Jean Ferrat),
                                   Arbouans (Es Courbières, plaine du Redon), Avallon (sous-préfecture), Decize et Clamecy (centre social).
+                                  26 décembre 2026 (demande de William, liste collée puis vérifiée) : Nouvelle-Aquitaine, 82 centres (16 : 6,
+                                  17 : 8, 19 : 7, 23 : 5, 24 : 7, 33 : 12, 40 : 5, 47 : 3, 64 : 9, 79 : 7, 86 : 5, 87 : 8), même annuaire. Liste de
+                                  William (Gemini) sans adresse pour la moitié des centres ; corrigée : Argentat ajouté, « Angoulême » = Nersac.
+                                  Mont-de-Marsan rue Frédéric Estève = « Zz Lep Medard Mdm » dans l'annuaire (le « Zz » laisse penser qu'il sert peu) ;
+                                  La Crèche = « ECF ETG Titres Pro ». Boé et Saint-Georges-lès-Baillargeaux : rue tirée du centre moto du même lieu
+                                  dans le même annuaire (champ precision).
                                   Sert aux parcours d'entraînement (l'onglet « Centres d'examen » reste retiré).
 data/parcours_videos.json         notes tirées de vidéos de conduite autour des centres (consignes, pièges), pour les futurs
                                   parcours simulés ; résumés écrits par Créno, jamais les sous-titres recopiés ; pas affiché.

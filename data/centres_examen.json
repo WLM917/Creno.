@@ -226,6 +226,66 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Territoire de Belfort, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/090-territoire-de-belfort"
+      },
+      "rdvpermis-16": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Charente, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/016-charente"
+      },
+      "rdvpermis-17": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Charente-Maritime, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/017-charente-maritime"
+      },
+      "rdvpermis-19": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Corrèze, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/019-correze"
+      },
+      "rdvpermis-23": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Creuse, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/023-creuse"
+      },
+      "rdvpermis-24": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Dordogne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/024-dordogne"
+      },
+      "rdvpermis-33": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Gironde, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/033-gironde"
+      },
+      "rdvpermis-40": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Landes, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/040-landes"
+      },
+      "rdvpermis-47": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Lot-et-Garonne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/047-lot-et-garonne"
+      },
+      "rdvpermis-64": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Pyrénées-Atlantiques, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/064-pyrenees-atlantiques"
+      },
+      "rdvpermis-79": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Deux-Sèvres, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/079-deux-sevres"
+      },
+      "rdvpermis-86": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vienne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/086-vienne"
+      },
+      "rdvpermis-87": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Haute-Vienne, tel que recopié par Beedriver",
+        "date": "page vue le 26 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/087-haute-vienne"
       }
     }
   },
@@ -375,6 +435,79 @@
         }
       ]
     },
+    "16": {
+      "source": "rdvpermis-16",
+      "centres": [
+        {
+          "ville": "Cognac",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Chasseneuil-sur-Bonnieure",
+          "lieu": "Gare de Chasseneuil"
+        },
+        {
+          "ville": "Barbezieux-Saint-Hilaire",
+          "lieu": "Logis de Plaisance",
+          "recherche": [
+            [
+              "address",
+              "Logis de Plaisance Barbezieux-Saint-Hilaire"
+            ]
+          ]
+        },
+        {
+          "ville": "Angoulême (Nersac)",
+          "lieu": "75 rue Pierre-Alfred Deschamps",
+          "commune": "Nersac"
+        },
+        {
+          "ville": "Confolens",
+          "lieu": "Gare de Confolens"
+        },
+        {
+          "ville": "Ruffec",
+          "lieu": "Gare de Ruffec, rue Gambetta"
+        }
+      ]
+    },
+    "17": {
+      "source": "rdvpermis-17",
+      "centres": [
+        {
+          "ville": "La Rochelle",
+          "lieu": "20 rue Élie Barreau"
+        },
+        {
+          "ville": "Saintes",
+          "lieu": "Salle de la Récluse, 58 rue Rabelais"
+        },
+        {
+          "ville": "Royan",
+          "lieu": "Espace Pelletan, rue Paul Doumer"
+        },
+        {
+          "ville": "Rochefort",
+          "lieu": "ZI des Sœurs, rue de Mouillepied"
+        },
+        {
+          "ville": "Saint-Jean-d'Angély",
+          "lieu": "Champ de foire, avenue du Général Leclerc"
+        },
+        {
+          "ville": "Le Château-d'Oléron",
+          "lieu": "Port du Château"
+        },
+        {
+          "ville": "Jonzac",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Surgères",
+          "lieu": "Salle du Lavoir"
+        }
+      ]
+    },
     "18": {
       "source": "rdvpermis-18",
       "centres": [
@@ -403,6 +536,45 @@
         {
           "ville": "Aubigny-sur-Nère",
           "lieu": "Centre socioculturel, mail Guichard, route d'Orléans"
+        }
+      ]
+    },
+    "19": {
+      "source": "rdvpermis-19",
+      "centres": [
+        {
+          "ville": "Tulle",
+          "lieu": "Poumaille",
+          "recherche": [
+            [
+              "address",
+              "Poumaille Tulle"
+            ]
+          ]
+        },
+        {
+          "ville": "Brive-la-Gaillarde",
+          "lieu": "19 rue Daniel de Cosnac"
+        },
+        {
+          "ville": "Uzerche",
+          "lieu": "Allée de la Papeterie"
+        },
+        {
+          "ville": "Ussel",
+          "lieu": "3 rue Pierre Sémard"
+        },
+        {
+          "ville": "Lubersac",
+          "lieu": "Salle polyvalente, rue du 8 Mai 1945"
+        },
+        {
+          "ville": "Égletons",
+          "lieu": "Gymnase des Combes"
+        },
+        {
+          "ville": "Argentat",
+          "lieu": "Place Joseph Faure"
         }
       ]
     },
@@ -486,6 +658,77 @@
             ]
           ],
           "precision": "La CIDERAL est devenue Loudéac Communauté en 2017 ; son siège est au 4-6 boulevard de la Gare (Banatic, ministère de l'Intérieur). Le parking du centre est sans doute celui de ce bâtiment."
+        }
+      ]
+    },
+    "23": {
+      "source": "rdvpermis-23",
+      "centres": [
+        {
+          "ville": "Guéret",
+          "lieu": "21 rue Jean Bussière"
+        },
+        {
+          "ville": "Aubusson",
+          "lieu": "Esplanade Charles de Gaulle"
+        },
+        {
+          "ville": "Gouzon",
+          "lieu": "Salle polyvalente, rue Raymonde Hervouet"
+        },
+        {
+          "ville": "La Souterraine",
+          "lieu": "Rue Martin Nadaud et cité Jean Macé"
+        },
+        {
+          "ville": "Bourganeuf",
+          "lieu": "Place du Champ de Foire"
+        }
+      ]
+    },
+    "24": {
+      "source": "rdvpermis-24",
+      "centres": [
+        {
+          "ville": "Bergerac",
+          "lieu": "Plaine des jeux de Picquecailloux",
+          "recherche": [
+            [
+              "address",
+              "Picquecailloux Bergerac"
+            ]
+          ]
+        },
+        {
+          "ville": "Sarlat-la-Canéda",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Nontron",
+          "lieu": "Avenue Jules Ferry"
+        },
+        {
+          "ville": "Périgueux (Marsac-sur-l'Isle)",
+          "lieu": "Avenue du Parc",
+          "commune": "Marsac-sur-l'Isle"
+        },
+        {
+          "ville": "Ribérac",
+          "lieu": "Rue André Cheminade"
+        },
+        {
+          "ville": "Montpon-Ménestérol",
+          "lieu": "Parking Intermarché",
+          "recherche": [
+            [
+              "poi",
+              "Intermarché Montpon-Ménestérol"
+            ]
+          ]
+        },
+        {
+          "ville": "Thiviers",
+          "lieu": "57 bis rue du Général Lamy"
         }
       ]
     },
@@ -685,6 +928,67 @@
         }
       ]
     },
+    "33": {
+      "source": "rdvpermis-33",
+      "centres": [
+        {
+          "ville": "Villenave-d'Ornon",
+          "lieu": "Subdivision DDE, 1 rue du Maréchal Gallieni"
+        },
+        {
+          "ville": "Cenon",
+          "lieu": "10 rue Henry Matisse"
+        },
+        {
+          "ville": "Langon",
+          "lieu": "SITCOM Langonnais, ZA de Dumes, 5 rue Marcel Paul"
+        },
+        {
+          "ville": "Pineuilh",
+          "lieu": "Parking de la mairie",
+          "recherche": [
+            [
+              "poi",
+              "Mairie de Pineuilh"
+            ]
+          ]
+        },
+        {
+          "ville": "La Teste-de-Buch",
+          "lieu": "Parking à côté de la Cabane Pinpin, 9 allée du Maréchal Leclerc"
+        },
+        {
+          "ville": "Lesparre-Médoc",
+          "lieu": "Place de la Gare"
+        },
+        {
+          "ville": "Artigues-près-Bordeaux",
+          "lieu": "24 avenue Virecourt"
+        },
+        {
+          "ville": "Blaye",
+          "lieu": "Maison des services au public, rue des Maçons"
+        },
+        {
+          "ville": "Libourne",
+          "lieu": "47 boulevard Quinault"
+        },
+        {
+          "ville": "Bruges (Tour de Gassies)",
+          "lieu": "Route de Gassies",
+          "commune": "Bruges"
+        },
+        {
+          "ville": "Bruges (complexe sportif)",
+          "lieu": "Parking en face du complexe sportif, rue Savorgnan de Brazza",
+          "commune": "Bruges"
+        },
+        {
+          "ville": "Mérignac",
+          "lieu": "Rue Thierry Sabine"
+        }
+      ]
+    },
     "35": {
       "source": "rdvpermis-35",
       "centres": [
@@ -857,6 +1161,39 @@
         }
       ]
     },
+    "40": {
+      "source": "rdvpermis-40",
+      "centres": [
+        {
+          "ville": "Mont-de-Marsan",
+          "lieu": "Chemin de Macy"
+        },
+        {
+          "ville": "Mont-de-Marsan (rue Frédéric Estève)",
+          "lieu": "Rue Frédéric Estève",
+          "commune": "Mont-de-Marsan",
+          "note": "« Zz Lep Medard Mdm » dans l'annuaire : le « Zz » peut vouloir dire que ce lieu sert peu ou plus."
+        },
+        {
+          "ville": "Dax",
+          "lieu": "Parking de la DDT, 5 rue d'Aspremont"
+        },
+        {
+          "ville": "Labouheyre",
+          "lieu": "Parking de la gare",
+          "recherche": [
+            [
+              "poi",
+              "Gare de Labouheyre"
+            ]
+          ]
+        },
+        {
+          "ville": "Hagetmau",
+          "lieu": "Parking des arènes, place de Tordesillas"
+        }
+      ]
+    },
     "41": {
       "source": "rdvpermis-41",
       "centres": [
@@ -968,6 +1305,31 @@
         {
           "ville": "Gien",
           "lieu": "Rue de la Bosserie"
+        }
+      ]
+    },
+    "47": {
+      "source": "rdvpermis-47",
+      "centres": [
+        {
+          "ville": "Marmande",
+          "lieu": "Rue François Mauriac"
+        },
+        {
+          "ville": "Villeneuve-sur-Lot",
+          "lieu": "Parking de la maison de la vie associative"
+        },
+        {
+          "ville": "Agen (Boé)",
+          "lieu": "Maison de l'éducation routière, DDT 47",
+          "commune": "Boé",
+          "recherche": [
+            [
+              "address",
+              "12 bis rue Pierre Mendès-France Boé"
+            ]
+          ],
+          "precision": "12 bis rue Pierre Mendès-France : adresse que le même annuaire donne pour la Maison de l'éducation routière (centre moto de Boé)."
         }
       ]
     },
@@ -1548,6 +1910,49 @@
         }
       ]
     },
+    "64": {
+      "source": "rdvpermis-64",
+      "centres": [
+        {
+          "ville": "Saint-Palais",
+          "lieu": "Parking de la salle des sports, 28 rue de la Bidouze"
+        },
+        {
+          "ville": "Mauléon-Licharre",
+          "lieu": "Parking de la gare, place de la Résistance"
+        },
+        {
+          "ville": "Saint-Jean-Pied-de-Port",
+          "lieu": "Parking du Jai Alai"
+        },
+        {
+          "ville": "Pau (Lescar)",
+          "lieu": "2 chemin des Trois Ponts",
+          "commune": "Lescar"
+        },
+        {
+          "ville": "Hasparren",
+          "lieu": "Place du Marché couvert"
+        },
+        {
+          "ville": "Orthez",
+          "lieu": "Parking de la salle Pierre Seilhan, boulevard Charles de Gaulle"
+        },
+        {
+          "ville": "Oloron-Sainte-Marie",
+          "lieu": "Parking du stade"
+        },
+        {
+          "ville": "Saint-Jean-de-Luz",
+          "lieu": "Parking de l'aire de jeux, 14 avenue Pierre Larramendy"
+        },
+        {
+          "ville": "Bayonne (Saint-Pierre-d'Irube)",
+          "lieu": "Parking du mur à gauche, 1 rue Etcherouty",
+          "commune": "Saint-Pierre-d'Irube"
+        }
+      ]
+    },
     "67": {
       "source": "rdvpermis-67",
       "centres": [
@@ -1945,6 +2350,41 @@
         }
       ]
     },
+    "79": {
+      "source": "rdvpermis-79",
+      "centres": [
+        {
+          "ville": "Niort",
+          "lieu": "296 rue du Maréchal Leclerc"
+        },
+        {
+          "ville": "Thouars (Sainte-Verge)",
+          "lieu": "Pôle sportif, 46 rue de la Diligence",
+          "commune": "Sainte-Verge"
+        },
+        {
+          "ville": "Parthenay",
+          "lieu": "4 rue de la Croix d'Alpin"
+        },
+        {
+          "ville": "La Crèche",
+          "lieu": "RN 11, route de la Mothe",
+          "note": "« ECF ETG Titres Pro » dans l'annuaire."
+        },
+        {
+          "ville": "Bressuire",
+          "lieu": "Parking de la DDFIP, rue de Malabry"
+        },
+        {
+          "ville": "Saint-Maixent-l'École",
+          "lieu": "Quartier Marchand, avenue de l'École militaire"
+        },
+        {
+          "ville": "Melle",
+          "lieu": "62 rue du Tapis Vert"
+        }
+      ]
+    },
     "80": {
       "source": "rdvpermis-80",
       "centres": [
@@ -2008,6 +2448,91 @@
         {
           "ville": "Montaigu",
           "lieu": "Place de l'Hôtel de Ville"
+        }
+      ]
+    },
+    "86": {
+      "source": "rdvpermis-86",
+      "centres": [
+        {
+          "ville": "Châtellerault",
+          "lieu": "Sous-préfecture, 2 rue Choisnin"
+        },
+        {
+          "ville": "Poitiers (Saint-Georges-lès-Baillargeaux)",
+          "lieu": "ZA les Moinards",
+          "commune": "Saint-Georges-lès-Baillargeaux",
+          "recherche": [
+            [
+              "address",
+              "rue de l'Artisanat Saint-Georges-lès-Baillargeaux"
+            ]
+          ],
+          "precision": "Rue de l'Artisanat : adresse que le même annuaire donne pour le centre moto de la ZA les Moinards."
+        },
+        {
+          "ville": "Loudun",
+          "lieu": "1 rue Gambetta"
+        },
+        {
+          "ville": "Civray",
+          "lieu": "Parking du Petit Paradis"
+        },
+        {
+          "ville": "Montmorillon",
+          "lieu": "Zone Éco Espace, 70 rue Concise"
+        }
+      ]
+    },
+    "87": {
+      "source": "rdvpermis-87",
+      "centres": [
+        {
+          "ville": "Limoges (lycée Saint-Exupéry)",
+          "lieu": "Lycée professionnel, route du Palais",
+          "commune": "Limoges"
+        },
+        {
+          "ville": "Saint-Junien",
+          "lieu": "Salle des congrès, le Châtelard",
+          "recherche": [
+            [
+              "poi",
+              "Salle des congrès Saint-Junien"
+            ],
+            [
+              "address",
+              "Le Châtelard Saint-Junien"
+            ]
+          ]
+        },
+        {
+          "ville": "Châteauneuf-la-Forêt",
+          "lieu": "Mairie, place du 8 Mai 1945"
+        },
+        {
+          "ville": "Limoges (Beaubreuil)",
+          "lieu": "Rue d'Anguernaud",
+          "commune": "Limoges",
+          "cp": "87280"
+        },
+        {
+          "ville": "Châteauponsac",
+          "lieu": "Rue Henri Autef"
+        },
+        {
+          "ville": "Bellac",
+          "lieu": "Centre culturel des Rochettes"
+        },
+        {
+          "ville": "Limoges (Le Palais-sur-Vienne)",
+          "lieu": "Rue d'Anguernaud",
+          "commune": "Le Palais-sur-Vienne",
+          "cp": "87410"
+        },
+        {
+          "ville": "Saint-Yrieix-la-Perche",
+          "lieu": "Rue du 8 Mai 1945"
         }
       ]
     },

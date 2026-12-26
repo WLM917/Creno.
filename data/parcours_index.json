@@ -1093,6 +1093,18 @@
    "date": "2026-12-26"
   },
   {
+   "id": "62-bruay-la-buissiere",
+   "dep": "62",
+   "ville": "Bruay-la-Buissière",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "62-bethune",
    "dep": "62",
    "ville": "Béthune",

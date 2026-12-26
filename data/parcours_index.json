@@ -1649,16 +1649,6 @@
    "date": "2026-12-26"
   },
   {
-   "id": "2A-porto-vecchio",
-   "dep": "2A",
-   "ville": "Porto-Vecchio",
-   "nb": 1,
-   "minutes": [
-    22
-   ],
-   "date": "2026-12-26"
-  },
-  {
    "id": "2B-ghisonaccia",
    "dep": "2B",
    "ville": "Ghisonaccia",
@@ -4445,18 +4435,6 @@
    "date": "2026-12-26"
   },
   {
-   "id": "69-belleville",
-   "dep": "69",
-   "ville": "Belleville",
-   "nb": 3,
-   "minutes": [
-    22,
-    21,
-    28
-   ],
-   "date": "2026-12-26"
-  },
-  {
    "id": "69-dardilly",
    "dep": "69",
    "ville": "Dardilly",
@@ -4521,6 +4499,18 @@
    "nb": 1,
    "minutes": [
     25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "69-villefranche-sur-saone",
+   "dep": "69",
+   "ville": "Villefranche-sur-Saône (Gleizé)",
+   "nb": 3,
+   "minutes": [
+    24,
+    21,
+    24
    ],
    "date": "2026-12-26"
   },

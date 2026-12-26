@@ -141,6 +141,40 @@
    "date": "2026-12-26"
   },
   {
+   "id": "09-foix",
+   "dep": "09",
+   "ville": "Foix",
+   "nb": 2,
+   "minutes": [
+    28,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "09-pamiers",
+   "dep": "09",
+   "ville": "Pamiers",
+   "nb": 3,
+   "minutes": [
+    29,
+    21,
+    36
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "09-saint-girons",
+   "dep": "09",
+   "ville": "Saint-Girons",
+   "nb": 2,
+   "minutes": [
+    18,
+    20
+   ],
+   "date": "2026-12-26"
+  },
+  {
    "id": "10-romilly-sur-seine",
    "dep": "10",
    "ville": "Romilly-sur-Seine",
@@ -161,6 +195,120 @@
     27,
     22,
     28
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "11-carcassonne",
+   "dep": "11",
+   "ville": "Carcassonne",
+   "nb": 3,
+   "minutes": [
+    30,
+    22,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "11-castelnaudary",
+   "dep": "11",
+   "ville": "Castelnaudary",
+   "nb": 3,
+   "minutes": [
+    15,
+    21,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "11-limoux",
+   "dep": "11",
+   "ville": "Limoux",
+   "nb": 2,
+   "minutes": [
+    23,
+    29
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "11-lezignan-corbieres",
+   "dep": "11",
+   "ville": "Lézignan-Corbières",
+   "nb": 3,
+   "minutes": [
+    23,
+    19,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "11-narbonne",
+   "dep": "11",
+   "ville": "Narbonne",
+   "nb": 3,
+   "minutes": [
+    22,
+    23,
+    26
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "12-espalion",
+   "dep": "12",
+   "ville": "Espalion",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "12-millau",
+   "dep": "12",
+   "ville": "Millau",
+   "nb": 3,
+   "minutes": [
+    27,
+    22,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "12-rodez",
+   "dep": "12",
+   "ville": "Rodez",
+   "nb": 3,
+   "minutes": [
+    24,
+    28,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "12-saint-affrique",
+   "dep": "12",
+   "ville": "Saint-Affrique",
+   "nb": 2,
+   "minutes": [
+    25,
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "12-villefranche-de-rouergue",
+   "dep": "12",
+   "ville": "Villefranche-de-Rouergue",
+   "nb": 1,
+   "minutes": [
+    24
    ],
    "date": "2026-12-26"
   },
@@ -1135,6 +1283,167 @@
     29,
     21,
     24
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-ales",
+   "dep": "30",
+   "ville": "Alès",
+   "nb": 3,
+   "minutes": [
+    25,
+    27,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-bagnols-sur-ceze",
+   "dep": "30",
+   "ville": "Bagnols-sur-Cèze",
+   "nb": 2,
+   "minutes": [
+    26,
+    37
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-le-vigan",
+   "dep": "30",
+   "ville": "Le Vigan",
+   "nb": 2,
+   "minutes": [
+    14,
+    30
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-nimes",
+   "dep": "30",
+   "ville": "Nîmes",
+   "nb": 2,
+   "minutes": [
+    25,
+    21
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-sommieres",
+   "dep": "30",
+   "ville": "Sommières",
+   "nb": 1,
+   "minutes": [
+    23
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "30-uzes",
+   "dep": "30",
+   "ville": "Uzès",
+   "nb": 3,
+   "minutes": [
+    24,
+    19,
+    18
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-cazeres",
+   "dep": "31",
+   "ville": "Cazères",
+   "nb": 2,
+   "minutes": [
+    21,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-colomiers",
+   "dep": "31",
+   "ville": "Colomiers",
+   "nb": 3,
+   "minutes": [
+    19,
+    20,
+    25
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-muret",
+   "dep": "31",
+   "ville": "Muret",
+   "nb": 2,
+   "minutes": [
+    20,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-revel",
+   "dep": "31",
+   "ville": "Revel",
+   "nb": 3,
+   "minutes": [
+    28,
+    23,
+    22
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-saint-gaudens",
+   "dep": "31",
+   "ville": "Saint-Gaudens",
+   "nb": 3,
+   "minutes": [
+    24,
+    24,
+    19
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-toulouse",
+   "dep": "31",
+   "ville": "Toulouse (Lalande)",
+   "nb": 3,
+   "minutes": [
+    21,
+    20,
+    59
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-toulouse-2",
+   "dep": "31",
+   "ville": "Toulouse (Limayrac)",
+   "nb": 3,
+   "minutes": [
+    27,
+    28,
+    27
+   ],
+   "date": "2026-12-26"
+  },
+  {
+   "id": "31-villemur-sur-tarn",
+   "dep": "31",
+   "ville": "Villemur-sur-Tarn",
+   "nb": 3,
+   "minutes": [
+    26,
+    20,
+    25
    ],
    "date": "2026-12-26"
   },

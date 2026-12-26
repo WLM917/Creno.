@@ -505,7 +505,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce
     département. 26 décembre 2026 : Normandie ajoutée (41 centres, robot lancé avec departements 14,27,50,61,76) ; le robot
-    cherche aussi un lieu-dit numéroté (« 2 le Haut Dick ») comme une adresse, et la « sente » comme une voie. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
+    cherche aussi un lieu-dit numéroté (« 2 le Haut Dick ») comme une adresse, et la « sente » comme une voie. Champs facultatifs
+    d'un centre : commune + cp (commune et code postal exacts de la source : le départ trouvé ailleurs est refusé, ex. Vernon =
+    Saint-Marcel 27950, Yvetot = Auzebosc), recherche (requêtes de secours [« address » | « poi », texte] tirées d'une source
+    officielle, ex. Elbeuf : place Aristide Briand de la liste DDTM 2023). Un centre devenu introuvable est retiré de la liste et
+    de Supabase (son ancien départ pouvait être faux). TOUJOURS relire « départ trouvé » dans le Summary : c'est ainsi qu'on a vu
+    Vernon et Yvetot partir de la mauvaise commune. La liste DRIEAT (avril 2024) n'a pas été remise à jour depuis ; un bloc de 9 centres (Bobigny, Gennevilliers,
     Noisy-le-Grand, Maisons-Alfort, Massy, Saint-Leu-la-Forêt, Vélizy, Créteil rue Emmanuel Chabrier, Rosny) est sans doute la
     page « Paris » (centres des candidats parisiens) : à confirmer avec une capture du PDF avant de les ranger sous 75. Durées estimées parfois au-dessus de 30 min en ville dense (Nanterre,
     Noisy-le-Grand) : affichées « environ ».

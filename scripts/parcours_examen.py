@@ -51,6 +51,11 @@ TYPES_VOIE = (r"rue|avenue|av\.|boulevard|bd|chemin|route|allée|allee|place|imp
               r"sentier|sente|parvis|rond-point|promenade|mail|chaussée|chaussee")
 
 
+def plat(s):  # « Saint-Marcel » et « saint marcel » se comparent pareil
+    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", " ", s).strip()
+
+
 def slug(s):
     s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
@@ -78,6 +83,7 @@ def charger_centres(deps):
             ident = base if vus[base] == 1 else f"{base}-{vus[base]}"
             src = sources.get(info.get("source"), {})
             out.append({"id": ident, "dep": dep, "ville": c["ville"], "lieu": c.get("lieu", ""), "note": c.get("note", ""),
+                        "commune": c.get("commune", ""), "cp": c.get("cp", ""), "recherche": c.get("recherche", []),
                         "source": {"nom": src.get("nom", ""), "date": src.get("date", ""), "url": src.get("url", "")}})
     return out
 
@@ -87,6 +93,8 @@ def requetes(c):
     ville = c["ville"]
     principale = re.sub(r"\s*\(.*?\)", "", ville).strip()
     communes = [principale] + [x.strip() for x in re.findall(r"\((.*?)\)", ville)]
+    if c.get("commune"):  # commune exacte donnée par la source (« Vernon » est à Saint-Marcel)
+        communes = [c["commune"]]
     lieu = c.get("lieu") or ""
     morceaux = [x.strip() for x in re.split(r"[,()]", lieu) if x.strip()]
     if len(morceaux) > 1:  # « …, chemin du Moulin Rouge, Villenoy » : le dernier morceau peut être la commune
@@ -112,6 +120,9 @@ def requetes(c):
     if not voies and lieu:
         for com in communes:
             qs.append(("poi", f"{lieu} {com}"))
+    for r in c.get("recherche") or []:  # requêtes de secours écrites dans data/centres_examen.json (source dans precision)
+        if isinstance(r, list) and len(r) == 2 and r[0] in ("address", "poi"):
+            qs.append((r[0], r[1]))
     for m in morceaux:  # « Parking du centre commercial X% » : le centre commercial par son nom, en dernier recours
         nom = re.search(r"centre commercial\s+\S.*", m, re.I)
         if voies and nom:
@@ -149,6 +160,13 @@ def geocoder(c):
                 score = float(p.get("score") or 0)
                 if not cp.startswith(prefixe) or score < 0.5:
                     continue
+                if c.get("cp") and cp != c["cp"]:
+                    continue
+                if c.get("commune"):
+                    ville_r = p.get("city") or p.get("municipality") or ""
+                    ville_r = " ".join(ville_r) if isinstance(ville_r, list) else str(ville_r)
+                    if ville_r and plat(c["commune"]) not in plat(ville_r) and plat(ville_r) not in plat(c["commune"]):
+                        continue
                 lon, lat = f["geometry"]["coordinates"][:2]
                 rang = {"housenumber": 3, "street": 2}.get(p.get("type"), 1) + score
                 cand = {"lat": round(lat, 6), "lon": round(lon, 6), "label": p.get("label") or p.get("name") or q,
@@ -233,6 +251,7 @@ def main(argv=None):
         centres = centres[:a.max]
     lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
     faits = []
+    rates = []  # centres non trouvés cette fois : on retire leur ancien résultat (il pourrait être faux)
     for c in centres:
         print(f"== {c['id']} : {c['ville']} | {c['lieu']}")
         if a.depuis:
@@ -242,6 +261,7 @@ def main(argv=None):
             geo = geocoder(c) if c["lieu"] else None
             if not geo:
                 lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : adresse introuvable (« {c['lieu'] or 'aucun lieu dans la source'} »).")
+                rates.append(c["id"])
                 continue
             try:
                 elements = osm(geo["lat"], geo["lon"])
@@ -286,13 +306,21 @@ def main(argv=None):
         precision = "" if geo.get("type") == "housenumber" else " (départ approximatif : rue, sans numéro)"
         precision += f" · départ trouvé : « {geo.get('label', '?')} »"  # pour vérifier que c'est la bonne commune
         lignes.append(f"- ✅ {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
-    if a.index and faits:
+    if a.supabase and rates and not a.brut:
+        for ident in rates:
+            try:
+                supabase("DELETE", f"parcours_centres?id=eq.{urllib.parse.quote(ident)}", prefer="return=minimal")
+            except RuntimeError as e:
+                lignes.append(f"- ⚠ {ident} : ancien parcours pas retiré ({e}).")
+    if a.index and (faits or rates):
         try:
             ancien = json.loads(INDEX.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             ancien = {}
         tous = {x["id"]: x for x in ancien.get("centres", [])}
         tous.update({x["id"]: x for x in faits})
+        for ident in rates:
+            tous.pop(ident, None)
         INDEX.write_text(json.dumps({
             "explication": "Liste PUBLIQUE des centres d'examen qui ont des parcours d'entraînement (réservés au Pack candidat "
                            "libre). Les parcours eux-mêmes sont dans Supabase (table parcours_centres), pas dans le dépôt.",

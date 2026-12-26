@@ -1,6 +1,6 @@
 {
   "meta": {
-    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle).",
+    "description": "Centres d'examen pratique du permis B, par département. Informations publiques de l'État, réutilisables en citant la source (code des relations entre le public et l'administration). Ajoute un département seulement depuis une source officielle (préfecture, DDT, DRIEAT...), avec sa date. lieu = adresse ou repère tel qu'écrit par la source ; note = remarque de la source (travaux, centre secondaire) ; precision = ce qu'une autre source officielle ajoute au lieu (et laquelle) ; commune + cp = commune et code postal exacts écrits par la source (le robot refuse un départ trouvé ailleurs) ; recherche = requêtes de secours [type, texte] pour placer le départ, tirées d'une source officielle.",
     "sources": {
       "drieat-2024": {
         "nom": "DRIEAT Île-de-France, « Centres d'examens et points de départ des épreuves pratiques (B) »",
@@ -103,7 +103,9 @@
         },
         {
           "ville": "Vernon (Saint-Marcel)",
-          "lieu": "Agence routière départementale, rue Romain Rolland"
+          "lieu": "Agence routière départementale, rue Romain Rolland",
+          "commune": "Saint-Marcel",
+          "cp": "27950"
         }
       ]
     },
@@ -196,7 +198,19 @@
         },
         {
           "ville": "Yvetot (Auzebosc)",
-          "lieu": "Parking des cars scolaires du lycée agricole, route d'Allouville-Bellefosse"
+          "lieu": "Parking des cars scolaires du lycée agricole, route d'Allouville-Bellefosse",
+          "commune": "Auzebosc",
+          "cp": "76190",
+          "recherche": [
+            [
+              "address",
+              "route d'Allouville Auzebosc"
+            ],
+            [
+              "poi",
+              "lycée agricole Auzebosc"
+            ]
+          ]
         },
         {
           "ville": "Dieppe",
@@ -227,12 +241,29 @@
         {
           "ville": "Elbeuf",
           "lieu": "Allée du Front de Seine",
-          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « place Aristide Briand (départ devant la mairie) » ; la convocation fait foi."
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « place Aristide Briand (départ devant la mairie) ». L'allée du Front de Seine n'étant pas dans la Base Adresse Nationale, le départ des parcours est placé là ; la convocation fait foi.",
+          "recherche": [
+            [
+              "address",
+              "place Aristide Briand Elbeuf"
+            ]
+          ]
         },
         {
           "ville": "Le Havre (Octeville-sur-Mer)",
           "lieu": "Parking de l'aéroport",
-          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Aéroport Octeville, parking devant l'aérogare »."
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Aéroport Octeville, parking devant l'aérogare ».",
+          "commune": "Octeville-sur-Mer",
+          "recherche": [
+            [
+              "poi",
+              "aéroport Octeville-sur-Mer"
+            ],
+            [
+              "poi",
+              "aéroport du Havre Octeville"
+            ]
+          ]
         }
       ]
     },

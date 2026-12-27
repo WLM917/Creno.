@@ -2647,6 +2647,99 @@
   /* ---------- Examens blancs du code : une question à la fois, correction expliquée ---------- */
   // L'examen gratuit est écrit dans la page (data-quiz = id de ses réponses en JSON) ; les examens payants sont
   // chargés depuis la fonction compte, puis lancés de la même façon (initExamensPayants).
+  // ---- Schémas animés et mises en situation des fiches du code (scripts/visuels_code.py)
+  // Chaque véhicule .sc-v porte son trajet (data-p), son départ (data-t0) et sa durée (data-d), en secondes.
+  function initScenes() {
+    var figures = $all("[data-scene]");
+    if (!figures.length) return;
+    var reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function douce(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
+    figures.forEach(function (fig) {
+      var vehs = $all(".sc-v[data-p]", fig).map(function (g) {
+        var pts = g.getAttribute("data-p").split(" ").map(function (p) { return p.split(",").map(Number); }), cumul = [0];
+        for (var i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        return { g: g, corps: $(".sc-corps", g), pts: pts, cumul: cumul, t0: +g.getAttribute("data-t0") || 0, d: +g.getAttribute("data-d") || 2.5 };
+      });
+      var situation = fig.hasAttribute("data-situation");
+      if (!vehs.length && !situation) return;
+      var fin = Math.max.apply(null, [0].concat(vehs.map(function (v) { return v.t0 + v.d; }))), anim = null, joue = false;
+      function poser(v, u) {
+        var L = v.cumul[v.cumul.length - 1] * u, i = 1;
+        while (i < v.cumul.length - 1 && v.cumul[i] < L) i++;
+        var a = v.pts[i - 1], b = v.pts[i], seg = v.cumul[i] - v.cumul[i - 1] || 1, k = Math.max(0, Math.min(1, (L - v.cumul[i - 1]) / seg));
+        // direction lissée sur quelques points, pour tourner en douceur
+        var p = v.pts[Math.max(0, i - 3)], q = v.pts[Math.min(v.pts.length - 1, i + 2)];
+        v.g.setAttribute("transform", "translate(" + (a[0] + (b[0] - a[0]) * k).toFixed(1) + " " + (a[1] + (b[1] - a[1]) * k).toFixed(1) + ")");
+        if (q[0] !== p[0] || q[1] !== p[1]) v.corps.setAttribute("transform", "rotate(" + (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI).toFixed(1) + ")");
+      }
+      function a(t) {
+        vehs.forEach(function (v) { poser(v, douce(Math.max(0, Math.min(1, (t - v.t0) / v.d)))); });
+      }
+      function jouer() {
+        if (anim) cancelAnimationFrame(anim);
+        joue = true;
+        fig.classList.add("sc-en-cours");
+        fig.classList.remove("sc-fini");
+        if (reduit) { a(fin); fig.classList.remove("sc-en-cours"); fig.classList.add("sc-fini"); return; }
+        var debut = null;
+        function image(ts) {
+          if (debut === null) debut = ts;
+          var t = (ts - debut) / 1000;
+          a(t);
+          if (t < fin + 0.2) anim = requestAnimationFrame(image);
+          else { anim = null; fig.classList.remove("sc-en-cours"); fig.classList.add("sc-fini"); }
+        }
+        anim = requestAnimationFrame(image);
+      }
+      var bouton = $("[data-jouer]", fig);
+      if (bouton) {
+        bouton.addEventListener("click", function () { a(0); jouer(); bouton.textContent = "↺ Rejouer"; });
+      }
+      if (situation) {
+        var rep = $(".sit-rep", fig), verdict = $(".sit-verdict", fig), repondu = false;
+        function reveler(choisi) {
+          if (repondu) return;
+          repondu = true;
+          $all(".sit-choix", fig).forEach(function (b) {
+            b.disabled = true;
+            if (b.hasAttribute("data-bon")) b.classList.add("sit-bon");
+            else if (b === choisi) b.classList.add("sit-faux");
+          });
+          if (choisi) verdict.textContent = choisi.hasAttribute("data-bon") ? "Bonne réponse !" : "Pas tout à fait.";
+          verdict.className = "sit-verdict " + (choisi ? (choisi.hasAttribute("data-bon") ? "is-ok" : "is-error") : "");
+          fig.classList.add("sc-montre-ordre");
+          rep.open = true;
+          if (!vehs.length) return;
+          if (bouton) bouton.hidden = false;
+          a(0);
+          setTimeout(jouer, reduit ? 0 : 350);
+        }
+        $all(".sit-choix", fig).forEach(function (b) { b.addEventListener("click", function () { reveler(b); }); });
+        rep.addEventListener("toggle", function () { if (rep.open && !repondu) reveler(null); });
+        return;
+      }
+      if (bouton) bouton.hidden = false;
+      // un schéma simple se joue tout seul la première fois qu'on le voit
+      if (!reduit && "IntersectionObserver" in window) {
+        var obs = new IntersectionObserver(function (entrees) {
+          entrees.forEach(function (e) {
+            if (e.isIntersecting && !joue) { obs.disconnect(); setTimeout(function () { jouer(); if (bouton) bouton.textContent = "↺ Rejouer"; }, 400); }
+          });
+        }, { threshold: 0.6 });
+        obs.observe(fig);
+      }
+    });
+    // distance d'arrêt : route sèche ou mouillée
+    $all("[data-barres]").forEach(function (bloc) {
+      bloc.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-route]");
+        if (!b) return;
+        bloc.classList.toggle("vd-est-mouille", b.getAttribute("data-route") === "mouille");
+        $all("[data-route]", bloc).forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+      });
+    });
+  }
+
   function initQuiz() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (sec) {
       var dataEl = document.getElementById(sec.getAttribute("data-quiz"));
@@ -4521,6 +4614,7 @@
     initDemandesPros();
     initProTabs();
     initQuiz();
+    initScenes();
     initExamensPayants();
     initParcours();
     // lien vers un volet replié (#credits de la page des panneaux) : on l'ouvre

@@ -1,0 +1,2943 @@
+{
+ "priorites": {
+  "sections": {
+   "La règle de base : la priorité à droite": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "carrefour",
+      "vehicules": [
+       {
+        "toi": true,
+        "depuis": "s",
+        "vers": "tout droit",
+        "ordre": 2
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "depuis": "e",
+        "vers": "tout droit",
+        "ordre": 1
+       }
+      ],
+      "alt": "Carrefour sans panneau : la voiture A arrive de la droite de la tienne."
+     },
+     "legende": "<strong>Sans panneau ni feu</strong>, A arrive de ta droite : A passe en premier, toi ensuite."
+    }
+   ],
+   "Cédez-le-passage et stop": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "carrefour",
+      "vehicules": [
+       {
+        "toi": true,
+        "depuis": "s",
+        "vers": "gauche",
+        "ordre": 2
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "depuis": "o",
+        "vers": "tout droit",
+        "ordre": 1
+       }
+      ],
+      "alt": "Carrefour avec un stop pour toi ; la voiture A arrive de ta gauche.",
+      "signaux": {
+       "s": "stop"
+      }
+     },
+     "legende": "Au <strong>stop</strong>, tu t'arrêtes à la ligne blanche, même si personne ne vient. Puis tu laisses passer tout le monde : ici A, qui arrive pourtant de ta gauche."
+    },
+    {
+     "type": "icones",
+     "items": [
+      {
+       "panneau": "AB3a",
+       "titre": "Cédez-le-passage",
+       "texte": "Tu ralentis et tu regardes. Tu t'arrêtes seulement si quelqu'un arrive."
+      },
+      {
+       "panneau": "AB4",
+       "titre": "Stop",
+       "texte": "Arrêt complet à la ligne, roues immobilisées, toujours. Puis tu laisses passer tout le monde."
+      }
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "4 points",
+       "t": "et 135 € si tu ne marques pas l'arrêt au stop",
+       "ton": "stop",
+       "icone": "stop"
+      }
+     ]
+    }
+   ],
+   "Routes prioritaires": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "carrefour",
+      "vehicules": [
+       {
+        "toi": true,
+        "depuis": "o",
+        "vers": "tout droit",
+        "ordre": 1
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "depuis": "s",
+        "vers": "tout droit",
+        "ordre": 2
+       }
+      ],
+      "alt": "Tu es sur une route prioritaire ; la voiture A arrive de ta droite avec un cédez-le-passage.",
+      "signaux": {
+       "o": "prioritaire",
+       "s": "cedez"
+      }
+     },
+     "legende": "Avec le <strong>losange jaune</strong>, tu es prioritaire : A arrive de ta droite, mais elle a un cédez-le-passage. Elle attend que tu sois passé."
+    },
+    {
+     "type": "icones",
+     "items": [
+      {
+       "panneau": "AB6",
+       "titre": "Route prioritaire",
+       "texte": "Tu es prioritaire à toutes les intersections."
+      },
+      {
+       "panneau": "AB7",
+       "titre": "Fin de route prioritaire",
+       "texte": "La priorité à droite revient."
+      },
+      {
+       "panneau": "AB2",
+       "titre": "Prioritaire une fois",
+       "texte": "À la prochaine intersection seulement."
+      }
+     ]
+    }
+   ],
+   "Giratoires et ronds-points": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "giratoire",
+      "alt": "Giratoire : la voiture A est déjà dans l'anneau, tu attends à l'entrée.",
+      "vehicules": [
+       {
+        "toi": true,
+        "depuis": "s",
+        "vers": "n",
+        "ordre": 2
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "dans": 150,
+        "vers": "e",
+        "ordre": 1
+       }
+      ]
+     },
+     "legende": "A est déjà dans le giratoire et arrive de ta gauche : tu la laisses passer, puis tu entres. Clignotant à droite juste avant ta sortie."
+    }
+   ],
+   "Les véhicules d'urgence": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Un camion de pompiers arrive derrière toi, gyrophare allumé.",
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          330,
+          "bas"
+         ],
+         [
+          420,
+          "bas"
+         ],
+         [
+          470,
+          140
+         ]
+        ],
+        "duree": 3.4,
+        "clignotant": "droite"
+       },
+       {
+        "type": "pompiers",
+        "trajet": [
+         [
+          60,
+          "bas"
+         ],
+         [
+          200,
+          "bas"
+         ],
+         [
+          260,
+          "haut"
+         ],
+         [
+          500,
+          "haut"
+         ],
+         [
+          560,
+          "bas"
+         ],
+         [
+          720,
+          "bas"
+         ]
+        ],
+        "duree": 2.8,
+        "t0": 0.5
+       }
+      ]
+     },
+     "legende": "Gyrophare bleu et sirène : tu ralentis et tu te ranges à droite pour laisser passer, sans te mettre en danger."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Dans quel ordre passent les voitures ?",
+    "choix": [
+     "B, puis toi, puis A",
+     "Toi, puis A, puis B",
+     "A, puis toi, puis B"
+    ],
+    "explication": "Sans panneau, chacun laisse passer celui qui arrive de sa droite. B n'a personne à sa droite : B passe en premier. Toi, tu avais B à ta droite : tu passes ensuite. A t'avait à sa droite : A passe en dernier.",
+    "scene": {
+     "type": "carrefour",
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "tout droit",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "o",
+       "vers": "tout droit",
+       "ordre": 3
+      },
+      {
+       "lettre": "B",
+       "couleur": "jaune",
+       "depuis": "e",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ],
+     "alt": "Carrefour sans panneau : toi au sud, A à l'ouest, B à l'est."
+    }
+   },
+   {
+    "question": "Tu tournes à gauche. Qui passe en premier ?",
+    "choix": [
+     "A et B, puis toi",
+     "Toi, puis A et B",
+     "A, puis toi, puis B"
+    ],
+    "explication": "Tu as un cédez-le-passage : tu laisses passer tous ceux de la route que tu rejoins, à gauche comme à droite. A et B passent, puis tu tournes.",
+    "scene": {
+     "type": "carrefour",
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "gauche",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "e",
+       "vers": "tout droit",
+       "ordre": 1
+      },
+      {
+       "lettre": "B",
+       "couleur": "vert",
+       "depuis": "o",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ],
+     "alt": "Intersection en T : tu as un cédez-le-passage, A et B sont sur la grande route.",
+     "branches": [
+      "s",
+      "e",
+      "o"
+     ],
+     "signaux": {
+      "s": "cedez"
+     }
+    }
+   },
+   {
+    "question": "Tu es dans le giratoire. Qui passe en premier ?",
+    "choix": [
+     "Toi, déjà dans le giratoire",
+     "A, qui arrive de ta droite"
+    ],
+    "explication": "Au giratoire, le cédez-le-passage est pour ceux qui entrent : ceux qui sont déjà dans l'anneau passent d'abord. Ce n'est pas la priorité à droite.",
+    "scene": {
+     "type": "giratoire",
+     "alt": "Tu roules dans le giratoire ; A attend à l'entrée, devant toi à droite.",
+     "vehicules": [
+      {
+       "toi": true,
+       "dans": 150,
+       "vers": "e",
+       "ordre": 1
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "s",
+       "vers": "n",
+       "ordre": 2
+      }
+     ]
+    }
+   },
+   {
+    "question": "Au stop, A arrive de ta gauche. Qui passe en premier ?",
+    "choix": [
+     "A",
+     "Toi, A vient de ta gauche"
+    ],
+    "explication": "Au stop, tu t'arrêtes et tu laisses passer tous les véhicules, même ceux qui arrivent de ta gauche. Tu repars quand la voie est libre.",
+    "scene": {
+     "type": "carrefour",
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "droite",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "o",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ],
+     "alt": "Tu es au stop ; A arrive de ta gauche sur la route que tu veux prendre.",
+     "signaux": {
+      "s": "stop"
+     }
+    }
+   }
+  ]
+ },
+ "vitesses": {
+  "sections": {
+   "Par temps sec": [
+    {
+     "type": "vitesses",
+     "titre": "Les vitesses en un coup d'œil",
+     "place": "avant",
+     "alt": "Vitesses maximales par type de route",
+     "lignes": [
+      {
+       "route": "Autoroute",
+       "sec": 130,
+       "pluie": 110,
+       "jeune": 110
+      },
+      {
+       "route": "Route à 2 chaussées séparées",
+       "sec": 110,
+       "pluie": 100,
+       "jeune": 100
+      },
+      {
+       "route": "Route avec 2 voies dans ton sens",
+       "sec": 90,
+       "pluie": 80,
+       "jeune": 80
+      },
+      {
+       "route": "Route à double sens",
+       "sec": 80,
+       "pluie": 80,
+       "jeune": 80
+      },
+      {
+       "route": "En agglomération",
+       "sec": 50,
+       "pluie": 50,
+       "jeune": 50
+      }
+     ],
+     "brouillard": "Visibilité de moins de 50 m (brouillard, neige, forte pluie) : 50 km/h partout, même sur autoroute."
+    }
+   ],
+   "Pluie et mauvaise visibilité": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Brouillard : on voit à moins de 50 mètres.",
+      "axe": "discontinue",
+      "elements": [
+       {
+        "type": "brouillard",
+        "x": 330
+       },
+       {
+        "type": "cote",
+        "x1": 160,
+        "x2": 330,
+        "y1": 64,
+        "texte": "moins de 50 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 120,
+        "voie": "bas"
+       }
+      ]
+     },
+     "legende": "Quand tu vois à moins de <strong>50 m</strong> : 50 km/h maximum, partout, et feux de croisement allumés."
+    }
+   ],
+   "Vitesse minimale": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "80 km/h",
+       "t": "au moins sur la voie de gauche de l'autoroute, quand ça roule bien et qu'il fait beau",
+       "limite": 80
+      }
+     ]
+    }
+   ],
+   "Sanctions": [
+    {
+     "type": "bareme",
+     "titre": "Plus tu vas vite, plus ça coûte",
+     "items": [
+      {
+       "quoi": "Moins de 20 km/h au-dessus",
+       "sanction": "1 point (68 € ou 135 €)"
+      },
+      {
+       "quoi": "De 20 à 29 km/h",
+       "sanction": "2 points, 135 €"
+      },
+      {
+       "quoi": "De 30 à 39 km/h",
+       "sanction": "3 points"
+      },
+      {
+       "quoi": "De 40 à 49 km/h",
+       "sanction": "4 points, suspension possible"
+      },
+      {
+       "quoi": "50 km/h ou plus",
+       "sanction": "Délit : 6 points"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu as ton permis depuis 1 an. Il pleut sur l'autoroute. Quelle est ta vitesse maximale ?",
+    "choix": [
+     "110 km/h",
+     "100 km/h",
+     "130 km/h"
+    ],
+    "explication": "Jeune conducteur : 110 km/h sur autoroute. La pluie ne baisse pas davantage ta vitesse : elle est déjà réduite.",
+    "scene": {
+     "type": "autoroute",
+     "pluie": true,
+     "alt": "Autoroute sous la pluie, tu roules sur la voie de droite.",
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 260,
+       "voie": "droite"
+      }
+     ]
+    }
+   },
+   {
+    "question": "Route à double sens, sans séparateur ni panneau, temps sec. Ta vitesse maximale ?",
+    "choix": [
+     "80 km/h",
+     "90 km/h",
+     "70 km/h"
+    ],
+    "explication": "Sur une route à double sens sans séparateur, c'est 80 km/h. Le département peut la remettre à 90 km/h, mais alors un panneau l'indique.",
+    "scene": {
+     "type": "route",
+     "alt": "Route à double sens, une voie dans chaque sens.",
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 200,
+       "voie": "bas"
+      },
+      {
+       "lettre": "A",
+       "couleur": "gris",
+       "x": 470,
+       "voie": "haut"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "distances": {
+  "sections": {
+   "La distance de sécurité": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Deux voitures se suivent ; un poteau sert de repère.",
+      "elements": [
+       {
+        "type": "poteau",
+        "x": 420
+       },
+       {
+        "type": "cote",
+        "x1": 216,
+        "x2": 404,
+        "y1": 64,
+        "texte": "au moins 2 secondes"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          200,
+          "bas"
+         ],
+         [
+          520,
+          "bas"
+         ]
+        ],
+        "duree": 3.2
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "trajet": [
+         [
+          420,
+          "bas"
+         ],
+         [
+          740,
+          "bas"
+         ]
+        ],
+        "duree": 3.2
+       }
+      ]
+     },
+     "legende": "Quand A passe le poteau, compte « un, deux » : tu ne dois pas l'atteindre avant d'avoir fini."
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "3 points",
+       "t": "et 135 € si tu ne respectes pas la distance de sécurité",
+       "ton": "stop"
+      }
+     ]
+    }
+   ],
+   "Le temps de réaction": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "1 seconde",
+       "t": "entre le moment où tu vois le danger et celui où tu freines",
+       "icone": "horloge"
+      },
+      {
+       "n": "≈ 15 m",
+       "t": "parcourus pendant cette seconde, à 50 km/h",
+       "icone": "voiture"
+      },
+      {
+       "n": "Plus long",
+       "t": "avec la fatigue, l'alcool ou le téléphone",
+       "icone": "telephone",
+       "ton": "alerte"
+      }
+     ]
+    }
+   ],
+   "La distance d'arrêt": [
+    {
+     "type": "barres",
+     "titre": "La distance d'arrêt, à différentes vitesses",
+     "vitesses": [
+      50,
+      90,
+      130
+     ],
+     "legende": "Calcul approché du code : réaction = chiffre des dizaines × 3 ; freinage = chiffre des dizaines au carré, environ 1,5 fois plus sur route mouillée."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "À 90 km/h sur route sèche, quelle est à peu près ta distance d'arrêt ?",
+    "choix": [
+     "Environ 108 m",
+     "Environ 81 m",
+     "Environ 50 m"
+    ],
+    "explication": "Réaction : 9 × 3 = 27 m. Freinage : 9 × 9 = 81 m. Total : 27 + 81 = environ 108 m. 81 m, c'est seulement le freinage."
+   },
+   {
+    "question": "Ta vitesse double. Ta distance de freinage est multipliée par…",
+    "choix": [
+     "4",
+     "2",
+     "3"
+    ],
+    "explication": "La distance de freinage dépend du carré de la vitesse : 2 fois plus vite, c'est 2 × 2 = 4 fois plus de mètres pour freiner."
+   }
+  ]
+ },
+ "depassement": {
+  "sections": {
+   "Comment dépasser": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Tu dépasses un camion lent par la gauche.",
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          40,
+          "bas"
+         ],
+         [
+          110,
+          "bas"
+         ],
+         [
+          250,
+          "haut"
+         ],
+         [
+          500,
+          "haut"
+         ],
+         [
+          640,
+          "bas"
+         ],
+         [
+          720,
+          "bas"
+         ]
+        ],
+        "duree": 4.2
+       },
+       {
+        "lettre": "",
+        "couleur": "gris",
+        "type": "camion",
+        "trajet": [
+         [
+          260,
+          "bas"
+         ],
+         [
+          430,
+          "bas"
+         ]
+        ],
+        "duree": 4.2
+       }
+      ]
+     },
+     "legende": "Rétroviseurs, angle mort, clignotant à gauche : tu dépasses, puis tu te rabats quand tu vois le camion dans ton rétroviseur intérieur."
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Tu dépasses un cycliste en laissant un grand écart.",
+      "elements": [
+       {
+        "type": "cote",
+        "x1": 330,
+        "y1": 110,
+        "y2": 130,
+        "sens": "v",
+        "texte": "1,5 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 296,
+        "voie": 96
+       },
+       {
+        "type": "velo",
+        "couleur": "vert",
+        "x": 300,
+        "voie": 140,
+        "lettre": ""
+       }
+      ]
+     },
+     "legende": "Pour dépasser un cycliste : <strong>1,5 m</strong> d'écart hors agglomération, <strong>1 m</strong> en ville."
+    }
+   ],
+   "Par la droite, c'est permis seulement…": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "La voiture A attend au milieu de la route pour tourner à gauche.",
+      "vehicules": [
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "x": 360,
+        "voie": 112,
+        "clignotant": "gauche"
+       },
+       {
+        "toi": true,
+        "trajet": [
+         [
+          60,
+          142
+         ],
+         [
+          720,
+          142
+         ]
+        ],
+        "duree": 3.2
+       }
+      ]
+     },
+     "legende": "A s'est placée au milieu de la chaussée pour tourner à gauche : tu peux passer à sa droite."
+    }
+   ],
+   "Interdit de dépasser": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Ligne continue : interdit de dépasser le camion.",
+      "axe": "continue",
+      "elements": [
+       {
+        "type": "marque",
+        "x": 330,
+        "y": 96,
+        "texte": "Ligne continue : interdit",
+        "dessous": false
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 170,
+        "voie": "bas"
+       },
+       {
+        "lettre": "",
+        "couleur": "vert",
+        "type": "camion",
+        "x": 330,
+        "voie": "bas"
+       }
+      ]
+     },
+     "legende": "Tant que la ligne est <strong>continue</strong>, tu restes derrière, même si le camion roule doucement."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Le camion roule doucement et la ligne est continue. Peux-tu le dépasser ?",
+    "choix": [
+     "Non, je reste derrière",
+     "Oui, s'il n'y a personne en face"
+    ],
+    "explication": "Une ligne continue ne se franchit pas, même quand la voie d'en face est libre. Tu attends une ligne discontinue.",
+    "scene": {
+     "type": "route",
+     "axe": "continue",
+     "alt": "Ligne continue, un camion lent devant toi.",
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 170,
+       "voie": "bas"
+      },
+      {
+       "lettre": "",
+       "couleur": "vert",
+       "type": "camion",
+       "x": 330,
+       "voie": "bas"
+      }
+     ]
+    }
+   },
+   {
+    "question": "A attend au milieu de la chaussée pour tourner à gauche. Peux-tu passer à sa droite ?",
+    "choix": [
+     "Oui, c'est permis",
+     "Non, jamais par la droite"
+    ],
+    "explication": "C'est un des cas où l'on dépasse par la droite : le véhicule devant tourne à gauche et s'est placé au milieu de la chaussée.",
+    "scene": {
+     "type": "route",
+     "alt": "A, clignotant à gauche, attend au milieu de la chaussée.",
+     "vehicules": [
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "x": 360,
+       "voie": 112,
+       "clignotant": "gauche"
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         60,
+         142
+        ],
+        [
+         720,
+         142
+        ]
+       ],
+       "duree": 3.2,
+       "ordre": 1
+      }
+     ]
+    }
+   },
+   {
+    "question": "La voiture devant s'arrête pour laisser traverser un piéton. Tu la dépasses ?",
+    "choix": [
+     "Non, je m'arrête aussi",
+     "Oui, par la gauche, s'il n'y a personne en face"
+    ],
+    "explication": "Interdit de dépasser un véhicule qui ralentit ou s'arrête devant un passage piéton pour laisser passer quelqu'un : tu ne verrais pas le piéton.",
+    "scene": {
+     "type": "route",
+     "alt": "Une voiture s'arrête devant un passage piéton, un piéton traverse.",
+     "elements": [
+      {
+       "type": "passage",
+       "x": 420
+      }
+     ],
+     "vehicules": [
+      {
+       "type": "pieton",
+       "couleur": "violet",
+       "trajet": [
+        [
+         433,
+         170
+        ],
+        [
+         433,
+         50
+        ]
+       ],
+       "duree": 3.0,
+       "ordre": 1
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "x": 380,
+       "voie": "bas",
+       "trajet": [
+        [
+         380,
+         "bas"
+        ],
+        [
+         720,
+         "bas"
+        ]
+       ],
+       "ordre": 2,
+       "duree": 2.4
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         300,
+         "bas"
+        ],
+        [
+         720,
+         "bas"
+        ]
+       ],
+       "ordre": 3,
+       "duree": 2.4
+      }
+     ],
+     "ecart": 2.6
+    }
+   }
+  ]
+ },
+ "arret-stationnement": {
+  "sections": {
+   "Arrêt ou stationnement ?": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "horloge",
+       "titre": "Arrêt",
+       "texte": "un court moment : tu restes au volant ou tout près"
+      },
+      {
+       "icone": "marche",
+       "titre": "Stationnement",
+       "texte": "tous les autres cas, par exemple quand tu quittes la voiture"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "trottoirs": true,
+      "axe": "discontinue",
+      "alt": "Deux voitures garées à droite : une dans le bon sens, une à contresens.",
+      "elements": [
+       {
+        "type": "marque",
+        "x": 200,
+        "y": 104,
+        "ok": true,
+        "texte": "dans le bon sens",
+        "dessous": false
+       },
+       {
+        "type": "marque",
+        "x": 440,
+        "y": 104,
+        "texte": "à contresens",
+        "dessous": false
+       }
+      ],
+      "vehicules": [
+       {
+        "lettre": "",
+        "couleur": "vert",
+        "x": 200,
+        "voie": 138
+       },
+       {
+        "couleur": "jaune",
+        "x": 440,
+        "voie": 138,
+        "angle": 180
+       }
+      ]
+     },
+     "legende": "On s'arrête et on stationne à droite, <strong>dans le sens de la circulation</strong>."
+    }
+   ],
+   "Les trois niveaux d'interdiction": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "35 €",
+       "t": "Gênant : devant un garage, l'entrée d'un immeuble",
+       "ton": "alerte"
+      },
+      {
+       "n": "135 €",
+       "t": "Très gênant : trottoir, passage piéton, piste cyclable, double file, place handicapé, arrêt de bus",
+       "ton": "stop"
+      },
+      {
+       "n": "135 € et 3 points",
+       "t": "Dangereux : près d'une intersection, d'un virage ou d'un sommet de côte sans visibilité",
+       "ton": "stop"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "trottoirs": true,
+      "alt": "Rue avec des voitures mal garées et une voiture bien garée.",
+      "elements": [
+       {
+        "type": "garage",
+        "x": 55,
+        "l": 60
+       },
+       {
+        "type": "passage",
+        "x": 250
+       },
+       {
+        "type": "marque",
+        "x": 85,
+        "y": 100,
+        "texte": "35 €",
+        "dessous": false
+       },
+       {
+        "type": "marque",
+        "x": 263,
+        "y": 100,
+        "texte": "135 €",
+        "dessous": false
+       },
+       {
+        "type": "marque",
+        "x": 420,
+        "y": 100,
+        "texte": "135 €",
+        "dessous": false
+       },
+       {
+        "type": "marque",
+        "x": 580,
+        "y": 100,
+        "ok": true,
+        "texte": "bien garée",
+        "dessous": false
+       }
+      ],
+      "vehicules": [
+       {
+        "couleur": "rouge",
+        "x": 85,
+        "voie": 138,
+        "angle": 0
+       },
+       {
+        "couleur": "jaune",
+        "x": 263,
+        "voie": 138,
+        "angle": 0
+       },
+       {
+        "couleur": "gris",
+        "x": 420,
+        "voie": 165,
+        "angle": 0
+       },
+       {
+        "couleur": "vert",
+        "x": 580,
+        "voie": 138,
+        "angle": 0
+       }
+      ]
+     },
+     "legende": "Devant un garage (gênant), sur un passage piéton ou sur le trottoir (très gênant), et une voiture bien garée."
+    }
+   ],
+   "À savoir": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "7 jours",
+       "t": "au même endroit sur la voie publique : la voiture peut partir en fourrière",
+       "icone": "horloge",
+       "ton": "alerte"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu déposes un ami 30 secondes sur une place autorisée, sans quitter ton volant. C'est…",
+    "choix": [
+     "Un arrêt",
+     "Un stationnement"
+    ],
+    "explication": "Tu immobilises la voiture un court moment et tu restes au volant : c'est un arrêt."
+   },
+   {
+    "question": "Une voiture garée à cheval sur le trottoir, c'est…",
+    "choix": [
+     "Très gênant : 135 €",
+     "Gênant : 35 €",
+     "Autorisé si on laisse passer les piétons"
+    ],
+    "explication": "Le stationnement sur un trottoir est très gênant : 135 €."
+   }
+  ]
+ },
+ "feux": {
+  "sections": {
+   "Les feux de la voiture": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "feu_position",
+       "teinte": "#2E7D32",
+       "titre": "Feux de position",
+       "texte": "pour être vu, la nuit à l'arrêt ou dans une rue éclairée"
+      },
+      {
+       "icone": "feu_croisement",
+       "teinte": "#2E7D32",
+       "titre": "Feux de croisement",
+       "texte": "éclairent au moins 30 m sans éblouir"
+      },
+      {
+       "icone": "feu_route",
+       "teinte": "#1B66B3",
+       "titre": "Feux de route",
+       "texte": "éclairent au moins 100 m, mais éblouissent"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "nuit": true,
+      "alt": "De nuit : les feux de croisement éclairent 30 mètres, les feux de route 100 mètres.",
+      "elements": [
+       {
+        "type": "zone",
+        "ton": "lumiere",
+        "points": [
+         [
+          97,
+          84
+         ],
+         [
+          247,
+          74
+         ],
+         [
+          247,
+          106
+         ],
+         [
+          97,
+          96
+         ]
+        ]
+       },
+       {
+        "type": "zone",
+        "ton": "lumiere",
+        "points": [
+         [
+          97,
+          124
+         ],
+         [
+          597,
+          106
+         ],
+         [
+          597,
+          154
+         ],
+         [
+          97,
+          136
+         ]
+        ]
+       },
+       {
+        "type": "cote",
+        "x1": 97,
+        "x2": 247,
+        "y1": 64,
+        "texte": "croisement : 30 m"
+       },
+       {
+        "type": "cote",
+        "x1": 97,
+        "x2": 597,
+        "y1": 180,
+        "texte": "route : 100 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "couleur": "toi",
+        "x": 60,
+        "voie": 90,
+        "angle": 0
+       },
+       {
+        "couleur": "toi",
+        "x": 60,
+        "voie": 130,
+        "angle": 0
+       }
+      ]
+     },
+     "legende": "Les feux de route portent loin, mais éblouissent : repasse en croisement dès que tu croises ou suis quelqu'un."
+    }
+   ],
+   "Brouillard et détresse": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "brouillard_av",
+       "teinte": "#2E7D32",
+       "titre": "Brouillard avant",
+       "texte": "brouillard, neige ou forte pluie"
+      },
+      {
+       "icone": "brouillard_ar",
+       "teinte": "#E08A00",
+       "titre": "Brouillard arrière",
+       "texte": "brouillard ou neige seulement, jamais pour la pluie"
+      },
+      {
+       "icone": "detresse",
+       "teinte": "#C62828",
+       "titre": "Feux de détresse",
+       "texte": "panne, accident, ralentissement brusque sur autoroute"
+      }
+     ]
+    }
+   ],
+   "Les feux tricolores": [
+    {
+     "type": "feux_tri",
+     "textes": [
+      "Arrêt.",
+      "Arrêt, sauf si tu ne peux plus t'arrêter sans danger.",
+      "Passe avec prudence, en respectant les règles de priorité.",
+      "Tu passes, si le carrefour est libre."
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "4 points",
+       "t": "et 135 € si tu passes au rouge",
+       "ton": "stop"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Feu orange clignotant, A arrive de ta droite. Qui passe en premier ?",
+    "choix": [
+     "A",
+     "Toi"
+    ],
+    "explication": "Orange clignotant : le feu ne règle plus le passage. Ce sont les règles de priorité qui comptent, ici la priorité à droite.",
+    "scene": {
+     "type": "carrefour",
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "tout droit",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "e",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ],
+     "alt": "Feux orange clignotants ; A arrive de ta droite.",
+     "signaux": {
+      "s": "feux",
+      "e": "feux",
+      "n": "feux",
+      "o": "feux"
+     },
+     "feux": {
+      "s": "orange-cl",
+      "e": "orange-cl",
+      "n": "orange-cl",
+      "o": "orange-cl"
+     }
+    }
+   },
+   {
+    "question": "Il pleut fort, sans brouillard. Tu allumes ton feu de brouillard arrière ?",
+    "choix": [
+     "Non, il éblouirait",
+     "Oui, pour être mieux vu"
+    ],
+    "explication": "Le feu de brouillard arrière s'allume seulement par brouillard ou chute de neige, jamais par simple pluie : il éblouit ceux qui te suivent."
+   }
+  ]
+ },
+ "autoroute": {
+  "sections": {
+   "Qui peut y rouler": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Autorisé",
+      "points": [
+       "Voitures, motos et camions assez rapides",
+       "Un élève en leçon, avec l'enseignant et la voiture à double commande"
+      ]
+     },
+     "non": {
+      "titre": "Interdit",
+      "points": [
+       "Piétons, vélos, cyclomoteurs",
+       "Tracteurs et véhicules trop lents"
+      ]
+     }
+    }
+   ],
+   "Entrer et rouler": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "autoroute",
+      "acceleration": 330,
+      "alt": "Tu entres sur l'autoroute par la voie d'accélération, derrière un camion.",
+      "elements": [
+       {
+        "type": "texte",
+        "x": 120,
+        "y": 214,
+        "texte": "voie d'accélération"
+       }
+      ],
+      "vehicules": [
+       {
+        "lettre": "",
+        "couleur": "gris",
+        "type": "camion",
+        "trajet": [
+         [
+          120,
+          "droite"
+         ],
+         [
+          760,
+          "droite"
+         ]
+        ],
+        "duree": 3.6
+       },
+       {
+        "toi": true,
+        "trajet": [
+         [
+          30,
+          "acceleration"
+         ],
+         [
+          300,
+          "acceleration"
+         ],
+         [
+          390,
+          "droite"
+         ],
+         [
+          720,
+          "droite"
+         ]
+        ],
+        "duree": 3.8,
+        "t0": 0.9,
+        "clignotant": "gauche"
+       }
+      ]
+     },
+     "legende": "Sur la voie d'accélération, prends de la vitesse, regarde le rétroviseur et l'angle mort, puis glisse-toi sans gêner ceux qui sont déjà là."
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "autoroute",
+      "alt": "Où rouler sur l'autoroute.",
+      "elements": [
+       {
+        "type": "marque",
+        "x": 540,
+        "y": 132,
+        "ok": true,
+        "texte": "ta voie",
+        "dessous": false
+       },
+       {
+        "type": "marque",
+        "x": 440,
+        "y": 163,
+        "texte": "bande d'arrêt d'urgence"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 330,
+        "voie": "droite"
+       },
+       {
+        "lettre": "A",
+        "couleur": "gris",
+        "x": 180,
+        "voie": "milieu"
+       }
+      ]
+     },
+     "legende": "Tu restes sur la voie la plus à droite et tu ne te décales que pour dépasser. La bande d'arrêt d'urgence, c'est seulement en cas d'urgence."
+    }
+   ],
+   "Panne ou accident": [
+    {
+     "type": "etapes",
+     "titre": "En panne sur l'autoroute",
+     "items": [
+      {
+       "icone": "detresse",
+       "titre": "Feux de détresse",
+       "texte": "et va le plus à droite possible, sur la bande d'arrêt d'urgence"
+      },
+      {
+       "icone": "gilet",
+       "titre": "Gilet avant de sortir",
+       "texte": "enfile-le encore assis"
+      },
+      {
+       "icone": "portiere",
+       "titre": "Sors côté droit",
+       "texte": "et fais sortir tes passagers"
+      },
+      {
+       "icone": "glissiere",
+       "titre": "Derrière la glissière",
+       "texte": "tout le monde se met à l'abri"
+      },
+      {
+       "icone": "borne",
+       "titre": "Appelle",
+       "texte": "borne orange (environ tous les 2 km) ou 112"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu arrives sur la voie d'accélération, A roule sur la voie de droite. Qui passe en premier ?",
+    "choix": [
+     "A, déjà sur l'autoroute",
+     "Toi, tu arrives de sa droite"
+    ],
+    "explication": "Tu t'insères sans gêner ceux qui sont déjà sur l'autoroute : ici, tu adaptes ta vitesse et tu te glisses derrière A.",
+    "scene": {
+     "type": "autoroute",
+     "acceleration": 330,
+     "alt": "Tu es sur la voie d'accélération, A arrive sur la voie de droite.",
+     "vehicules": [
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "trajet": [
+        [
+         150,
+         "droite"
+        ],
+        [
+         760,
+         "droite"
+        ]
+       ],
+       "duree": 3.4,
+       "ordre": 1
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         60,
+         "acceleration"
+        ],
+        [
+         300,
+         "acceleration"
+        ],
+        [
+         390,
+         "droite"
+        ],
+        [
+         720,
+         "droite"
+        ]
+       ],
+       "duree": 3.6,
+       "ordre": 2
+      }
+     ],
+     "ecart": 1.1
+    }
+   }
+  ]
+ },
+ "alcool-drogues": {
+  "sections": {
+   "L'alcool": [
+    {
+     "type": "jauge",
+     "titre": "Ton taux d'alcool : où sont les limites",
+     "max": 1.0,
+     "alt": "Échelle du taux d'alcool : 0,2, 0,5 et 0,8 g par litre de sang",
+     "seuils": [
+      [
+       0.2,
+       "0,10"
+      ],
+      [
+       0.5,
+       "0,25"
+      ],
+      [
+       0.8,
+       "0,40"
+      ]
+     ],
+     "zones": [
+      [
+       0,
+       0.2,
+       "ok",
+       "Autorisé",
+       "moins de 0,2 g/L : autorisé pour tout le monde (zéro verre reste le plus sûr)"
+      ],
+      [
+       0.2,
+       0.5,
+       "alerte",
+       "Probatoire",
+       "de 0,2 à 0,5 g/L : interdit en permis probatoire ou en apprentissage (contravention, 6 points)"
+      ],
+      [
+       0.5,
+       0.8,
+       "stop",
+       "Interdit",
+       "de 0,5 à 0,8 g/L : interdit pour tout le monde (contravention, 6 points, suspension possible)"
+      ],
+      [
+       0.8,
+       1.0,
+       "delit",
+       "Délit",
+       "0,8 g/L ou plus : délit, prison et amende possibles, 6 points"
+      ]
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "Le temps",
+       "t": "seul moyen de faire baisser le taux : ni café, ni douche froide",
+       "icone": "horloge",
+       "ton": "alerte"
+      }
+     ]
+    }
+   ],
+   "Les drogues": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "6 points",
+       "t": "retirés pour conduite après usage de drogues, même un peu de cannabis, avec amende et prison possibles",
+       "ton": "stop",
+       "icone": "attention"
+      }
+     ]
+    }
+   ],
+   "Les médicaments": [
+    {
+     "type": "icones",
+     "style": "triangles",
+     "items": [
+      {
+       "pastille": "1",
+       "teinte": "#D9A400",
+       "titre": "Niveau 1, jaune",
+       "texte": "sois prudent"
+      },
+      {
+       "pastille": "2",
+       "teinte": "#E86A10",
+       "titre": "Niveau 2, orange",
+       "texte": "sois très prudent"
+      },
+      {
+       "pastille": "3",
+       "teinte": "#C62828",
+       "titre": "Niveau 3, rouge",
+       "texte": "ne conduis pas"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu as ton permis depuis 6 mois. Quel taux d'alcool ne dois-tu pas atteindre ?",
+    "choix": [
+     "0,2 g par litre de sang",
+     "0,5 g par litre de sang",
+     "0,8 g par litre de sang"
+    ],
+    "explication": "En permis probatoire, la limite est 0,2 g par litre de sang : un seul verre peut suffire à la dépasser."
+   },
+   {
+    "question": "Après une soirée, qu'est-ce qui fait baisser ton taux d'alcool ?",
+    "choix": [
+     "Seulement le temps",
+     "Un café bien fort",
+     "Une douche froide"
+    ],
+    "explication": "Le corps élimine l'alcool à son rythme : seul le temps fait baisser le taux."
+   }
+  ]
+ },
+ "fatigue-telephone": {
+  "sections": {
+   "La fatigue": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "2 h",
+       "t": "au plus entre deux pauses",
+       "icone": "horloge"
+      },
+      {
+       "n": "15 à 20 min",
+       "t": "de sieste au moindre signe de fatigue",
+       "icone": "sieste",
+       "ton": "ok"
+      }
+     ]
+    },
+    {
+     "type": "icones",
+     "titre": "Les signes qui doivent t'arrêter",
+     "items": [
+      {
+       "icone": "baille",
+       "titre": "Bâillements"
+      },
+      {
+       "icone": "oeil",
+       "titre": "Yeux qui piquent"
+      },
+      {
+       "icone": "nuque",
+       "titre": "Nuque raide"
+      },
+      {
+       "icone": "zigzag",
+       "titre": "Écarts de trajectoire"
+      }
+     ]
+    }
+   ],
+   "Le téléphone": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Toléré",
+      "points": [
+       "Le kit mains libres intégré à la voiture (mais téléphoner reste une distraction)"
+      ]
+     },
+     "non": {
+      "titre": "Interdit",
+      "points": [
+       "Le téléphone en main, même arrêté au feu moteur allumé",
+       "Écouteurs, oreillettes et casques"
+      ]
+     }
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "3 points",
+       "t": "et 135 € pour le téléphone en main",
+       "ton": "stop",
+       "icone": "telephone"
+      }
+     ]
+    }
+   ],
+   "Les autres distractions": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "carte",
+       "titre": "Régler le GPS",
+       "texte": "à l'arrêt"
+      },
+      {
+       "icone": "manger",
+       "titre": "Manger, boire",
+       "texte": "à l'arrêt"
+      },
+      {
+       "icone": "ecran",
+       "titre": "Un écran",
+       "texte": "seulement l'aide à la conduite (GPS)"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu es arrêté au feu rouge, moteur allumé. Tu peux répondre à un message ?",
+    "choix": [
+     "Non, c'est interdit",
+     "Oui, la voiture ne roule pas"
+    ],
+    "explication": "Tenir son téléphone en main est interdit dès que tu conduis, même arrêté au feu moteur allumé : 135 € et 3 points."
+   }
+  ]
+ },
+ "permis-probatoire": {
+  "sections": {
+   "Les points": [
+    {
+     "type": "points",
+     "titre": "Tes points, année après année (sans en perdre)",
+     "pistes": [
+      {
+       "titre": "Formation classique : 3 ans",
+       "etapes": [
+        [
+         "Au départ",
+         6
+        ],
+        [
+         "Après 1 an",
+         8
+        ],
+        [
+         "Après 2 ans",
+         10
+        ],
+        [
+         "Après 3 ans",
+         12
+        ]
+       ]
+      },
+      {
+       "titre": "Après la conduite accompagnée : 2 ans",
+       "etapes": [
+        [
+         "Au départ",
+         6
+        ],
+        [
+         "Après 1 an",
+         9
+        ],
+        [
+         "Après 2 ans",
+         12
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "Les règles spéciales": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "110",
+       "t": "km/h sur autoroute",
+       "limite": 110
+      },
+      {
+       "n": "100",
+       "t": "km/h sur route à terre-plein central",
+       "limite": 100
+      },
+      {
+       "n": "80",
+       "t": "km/h sur les routes à 90 km/h",
+       "limite": 80
+      },
+      {
+       "n": "0,2 g/L",
+       "t": "d'alcool : autant dire zéro verre",
+       "ton": "stop",
+       "icone": "verre"
+      }
+     ]
+    },
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "A",
+       "teinte": "#C62828",
+       "titre": "Le disque « A »",
+       "texte": "collé à l'arrière de la voiture"
+      }
+     ]
+    }
+   ],
+   "Si tu perds des points": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "3 points",
+       "t": "ou plus retirés d'un coup : stage de sensibilisation obligatoire",
+       "ton": "alerte"
+      },
+      {
+       "n": "0 point",
+       "t": "ton permis n'est plus valable",
+       "ton": "stop"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Après la conduite accompagnée, combien de temps dure ta période probatoire ?",
+    "choix": [
+     "2 ans",
+     "3 ans",
+     "1 an"
+    ],
+    "explication": "2 ans après la conduite accompagnée (+3 points par an), 3 ans après une formation classique (+2 points par an)."
+   }
+  ]
+ },
+ "usagers-vulnerables": {
+  "sections": {
+   "Les piétons": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "trottoirs": true,
+      "axe": "aucun",
+      "alt": "Un piéton traverse sur le passage ; tu t'arrêtes avant.",
+      "elements": [
+       {
+        "type": "passage",
+        "x": 330
+       }
+      ],
+      "vehicules": [
+       {
+        "type": "pieton",
+        "couleur": "violet",
+        "trajet": [
+         [
+          343,
+          168
+         ],
+         [
+          343,
+          52
+         ]
+        ],
+        "duree": 3.0,
+        "ordre": 1
+       },
+       {
+        "toi": true,
+        "x": 280,
+        "voie": "bas",
+        "trajet": [
+         [
+          280,
+          "bas"
+         ],
+         [
+          720,
+          "bas"
+         ]
+        ],
+        "duree": 2.4,
+        "ordre": 2
+       }
+      ],
+      "ecart": 2.8
+     },
+     "legende": "Le piéton est engagé sur le passage : tu t'arrêtes avant et tu repars quand il a fini de traverser."
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "6 points",
+       "t": "et 135 € si tu ne laisses pas passer un piéton",
+       "ton": "stop",
+       "icone": "marche"
+      }
+     ]
+    }
+   ],
+   "Les cyclistes": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Tu dépasses un cycliste en laissant un grand écart.",
+      "elements": [
+       {
+        "type": "cote",
+        "x1": 330,
+        "y1": 110,
+        "y2": 130,
+        "sens": "v",
+        "texte": "1,5 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 296,
+        "voie": 96
+       },
+       {
+        "type": "velo",
+        "couleur": "vert",
+        "x": 300,
+        "voie": 140,
+        "lettre": ""
+       }
+      ]
+     },
+     "legende": "Pour dépasser un cycliste : <strong>1,5 m</strong> d'écart hors agglomération, <strong>1 m</strong> en ville."
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "axe": "discontinue",
+      "alt": "Au feu rouge, le sas vélo est réservé aux vélos.",
+      "elements": [
+       {
+        "type": "sas",
+        "x": 372,
+        "l": 44
+       },
+       {
+        "type": "feu",
+        "x": 432,
+        "y": 168,
+        "couleur": "rouge"
+       },
+       {
+        "type": "texte",
+        "x": 300,
+        "y": 58,
+        "texte": "tu t'arrêtes avant le sas"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 330,
+        "voie": "bas"
+       },
+       {
+        "type": "velo",
+        "couleur": "vert",
+        "x": 392,
+        "voie": 124
+       },
+       {
+        "type": "velo",
+        "couleur": "orange",
+        "x": 398,
+        "voie": 140
+       }
+      ]
+     },
+     "legende": "Au feu, le <strong>sas vélo</strong> est réservé aux vélos : tu t'arrêtes à la première ligne."
+    }
+   ],
+   "Les deux-roues à moteur et les poids lourds": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "autoroute",
+      "alt": "Les angles morts d'un camion : devant, derrière et surtout sur sa droite.",
+      "elements": [
+       {
+        "type": "zone",
+        "points": [
+         [
+          290,
+          112
+         ],
+         [
+          396,
+          112
+         ],
+         [
+          450,
+          151
+         ],
+         [
+          240,
+          151
+         ]
+        ],
+        "texte": "angle mort",
+        "tx": 470,
+        "ty": 140
+       },
+       {
+        "type": "zone",
+        "points": [
+         [
+          394,
+          74
+         ],
+         [
+          450,
+          74
+         ],
+         [
+          450,
+          110
+         ],
+         [
+          394,
+          110
+         ]
+        ]
+       },
+       {
+        "type": "zone",
+        "points": [
+         [
+          190,
+          74
+         ],
+         [
+          250,
+          74
+         ],
+         [
+          250,
+          110
+         ],
+         [
+          190,
+          110
+         ]
+        ]
+       },
+       {
+        "type": "zone",
+        "points": [
+         [
+          300,
+          36
+         ],
+         [
+          360,
+          36
+         ],
+         [
+          368,
+          72
+         ],
+         [
+          292,
+          72
+         ]
+        ]
+       }
+      ],
+      "vehicules": [
+       {
+        "lettre": "",
+        "couleur": "blanc",
+        "type": "camion",
+        "x": 322,
+        "voie": "milieu"
+       },
+       {
+        "toi": true,
+        "x": 320,
+        "voie": "droite",
+        "dy": 24
+       }
+      ]
+     },
+     "legende": "Les zones rouges sont les angles morts du camion. Si tu ne vois pas ses rétroviseurs, il ne te voit pas : ne reste pas là."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Ce piéton attend au bord du passage et regarde la route. Que fais-tu ?",
+    "choix": [
+     "Je m'arrête pour le laisser traverser",
+     "Je passe, il n'est pas encore sur la route"
+    ],
+    "explication": "Tu dois laisser passer un piéton engagé sur la chaussée ou qui montre clairement qu'il veut traverser.",
+    "scene": {
+     "type": "route",
+     "trottoirs": true,
+     "axe": "aucun",
+     "alt": "Un piéton traverse sur le passage ; tu t'arrêtes avant.",
+     "elements": [
+      {
+       "type": "passage",
+       "x": 330
+      }
+     ],
+     "vehicules": [
+      {
+       "type": "pieton",
+       "couleur": "violet",
+       "trajet": [
+        [
+         343,
+         168
+        ],
+        [
+         343,
+         52
+        ]
+       ],
+       "duree": 3.0,
+       "ordre": 1
+      },
+      {
+       "toi": true,
+       "x": 280,
+       "voie": "bas",
+       "trajet": [
+        [
+         280,
+         "bas"
+        ],
+        [
+         720,
+         "bas"
+        ]
+       ],
+       "duree": 2.4,
+       "ordre": 2
+      }
+     ],
+     "ecart": 2.8
+    }
+   },
+   {
+    "question": "Tu es garé, un vélo arrive derrière toi. Avant d'ouvrir ta portière…",
+    "choix": [
+     "Je regarde le rétroviseur et par-dessus mon épaule",
+     "J'ouvre vite, il me verra"
+    ],
+    "explication": "Une portière ouverte d'un coup peut faire tomber un cycliste. Regarde d'abord, et attends qu'il soit passé.",
+    "scene": {
+     "type": "route",
+     "trottoirs": true,
+     "alt": "Tu es garé à droite, un vélo arrive derrière toi.",
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 360,
+       "voie": 138,
+       "angle": 0
+      },
+      {
+       "type": "velo",
+       "couleur": "vert",
+       "lettre": "",
+       "trajet": [
+        [
+         40,
+         112
+        ],
+        [
+         720,
+         112
+        ]
+       ],
+       "duree": 3.4,
+       "ordre": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "premiers-secours": {
+  "sections": {
+   "Protéger": [
+    {
+     "type": "etapes",
+     "titre": "Les 3 gestes, dans l'ordre",
+     "place": "avant",
+     "items": [
+      {
+       "icone": "triangle",
+       "titre": "Protéger",
+       "texte": "le lieu, pour éviter un autre accident"
+      },
+      {
+       "icone": "telephone",
+       "titre": "Alerter",
+       "texte": "les secours : 112, 15, 17 ou 18"
+      },
+      {
+       "icone": "coeur",
+       "titre": "Secourir",
+       "texte": "les victimes, en suivant les conseils des secours"
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Accident : ta voiture est garée après, le triangle est posé avant.",
+      "elements": [
+       {
+        "type": "triangle",
+        "x": 300,
+        "y": 160
+       },
+       {
+        "type": "cote",
+        "x1": 300,
+        "x2": 420,
+        "y1": 190,
+        "texte": "au moins 30 m"
+       },
+       {
+        "type": "marque",
+        "x": 420,
+        "y": 96,
+        "texte": "accident",
+        "dessous": false
+       }
+      ],
+      "vehicules": [
+       {
+        "couleur": "gris",
+        "x": 410,
+        "voie": 128,
+        "angle": 20
+       },
+       {
+        "couleur": "jaune",
+        "x": 440,
+        "voie": 118,
+        "angle": -150
+       },
+       {
+        "toi": true,
+        "x": 560,
+        "voie": 140,
+        "angle": 0,
+        "clignotant": "detresse"
+       }
+      ]
+     },
+     "legende": "Gare-toi <strong>après</strong> l'accident, feux de détresse et gilet. Le triangle se pose à au moins 30 m avant, si tu peux le faire sans danger."
+    }
+   ],
+   "Alerter": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "112",
+       "teinte": "#1B66B3",
+       "titre": "Urgences",
+       "texte": "partout en Europe"
+      },
+      {
+       "pastille": "15",
+       "teinte": "#C62828",
+       "titre": "SAMU",
+       "texte": "urgence médicale"
+      },
+      {
+       "pastille": "17",
+       "teinte": "#2A3F7A",
+       "titre": "Police, gendarmerie"
+      },
+      {
+       "pastille": "18",
+       "teinte": "#C62828",
+       "titre": "Pompiers"
+      },
+      {
+       "pastille": "114",
+       "teinte": "#2E7D32",
+       "titre": "Par SMS",
+       "texte": "personnes sourdes ou malentendantes"
+      }
+     ]
+    },
+    {
+     "type": "etapes",
+     "titre": "Ce que tu dis au téléphone",
+     "items": [
+      {
+       "icone": "carte",
+       "titre": "Où tu es"
+      },
+      {
+       "icone": "attention",
+       "titre": "Ce qui s'est passé"
+      },
+      {
+       "icone": "coeur",
+       "titre": "Combien de victimes",
+       "texte": "et dans quel état"
+      },
+      {
+       "icone": "telephone",
+       "titre": "Ne raccroche pas le premier"
+      }
+     ]
+    }
+   ],
+   "Secourir": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "pls",
+       "titre": "Inconsciente, elle respire",
+       "texte": "position latérale de sécurité"
+      },
+      {
+       "icone": "coeur",
+       "titre": "Elle ne respire pas",
+       "texte": "massage cardiaque et défibrillateur, guidé par les secours"
+      },
+      {
+       "icone": "main",
+       "titre": "Elle saigne beaucoup",
+       "texte": "appuie fort sur la plaie"
+      },
+      {
+       "icone": "casque",
+       "titre": "Un motard",
+       "texte": "n'enlève pas son casque"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Une victime est inconsciente mais elle respire. Que fais-tu ?",
+    "choix": [
+     "Je la mets en position latérale de sécurité",
+     "Je commence un massage cardiaque",
+     "Je la laisse sur le dos"
+    ],
+    "explication": "Inconsciente et qui respire : position latérale de sécurité, puis tu surveilles sa respiration en attendant les secours."
+   },
+   {
+    "question": "Où poses-tu le triangle de présignalisation ?",
+    "choix": [
+     "À au moins 30 m avant l'accident, si c'est sans danger",
+     "Juste à côté des voitures accidentées",
+     "Après l'accident"
+    ],
+    "explication": "Le triangle prévient ceux qui arrivent : il se pose avant l'accident, à au moins 30 m, seulement si tu peux le faire sans te mettre en danger."
+   }
+  ]
+ },
+ "entretien-equipements": {
+  "sections": {
+   "Les pneus": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "1,6 mm",
+       "t": "profondeur minimale des rainures du pneu",
+       "icone": "pneu"
+      },
+      {
+       "n": "1 fois par mois",
+       "t": "vérifie la pression, à froid, et avant un long trajet",
+       "icone": "jauge"
+      }
+     ]
+    }
+   ],
+   "Les voyants": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "!",
+       "teinte": "#C62828",
+       "titre": "Rouge",
+       "texte": "problème grave : arrête-toi dès que possible, sans danger"
+      },
+      {
+       "pastille": "!",
+       "teinte": "#E08A00",
+       "titre": "Orange",
+       "texte": "anomalie : fais vérifier rapidement"
+      },
+      {
+       "pastille": "i",
+       "teinte": "#2E7D32",
+       "titre": "Vert ou bleu",
+       "texte": "simple information (feux, régulateur…)"
+      }
+     ]
+    }
+   ],
+   "À avoir dans la voiture": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "gilet",
+       "titre": "Gilet",
+       "texte": "à portée de main depuis ton siège"
+      },
+      {
+       "icone": "triangle",
+       "titre": "Triangle",
+       "texte": "de présignalisation"
+      },
+      {
+       "icone": "document",
+       "titre": "Carte grise et permis"
+      },
+      {
+       "icone": "outil",
+       "titre": "Contrôle technique",
+       "texte": "avant les 4 ans de la voiture, puis tous les 2 ans"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Un voyant rouge s'allume pendant que tu roules. Que fais-tu ?",
+    "choix": [
+     "Je m'arrête dès que possible, sans danger",
+     "Je continue jusqu'au garage",
+     "Rien, c'est une information"
+    ],
+    "explication": "Rouge = problème grave : tu t'arrêtes dès que tu peux le faire sans danger. L'orange se fait vérifier rapidement ; le vert ou le bleu informe."
+   }
+  ]
+ },
+ "passagers-enfants": {
+  "sections": {
+   "La ceinture": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "Tout le monde",
+       "t": "attaché, à l'avant comme à l'arrière",
+       "icone": "ceinture",
+       "ton": "ok"
+      },
+      {
+       "n": "3 points",
+       "t": "et 135 € pour un conducteur sans ceinture",
+       "ton": "stop"
+      }
+     ]
+    }
+   ],
+   "Les enfants": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "siege_enfant",
+       "titre": "Jusqu'à 10 ans",
+       "texte": "siège ou réhausseur adapté à sa taille et son poids"
+      },
+      {
+       "icone": "airbag",
+       "titre": "Siège dos à la route à l'avant",
+       "texte": "désactive l'airbag passager"
+      },
+      {
+       "icone": "soleil",
+       "titre": "Jamais seul dans la voiture",
+       "texte": "surtout en été"
+      }
+     ]
+    }
+   ],
+   "Les bagages et les animaux": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "valise",
+       "titre": "Objets lourds",
+       "texte": "dans le coffre : en cas de choc, ils deviennent dangereux"
+      },
+      {
+       "icone": "animal",
+       "titre": "Animal",
+       "texte": "attaché ou dans une cage"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Un enfant voyage à l'avant dans un siège dos à la route. Que dois-tu faire ?",
+    "choix": [
+     "Désactiver l'airbag passager",
+     "Rien de spécial",
+     "Le mettre sans siège, avec la ceinture"
+    ],
+    "explication": "Un airbag qui se déclenche contre un siège dos à la route est très dangereux : il faut le désactiver."
+   }
+  ]
+ },
+ "eco-conduite": {
+  "sections": {
+   "Rouler souple": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "anticiper",
+       "titre": "Anticipe",
+       "texte": "regarde loin pour éviter les à-coups"
+      },
+      {
+       "icone": "vitesse",
+       "titre": "Passe les vitesses tôt",
+       "texte": "et garde une allure régulière"
+      },
+      {
+       "icone": "frein_moteur",
+       "titre": "Frein moteur",
+       "texte": "lâche l'accélérateur : la voiture ralentit sans consommer"
+      }
+     ]
+    }
+   ],
+   "Les petits gestes": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "moteur_off",
+       "titre": "Coupe le moteur",
+       "texte": "pendant un arrêt prolongé"
+      },
+      {
+       "icone": "pneu",
+       "titre": "Pneus bien gonflés"
+      },
+      {
+       "icone": "galerie",
+       "titre": "Galerie vide ?",
+       "texte": "retire-la"
+      },
+      {
+       "icone": "velo",
+       "titre": "Petits trajets",
+       "texte": "marche, vélo ou transports"
+      }
+     ]
+    }
+   ],
+   "Les zones à faibles émissions": [
+    {
+     "type": "icones",
+     "titre": "Les vignettes Crit'Air",
+     "items": [
+      {
+       "pastille": "0",
+       "teinte": "#2E7D32",
+       "titre": "Crit'Air 0, verte",
+       "texte": "électrique ou hydrogène"
+      },
+      {
+       "pastille": "1",
+       "teinte": "#7B3FA0",
+       "titre": "Crit'Air 1, violette"
+      },
+      {
+       "pastille": "2",
+       "teinte": "#D9A400",
+       "titre": "Crit'Air 2, jaune"
+      },
+      {
+       "pastille": "3",
+       "teinte": "#E86A10",
+       "titre": "Crit'Air 3, orange"
+      },
+      {
+       "pastille": "4",
+       "teinte": "#7B1F2A",
+       "titre": "Crit'Air 4, bordeaux"
+      },
+      {
+       "pastille": "5",
+       "teinte": "#6B7178",
+       "titre": "Crit'Air 5, grise"
+      }
+     ],
+     "legende": "Plus le chiffre est petit, moins la voiture pollue. Chaque zone à faibles émissions fixe les vignettes autorisées. Source : service-public.fr."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Pour ralentir sans consommer, tu…",
+    "choix": [
+     "Lâches l'accélérateur, une vitesse engagée",
+     "Passes au point mort",
+     "Freines au dernier moment"
+    ],
+    "explication": "Le frein moteur : tu lâches l'accélérateur en gardant une vitesse engagée, la voiture ralentit sans consommer."
+   }
+  ]
+ },
+ "quitter-vehicule": {
+  "sections": {
+   "Avant de partir": [
+    {
+     "type": "etapes",
+     "items": [
+      {
+       "icone": "volant",
+       "titre": "Siège et volant"
+      },
+      {
+       "icone": "appui_tete",
+       "titre": "Appui-tête",
+       "texte": "le haut au niveau du haut de ta tête"
+      },
+      {
+       "icone": "retro",
+       "titre": "Rétroviseurs"
+      },
+      {
+       "icone": "ceinture",
+       "titre": "Ceintures",
+       "texte": "la tienne et celles de tes passagers"
+      }
+     ]
+    }
+   ],
+   "Garer la voiture": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "frein_main",
+       "titre": "Frein de stationnement",
+       "texte": "serré"
+      },
+      {
+       "icone": "vitesse",
+       "titre": "Un rapport engagé",
+       "texte": "la 1re en montée, la marche arrière en descente"
+      },
+      {
+       "icone": "roues",
+       "titre": "En pente",
+       "texte": "roues tournées vers le trottoir"
+      },
+      {
+       "icone": "cle",
+       "titre": "Moteur coupé",
+       "texte": "clé retirée, voiture verrouillée"
+      }
+     ]
+    }
+   ],
+   "Sortir": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "trottoirs": true,
+      "alt": "Tu es garé, un vélo arrive derrière toi.",
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 360,
+        "voie": 138,
+        "angle": 0
+       },
+       {
+        "type": "velo",
+        "couleur": "vert",
+        "trajet": [
+         [
+          40,
+          112
+         ],
+         [
+          720,
+          112
+         ]
+        ],
+        "duree": 3.4
+       }
+      ]
+     },
+     "legende": "Avant d'ouvrir, regarde le rétroviseur et par-dessus ton épaule : ouvre avec la main opposée à la portière, ça t'oblige à tourner la tête."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu te gares en descente. Quel rapport engages-tu ?",
+    "choix": [
+     "La marche arrière",
+     "La 1re",
+     "Le point mort"
+    ],
+    "explication": "En descente, la marche arrière ; en montée, la 1re. Et le frein de stationnement serré."
+   }
+  ]
+ },
+ "meteo": {
+  "sections": {
+   "La pluie": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "110",
+       "t": "km/h sur autoroute",
+       "limite": 110
+      },
+      {
+       "n": "100",
+       "t": "km/h sur route à terre-plein central",
+       "limite": 100
+      },
+      {
+       "n": "80",
+       "t": "km/h sur les routes à 90 km/h",
+       "limite": 80
+      }
+     ]
+    },
+    {
+     "type": "etapes",
+     "titre": "En aquaplaning (la voiture flotte sur l'eau)",
+     "items": [
+      {
+       "icone": "frein_moteur",
+       "titre": "Lâche l'accélérateur"
+      },
+      {
+       "icone": "frein",
+       "titre": "Ne freine pas brusquement"
+      },
+      {
+       "icone": "volant",
+       "titre": "Garde le volant droit"
+      }
+     ]
+    }
+   ],
+   "Le brouillard": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Brouillard : on voit à moins de 50 mètres.",
+      "axe": "discontinue",
+      "elements": [
+       {
+        "type": "brouillard",
+        "x": 330
+       },
+       {
+        "type": "cote",
+        "x1": 160,
+        "x2": 330,
+        "y1": 64,
+        "texte": "moins de 50 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 120,
+        "voie": "bas"
+       }
+      ]
+     },
+     "legende": "Quand tu vois à moins de <strong>50 m</strong> : 50 km/h maximum, partout, et feux de croisement allumés."
+    }
+   ],
+   "La neige et le verglas": [
+    {
+     "type": "icones",
+     "titre": "Où se forme le verglas",
+     "items": [
+      {
+       "icone": "pont",
+       "titre": "Sur les ponts"
+      },
+      {
+       "icone": "ombre",
+       "titre": "À l'ombre"
+      },
+      {
+       "icone": "matin",
+       "titre": "Tôt le matin"
+      }
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "1er nov. – 31 mars",
+       "t": "pneus hiver ou chaînes peuvent être obligatoires dans les communes de montagne (panneau à l'entrée)",
+       "icone": "flocon"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Ta voiture part en aquaplaning. Que fais-tu ?",
+    "choix": [
+     "Je lâche l'accélérateur et garde le volant droit",
+     "Je freine fort",
+     "Je donne un coup de volant"
+    ],
+    "explication": "Lâche l'accélérateur, ne freine pas brusquement et garde le volant droit : les pneus retrouvent la route d'eux-mêmes."
+   },
+   {
+    "question": "Dans le brouillard, tu vois à 40 m. Ta vitesse maximale sur autoroute ?",
+    "choix": [
+     "50 km/h",
+     "80 km/h",
+     "110 km/h"
+    ],
+    "explication": "Quand on voit à moins de 50 m, c'est 50 km/h maximum partout, même sur autoroute.",
+    "scene": {
+     "type": "autoroute",
+     "alt": "Brouillard épais sur l'autoroute.",
+     "elements": [
+      {
+       "type": "brouillard",
+       "x": 300
+      }
+     ],
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 200,
+       "voie": "droite"
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

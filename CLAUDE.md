@@ -230,6 +230,23 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   sous-onglets (ONGLETS_CODE de build_site.py) : Fiches de révision · Examens blancs · S'inscrire à l'examen.
                                   code/fiches/ + code/fiches/<slug>/ : fiches ÉCRITES PAR CRÉNO (data/code/fiches.json, 17 fiches sur les
                                   10 thèmes officiels, chiffres vérifiés sur service-public.fr, sources citées) ; jamais recopier ExamenCode.
+                                  SCHÉMAS ET MISES EN SITUATION (27 décembre 2026, demande de William : « le code est trop nu, plus personne
+                                  ne lit des pavés ») : data/code/visuels.json (par fiche : « sections » = visuels sous la section de même
+                                  titre, place « avant » = au-dessus des points ; « situations » = section « Mets-toi en situation »), dessinés
+                                  par scripts/visuels_code.py en SVG/HTML DANS la page (aucune image, thème clair et sombre par --sc-*).
+                                  Types : scene (vue de dessus : carrefour croix/T avec stop, cédez, feux, losange ; giratoire ; route à double
+                                  sens ou en ville avec trottoirs ; autoroute avec voie d'accélération : véhicules voiture, camion, bus, tram,
+                                  pompiers, vélo, moto, piéton, « Toi » en bleu, lettres A/B, clignotant, ordre de passage), chiffres, vitesses
+                                  (vrais panneaux dessinés), bareme, etapes, compare (autorisé / interdit), icones (pictogrammes ICONES, vrais
+                                  panneaux de assets/panneaux, pastilles), jauge (alcool), points (probatoire), feux_tri, barres (distance
+                                  d'arrêt, route sèche / mouillée au choix). Les routes sont décrites sur 640 px de large et dessinées sur 416
+                                  (fx 0,65, véhicules × 1,5) pour rester lisibles sur téléphone. Animation (initScenes d'app.js) : chaque
+                                  véhicule suit son trajet (data-p) à son tour (ordre -> data-t0) ; un schéma se joue tout seul la 1re fois
+                                  qu'il est visible, « Rejouer » ; une situation s'anime après la réponse (réponses mélangées toujours dans le
+                                  même ordre, md5 de la question). prefers-reduced-motion : position finale sans animation. Bilan : 74 visuels,
+                                  30 situations sur les 17 fiches. Les vidéos (InVideo, payantes en crédits) restent à discuter avec William.
+                                  Faits ajoutés et vérifiés : feux de croisement 30 m et de route 100 m (R313-2, R313-3), couleurs Crit'Air
+                                  (service-public.fr), 80 km/h sous la pluie sur les routes à 80 (service-public.fr).
                                   code/fiches/panneaux/ (les panneaux sont DANS les fiches, choix de William) : data/code/panneaux.json
                                   (113 panneaux, textes Créno) + dessins assets/panneaux/<code>.svg téléchargés par le robot
                                   « Télécharger les panneaux » (panneaux.yml, scripts/telecharger_panneaux.py) depuis Wikimedia Commons :

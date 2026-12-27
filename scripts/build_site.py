@@ -113,6 +113,7 @@ def _json(chemin, defaut):
 
 
 CODE_FICHES = _json("data/code/fiches.json", {"themes": [], "fiches": []})
+CODE_VISUELS = _json("data/code/visuels.json", {})  # schémas, mises en situation et visuels des fiches (scripts/visuels_code.py)
 CODE_PANNEAUX = _json("data/code/panneaux.json", {"categories": {}, "panneaux": []})
 CODE_CREDITS = _json("data/panneaux_credits.json", {})
 CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
@@ -1667,6 +1668,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
     fiches = CODE_FICHES["fiches"]
     pans = [p for p in CODE_PANNEAUX["panneaux"] if (ROOT / "assets" / "panneaux" / f'{p["code"]}.svg').exists()]
     nb_q1 = len(CODE_EXAMEN_1["questions"])
+    nb_visuels = sum(len(x) for v in CODE_VISUELS.values() for x in v.get("sections", {}).values())
+    nb_situations = sum(len(v.get("situations", [])) for v in CODE_VISUELS.values())
 
     # accueil du code
     path = "code/"
@@ -1681,7 +1684,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <header class="view-head code-tete">
     <p class="eyebrow">Le code de la route</p>
     <h1>Réviser et réussir ton code</h1>
-    <p class="lede">Des fiches claires sur les 10 thèmes de l'examen, les panneaux à connaître et des examens blancs de 40 questions. Les fiches sont gratuites.</p>
+    <p class="lede">Des fiches claires sur les 10 thèmes de l'examen, avec des schémas animés et des mises en situation, les panneaux à connaître et des examens blancs de 40 questions. Les fiches sont gratuites.</p>
   </header>
   {onglets_code(L, None)}
   <ul class="code-chiffres" aria-label="L'examen en chiffres">
@@ -1693,7 +1696,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <div class="offer-grid code-cartes">
     <a class="option option-link" href="{L("code/fiches/")}">
       <h2>Fiches de révision</h2>
-      <p>{len(fiches)} fiches sur les règles à connaître et {len(pans)} panneaux expliqués. Gratuit.</p>
+      <p>{len(fiches)} fiches avec {nb_visuels} schémas et {nb_situations} mises en situation animées, et {len(pans)} panneaux expliqués. Gratuit.</p>
     </a>
     <a class="option option-link" href="{L("code/examens-blancs/")}">
       <h2>Examens blancs</h2>
@@ -1730,7 +1733,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <header class="view-head code-tete">
     <p class="eyebrow">Fiches de révision</p>
     <h1>Les fiches du code de la route</h1>
-    <p class="lede">L'essentiel de chaque thème, en phrases simples, avec les chiffres à retenir. Les règles viennent du code de la route et des fiches officielles de service-public.fr.</p>
+    <p class="lede">L'essentiel de chaque thème, en phrases simples, avec des schémas animés, des mises en situation pour te tester et les chiffres à retenir. Les règles viennent du code de la route et des fiches officielles de service-public.fr.</p>
   </header>
   {onglets_code(L, "fiches")}
   <a class="code-panneaux-carte" href="{L("code/fiches/panneaux/")}">
@@ -1744,12 +1747,34 @@ def build(out_dir=ROOT, explicit=False, only=None):
                      fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", path)])], "code"), 0.7)
 
     # une page par fiche
+    import visuels_code
     for i, f in enumerate(fiches):
         path = f'code/fiches/{f["slug"]}/'
         L = Links(depuis(path), explicit)
+        vis = CODE_VISUELS.get(f["slug"], {})
+        vis_sections = vis.get("sections", {})
+        inconnues = set(vis_sections) - {s["titre"] for s in f["sections"]}
+        if inconnues:
+            raise SystemExit(f"data/code/visuels.json : section inconnue dans la fiche {f['slug']} : {sorted(inconnues)}")
         sections = "".join(
-            f'<section class="block fiche-section"><h2>{esc(s["titre"])}</h2><ul>'
-            + "".join(f"<li>{pt}</li>" for pt in s["points"]) + "</ul></section>" for s in f["sections"])
+            f'<section class="block fiche-section"><h2>{esc(s["titre"])}</h2>'
+            + "".join(visuels_code.rendre_visuel(v, L) for v in vis_sections.get(s["titre"], []) if v.get("place") == "avant")
+            + "<ul>" + "".join(f"<li>{pt}</li>" for pt in s["points"]) + "</ul>"
+            + "".join(visuels_code.rendre_visuel(v, L) for v in vis_sections.get(s["titre"], []) if v.get("place") != "avant")
+            + "</section>" for s in f["sections"])
+        sits = vis.get("situations", [])
+        situations = ""
+        if sits:
+            situations = ('<section class="block fiche-situations" aria-labelledby="situations-t"><h2 id="situations-t">Mets-toi en situation</h2>'
+                          '<p class="small">Choisis ta réponse : le schéma s\'anime pour te montrer ce qui se passe.</p>'
+                          + "".join(visuels_code.rendre_situation(x, L, k + 1) for k, x in enumerate(sits)) + "</section>")
+        nb_sch = sum(len(x) for x in vis_sections.values())
+        compte = []
+        if nb_sch:
+            compte.append(f"{nb_sch} {'schémas' if nb_sch > 1 else 'schéma'}")
+        if sits:
+            compte.append(f"{len(sits)} {'mises en situation' if len(sits) > 1 else 'mise en situation'}")
+        compte_html = f'<p class="fiche-compte">Dans cette fiche : {" · ".join(compte)}</p>' if compte else ""
         noms_pan = {p["code"]: p["nom"] for p in pans}
         pan_liste = "".join(
             f'<li><a href="{L("code/fiches/panneaux/")}#panneau-{esc(c.lower())}">{img_panneau(L, c, noms_pan[c], 58)}<span>{esc(noms_pan[c])}</span></a></li>'
@@ -1768,11 +1793,13 @@ def build(out_dir=ROOT, explicit=False, only=None):
     <p class="eyebrow">{esc(f["theme"])}</p>
     <h1>{esc(f["titre"])}</h1>
     <p class="lede">{esc(f["resume"])}</p>
+    {compte_html}
   </header>
   {onglets_code(L, "fiches")}
   <div class="fiche-corps">
     {pan_fiche}
     {sections}
+    {situations}
     <aside class="block fiche-retenir" aria-labelledby="retenir-{esc(f["slug"])}">
       <h2 id="retenir-{esc(f["slug"])}">À retenir</h2>
       <ul>{"".join(f"<li>{esc(r)}</li>" for r in f["retenir"])}</ul>

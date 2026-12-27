@@ -567,8 +567,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2, gratuit et sans clé, données ouvertes de l'IGN, attribution « Plan IGN © IGN »).
     Exception justifiée à la règle 5 (une carte qu'on peut zoomer). Les tracés sont en mètres autour de carte.origine
     [lat0, lon0] (ajoutée au calcul ; pour les anciens calculs, retrouvée par le départ du lien Google Maps : origineParcours).
-    Repères en L.divIcon (G giratoire, F feux, S stop, C cédez, ! priorité à droite à vérifier, V voie rapide, P passage à
-    niveau, D centre), molette seulement après un clic sur la carte. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
+    Repères = VRAIS PANNEAUX (27 décembre 2026, demande de William, à la place des lettres G, F, S, C, !, V, P) : dessins déjà
+    dans assets/panneaux/ (PARCOURS_PANNEAUX d'app.js : giratoire AB25, feux A17, stop AB4, cédez AB3a, priorité à droite AB1,
+    voie rapide C107, passage à niveau A7, tramway A9b ; D = centre, rond bleu), aussi dans les puces du résumé, la liste des
+    étapes et le plan SVG de secours. CC BY-SA : crédits (Roulex 45, Gigillo83, Wikimedia Commons) sous la carte + lien vers
+    /code/fiches/panneaux/#credits (le volet s'ouvre tout seul), et la phrase « les panneaux montrent la règle à appliquer, pas
+    forcément un panneau posé ». Molette seulement après un clic sur la carte. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
     de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
     vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.
   - Robot « Parcours d'examen » (Run workflow, departements idf par défaut, mode complet ; mode brut = données OSM en

@@ -2888,6 +2888,14 @@
     priorite: ["!", "Priorité à droite à vérifier"], insertion: ["V", "Insertion sur voie rapide"], sortie: ["V", "Sortie de voie rapide"],
     vitesse: ["", "Limitation de vitesse"], pn: ["P", "Passage à niveau"], tram: ["T", "Tramway"]
   };
+  // Vrais panneaux du code de la route sur la carte (dessins de Wikimedia Commons déjà sur le site, CC BY-SA, crédits sous la carte).
+  // Ils montrent la règle à appliquer à cet endroit, pas forcément un panneau posé (une priorité à droite n'a souvent aucun panneau).
+  var PARCOURS_PANNEAUX = { giratoire: "AB25", feux: "A17", stop: "AB4", cedez: "AB3a", priorite: "AB1",
+    insertion: "C107", sortie: "C107", pn: "A7", tram: "A9b" };
+  function panneauParcours(t, taille) {
+    var code = PARCOURS_PANNEAUX[t];
+    return code ? '<img class="pc-panneau" src="' + esc(ROOT + "assets/panneaux/" + code + ".svg") + '" alt="" width="' + taille + '" height="' + taille + '" decoding="async">' : "";
+  }
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
@@ -3128,7 +3136,7 @@
         });
         var res = p.resume || {};
         var puces = PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
-          return "<li>" + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
+          return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
         }).join("");
         var nbEtapes = (p.etapes || []).length;
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
@@ -3141,7 +3149,7 @@
           '<ol class="parcours-etapes">' + items.map(function (e) {
             var ev = PARCOURS_TYPES[e.t] && e.t !== "giratoire";
             return '<li class="' + (ev ? "pe-evt pe-" + esc(e.t) : "pe-etape") + '"><button type="button" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '">' +
-              '<span class="pe-d">' + distance(e.d) + "</span><span>" + esc(e.txt) + "</span></button></li>";
+              '<span class="pe-d">' + distance(e.d) + "</span><span>" + (ev ? panneauParcours(e.t, 20) : "") + esc(e.txt) + "</span></button></li>";
           }).join("") + "</ol></details>";
         var det = $(".parcours-details", zone);
         det.addEventListener("toggle", function () { detailsOuverts = det.open; });
@@ -3208,6 +3216,8 @@
       return pts;
     }
     function icone(t, lettre, titre) {
+      var img = panneauParcours(t, 28);
+      if (img) return L.divIcon({ className: "pc-ico pc-img pc-" + t, html: '<span title="' + esc(titre) + '">' + img + "</span>", iconSize: [28, 28], iconAnchor: [14, 14] });
       return L.divIcon({ className: "pc-ico pc-" + t, html: '<span title="' + esc(titre) + '">' + esc(lettre) + "</span>", iconSize: [24, 24], iconAnchor: [12, 12] });
     }
     var map = L.map(el, { scrollWheelZoom: false, zoomSnap: 0.5, minZoom: 7, maxZoom: 19, zoomControl: true });
@@ -3309,8 +3319,10 @@
         var p = ps[i];
         $(".pc-points", el).innerHTML = (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; }))
           .filter(function (e) { return lettreParcours(e.t); }).map(function (e) {
+            var code = PARCOURS_PANNEAUX[e.t];
             return '<g class="pc-repere pc-' + esc(e.t) + '" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '"><title>' +
-              esc(PARCOURS_TYPES[e.t][1]) + '</title><circle r="8"/><text dy="3.5">' + esc(lettreParcours(e.t)) + "</text></g>";
+              esc(PARCOURS_TYPES[e.t][1]) + "</title>" + (code ? '<image href="' + esc(ROOT + "assets/panneaux/" + code + ".svg") +
+              '" x="-10" y="-10" width="20" height="20"/>' : '<circle r="8"/><text dy="3.5">' + esc(lettreParcours(e.t)) + "</text>") + "</g>";
           }).join("");
         majReperes();
       },
@@ -3377,6 +3389,9 @@
     initQuiz();
     initExamensPayants();
     initParcours();
+    // lien vers un volet replié (#credits de la page des panneaux) : on l'ouvre
+    var volet = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (volet && volet.tagName === "DETAILS") volet.open = true;
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);

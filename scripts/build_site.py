@@ -1831,7 +1831,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   </section>
   <nav class="pan-sauts" aria-label="Familles de panneaux">{sauts}</nav>
   {sections_p}
-  <details class="pan-credits"><summary>Crédits des dessins</summary>
+  <details class="pan-credits" id="credits"><summary>Crédits des dessins</summary>
     <p class="small">Dessins de Wikimedia Commons, réutilisés selon leur licence (domaine public, ou Creative Commons avec le nom de l'auteur). Fichiers nettoyés (métadonnées retirées), sous la même licence. Les textes sont écrits par Créno.</p>
     <ul class="small">{cred}</ul>
   </details>

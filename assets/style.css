@@ -2273,6 +2273,10 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .pc-ico.pc-feux span { border-color: #1D7A45; color: #1D7A45; }
 .pc-ico.pc-priorite span, .pc-ico.pc-cedez span { background: #F2B705; }
 .pc-ico.pc-giratoire span { border-color: #0A4F8F; color: #0A4F8F; }
+/* vrais panneaux (assets/panneaux) à la place des lettres */
+.pc-ico.pc-img span { width: 28px; height: 28px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pc-ico.pc-img img { display: block; width: 28px; height: 28px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
+.parcours-resume .pc-panneau, .parcours-etapes .pc-panneau { width: 20px; height: 20px; vertical-align: -5px; margin-right: 0.35rem; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .parcours-map .leaflet-tile-pane { filter: brightness(0.85); }
 }
@@ -2310,7 +2314,7 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .parcours-zoom { position: absolute; top: 0.5rem; right: 0.5rem; display: flex; gap: 0.3rem; }
 .parcours-zoom .btn { min-width: 2.6rem; min-height: 2.6rem; padding: 0.3rem 0.6rem; background: var(--surface); color: var(--ink); border-color: var(--line); }
 .parcours-resume { display: flex; flex-wrap: wrap; gap: 0.4rem; list-style: none; padding: 0; margin: 0.8rem 0; }
-.parcours-resume li { font-size: var(--step--1); font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
+.parcours-resume li { display: inline-flex; align-items: center; font-size: var(--step--1); font-weight: 700; padding: 0.2rem 0.65rem; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); }
 .parcours-detail .btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
 .parcours-etapes { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.3rem; }
 .parcours-etapes button {

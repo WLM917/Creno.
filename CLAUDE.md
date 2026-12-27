@@ -583,7 +583,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     4. chaque panneau touché ouvre une bulle « quoi faire » (PARCOURS_CONSEILS, textes vérifiés sur le code de la route) ;
     5. GUIDAGE rue par rue avec la VOIX (synthèse vocale du navigateur, fr-FR, sans bibliothèque) : bandeau au-dessus de la
     carte, Précédent / Suivant, Voix, « Suivre ma position » (geolocation, jamais envoyée : expliqué sur Confidentialité),
-    écran gardé allumé (wakeLock si dispo), « Le passager tient le téléphone ». data.zone n'existe que pour les centres
+    écran gardé allumé (wakeLock si dispo), « Le passager tient le téléphone ». Suivi GPS (27 décembre 2026, après l'essai de
+    William) : position projetée sur le tracé (trace / projeter : distance parcourue depuis le départ, recalée sur les étapes),
+    la carte suit le point bleu ; annonces : virages à 260 m puis à 45 m, panneaux à 120 m (phrases groupées, sans couper) ;
+    hors du parcours (> 60 m) : « Tu es sorti du parcours », sans recalcul d'itinéraire ; signal perdu = message, le suivi
+    continue (seul un refus l'arrête, avec le chemin des réglages iPhone/iPad). Voix : navigator.audioSession.type = « playback »
+    (Safari 17+, sinon le mode silencieux coupe la voix) et pas de cancel() juste avant speak() (Safari perdait la phrase). data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
     de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
     vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.

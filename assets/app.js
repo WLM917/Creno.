@@ -3177,7 +3177,7 @@
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
-        '<div class="gd-boutons"><button type="button" data-g="prec">◀ Précédent</button><button type="button" data-g="suiv">Suivant ▶</button>' +
+        '<div class="gd-boutons"><button type="button" data-g="prec">← Précédent</button><button type="button" data-g="suiv">Suivant →</button>' +
         '<button type="button" data-g="voix" aria-pressed="true">Voix</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
         '<button type="button" data-g="stop">Arrêter</button></div><p class="gd-info"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
@@ -3239,15 +3239,24 @@
         if (e.t === "depart") return e.txt;
         return dist >= 30 ? "Dans " + arrondi(dist) + " mètres. " + quoi : quoi;
       }
-      function parler(txt) {
-        if (!gd || !gd.voix || !("speechSynthesis" in window)) return;
+      // iPhone / iPad : la voix du navigateur se tait en mode silencieux ; « playback » la fait passer comme une vidéo
+      // (Safari 17 et plus), et on ne coupe une phrase en cours qu'avec une petite pause (sinon Safari perd la suivante).
+      function parler(txt, attendre) {
+        if (!gd || !gd.voix || !txt || !("speechSynthesis" in window)) return;
         try {
-          speechSynthesis.cancel();
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+        } catch (err) { /* pas d'audioSession : tant pis */ }
+        try {
+          var sy = window.speechSynthesis;
           var u = new SpeechSynthesisUtterance(txt);
           u.lang = "fr-FR";
-          var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
+          var v = sy.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
           if (v) u.voice = v;
-          speechSynthesis.speak(u);
+          gd.phrase = u;  // gardée en mémoire : certains navigateurs coupent une phrase « oubliée »
+          if (!attendre && (sy.speaking || sy.pending)) {
+            sy.cancel();
+            setTimeout(function () { if (gd && gd.voix) sy.speak(u); }, 150);
+          } else sy.speak(u);
         } catch (err) { /* pas de voix sur cet appareil : le texte reste affiché */ }
       }
       function info(txt) { $(".gd-info", bandeau).textContent = txt || ""; }
@@ -3266,10 +3275,35 @@
         var e = gd.items[k], avant = gd.items[k - 1];
         var dist = avant ? e.d - avant.d : 0;
         montrer(dist);
-        if (!gd.gps) parler(phrase(e, dist));
-        gd.annonce = gd.gps ? -1 : k;
+        parler(phrase(e, dist));
+        if (gd.gps) { gd.s = avant ? avant.d : 0; gd.dits = {}; }  // « Suivant » en suivant la position : on repart de là
         if (vueActuelle) { vueActuelle.curseur(e.x, e.y); vueActuelle.centrer(e.x, e.y, 16); }
       }
+      // Le tracé du parcours, en mètres, avec la distance depuis le départ à chaque point (pour savoir où on en est)
+      function trace(p, items) {
+        var pts = [], x = 0, y = 0, re = /([Ml])(-?\d+) (-?\d+)/g, m;
+        while ((m = re.exec(p.d || ""))) {
+          if (m[1] === "M") { x = +m[2]; y = +m[3]; } else { x += +m[2]; y += +m[3]; }
+          pts.push([x, y]);
+        }
+        var cum = [0];
+        for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        var total = (items[items.length - 1] || {}).d || cum[cum.length - 1] || 1;
+        var k = cum[cum.length - 1] ? total / cum[cum.length - 1] : 1;  // le tracé est un peu simplifié : on recale sur les étapes
+        return { pts: pts, cum: cum.map(function (c) { return c * k; }) };
+      }
+      function projeter(tr, x, y, debut, fin) {
+        var mieux = { dist: Infinity, s: 0 };
+        for (var i = 1; i < tr.pts.length; i++) {
+          if (tr.cum[i] < debut || tr.cum[i - 1] > fin) continue;
+          var a = tr.pts[i - 1], b = tr.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+          var t = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+          var d = Math.hypot(a[0] + t * dx - x, a[1] + t * dy - y);
+          if (d < mieux.dist) mieux = { dist: d, s: tr.cum[i - 1] + t * (tr.cum[i] - tr.cum[i - 1]) };
+        }
+        return mieux;
+      }
+      var TOURNANTS = { droite: 1, gauche: 1, giratoire: 1, droit: 1, arrivee: 1 };
       function arreterGps() {
         if (gd && gd.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(gd.watch);
         if (gd) { gd.watch = null; gd.gps = false; }
@@ -3281,26 +3315,53 @@
         if (!navigator.geolocation) { info("Cet appareil ne donne pas sa position : avance avec « Suivant »."); return; }
         if (!o) { info("Position impossible à placer sur ce parcours : avance avec « Suivant »."); return; }
         gd.gps = true;
+        gd.tr = trace(ps[actif], gd.items);
+        gd.s = gd.i > 0 ? gd.items[gd.i - 1].d : 0;
+        gd.dits = {};
         $('[data-g="gps"]', bandeau).setAttribute("aria-pressed", "true");
-        info("Recherche de ta position…");
+        info("Recherche de ta position… Laisse l'écran allumé.");
         gd.watch = navigator.geolocation.watchPosition(function (pos) {
           if (!gd) return;
           var xy = xyParcours(o, pos.coords.latitude, pos.coords.longitude);
-          if (vueActuelle) vueActuelle.position(xy[0], xy[1]);
-          var e = gd.items[gd.i];
-          if (!e) return;
-          var dist = Math.hypot(e.x - xy[0], e.y - xy[1]);
-          var proche = gd.items.slice(Math.max(0, gd.i - 2), gd.i + 3).reduce(function (m, f) {
-            return Math.min(m, Math.hypot(f.x - xy[0], f.y - xy[1]));
-          }, Infinity);
-          info(proche > 300 ? "Tu es à " + arrondi(proche) + " m du parcours : rejoins-le, le guidage reprendra." : "");
-          if (dist < 25 && gd.i < gd.items.length - 1) { aller(gd.i + 1); return; }
-          if (dist < 150 && gd.annonce !== gd.i) { gd.annonce = gd.i; parler(phrase(e, dist)); }
-          montrer(dist);
+          if (vueActuelle) vueActuelle.position(xy[0], xy[1], true);
+          // où en est-on sur le parcours ? d'abord un peu avant et après l'endroit précédent (une boucle peut se croiser)
+          var r = projeter(gd.tr, xy[0], xy[1], gd.s - 100, gd.s + 1200);
+          if (r.dist > 60) {
+            var r2 = projeter(gd.tr, xy[0], xy[1], -Infinity, Infinity);
+            if (r2.dist + 20 < r.dist) r = r2;
+          }
+          if (r.dist > 60) {
+            info("Tu es à " + arrondi(r.dist) + " m du parcours : rejoins-le, le guidage reprendra." +
+              (pos.coords.accuracy > 60 ? " (Position encore imprécise.)" : ""));
+            if (!gd.ditHors && pos.coords.accuracy < 60) { gd.ditHors = true; parler("Tu es sorti du parcours."); }
+            return;
+          }
+          gd.ditHors = false;
+          info("");
+          gd.s = r.s;
+          // la prochaine étape, et ce qu'il faut annoncer dans les 260 prochains mètres
+          var k = 0;
+          while (k < gd.items.length - 1 && gd.items[k].d <= gd.s + 8) k++;
+          if (k !== gd.i) {
+            gd.i = k;
+            if (vueActuelle) vueActuelle.curseur(gd.items[k].x, gd.items[k].y);
+          }
+          var dire = [];
+          for (var j = k; j < gd.items.length && gd.items[j].d - gd.s <= 260; j++) {
+            var e = gd.items[j], dist = e.d - gd.s;
+            if (TOURNANTS[e.t]) {
+              if (dist <= 45 && !gd.dits[j + "p"]) { gd.dits[j + "p"] = gd.dits[j + "l"] = 1; dire.push(e.txt); }
+              else if (dist > 45 && dist <= 260 && !gd.dits[j + "l"]) { gd.dits[j + "l"] = 1; dire.push(phrase(e, dist)); }
+            } else if (dist <= 120 && !gd.dits[j + "e"]) { gd.dits[j + "e"] = 1; dire.push(phrase(e, dist)); }
+          }
+          if (dire.length) parler(dire.join(" "), true);
+          montrer(gd.items[k].d - gd.s);
         }, function (err) {
-          info(err.code === 1 ? "Position refusée : le guidage reste manuel (« Suivant »)." : "Position introuvable pour l'instant.");
-          arreterGps();
-        }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+          info(err.code === 1 ? "Position refusée. Sur iPhone et iPad : Réglages > Confidentialité et sécurité > Service de localisation > " +
+            "Sites web Safari > « Lorsque l'app est active », puis touche de nouveau « Suivre ma position ». En attendant, avance avec « Suivant »." :
+            "Position perdue pour l'instant (tunnel, bâtiments…) : le guidage reprend dès qu'elle revient.");
+          if (err.code === 1) arreterGps();  // un signal perdu un moment n'arrête pas le guidage
+        }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
       }
       function lancerGuidage() {
         if (arreterGuidage) arreterGuidage();
@@ -3308,7 +3369,7 @@
         bandeau.hidden = false;
         $('[data-g="voix"]', bandeau).setAttribute("aria-pressed", String(gd.voix));
         if (!gd.voix) info("Pas de voix sur cet appareil : lis les étapes à l'écran.");
-        else info("");
+        else info("Tu n'entends rien ? Coupe le mode silencieux (la cloche dans le centre de contrôle) et monte le volume.");
         if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (gd) gd.veille = w; else w.release(); }).catch(function () {});
         $(".guidage-lancer", zone).hidden = true;
         arreterGuidage = function () {
@@ -3503,10 +3564,11 @@
         if (x == null) return;
         curseur = L.circleMarker(ll(x, y), { radius: 14, color: "#F2B705", weight: 4, fill: false, interactive: false }).addTo(map);
       },
-      position: function (x, y) {
+      position: function (x, y, suivre) {
         if (x == null) { if (moi) { map.removeLayer(moi); moi = null; } return; }
         if (!moi) moi = L.circleMarker(ll(x, y), { radius: 8, color: "#fff", weight: 3, fillColor: "#1B66B3", fillOpacity: 1, interactive: false }).addTo(map);
         else moi.setLatLng(ll(x, y));
+        if (suivre) map.setView(ll(x, y), Math.max(map.getZoom(), 16), { animate: !reduit });  // la carte suit, comme un GPS
       },
       detruire: function () { map.remove(); }
     };

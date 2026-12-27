@@ -853,6 +853,43 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
     return parcours
 
 
+def panneaux_zone(g, minx, maxx, miny, maxy):
+    """Les endroits à connaître dans tout le secteur, pas seulement sur les parcours (S stop, C cédez, F feux, G giratoire,
+    P passage à niveau, T tramway, ! priorité à droite probable : petites rues sans aucun contrôle connu)."""
+    out, vus = [], set()
+
+    def ajoute(x, y, t):
+        if not (minx <= x <= maxx and miny <= -y <= maxy):
+            return
+        cle = (t, round(x / 15), round(y / 15))
+        if cle in vus:
+            return
+        vus.add(cle)
+        out.append([round(x), round(-y), t])
+
+    for n in g.actifs:
+        tags = g.tag_noeud(n)
+        t = {"traffic_signals": "F", "stop": "S", "give_way": "C"}.get(tags.get("highway"))
+        if not t and tags.get("railway") in ("level_crossing", "crossing"):
+            t = "P"
+        if not t and tags.get("railway") == "tram_level_crossing":
+            t = "T"
+        if t:
+            ajoute(*g.xy(n), t)
+        elif g.degre(n) >= 3:
+            ks = g.entrants.get(n, [])
+            if ks and all(g.classe(k) in ("residential", "unclassified") for k in ks) and not any(
+                    controle_proche(g, n, k) for k in ks):
+                ajoute(*g.xy(n), "!")
+    ronds = {}
+    for k in range(len(g.de)):
+        if g.rond(k) and g.de[k] in g.actifs:
+            ronds.setdefault(g.way[k], []).append(g.xy(g.de[k]))
+    for pts in ronds.values():
+        ajoute(sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts), "G")
+    return out
+
+
 def calculer(centre, geo, elements):
     g = Graphe(elements, geo["lat"], geo["lon"])
     premier = g.plus_proche(0.0, 0.0)
@@ -898,8 +935,12 @@ def calculer(centre, geo, elements):
         if not any(minx <= x <= maxx and miny <= -y <= maxy for x, y in pts):
             continue
         fond[CLASSES[t["highway"]][0]].append(chemin_svg(rdp(pts, 4.0)))
+    zone = panneaux_zone(g, minx, maxx, miny, maxy)
     return {
         "version": VERSION,
+        # tous les feux, stops, cédez-le-passage, giratoires, passages à niveau et priorités à droite probables du secteur
+        # (cadre des parcours) : [x, y, type] en mètres, y vers le bas, comme les étapes
+        "zone": zone,
         "centre": {"id": centre["id"], "dep": centre["dep"], "ville": centre["ville"], "lieu": centre["lieu"],
                    "source": centre.get("source", {}), "adresse": geo.get("label"), "precision": geo.get("type")},
         "carte": {"vb": [minx, miny, maxx - minx, maxy - miny], "fond": {k: "".join(v) for k, v in fond.items()},

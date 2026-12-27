@@ -572,7 +572,19 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     voie rapide C107, passage à niveau A7, tramway A9b ; D = centre, rond bleu), aussi dans les puces du résumé, la liste des
     étapes et le plan SVG de secours. CC BY-SA : crédits (Roulex 45, Gigillo83, Wikimedia Commons) sous la carte + lien vers
     /code/fiches/panneaux/#credits (le volet s'ouvre tout seul), et la phrase « les panneaux montrent la règle à appliquer, pas
-    forcément un panneau posé ». Molette seulement après un clic sur la carte. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
+    forcément un panneau posé ». Molette seulement après un clic sur la carte.
+    « Ce que tu as avec les parcours » (27 décembre 2026, demande de William, idée vue sur ExamenCode, textes Créno) : 4 cartes
+    au-dessus de la recherche (parcours-atouts), et sur la carte : 1. les autres parcours en ROUGE, le choisi en bleu ;
+    2. TOUS les panneaux du secteur (data.zone du robot, panneaux_zone de parcours_calcul.py : S stop, C cédez, F feux,
+    G giratoire, P passage à niveau, T tram, ! priorité à droite probable ; affichés en petit à partir du zoom 15) ;
+    3. les PIÈGES DU SECTEUR (piegesParcours d'app.js : endroits délicats de tous les parcours, sans doublon, notés
+    PIEGES_POIDS + présence dans plusieurs parcours, 8 au plus, 3 par type), numérotés sur la carte et listés sous le détail
+    avec le conseil et « Voir dans Street View » (lien Google Maps map_action=pano, rien de Google n'est stocké) ;
+    4. chaque panneau touché ouvre une bulle « quoi faire » (PARCOURS_CONSEILS, textes vérifiés sur le code de la route) ;
+    5. GUIDAGE rue par rue avec la VOIX (synthèse vocale du navigateur, fr-FR, sans bibliothèque) : bandeau au-dessus de la
+    carte, Précédent / Suivant, Voix, « Suivre ma position » (geolocation, jamais envoyée : expliqué sur Confidentialité),
+    écran gardé allumé (wakeLock si dispo), « Le passager tient le téléphone ». data.zone n'existe que pour les centres
+    recalculés après le 27 décembre 2026. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
     de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
     vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.
   - Robot « Parcours d'examen » (Run workflow, departements idf par défaut, mode complet ; mode brut = données OSM en

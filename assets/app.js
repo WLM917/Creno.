@@ -2896,6 +2896,62 @@
     var code = PARCOURS_PANNEAUX[t];
     return code ? '<img class="pc-panneau" src="' + esc(ROOT + "assets/panneaux/" + code + ".svg") + '" alt="" width="' + taille + '" height="' + taille + '" decoding="async">' : "";
   }
+  // Tous les panneaux du secteur (data.zone écrit par le robot) : code court -> type
+  var PARCOURS_ZONE = { S: "stop", C: "cedez", F: "feux", G: "giratoire", P: "pn", T: "tram", "!": "priorite" };
+  // Ce qu'il faut faire à chaque endroit (textes Créno, d'après le code de la route)
+  var PARCOURS_CONSEILS = {
+    stop: "Arrête-toi complètement à la ligne, roues immobiles, même si personne ne vient. Regarde à gauche, à droite, encore à gauche, puis repars quand c'est libre.",
+    priorite: "Aucun stop ni cédez-le-passage connu ici : la priorité à droite s'applique sans doute. Ralentis en arrivant, regarde à droite et laisse passer ceux qui viennent de ta droite. Vérifie sur place qu'il n'y a pas de panneau.",
+    cedez: "Ralentis et prépare-toi à t'arrêter : laisse passer les véhicules de la route que tu rejoins. Si c'est libre, tu peux passer sans t'arrêter.",
+    feux: "Anticipe en arrivant : au feu orange, arrête-toi, sauf si tu es trop près pour freiner sans danger. Au rouge, arrêt avant la ligne.",
+    giratoire: "Ralentis, laisse passer ceux qui tournent déjà dans le giratoire (sauf panneau contraire), choisis ta voie, puis mets ton clignotant à droite juste avant ta sortie.",
+    insertion: "Sur la voie d'insertion, mets ton clignotant à gauche et prends de la vitesse pour rouler comme les autres. Laisse passer ceux qui sont déjà sur la voie et glisse-toi dans un espace libre.",
+    sortie: "Mets ton clignotant à droite assez tôt, prends la voie de sortie, puis ralentis sur la bretelle, pas avant.",
+    pn: "Ralentis et regarde. Ne t'engage jamais si les feux rouges clignotent ou si les barrières bougent, et ne t'arrête jamais sur les voies.",
+    tram: "Laisse passer le tramway. Regarde des deux côtés avant de traverser les voies, et ne t'arrête jamais dessus."
+  };
+  var PARCOURS_DIRE = { stop: "Stop. Arrêt complet.", priorite: "Priorité à droite probable. Regarde à droite.", cedez: "Cédez-le-passage.",
+    feux: "Feux tricolores.", pn: "Passage à niveau.", tram: "Voies de tramway. Laisse passer le tram." };
+  var PIEGES_POIDS = { pn: 6, tram: 5, insertion: 5, stop: 4, priorite: 3, sortie: 3, cedez: 2, giratoire: 2, feux: 1 };
+  function llParcours(o, x, y) {
+    return [o[0] - y / 110540, o[1] + x / (Math.cos(o[0] * Math.PI / 180) * 111320)];
+  }
+  function xyParcours(o, lat, lon) {
+    return [(lon - o[1]) * Math.cos(o[0] * Math.PI / 180) * 111320, (o[0] - lat) * 110540];
+  }
+  function lienStreetView(o, x, y) {
+    var p = llParcours(o, x, y);
+    return "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=" + p[0].toFixed(6) + "," + p[1].toFixed(6);
+  }
+  // Les pièges du secteur : endroits délicats de tous les parcours, sans doublon, les plus délicats d'abord (8 au plus)
+  function piegesParcours(ps) {
+    var tous = [];
+    ps.forEach(function (p, i) {
+      (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) {
+        if (!PIEGES_POIDS[e.t]) return;
+        var deja = tous.filter(function (q) { return q.t === e.t && Math.abs(q.x - e.x) + Math.abs(q.y - e.y) < 50; })[0];
+        if (deja) { if (deja.parcours.indexOf(i) < 0) deja.parcours.push(i); return; }
+        tous.push({ t: e.t, x: e.x, y: e.y, txt: e.txt, parcours: [i] });
+      });
+    });
+    tous.forEach(function (q) { q.score = PIEGES_POIDS[q.t] + 0.8 * (q.parcours.length - 1); });
+    tous.sort(function (a, b) { return b.score - a.score || a.x - b.x || a.y - b.y; });
+    var choisis = [], parType = {};
+    tous.forEach(function (q) {
+      if (choisis.length >= 8 || (parType[q.t] || 0) >= 3) return;  // 3 au plus du même type, pour varier
+      parType[q.t] = (parType[q.t] || 0) + 1;
+      choisis.push(q);
+    });
+    choisis.forEach(function (q, i) { q.num = i + 1; });
+    return choisis;
+  }
+  function conseilHtml(o, t, x, y, txt) {
+    var nom = (PARCOURS_TYPES[t] || [, ""])[1];
+    return '<div class="pc-bulle">' + panneauParcours(t, 28) + "<strong>" + esc(nom) + "</strong>" +
+      (txt && t === "giratoire" ? "<p>" + esc(txt) + "</p>" : "") +
+      (PARCOURS_CONSEILS[t] ? "<p>" + esc(PARCOURS_CONSEILS[t]) + "</p>" : "") +
+      (o ? '<a href="' + esc(lienStreetView(o, x, y)) + '" target="_blank" rel="noopener">Voir l\'endroit dans Street View</a>' : "") + "</div>";
+  }
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
@@ -3062,6 +3118,7 @@
     var recherche = rechercheCentres(sec, function (c) {
       if (history.replaceState) history.replaceState(null, "", "#centre-" + c.i);
       if (c.n) { charger(c.i); return; }
+      if (arreterGuidage) arreterGuidage();
       if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
       etatEl.textContent = "";
       zone.innerHTML = '<div class="notice"><p><strong>' + esc(c.v) + "</strong>" + (c.l ? " · " + esc(c.l) : "") + "</p>" +
@@ -3090,10 +3147,11 @@
         $("#parcours-verrou-txt").textContent = e.message;
       });
     }
-    var vueActuelle = null, detailsOuverts = false;
+    var vueActuelle = null, detailsOuverts = false, arreterGuidage = null;
     function charger(id) {
       etatEl.textContent = "Chargement des parcours…";
       etatEl.className = "form-status";
+      if (arreterGuidage) arreterGuidage();
       if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
       zone.innerHTML = "";
       appel({ action: "parcours", id: id }).then(function (j) {
@@ -3104,6 +3162,8 @@
     function dessiner(d) {
       var ps = d.parcours || [];
       var c = d.centre || {};
+      var pieges = piegesParcours(ps);
+      var o = origineParcours(d);
       zone.innerHTML = '<div class="parcours-tete"><p><strong>' + esc(c.ville || "") + "</strong>" + (c.lieu ? " · " + esc(c.lieu) : "") + "</p>" +
         (c.precision && c.precision !== "housenumber" ? '<p class="small">Point de départ approximatif : la rue du centre, sans numéro. Le vrai départ peut être un peu plus loin.</p>' : "") +
         "</div>" +
@@ -3114,19 +3174,177 @@
           return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '" title="' + esc(p.nom) + '">' +
             esc(m[1]) + '<span class="sub">' + (cote ? esc(cote) + " · " : "") + p.min + " min</span></button>";
         }).join("") + "</div>" +
-        '<div class="parcours-carte"><div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
+        '<div class="parcours-carte">' +
+        '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
+        '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
+        '<div class="gd-boutons"><button type="button" data-g="prec">◀ Précédent</button><button type="button" data-g="suiv">Suivant ▶</button>' +
+        '<button type="button" data-g="voix" aria-pressed="true">Voix</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
+        '<button type="button" data-g="stop">Arrêter</button></div><p class="gd-info"></p></div>' +
+        '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
+        '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le parcours choisi</span>' +
+        (ps.length > 1 ? '<span class="pl-item"><span class="pl-rouge"></span>les rues des autres parcours</span>' : "") +
+        (pieges.length ? '<span class="pl-item"><span class="pl-num">1</span>les pièges du secteur</span>' : "") +
+        ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : tous les panneaux du secteur</span>" : "") +
+        '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
+        '<div class="guidage-lancer"><button type="button" class="btn btn-signal" data-guidage>Lancer le guidage avec la voix</button>' +
+        '<span class="small">Le passager tient le téléphone : ne le touche pas en conduisant.</span></div>' +
         '<div class="parcours-detail"></div>' +
+        (pieges.length ? '<section class="parcours-pieges" aria-labelledby="pieges-titre"><h3 id="pieges-titre">Les pièges du secteur</h3>' +
+          '<p class="small">Les endroits les plus délicats de tes parcours, numérotés comme sur la carte. Regarde-les avant en Street View.</p><ol>' +
+          pieges.map(function (q, k) {
+            var avant = pieges.slice(0, k).filter(function (r) { return r.t === q.t; })[0];
+            var conseil = avant ? "Même conseil qu'au n° " + avant.num + "." : PARCOURS_CONSEILS[q.t] || q.txt || "";
+            return '<li><span class="pg-num" aria-hidden="true">' + q.num + "</span>" + panneauParcours(q.t, 32) +
+              '<div><strong>' + esc((PARCOURS_TYPES[q.t] || [, ""])[1]) + "</strong>" +
+              '<span class="small"> · parcours ' + q.parcours.map(function (i) { return i + 1; }).join(", ") + "</span>" +
+              (q.t === "giratoire" && q.txt ? "<p>" + esc(q.txt) + "</p>" : "") +
+              "<p>" + esc(conseil) + "</p>" +
+              '<p class="pg-liens"><button type="button" class="lien" data-x="' + (+q.x) + '" data-y="' + (+q.y) + '">Voir sur la carte</button>' +
+              (o ? ' · <a href="' + esc(lienStreetView(o, q.x, q.y)) + '" target="_blank" rel="noopener">Voir dans Street View</a>' : "") + "</p></div></li>";
+          }).join("") + "</ol></section>" : "") +
         (d.genere_le ? '<p class="small">Parcours calculés le ' + esc(new Date(d.genere_le).toLocaleDateString("fr-FR")) + " avec les données d'OpenStreetMap.</p>" : "");
       var conteneur = $(".parcours-map", zone);
-      var actif = 0;
+      var actif = 0, itemsActifs = [];
+      var reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function versCarte(x, y) {
+        vueActuelle.centrer(x, y);
+        conteneur.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" });
+      }
       function brancher(vue) {
         vueActuelle = vue;
         $all(".parcours-onglet", zone).forEach(function (b) {
           b.addEventListener("click", function () { choisir(+b.getAttribute("data-p")); });
         });
+        $all(".parcours-pieges button[data-x]", zone).forEach(function (b) {
+          b.addEventListener("click", function () { versCarte(+b.getAttribute("data-x"), +b.getAttribute("data-y")); });
+        });
         if (ps.length) choisir(0);
       }
+
+      // ---- guidage rue par rue, avec la voix (synthèse vocale du navigateur) et, si on veut, la position GPS
+      var bandeau = $(".guidage", zone), gd = null;
+      var FLECHES = {
+        droite: "M9 21V12a4 4 0 0 1 4-4h6M16 4.5 19.5 8 16 11.5", gauche: "M15 21V12a4 4 0 0 0-4-4H5M8 4.5 4.5 8 8 11.5",
+        droit: "M12 21V4M7.5 8.5 12 4l4.5 4.5", depart: "M12 21V4M7.5 8.5 12 4l4.5 4.5",
+        arrivee: "M12 21v-7M12 14c-3 0-5-2.5-5-5.5a5 5 0 0 1 10 0c0 3-2 5.5-5 5.5Z"
+      };
+      function iconeEtape(e) {
+        if (PARCOURS_PANNEAUX[e.t]) return panneauParcours(e.t, 40);
+        return '<svg viewBox="0 0 24 24" width="40" height="40"><path d="' + (FLECHES[e.t] || FLECHES.droit) +
+          '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      }
+      function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
+      function phrase(e, dist) {
+        var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
+        if (e.t === "depart") return e.txt;
+        return dist >= 30 ? "Dans " + arrondi(dist) + " mètres. " + quoi : quoi;
+      }
+      function parler(txt) {
+        if (!gd || !gd.voix || !("speechSynthesis" in window)) return;
+        try {
+          speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(txt);
+          u.lang = "fr-FR";
+          var v = speechSynthesis.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
+          if (v) u.voice = v;
+          speechSynthesis.speak(u);
+        } catch (err) { /* pas de voix sur cet appareil : le texte reste affiché */ }
+      }
+      function info(txt) { $(".gd-info", bandeau).textContent = txt || ""; }
+      function montrer(dist) {
+        var e = gd.items[gd.i];
+        if (!e) return;
+        $(".gd-ico", bandeau).innerHTML = iconeEtape(e);
+        $(".gd-dist", bandeau).textContent = e.t === "depart" ? "Départ" : dist >= 30 ? arrondi(dist) + " m" : "Maintenant";
+        $(".gd-txt", bandeau).textContent = e.txt || "";
+        $(".gd-num", bandeau).textContent = (gd.i + 1) + " / " + gd.items.length;
+      }
+      function aller(k) {
+        if (!gd) return;
+        k = Math.max(0, Math.min(gd.items.length - 1, k));
+        gd.i = k;
+        var e = gd.items[k], avant = gd.items[k - 1];
+        var dist = avant ? e.d - avant.d : 0;
+        montrer(dist);
+        if (!gd.gps) parler(phrase(e, dist));
+        gd.annonce = gd.gps ? -1 : k;
+        if (vueActuelle) { vueActuelle.curseur(e.x, e.y); vueActuelle.centrer(e.x, e.y, 16); }
+      }
+      function arreterGps() {
+        if (gd && gd.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(gd.watch);
+        if (gd) { gd.watch = null; gd.gps = false; }
+        if (vueActuelle) vueActuelle.position(null);
+        var b = $('[data-g="gps"]', bandeau);
+        if (b) b.setAttribute("aria-pressed", "false");
+      }
+      function suivreGps() {
+        if (!navigator.geolocation) { info("Cet appareil ne donne pas sa position : avance avec « Suivant »."); return; }
+        if (!o) { info("Position impossible à placer sur ce parcours : avance avec « Suivant »."); return; }
+        gd.gps = true;
+        $('[data-g="gps"]', bandeau).setAttribute("aria-pressed", "true");
+        info("Recherche de ta position…");
+        gd.watch = navigator.geolocation.watchPosition(function (pos) {
+          if (!gd) return;
+          var xy = xyParcours(o, pos.coords.latitude, pos.coords.longitude);
+          if (vueActuelle) vueActuelle.position(xy[0], xy[1]);
+          var e = gd.items[gd.i];
+          if (!e) return;
+          var dist = Math.hypot(e.x - xy[0], e.y - xy[1]);
+          var proche = gd.items.slice(Math.max(0, gd.i - 2), gd.i + 3).reduce(function (m, f) {
+            return Math.min(m, Math.hypot(f.x - xy[0], f.y - xy[1]));
+          }, Infinity);
+          info(proche > 300 ? "Tu es à " + arrondi(proche) + " m du parcours : rejoins-le, le guidage reprendra." : "");
+          if (dist < 25 && gd.i < gd.items.length - 1) { aller(gd.i + 1); return; }
+          if (dist < 150 && gd.annonce !== gd.i) { gd.annonce = gd.i; parler(phrase(e, dist)); }
+          montrer(dist);
+        }, function (err) {
+          info(err.code === 1 ? "Position refusée : le guidage reste manuel (« Suivant »)." : "Position introuvable pour l'instant.");
+          arreterGps();
+        }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+      }
+      function lancerGuidage() {
+        if (arreterGuidage) arreterGuidage();
+        gd = { items: itemsActifs.slice(), i: 0, voix: "speechSynthesis" in window, gps: false, watch: null, annonce: -1 };
+        bandeau.hidden = false;
+        $('[data-g="voix"]', bandeau).setAttribute("aria-pressed", String(gd.voix));
+        if (!gd.voix) info("Pas de voix sur cet appareil : lis les étapes à l'écran.");
+        else info("");
+        if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (gd) gd.veille = w; else w.release(); }).catch(function () {});
+        $(".guidage-lancer", zone).hidden = true;
+        arreterGuidage = function () {
+          arreterGps();
+          if ("speechSynthesis" in window) { try { speechSynthesis.cancel(); } catch (err) { /* rien */ } }
+          if (gd && gd.veille) { try { gd.veille.release(); } catch (err) { /* rien */ } }
+          gd = null;
+          arreterGuidage = null;
+          bandeau.hidden = true;
+          var l = $(".guidage-lancer", zone);
+          if (l) l.hidden = false;
+          if (vueActuelle) vueActuelle.curseur(null);
+        };
+        bandeau.scrollIntoView({ block: "start", behavior: reduit ? "auto" : "smooth" });
+        aller(0);
+      }
+      $("[data-guidage]", zone).addEventListener("click", lancerGuidage);
+      bandeau.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-g]");
+        if (!b || !gd) return;
+        var g = b.getAttribute("data-g");
+        if (g === "prec") aller(gd.i - 1);
+        else if (g === "suiv") aller(gd.i + 1);
+        else if (g === "stop") arreterGuidage();
+        else if (g === "voix") {
+          gd.voix = !gd.voix && "speechSynthesis" in window;
+          b.setAttribute("aria-pressed", String(gd.voix));
+          if (!gd.voix && "speechSynthesis" in window) speechSynthesis.cancel();
+          else parler(phrase(gd.items[gd.i], 0));
+        } else if (g === "gps") {
+          if (gd.gps) { arreterGps(); info(""); } else suivreGps();
+        }
+      });
+
       function choisir(i) {
+        if (arreterGuidage) arreterGuidage();
         actif = i;
         var p = ps[i];
         $all(".parcours-onglet", zone).forEach(function (b, k) { b.setAttribute("aria-selected", k === i ? "true" : "false"); });
@@ -3134,6 +3352,7 @@
         var items = (p.points || []).concat(p.etapes || []).sort(function (a, b) {
           return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee") || (PARCOURS_TYPES[b.t] ? 1 : 0) - (PARCOURS_TYPES[a.t] ? 1 : 0);
         });
+        itemsActifs = items;
         var res = p.resume || {};
         var puces = PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
           return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
@@ -3154,13 +3373,10 @@
         var det = $(".parcours-details", zone);
         det.addEventListener("toggle", function () { detailsOuverts = det.open; });
         $all(".parcours-etapes button", zone).forEach(function (b) {
-          b.addEventListener("click", function () {
-            vueActuelle.centrer(+b.getAttribute("data-x"), +b.getAttribute("data-y"));
-            conteneur.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-          });
+          b.addEventListener("click", function () { versCarte(+b.getAttribute("data-x"), +b.getAttribute("data-y")); });
         });
       }
-      chargerLeaflet().then(function (L) { brancher(vueLeaflet(L, conteneur, d)); })
+      chargerLeaflet().then(function (L) { brancher(vueLeaflet(L, conteneur, d, pieges)); })
         .catch(function (e) {
           if (window.console) console.warn("Carte interactive indisponible, plan simplifié :", e);
           conteneur.className = "parcours-map";
@@ -3201,7 +3417,7 @@
     return [lat0, +m[2] - dep[0] / (Math.cos(lat0 * Math.PI / 180) * 111320)];
   }
   function lettreParcours(t) { return (PARCOURS_TYPES[t] || [""])[0]; }
-  function vueLeaflet(L, el, d) {
+  function vueLeaflet(L, el, d, pieges) {
     var o = origineParcours(d);
     if (!o) throw new Error("origine inconnue");
     var kx = Math.cos(o[0] * Math.PI / 180) * 111320, ky = 110540;
@@ -3214,6 +3430,9 @@
         pts.push(ll(x, y));
       }
       return pts;
+    }
+    function iconeZone(t) {
+      return L.divIcon({ className: "pc-ico pc-img pc-zone", html: panneauParcours(t, 18), iconSize: [18, 18], iconAnchor: [9, 9] });
     }
     function icone(t, lettre, titre) {
       var img = panneauParcours(t, 28);
@@ -3239,11 +3458,31 @@
     var lignes = ps.map(function (p) { return L.polyline(points(p.d), { color: couleur, weight: 3, opacity: 0.3 }).addTo(map); });
     lignes.forEach(function (l, i) { l.on("click", function () { var b = $('.parcours-onglet[data-p="' + i + '"]'); if (b) b.click(); }); });
     var marqueurs = L.layerGroup().addTo(map);
+    var rouge = (getComputedStyle(document.documentElement).getPropertyValue("--stop") || "").trim() || "#B3141B";
+    // tous les panneaux du secteur, en petit, quand on zoome assez (sinon la carte serait illisible)
+    var zoneCalque = L.layerGroup();
+    (d.zone || []).forEach(function (z) {
+      var t = PARCOURS_ZONE[z[2]];
+      if (!t || !PARCOURS_PANNEAUX[t]) return;
+      L.marker(ll(z[0], z[1]), { icon: iconeZone(t), keyboard: false })
+        .bindPopup(function () { return conseilHtml(o, t, z[0], z[1]); }).addTo(zoneCalque);
+    });
+    function majZone() { if (map.getZoom() >= 15) zoneCalque.addTo(map); else map.removeLayer(zoneCalque); }
+    map.on("zoomend", majZone);
+    // les pièges du secteur, numérotés
+    (pieges || []).forEach(function (q) {
+      L.marker(ll(q.x, q.y), { icon: L.divIcon({ className: "pc-piege", html: "<span>" + q.num + "</span>", iconSize: [22, 22], iconAnchor: [-6, 26] }),
+        zIndexOffset: 900, keyboard: false, title: "Piège n° " + q.num })
+        .bindPopup(function () { return "<p class=\"pc-bulle-num\">Piège n° " + q.num + "</p>" + conseilHtml(o, q.t, q.x, q.y, q.txt); }).addTo(map);
+    });
+    var curseur = null, moi = null;
     L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {
-        lignes.forEach(function (l, k) { l.setStyle(k === i ? { weight: 6, opacity: 0.95 } : { weight: 3, opacity: 0.3 }); });
+        lignes.forEach(function (l, k) {
+          l.setStyle(k === i ? { color: couleur, weight: 6, opacity: 0.95 } : { color: rouge, weight: 3, opacity: 0.6 });
+        });
         if (!lignes[i]) return;
         if (halo) map.removeLayer(halo);
         halo = L.polyline(lignes[i].getLatLngs(), { color: "#ffffff", weight: 10, opacity: 0.9, interactive: false }).addTo(map);
@@ -3252,11 +3491,23 @@
         var p = ps[i];
         (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) {
           if (!lettreParcours(e.t)) return;
-          L.marker(ll(e.x, e.y), { icon: icone(e.t, lettreParcours(e.t), PARCOURS_TYPES[e.t][1]), keyboard: false }).addTo(marqueurs);
+          L.marker(ll(e.x, e.y), { icon: icone(e.t, lettreParcours(e.t), PARCOURS_TYPES[e.t][1]), keyboard: false })
+            .bindPopup(function () { return conseilHtml(o, e.t, e.x, e.y, e.txt); }).addTo(marqueurs);
         });
         map.fitBounds(lignes[i].getBounds(), { padding: [24, 24], animate: false });
+        majZone();
       },
-      centrer: function (x, y) { map.setView(ll(x, y), 17, { animate: !reduit }); },
+      centrer: function (x, y, z) { map.setView(ll(x, y), z || 17, { animate: !reduit }); },
+      curseur: function (x, y) {
+        if (curseur) { map.removeLayer(curseur); curseur = null; }
+        if (x == null) return;
+        curseur = L.circleMarker(ll(x, y), { radius: 14, color: "#F2B705", weight: 4, fill: false, interactive: false }).addTo(map);
+      },
+      position: function (x, y) {
+        if (x == null) { if (moi) { map.removeLayer(moi); moi = null; } return; }
+        if (!moi) moi = L.circleMarker(ll(x, y), { radius: 8, color: "#fff", weight: 3, fillColor: "#1B66B3", fillOpacity: 1, interactive: false }).addTo(map);
+        else moi.setLatLng(ll(x, y));
+      },
       detruire: function () { map.remove(); }
     };
   }
@@ -3326,6 +3577,8 @@
           }).join("");
         majReperes();
       },
+      curseur: function () {},
+      position: function () {},
       centrer: function (x, y) {
         var w = Math.min(vb[2], 800);
         vue = [0, 0, w, w * vb[3] / vb[2]];

@@ -801,13 +801,13 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
         if not trajet or not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND:
             return False  # boucle de quelques minutes (Salbris : 4 min) ou trop longue : inutile pour s'entraîner
         ks = cles(trajet)
-        for _, autre_ks, autre in gardes:
+        for _, autre_ks, autre, *_ in gardes:
             if part_commune(trajet, autre_ks) > RECOUVREMENT_MAX or part_commune(autre, ks) > RECOUVREMENT_MAX:
                 return False
         for k in trajet:
             utilises_avant[k] = utilises_avant.get(k, 0) + 1
         deja.update(e[0] for e in etapes)
-        gardes.append((profil, ks, trajet))
+        gardes.append((profil, ks, trajet, list(etapes), False))
         return True
 
     # 1er tour : un secteur par profil
@@ -832,20 +832,39 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
             for combien in (2, 1):
                 if garder(passages(sct, d_min, d_max, combien), sct, PROFILS[2]):
                     break
+    # tout dernier recours (village, peu de rues : Saint-Pons-de-Thomières en avait 4) : une boucle déjà gardée faite dans
+    # L'AUTRE SENS. Mêmes rues, mais d'autres virages, d'autres priorités et d'autres sorties de giratoire ; acceptée seulement
+    # si, sens compris, elle reprend moins de RECOUVREMENT_MAX de chaque boucle (sens uniques respectés, pas de demi-tour).
+    if len(gardes) < nb_min:
+        for profil, ks0, trajet0, etapes0, _ in sorted(list(gardes), key=lambda x: -duree(g, x[2])):
+            if len(gardes) >= nb_min:
+                break
+            if not etapes0:
+                continue
+            inverse, _ = boucle(g, depart, list(reversed(etapes0)), {}, profil[0].startswith("giratoires") and a_insertion)
+            if not inverse or not DUREE_PLANCHER <= duree(g, inverse) <= DUREE_PLAFOND:
+                continue
+            sens = set(inverse)
+            if any(sum(g.long[k] for k in autre if k in sens) / (sum(g.long[k] for k in autre) or 1) > RECOUVREMENT_MAX
+                   for _, _, autre, *_ in gardes):
+                continue
+            gardes.append((profil, cles(inverse), inverse, [], trajet0))
     faits = []
-    for profil, _, trajet in gardes:
+    for profil, _, trajet, _, inverse_de in gardes:
         pts = [g.xy(g.de[trajet[0]])] + [g.xy(g.vers[k]) for k in trajet]
         cap = angle(sum(p[0] for p in pts) / len(pts) - dx, sum(p[1] for p in pts) / len(pts) - dy)
-        faits.append((cap, trajet, pts))
+        faits.append((cap, trajet, pts, inverse_de))
     faits.sort(key=lambda f: f[0])  # du nord, dans le sens des aiguilles d'une montre
+    numeros = {id(f[1]): i + 1 for i, f in enumerate(faits)}
     parcours = []
-    for cap, trajet, pts in faits:
+    for cap, trajet, pts, inverse_de in faits:
         txt_etapes, evts, total = decrire(g, trajet, depart)
         resume = {}
         for e in evts + [x for x in txt_etapes if x["t"] == "giratoire"]:
             resume[e["t"]] = resume.get(e["t"], 0) + 1
         parcours.append({
-            "nom": f"Parcours {len(parcours) + 1} : {nom_parcours(resume, cap)}",
+            "nom": f"Parcours {len(parcours) + 1} : {nom_parcours(resume, cap)}" +
+                    (f" (le parcours {numeros.get(id(inverse_de), '?')} dans l'autre sens)" if inverse_de else ""),
             "km": round(total / 1000, 1), "min": max(1, round(duree(g, trajet) / 60)),
             "d": chemin_svg(rdp(pts, 2.0)), "etapes": txt_etapes, "points": evts, "resume": resume,
             "gmaps": lien_google(g, trajet, depart),

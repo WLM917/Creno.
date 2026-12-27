@@ -606,7 +606,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     nom complet au-dessus du résumé. Rues téléchargées gardées 120 jours dans le cache du robot (actions/cache, dossier
     cache-osm, --cache) : un nouveau réglage du calcul se relance sans redemander OpenStreetMap. Inputs : departements « tout »,
     moins_de N (seulement les centres qui ont moins de N parcours). Liste et Summary écrits après chaque centre (un lancement
-    coupé à 320 min publie ce qui est fait). Étapes en français (noms de rues, « prends la
+    coupé à 320 min publie ce qui est fait). Bilan du 27 décembre 2026 (3 lancements : « tout » coupé à 320 min après 430 centres,
+    puis 62 à 95 en 74 min, puis 01 à 61 + Corse en 14 min grâce au cache) : 568 centres avec parcours, 567 à 5 parcours, 2 839
+    boucles (91 % entre 18 et 32 min), Saint-Pons-de-Thomières (34) à 4 ; 88 centres toujours sans départ trouvable. Tout dernier
+    recours ajouté ensuite : une boucle déjà gardée faite dans L'AUTRE SENS (« le parcours N dans l'autre sens »), acceptée si,
+    sens compris, elle reprend moins de 60 % de chaque boucle. Étapes en français (noms de rues, « prends la
     2e sortie »), stops et cédez-le-passage seulement s'ils sont pour nous (direction OSM, ou on arrive par la rue la moins
     importante), priorité à droite = intersection de petites rues sans contrôle connu avec une rue qui arrive de la droite.
     Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).

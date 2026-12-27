@@ -589,7 +589,17 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     hors du parcours (> 60 m) : « Tu es sorti du parcours », sans recalcul d'itinéraire ; signal perdu = message, le suivi
     continue (seul un refus l'arrête, avec le chemin des réglages iPhone/iPad). Voix : navigator.audioSession.type = « playback »
     (Safari 17+, sinon le mode silencieux coupe la voix) et pas de cancel() juste avant speak() (Safari perdait la phrase). data.zone n'existe que pour les centres
-    recalculés après le 27 décembre 2026. Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
+    recalculés après le 27 décembre 2026.
+    « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création
+    les panneaux ne captent plus le toucher), calculerPerso d'app.js demande l'itinéraire à la Géoplateforme (IGN, gratuit, sans clé,
+    data.geopf.fr/navigation/itineraire, resource=bdtopo-osrm, start = end = départ du centre, intermediates, getSteps=true,
+    geometryFormat=geojson, waysAttributes=name ; 5 requêtes/s par IP) et le met au format des parcours (tracé en mètres, étapes
+    en français tirées de instruction.type/modifier/exit, stops/feux/priorités = data.zone à moins de 10 m du tracé). Gardé dans
+    localStorage « creno-parcours-perso » (par centre, 10 au plus), onglet « Mon parcours N » en pointillés, guidage et pièges comme
+    les autres, « Copier le lien » = ?perso=x,y;x,y (mètres autour du centre)#centre-<id>, « Supprimer ». Rien n'est envoyé à Créno
+    (Confidentialité). data.geopf.fr est refusé depuis le bac à sable de Claude : testé avec des réponses simulées, format de réponse
+    lu dans le code d'ol-ext (portions[].steps[] : attributes.name, distance, duration, geometry.coordinates, instruction).
+    Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
     de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
     vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.
   - Robot « Parcours d'examen » (Run workflow, departements idf par défaut, mode complet ; mode brut = données OSM en

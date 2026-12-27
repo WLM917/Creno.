@@ -2294,6 +2294,22 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .gd-boutons button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .gd-info { margin: 0.5rem 0 0; font-size: var(--step--1); }
 .gd-info:empty { display: none; }
+/* « Crée ton propre parcours » */
+.perso-barre { margin: 0 0 0.8rem; }
+.perso-barre:has(> [hidden]:only-child) { display: none; }
+.perso-mode { margin: 0 0 0.8rem; padding: 0.8rem 0.9rem; border: 2px dashed var(--signal); border-radius: var(--radius-field); background: var(--surface); }
+.perso-mode[hidden] { display: none; }
+.perso-mode p { margin: 0 0 0.5rem; }
+.perso-compte { margin: 0 0 0.6rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.perso-boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.perso-actions { margin: 0.6rem 0; }
+.parcours-onglet.perso { border-style: dashed; }
+.pc-creation, .pc-creation .leaflet-interactive { cursor: crosshair; }
+.parcours-map.pc-creation .leaflet-marker-icon.leaflet-interactive { pointer-events: none; }  /* en création, toucher un panneau ajoute un point */
+.pc-perso span {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  background: #6A2C91; color: #fff; border: 2px solid #fff; font: 800 13px var(--font-body); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
 /* les pièges du secteur */
 .parcours-pieges { margin-top: 1.4rem; }
 .parcours-pieges h3 { margin-bottom: 0.2rem; }

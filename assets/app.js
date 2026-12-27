@@ -2952,6 +2952,115 @@
       (PARCOURS_CONSEILS[t] ? "<p>" + esc(PARCOURS_CONSEILS[t]) + "</p>" : "") +
       (o ? '<a href="' + esc(lienStreetView(o, x, y)) + '" target="_blank" rel="noopener">Voir l\'endroit dans Street View</a>' : "") + "</div>";
   }
+  // ---- Parcours créés par l'élève : il touche la carte, l'itinéraire passe par les vraies rues (service de calcul
+  // d'itinéraire de la Géoplateforme, IGN, BD TOPO, gratuit et sans clé), part du centre et y revient. Gardés sur l'appareil.
+  var PERSO_CLE = "creno-parcours-perso", PERSO_MAX_POINTS = 8;
+  function persoLire() { try { return JSON.parse(localStorage.getItem(PERSO_CLE) || "{}") || {}; } catch (e) { return {}; } }
+  function persoEcrire(t) { try { localStorage.setItem(PERSO_CLE, JSON.stringify(t)); return true; } catch (e) { return false; } }
+  function nomRue(a) {
+    var n = a && a.name;
+    if (typeof n === "string") return n.trim();
+    if (n && typeof n === "object") {
+      var cles = Object.keys(n).sort(function (x, y) { return (/nom/i.test(y) ? 1 : 0) - (/nom/i.test(x) ? 1 : 0); });
+      for (var i = 0; i < cles.length; i++) if (typeof n[cles[i]] === "string" && n[cles[i]].trim()) return n[cles[i]].trim();
+    }
+    return "";
+  }
+  function phraseVirage(ins, rue, sortieNum) {
+    var type = (ins && ins.type) || "", mod = (ins && ins.modifier) || "";
+    var sur = rue ? " sur " + rue : "";
+    if (/roundabout|rotary/.test(type) && !/exit/.test(type))
+      return { t: "giratoire", txt: "Au giratoire, prends la " + (sortieNum ? (sortieNum === 1 ? "1re" : sortieNum + "e") + " sortie" : "sortie") + (rue ? " vers " + rue : "") + "." };
+    if (mod === "uturn") return { t: "droit", txt: "Demi-tour" + sur + " : seulement là où c'est permis et sans danger." };
+    if (/left/.test(mod)) return { t: "gauche", txt: (/slight/.test(mod) ? "Prends légèrement à gauche" : "Tourne à gauche") + sur + "." };
+    if (/right/.test(mod)) return { t: "droite", txt: (/slight/.test(mod) ? "Prends légèrement à droite" : "Tourne à droite") + sur + "." };
+    return { t: "droit", txt: "Continue tout droit" + sur + "." };
+  }
+  function nomPerso(resume, cap) {
+    var dirs = ["au nord", "au nord-est", "à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest"];
+    var traits = [];
+    if ((resume.giratoire || 0) >= 2) traits.push([1.5 * resume.giratoire, "giratoires"]);
+    if ((resume.feux || 0) >= 2) traits.push([resume.feux, "feux"]);
+    if ((resume.priorite || 0) >= 2) traits.push([1.2 * resume.priorite, "priorités à droite"]);
+    var sc = (resume.stop || 0) + (resume.cedez || 0);
+    if (sc >= 2) traits.push([1.2 * sc, (resume.stop || 0) >= (resume.cedez || 0) ? "stops" : "cédez-le-passage"]);
+    traits.sort(function (a, b) { return b[0] - a[0]; });
+    return dirs[Math.floor(((cap + 22.5) % 360) / 45)] + ", " + (traits.slice(0, 2).map(function (t) { return t[1]; }).join(" et ") || "rues calmes");
+  }
+  // Demande l'itinéraire à la Géoplateforme et le met au format des parcours de Créno
+  function calculerPerso(d, pointsXY) {
+    var o = origineParcours(d), dep = (d.carte || {}).depart;
+    if (!o || !dep) return Promise.reject(new Error("Ce centre n'a pas encore de point de départ sur la carte."));
+    var s0 = llParcours(o, dep[0], dep[1]);
+    var lonlat = function (p) { return p[1].toFixed(6) + "," + p[0].toFixed(6); };
+    var pts = pointsXY.map(function (q) { return llParcours(o, q[0], q[1]); });
+    var url = "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest" +
+      "&start=" + lonlat(s0) + "&end=" + lonlat(s0) + "&intermediates=" + encodeURIComponent(pts.map(lonlat).join("|")) +
+      "&getSteps=true&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&waysAttributes=name";
+    return fetch(url).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.status === "ERROR" || !j.geometry) throw new Error((j && j.message) || "Le calcul d'itinéraire n'a pas répondu. Réessaie dans un moment.");
+        return j;
+      });
+    }).then(function (j) {
+      // tracé en mètres autour de l'origine du centre
+      var coords = (j.geometry.coordinates || []).map(function (c) { return xyParcours(o, c[1], c[0]); });
+      var trace = [], x0 = null, y0 = null, dstr = "";
+      coords.forEach(function (c) {
+        var x = Math.round(c[0]), y = Math.round(c[1]);
+        if (x0 === null) dstr = "M" + x + " " + y;
+        else if (x !== x0 || y !== y0) dstr += "l" + (x - x0) + " " + (y - y0);
+        else return;
+        x0 = x; y0 = y; trace.push([x, y]);
+      });
+      // étapes : une par instruction ; les arrivées aux points de l'élève ne sont pas annoncées
+      var etapes = [], dist = 0, nbPortions = (j.portions || []).length;
+      (j.portions || []).forEach(function (por, ip) {
+        (por.steps || []).forEach(function (st) {
+          var g = ((st.geometry || {}).coordinates || [])[0], ins = st.instruction || {}, rue = nomRue(st.attributes);
+          var xy = g ? xyParcours(o, g[1], g[0]) : [0, 0];
+          var e = null;
+          if (ins.type === "depart" && ip === 0) e = { t: "depart", txt: "Départ du centre d'examen" + (rue ? ", par " + rue : "") + "." };
+          else if (ins.type === "arrive" && ip === nbPortions - 1) e = { t: "arrivee", txt: "Arrivée au centre d'examen." };
+          else if (ins.type && !/^(depart|arrive)$/.test(ins.type) && !/exit (roundabout|rotary)/.test(ins.type) && !(ins.type === "new name" && /straight/.test(ins.modifier || "")))
+            e = phraseVirage(ins, rue, ins.exit);
+          if (e) { e.d = Math.round(dist); e.x = Math.round(xy[0]); e.y = Math.round(xy[1]); etapes.push(e); }
+          dist += +st.distance || 0;
+        });
+      });
+      var total = +j.distance || dist;
+      if (!etapes.length || etapes[etapes.length - 1].t !== "arrivee") {
+        etapes.push({ t: "arrivee", txt: "Arrivée au centre d'examen.", d: Math.round(total), x: dep[0], y: dep[1] });
+      }
+      // stops, feux, cédez, priorités, passages à niveau du secteur qui sont SUR le parcours (à moins de 10 m du tracé)
+      var cum = [0];
+      for (var i = 1; i < trace.length; i++) cum.push(cum[i - 1] + Math.hypot(trace[i][0] - trace[i - 1][0], trace[i][1] - trace[i - 1][1]));
+      var k = cum[cum.length - 1] ? total / cum[cum.length - 1] : 1;
+      var points = [];
+      (d.zone || []).forEach(function (z) {
+        var t = PARCOURS_ZONE[z[2]];
+        if (!t || t === "giratoire") return;
+        var mieux = { dist: Infinity, s: 0 };
+        for (var i = 1; i < trace.length; i++) {
+          var a = trace[i - 1], b = trace[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+          var u = l2 ? Math.max(0, Math.min(1, ((z[0] - a[0]) * dx + (z[1] - a[1]) * dy) / l2)) : 0;
+          var dd = Math.hypot(a[0] + u * dx - z[0], a[1] + u * dy - z[1]);
+          if (dd < mieux.dist) mieux = { dist: dd, s: (cum[i - 1] + u * (cum[i] - cum[i - 1])) * k };
+        }
+        if (mieux.dist <= 10) points.push({ t: t, d: Math.round(mieux.s), x: z[0], y: z[1], txt: PARCOURS_DIRE[t] || (PARCOURS_TYPES[t] || [, ""])[1] });
+      });
+      var resume = {};
+      points.concat(etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { resume[e.t] = (resume[e.t] || 0) + 1; });
+      var mx = 0, my = 0;
+      trace.forEach(function (p) { mx += p[0]; my += p[1]; });
+      var cap = (Math.atan2(mx / (trace.length || 1) - dep[0], -(my / (trace.length || 1) - dep[1])) * 180 / Math.PI + 360) % 360;
+      var gm = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + s0[0].toFixed(6) + "," + s0[1].toFixed(6) +
+        "&destination=" + s0[0].toFixed(6) + "," + s0[1].toFixed(6) + "&waypoints=" +
+        encodeURIComponent(pts.map(function (p) { return p[0].toFixed(6) + "," + p[1].toFixed(6); }).join("|"));
+      return { km: Math.round(total / 100) / 10, min: Math.max(1, Math.round((+j.duration || 0) / 60)), d: dstr, etapes: etapes, points: points,
+        resume: resume, gmaps: gm, titre: nomPerso(resume, cap) };
+    });
+  }
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
@@ -3156,10 +3265,45 @@
       zone.innerHTML = "";
       appel({ action: "parcours", id: id }).then(function (j) {
         etatEl.textContent = "";
-        dessiner((j.centre || {}).donnees || {});
+        donneesBrutes = (j.centre || {}).donnees || {};
+        dessiner(avecPersos(donneesBrutes));
+        persoDepuisLien();
       }).catch(function (e) { setStatus(etatEl, false, e.message); });
     }
-    function dessiner(d) {
+    var donneesBrutes = null;
+    function avecPersos(d) {
+      var cid = (d.centre || {}).id, liste = persoLire()[cid] || [];
+      var base = (d.parcours || []).filter(function (p) { return !p.perso; });
+      return Object.assign({}, d, { parcours: base.concat(liste.map(function (x, i) {
+        return Object.assign({}, x.p, { perso: x.id, pts: x.pts, nom: "Mon parcours " + (i + 1) + " : " + (x.p.titre || "") });
+      })) });
+    }
+    function persoGarder(cid, pts, p) {
+      var t = persoLire(), l = t[cid] || [];
+      var cle = JSON.stringify(pts);
+      if (!l.some(function (x) { return JSON.stringify(x.pts) === cle; })) l.push({ id: "p" + Date.now().toString(36), pts: pts, p: p });
+      if (l.length > 10) l = l.slice(-10);
+      t[cid] = l;
+      return persoEcrire(t) ? l.length - 1 : -1;
+    }
+    // lien partagé : ?perso=x,y;x,y (en mètres autour du centre)#centre-<id>
+    function persoDepuisLien() {
+      var m = /[?&]perso=([^&#]+)/.exec(location.search);
+      if (!m || !donneesBrutes) return;
+      var pts = decodeURIComponent(m[1]).split(";").map(function (s) { return s.split(",").map(Number); })
+        .filter(function (q) { return q.length === 2 && isFinite(q[0]) && isFinite(q[1]); }).slice(0, PERSO_MAX_POINTS);
+      if (history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+      if (!pts.length) return;
+      etatEl.textContent = "Calcul du parcours partagé…";
+      calculerPerso(donneesBrutes, pts).then(function (p) {
+        etatEl.textContent = "";
+        var cid = (donneesBrutes.centre || {}).id;
+        persoGarder(cid, pts, p);
+        var d2 = avecPersos(donneesBrutes);
+        dessiner(d2, d2.parcours.length - 1);
+      }).catch(function (e) { setStatus(etatEl, false, e.message); });
+    }
+    function dessiner(d, iDepart) {
       var ps = d.parcours || [];
       var c = d.centre || {};
       var pieges = piegesParcours(ps);
@@ -3169,11 +3313,17 @@
         "</div>" +
         '<div class="parcours-onglets" role="tablist">' + ps.map(function (p, i) {
           // « Parcours 1 : au nord-est, priorités à droite et feux » -> onglet court « Parcours 1 / au nord-est · 23 min »
-          var m = /^(Parcours \d+)\s*:\s*(.*)$/.exec(p.nom || "") || [null, p.nom || "Parcours " + (i + 1), ""];
+          var m = /^((?:Mon p|P)arcours \d+)\s*:\s*(.*)$/.exec(p.nom || "") || [null, p.nom || "Parcours " + (i + 1), ""];
           var cote = m[2].split(", ")[0];
-          return '<button type="button" role="tab" class="parcours-onglet" data-p="' + i + '" aria-selected="' + (i === 0) + '" title="' + esc(p.nom) + '">' +
+          return '<button type="button" role="tab" class="parcours-onglet' + (p.perso ? " perso" : "") + '" data-p="' + i + '" aria-selected="' + (i === 0) + '" title="' + esc(p.nom) + '">' +
             esc(m[1]) + '<span class="sub">' + (cote ? esc(cote) + " · " : "") + p.min + " min</span></button>";
         }).join("") + "</div>" +
+        '<div class="perso-barre"><button type="button" class="btn btn-ghost" data-perso-creer hidden>+ Crée ton propre parcours</button></div>' +
+        '<div class="perso-mode" hidden><p><strong>Touche la carte</strong> pour choisir les endroits où tu veux passer (' + PERSO_MAX_POINTS +
+        ' au plus). Le parcours part du centre, passe par tes points dans l\'ordre et revient au centre, par les vraies rues.</p>' +
+        '<p class="perso-compte" aria-live="polite">Aucun point pour l\'instant.</p><div class="perso-boutons"><button type="button" class="btn btn-signal" data-pm="calculer" disabled>Calculer mon parcours</button>' +
+        '<button type="button" class="btn btn-ghost" data-pm="annuler" disabled>Retirer le dernier point</button><button type="button" class="btn btn-ghost" data-pm="quitter">Quitter</button></div>' +
+        '<p class="form-status perso-etat" aria-live="polite"></p></div>' +
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
@@ -3218,7 +3368,8 @@
         $all(".parcours-pieges button[data-x]", zone).forEach(function (b) {
           b.addEventListener("click", function () { versCarte(+b.getAttribute("data-x"), +b.getAttribute("data-y")); });
         });
-        if (ps.length) choisir(0);
+        if (vue.peutCreer && o && (d.carte || {}).depart && donneesBrutes) $("[data-perso-creer]", zone).hidden = false;
+        if (ps.length) choisir(Math.max(0, Math.min(ps.length - 1, iDepart || 0)));
       }
 
       // ---- guidage rue par rue, avec la voix (synthèse vocale du navigateur) et, si on veut, la position GPS
@@ -3404,6 +3555,79 @@
         }
       });
 
+      // ---- « Crée ton propre parcours »
+      var persoPts = [], persoMode = $(".perso-mode", zone), persoEtat = $(".perso-etat", zone);
+      function persoMaj() {
+        // une seule ligne de texte, toujours là : la carte ne bouge pas sous le doigt quand on ajoute un point
+        $(".perso-compte", zone).textContent = !persoPts.length ? "Aucun point pour l'instant." :
+          persoPts.length + (persoPts.length > 1 ? " points choisis" : " point choisi") + " (" + PERSO_MAX_POINTS + " au plus)";
+        $('[data-pm="calculer"]', zone).disabled = !persoPts.length;
+        $('[data-pm="annuler"]', zone).disabled = !persoPts.length;
+        if (vueActuelle) vueActuelle.marques(persoPts);
+      }
+      function persoQuitter() {
+        persoPts = [];
+        persoMode.hidden = true;
+        $("[data-perso-creer]", zone).hidden = false;
+        if (vueActuelle) { vueActuelle.surClic(null); vueActuelle.marques([]); }
+      }
+      $("[data-perso-creer]", zone).addEventListener("click", function () {
+        if (arreterGuidage) arreterGuidage();
+        persoPts = [];
+        persoMode.hidden = false;
+        this.hidden = true;
+        persoEtat.textContent = "";
+        persoMaj();
+        vueActuelle.surClic(function (x, y) {
+          if (persoPts.length >= PERSO_MAX_POINTS) { setStatus(persoEtat, false, PERSO_MAX_POINTS + " points au plus."); return; }
+          persoPts.push([Math.round(x), Math.round(y)]);
+          persoEtat.textContent = "";
+          persoMaj();
+        });
+        conteneur.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" });
+      });
+      persoMode.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-pm]");
+        if (!b) return;
+        var a = b.getAttribute("data-pm");
+        if (a === "annuler") { persoPts.pop(); persoMaj(); }
+        else if (a === "quitter") persoQuitter();
+        else if (a === "calculer" && persoPts.length) {
+          b.disabled = true;
+          persoEtat.className = "form-status perso-etat";
+          persoEtat.textContent = "Calcul de ton parcours par les vraies rues…";
+          var pts = persoPts.slice();
+          calculerPerso(donneesBrutes, pts).then(function (p) {
+            var cid = (donneesBrutes.centre || {}).id;
+            if (persoGarder(cid, pts, p) < 0) {
+              setStatus(persoEtat, false, "Impossible de garder le parcours sur cet appareil (navigation privée ?).");
+              b.disabled = false;
+              return;
+            }
+            var d2 = avecPersos(donneesBrutes);
+            dessiner(d2, d2.parcours.length - 1);
+          }).catch(function (e) { setStatus(persoEtat, false, e.message); b.disabled = false; });
+        }
+      });
+      $(".parcours-detail", zone).addEventListener("click", function (ev) {  // recréé à chaque dessin : pas d'écouteur en double
+        var p = ps[actif];
+        if (!p || !p.perso) return;
+        var msg = $(".perso-msg", zone);
+        if (ev.target.closest("[data-perso-suppr]")) {
+          var t = persoLire(), cid = (donneesBrutes.centre || {}).id;
+          t[cid] = (t[cid] || []).filter(function (x) { return x.id !== p.perso; });
+          persoEcrire(t);
+          dessiner(avecPersos(donneesBrutes), 0);
+        } else if (ev.target.closest("[data-perso-lien]")) {
+          var lien = location.origin + location.pathname + "?perso=" + encodeURIComponent((p.pts || []).map(function (q) { return q[0] + "," + q[1]; }).join(";")) +
+            "#centre-" + ((donneesBrutes.centre || {}).id || "");
+          var fini = function () { setStatus(msg, true, "Lien copié : envoie-le à ton accompagnateur."); };
+          if (navigator.share) navigator.share({ title: "Mon parcours d'entraînement (Créno)", url: lien }).catch(function () {});
+          else if (navigator.clipboard) navigator.clipboard.writeText(lien).then(fini, function () { msg.textContent = lien; });
+          else msg.textContent = lien;
+        }
+      });
+
       function choisir(i) {
         if (arreterGuidage) arreterGuidage();
         actif = i;
@@ -3422,6 +3646,10 @@
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
           " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
           (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' : "") +
+          (p.perso ? '<div class="perso-actions"><p class="small">Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la ' +
+            'Géoplateforme (IGN) ; les stops, feux et priorités viennent des données du secteur : vérifie toujours sur place.</p>' +
+            '<p><button type="button" class="btn btn-ghost" data-perso-lien>Copier le lien pour le partager</button> ' +
+            '<button type="button" class="btn btn-ghost" data-perso-suppr>Supprimer ce parcours</button></p><p class="form-status perso-msg" aria-live="polite"></p></div>' : "") +
           '<details class="parcours-details"' + (detailsOuverts ? " open" : "") + '><summary><span class="pd-titre">Voir les détails du parcours' +
           '<span class="sub">' + nbEtapes + " étapes, rue par rue</span></span>" +
           '<svg class="pd-fleche" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' +
@@ -3509,7 +3737,11 @@
     }).addTo(map);
     map.attributionControl.setPrefix(false);
     // molette de la souris seulement après un clic sur la carte : la page défile normalement
-    map.on("click", function () { map.scrollWheelZoom.enable(); });
+    var clicPerso = null, persoCalque = L.layerGroup().addTo(map);
+    map.on("click", function (ev) {
+      map.scrollWheelZoom.enable();
+      if (clicPerso && o) { var xy = xyParcours(o, ev.latlng.lat, ev.latlng.lng); clicPerso(xy[0], xy[1]); }
+    });
     el.addEventListener("mouseleave", function () { map.scrollWheelZoom.disable(); });
     var dep = (d.carte || {}).depart || [0, 0];
     map.setView(ll(dep[0], dep[1]), 14);  // une vue d'abord : Leaflet ne dessine les tracés qu'une fois la carte placée
@@ -3570,6 +3802,15 @@
         else moi.setLatLng(ll(x, y));
         if (suivre) map.setView(ll(x, y), Math.max(map.getZoom(), 16), { animate: !reduit });  // la carte suit, comme un GPS
       },
+      surClic: function (fn) { clicPerso = fn; el.classList.toggle("pc-creation", !!fn); },
+      marques: function (liste) {
+        persoCalque.clearLayers();
+        (liste || []).forEach(function (q, i) {
+          L.marker(ll(q[0], q[1]), { icon: L.divIcon({ className: "pc-perso", html: "<span>" + (i + 1) + "</span>", iconSize: [26, 26], iconAnchor: [13, 13] }),
+            zIndexOffset: 1100, keyboard: false, interactive: false }).addTo(persoCalque);
+        });
+      },
+      peutCreer: true,
       detruire: function () { map.remove(); }
     };
   }

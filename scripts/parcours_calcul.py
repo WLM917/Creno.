@@ -909,6 +909,74 @@ def panneaux_zone(g, minx, maxx, miny, maxy):
     return out
 
 
+RAYON_RUES = 3000  # rues envoyées au téléphone pour « Crée ton parcours » (environ 30 min de route en boucle)
+NOEUDS_MAX = 6000  # au-delà (centre de grande ville), le rayon est réduit pour garder un plan léger
+
+
+def graphe_rues(g, depart, rayon=RAYON_RUES):
+    """Plan des rues autour du centre pour tracer son parcours rue par rue sur le téléphone : carrefours + tronçons
+    (rues entre deux carrefours), sens uniques respectés. Compact : un tronçon à double sens n'est écrit qu'une fois.
+    noeuds : [x, y] (mètres, y vers le bas) ; troncons : [a, b, poly, longueur, temps a->b, temps b->a, nom, drapeaux]
+    (poly = points intermédiaires en écarts depuis le point précédent, temps en secondes, -1 = sens interdit,
+    drapeaux : 1 giratoire, 2 grande route, 4 voie rapide, + 8 × importance de la route (RANG, 0 à 6) : au carrefour,
+    le stop ou le cédez-le-passage est pour la rue la moins importante)."""
+    dx, dy = g.xy(depart)
+
+    def dedans(n):
+        x, y = g.xy(n)
+        return (x - dx) ** 2 + (y - dy) ** 2 <= rayon * rayon
+
+    def carrefour(n):
+        return n == depart or g.degre(n) != 2
+
+    idx, noeuds, noms, nomidx, recs, cles = {}, [], [], {}, [], {}
+
+    def num(n):
+        if n not in idx:
+            idx[n] = len(noeuds)
+            x, y = g.xy(n)
+            noeuds.append([round(x), round(-y)])
+        return idx[n]
+
+    for a in sorted(g.actifs):
+        if not carrefour(a) or not dedans(a):
+            continue
+        for k in g.sortants.get(a, []):
+            if g.vers[k] not in g.actifs:
+                continue
+            chaine, n = [k], g.vers[k]
+            while not carrefour(n) and len(chaine) < 400:
+                suiv = [k2 for k2 in g.sortants.get(n, []) if k2 != g.inverse.get(chaine[-1]) and g.vers[k2] in g.actifs]
+                if len(suiv) != 1:
+                    break
+                chaine.append(suiv[0])
+                n = g.vers[suiv[0]]
+            if not dedans(n):
+                continue
+            suite = [a] + [g.vers[x] for x in chaine]
+            t = round(sum(g.temps(x) for x in chaine))
+            inv = cles.get(tuple(reversed(suite)))
+            if inv is not None:
+                recs[inv][5] = t
+                continue
+            cles[tuple(suite)] = len(recs)
+            pts = rdp([g.xy(m) for m in suite], 3.0)
+            poly, px, py = [], round(pts[0][0]), round(-pts[0][1])
+            for x, y in pts[1:-1]:
+                x, y = round(x), round(-y)
+                poly += [x - px, y - py]
+                px, py = x, y
+            nom = g.nom(chaine[0])
+            if nom not in nomidx:
+                nomidx[nom] = len(noms)
+                noms.append(nom)
+            cl = g.classe(chaine[0])
+            drap = ((1 if g.rond(chaine[0]) else 0) | (2 if CLASSES[cl][0] == "grand" else 0) | (4 if cl in RAPIDES else 0)
+                    | RANG[cl] << 3)
+            recs.append([num(a), num(n), poly, round(sum(g.long[x] for x in chaine)), t, -1, nomidx[nom], drap])
+    return {"version": 1, "rayon": rayon, "depart": num(depart), "noeuds": noeuds, "noms": noms, "troncons": recs}
+
+
 def calculer(centre, geo, elements):
     g = Graphe(elements, geo["lat"], geo["lon"])
     premier = g.plus_proche(0.0, 0.0)
@@ -955,7 +1023,14 @@ def calculer(centre, geo, elements):
             continue
         fond[CLASSES[t["highway"]][0]].append(chemin_svg(rdp(pts, 4.0)))
     zone = panneaux_zone(g, minx, maxx, miny, maxy)
+    rues = graphe_rues(g, depart)
+    while len(rues["noeuds"]) > NOEUDS_MAX and rues["rayon"] > 1500:  # ville très dense : plan plus petit (téléphone)
+        rues = graphe_rues(g, depart, round(rues["rayon"] * 0.8))
+    # panneaux de tout le plan des rues (cadre de 2 × RAYON_RUES autour du départ, y vers le bas)
+    rr = rues["rayon"]
+    rues["zone"] = panneaux_zone(g, dx - rr, dx + rr, -dy - rr, -dy + rr)
     return {
+        "rues": rues,  # rangé à part par le robot (colonne rues), chargé seulement pour tracer son parcours
         "version": VERSION,
         # tous les feux, stops, cédez-le-passage, giratoires, passages à niveau et priorités à droite probables du secteur
         # (cadre des parcours) : [x, y, type] en mètres, y vers le bas, comme les étapes

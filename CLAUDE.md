@@ -599,6 +599,22 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     les autres, « Copier le lien » = ?perso=x,y;x,y (mètres autour du centre)#centre-<id>, « Supprimer ». Rien n'est envoyé à Créno
     (Confidentialité). data.geopf.fr est refusé depuis le bac à sable de Claude : testé avec des réponses simulées, format de réponse
     lu dans le code d'ol-ext (portions[].steps[] : attributes.name, distance, duration, geometry.coordinates, instruction).
+    Depuis le soir du 27 décembre 2026 (demande de William : « il fait tout seul son tracé sur les rues, et s'il galère tu l'aides »),
+    c'est le mode « laisse-nous tracer » (lien dans le panneau) ; le mode par défaut est le TRACÉ RUE PAR RUE : le robot range dans
+    la colonne rues de parcours_centres (migration parcours_rues) un plan des rues à 3 km du départ (graphe_rues de
+    parcours_calcul.py : carrefours [x, y] + tronçons [a, b, poly, longueur, temps a->b, temps b->a (-1 = sens interdit), nom,
+    drapeaux 1 giratoire / 2 grande route / 4 voie rapide / 8 × RANG] + zone = panneaux du plan ; rayon réduit de 20 % tant qu'il y
+    a plus de NOEUDS_MAX = 6 000 carrefours). Chargé seulement au clic (fonction compte, action parcours { id, rues: true }) ;
+    centre pas encore recalculé = repli sur le mode IGN. app.js : planRues (arcs 2i / 2i+1, jamais de demi-tour sauf au bout d'une
+    impasse, seulement les rues d'où l'on peut revenir au centre, Dijkstra « chemin » et temps de retour au centre), panneau SOUS la
+    carte (rien ne fait bouger la carte sous le doigt) : compteur « N min · X km · retour : R min », les rues possibles en vert avec
+    une flèche (pointillés = déjà prise), toucher une rue plus loin = plus court chemin jusqu'à elle, avance seul tant qu'il n'y a
+    qu'une rue possible, « ↶ Retour » (annule un geste), « Aide-moi » (conseilsTrace : pour chaque rue, ce qu'il y a dans les 400 m,
+    « Conseillé » = giratoires / priorités / stops pas encore faits, s'éloigner au début, se rapprocher après 20 min ; numéros sur
+    les flèches), « Ramène-moi au centre », « Terminer » (ajoute le retour si besoin) -> parcoursTrace (même format que les autres,
+    rueParRue: true). Gardé avec rues = carrefours [x, y] ; lien partagé ?rues=<écarts en base 36>#centre-<id> (pointsVersTrace
+    relie les carrefours par le plus court chemin : le lien survit à un nouveau calcul du robot). Testé sur la ville synthétique
+    (Playwright, iPhone 390 px).
     Si Leaflet ne charge pas : ancien plan SVG (vueSvg, fond
     de rues calculé par le robot). Étapes rue par rue repliées dans « Voir les détails du parcours » (details/summary, flèche
     vers le haut fermé, vers le bas ouvert, choix de William) ; résumé et lien Google Maps restent visibles.

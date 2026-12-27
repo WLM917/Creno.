@@ -2304,6 +2304,36 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .perso-boutons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .perso-actions { margin: 0.6rem 0; }
 .parcours-onglet.perso { border-style: dashed; }
+.perso-mode .lien { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--link); text-decoration: underline; cursor: pointer; text-align: left; }
+.perso-autre { margin: 0.6rem 0 0 !important; }
+.perso-autre[hidden] { display: none; }
+/* tracé rue par rue : compteur et message de hauteur fixe (la carte ne bouge pas sous le doigt) */
+.trace-compteur { margin: 0 0 0.3rem; }
+.trace-etat { min-height: 2.9em; margin: 0 0 0.5rem !important; font-size: 0.95rem; }
+.parcours-map.pc-creation .leaflet-marker-icon.tr-fleche.leaflet-interactive { pointer-events: auto; cursor: pointer; }
+.tr-fleche .tr-rond {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff;
+  background: #1D7A45; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.tr-fleche.tr-conseille .tr-rond { background: #1D7A45; outline: 4px solid #F2B705; }
+.tr-fleche .tr-num {
+  position: absolute; top: -9px; right: -9px; display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px;
+  border-radius: 10px; background: #1A1F25; color: #fff; font: 800 12px var(--font-body); border: 2px solid #fff;
+}
+.perso-trace { margin: 0.8rem 0 0.8rem; }
+.perso-trace .perso-boutons .btn { min-height: 42px; padding: 0.4rem 0.8rem; }
+.perso-mode .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.tr-moi span { display: block; width: 18px; height: 18px; border-radius: 50%; background: #6A2C91; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55); }
+.trace-aide { margin-top: 0.7rem; }
+.trace-aide[hidden] { display: none; }
+.ta-tete { margin: 0 !important; font-weight: 700; }
+.ta-liste { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.4rem; }
+.ta-liste li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.5rem; align-items: center; padding: 0.45rem 0.5rem; border: 1px solid var(--line); border-radius: var(--radius-field); }
+.ta-liste li.ta-conseille { border: 2px solid var(--chantier); }
+.ta-liste .small { display: block; color: var(--muted); }
+.ta-num { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: #1A1F25; color: #fff; font-weight: 800; font-size: 0.85rem; }
+.ta-badge { display: inline-block; padding: 0 0.4rem; border-radius: 4px; background: var(--chantier); color: var(--chantier-ink); font-size: 0.8rem; font-weight: 800; }
+.ta-liste .btn { padding: 0.4rem 0.7rem; min-height: 0; }
 .pc-creation, .pc-creation .leaflet-interactive { cursor: crosshair; }
 .parcours-map.pc-creation .leaflet-marker-icon.leaflet-interactive { pointer-events: none; }  /* en création, toucher un panneau ajoute un point */
 .pc-perso span {

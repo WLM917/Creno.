@@ -3064,6 +3064,340 @@
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
     ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
+  // ---- Tracer son parcours rue par rue. Plan des rues calculé par le robot (graphe_rues de parcours_calcul.py) :
+  // carrefours [x, y] et tronçons (rue entre deux carrefours). Un « arc » est un tronçon pris dans un sens :
+  // arc 2i = de a vers b, arc 2i + 1 = de b vers a. Jamais de demi-tour, sauf au bout d'une impasse.
+  function planRues(r) {
+    var N = r.noeuds || [], T = r.troncons || [], nb = N.length;
+    var sortants = [], troncsDuNoeud = [], geo = [], cumul = [];
+    for (var i = 0; i < nb; i++) { sortants.push([]); troncsDuNoeud.push([]); }
+    T.forEach(function (t, i) {
+      var pts = [N[t[0]].slice()], x = N[t[0]][0], y = N[t[0]][1], p = t[2] || [];
+      for (var k = 0; k + 1 < p.length; k += 2) { x += p[k]; y += p[k + 1]; pts.push([x, y]); }
+      pts.push(N[t[1]].slice());
+      var c = [0];
+      for (var j = 1; j < pts.length; j++) c.push(c[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
+      geo.push(pts);
+      cumul.push(c);
+      if (t[4] >= 0) sortants[t[0]].push(2 * i);
+      if (t[5] >= 0) sortants[t[1]].push(2 * i + 1);
+      troncsDuNoeud[t[0]].push(i);
+      if (t[1] !== t[0]) troncsDuNoeud[t[1]].push(i);
+    });
+    function tr(e) { return T[e >> 1]; }
+    function de(e) { return e & 1 ? tr(e)[1] : tr(e)[0]; }
+    function vers(e) { return e & 1 ? tr(e)[0] : tr(e)[1]; }
+    function temps(e) { return e & 1 ? tr(e)[5] : tr(e)[4]; }
+    function longueur(e) { return tr(e)[3]; }
+    function nom(e) { return (r.noms || [])[tr(e)[6]] || ""; }
+    function drap(e) { return tr(e)[7] || 0; }
+    function rond(e) { return !!(drap(e) & 1); }
+    function rapide(e) { return !!(drap(e) & 4); }
+    function rang(e) { return drap(e) >> 3; }
+    function pts(e) { var p = geo[e >> 1]; return e & 1 ? p.slice().reverse() : p; }
+    function cap(a, b) { return (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360; }
+    // direction au début et à la fin d'un arc (sur les 25 premiers / derniers mètres)
+    function capDebut(e) {
+      var p = pts(e), a = p[0], b = p[1];
+      for (var k = 1; k < p.length; k++) { b = p[k]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 25) break; }
+      return cap(a, b);
+    }
+    function capFin(e) {
+      var p = pts(e), b = p[p.length - 1], a = p[p.length - 2];
+      for (var k = p.length - 2; k >= 0; k--) { a = p[k]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) >= 25) break; }
+      return cap(a, b);
+    }
+    function virage(ep, e) { return ((capDebut(e) - capFin(ep) + 540) % 360) - 180; }  // > 0 : à droite
+    function sorties(n) { return sortants[n] || []; }
+    // les rues qu'on peut prendre en arrivant par l'arc ep (sans demi-tour ; au bout d'une impasse, le demi-tour),
+    // seulement celles d'où l'on peut encore revenir au centre (une rue qui sort du plan des rues n'est pas proposée)
+    function options(ep) {
+      var toutes = ep == null ? sorties(depart) : sorties(vers(ep));
+      var l = toutes.filter(function (e) { return e !== (ep == null ? -1 : ep ^ 1) && retour[vers(e)] < Infinity; });
+      if (!l.length && ep != null && toutes.indexOf(ep ^ 1) >= 0) l = [ep ^ 1];
+      return l;
+    }
+
+    // index spatial des carrefours et des morceaux de rue (pour le toucher et les panneaux du secteur)
+    var CN = 40, cellN = {}, CS = 60, cellS = {};
+    N.forEach(function (p, i) { var k = Math.floor(p[0] / CN) + "," + Math.floor(p[1] / CN); (cellN[k] = cellN[k] || []).push(i); });
+    geo.forEach(function (p, i) {
+      for (var j = 1; j < p.length; j++) {
+        var x0 = Math.floor(Math.min(p[j - 1][0], p[j][0]) / CS), x1 = Math.floor(Math.max(p[j - 1][0], p[j][0]) / CS);
+        var y0 = Math.floor(Math.min(p[j - 1][1], p[j][1]) / CS), y1 = Math.floor(Math.max(p[j - 1][1], p[j][1]) / CS);
+        for (var cx = x0; cx <= x1; cx++) for (var cy = y0; cy <= y1; cy++) { var k = cx + "," + cy; (cellS[k] = cellS[k] || []).push(i * 4096 + j); }
+      }
+    });
+    function noeudProche(x, y, rayon) {
+      var mieux = null, dm = rayon, cx = Math.floor(x / CN), cy = Math.floor(y / CN), pas = Math.ceil(rayon / CN);
+      for (var a = cx - pas; a <= cx + pas; a++) for (var b = cy - pas; b <= cy + pas; b++) {
+        (cellN[a + "," + b] || []).forEach(function (n) { var d = Math.hypot(N[n][0] - x, N[n][1] - y); if (d <= dm) { dm = d; mieux = n; } });
+      }
+      return mieux;
+    }
+    // le tronçon le plus proche d'un point : { i, s (mètres depuis a), dist }
+    function troncProche(x, y, rayon) {
+      var mieux = null, cx = Math.floor(x / CS), cy = Math.floor(y / CS), pas = Math.ceil(rayon / CS), vus = {};
+      for (var a = cx - pas; a <= cx + pas; a++) for (var b = cy - pas; b <= cy + pas; b++) {
+        (cellS[a + "," + b] || []).forEach(function (v) {
+          if (vus[v]) return;
+          vus[v] = 1;
+          var i = Math.floor(v / 4096), j = v % 4096, p = geo[i], A = p[j - 1], B = p[j];
+          var dx = B[0] - A[0], dy = B[1] - A[1], l2 = dx * dx + dy * dy;
+          var u = l2 ? Math.max(0, Math.min(1, ((x - A[0]) * dx + (y - A[1]) * dy) / l2)) : 0;
+          var d = Math.hypot(A[0] + u * dx - x, A[1] + u * dy - y);
+          if (d <= rayon && (!mieux || d < mieux.dist)) mieux = { i: i, dist: d, s: cumul[i][j - 1] + u * (cumul[i][j] - cumul[i][j - 1]) };
+        });
+      }
+      return mieux;
+    }
+
+    // panneaux du secteur rattachés aux carrefours (feux, stop, priorité…) ou le long des tronçons
+    var auNoeud = {}, leLong = {};
+    (r.zone || []).forEach(function (z) {
+      var t = PARCOURS_ZONE[z[2]];
+      if (!t || t === "giratoire") return;  // les giratoires viennent des tronçons eux-mêmes
+      var n = noeudProche(z[0], z[1], 12);
+      if (n !== null) { (auNoeud[n] = auNoeud[n] || []).push({ t: t, x: z[0], y: z[1] }); return; }
+      var q = troncProche(z[0], z[1], 12);
+      if (!q) return;
+      var L = T[q.i][3];
+      // un stop ou un cédez-le-passage hors du carrefour est pour le sens qui arrive au carrefour le plus proche
+      var arcs = t === "stop" || t === "cedez" ? [2 * q.i + (q.s > L / 2 ? 0 : 1)] : [2 * q.i, 2 * q.i + 1];
+      arcs.forEach(function (e) { (leLong[e] = leLong[e] || []).push({ t: t, s: e & 1 ? L - q.s : q.s, x: z[0], y: z[1] }); });
+    });
+    // ce qu'on rencontre en prenant l'arc e après ep (s = mètres depuis le début de e)
+    function evenements(ep, e) {
+      var ev = [], a = N[de(e)], b = N[vers(e)];
+      if (rond(e) && !(ep != null && rond(ep))) ev.push({ t: "giratoire", s: 0, x: a[0], y: a[1] });
+      if (rapide(e) && !(ep != null && rapide(ep))) ev.push({ t: "insertion", s: 0, x: a[0], y: a[1] });
+      (leLong[e] || []).forEach(function (z) { ev.push({ t: z.t, s: z.s, x: z.x, y: z.y }); });
+      var zs = auNoeud[vers(e)];
+      if (zs) {
+        var rangs = troncsDuNoeud[vers(e)].map(function (i) { return (T[i][7] || 0) >> 3; });
+        var rmin = Math.min.apply(null, rangs), rmax = Math.max.apply(null, rangs);
+        zs.forEach(function (z) {
+          // au carrefour, le stop et le cédez-le-passage sont pour la rue la moins importante
+          if ((z.t === "stop" || z.t === "cedez") && rmax > rmin && rang(e) > rmin) return;
+          ev.push({ t: z.t, s: longueur(e), x: z.x, y: z.y });
+        });
+      }
+      return ev;
+    }
+
+    // temps pour rentrer au centre depuis chaque carrefour (sens uniques respectés)
+    var depart = r.depart || 0, retour = new Float64Array(nb).fill(Infinity), entrants = [];
+    for (i = 0; i < nb; i++) entrants.push([]);
+    for (var e = 0; e < 2 * T.length; e++) if (temps(e) >= 0) entrants[vers(e)].push(e);
+    (function () {
+      var tas = [[0, depart]];
+      retour[depart] = 0;
+      while (tas.length) {
+        var it = tasSortir(tas);
+        if (it[0] > retour[it[1]]) continue;
+        entrants[it[1]].forEach(function (e) {
+          var t = it[0] + temps(e), u = de(e);
+          if (t < retour[u]) { retour[u] = t; tasMettre(tas, [t, u]); }
+        });
+      }
+    })();
+    // plus court chemin (en temps) sans demi-tour : depuis l'arc ep (ou depuis le centre si ep est null)
+    // jusqu'au premier arc qui vérifie cible(e) ; renvoie la liste des arcs, ou null
+    function chemin(ep, cible) {
+      var dist = new Float64Array(2 * T.length).fill(Infinity), prec = new Int32Array(2 * T.length).fill(-1), tas = [];
+      options(ep).forEach(function (e) {
+        if (temps(e) < dist[e]) { dist[e] = temps(e); tasMettre(tas, [dist[e], e]); }
+      });
+      while (tas.length) {
+        var it = tasSortir(tas), d = it[0], e = it[1];
+        if (d > dist[e]) continue;
+        if (cible(e)) { var l = []; for (var x = e; x >= 0; x = prec[x]) l.unshift(x); return l; }
+        options(e).forEach(function (f) {
+          var nd = d + temps(f);
+          if (nd < dist[f]) { dist[f] = nd; prec[f] = e; tasMettre(tas, [nd, f]); }
+        });
+      }
+      return null;
+    }
+    return { N: N, depart: depart, de: de, vers: vers, temps: temps, longueur: longueur, nom: nom, rond: rond, rapide: rapide,
+      pts: pts, capDebut: capDebut, virage: virage, sorties: sorties, options: options, evenements: evenements, retour: retour,
+      chemin: chemin, noeudProche: noeudProche, troncProche: troncProche, tronc: function (e) { return e >> 1; } };
+  }
+  // petit tas binaire (file de priorité) pour les plus courts chemins
+  function tasMettre(t, v) {
+    t.push(v);
+    for (var i = t.length - 1; i > 0;) { var p = (i - 1) >> 1; if (t[p][0] <= t[i][0]) break; var x = t[p]; t[p] = t[i]; t[i] = x; i = p; }
+  }
+  function tasSortir(t) {
+    var haut = t[0], bas = t.pop();
+    if (t.length) {
+      t[0] = bas;
+      for (var i = 0; ;) {
+        var g = 2 * i + 1, d = g + 1, m = i;
+        if (g < t.length && t[g][0] < t[m][0]) m = g;
+        if (d < t.length && t[d][0] < t[m][0]) m = d;
+        if (m === i) break;
+        var x = t[m]; t[m] = t[i]; t[i] = x; i = m;
+      }
+    }
+    return haut;
+  }
+  function ordinalSortie(n) { return n === 1 ? "1re" : n + "e"; }
+  // un parcours tracé (liste d'arcs, du centre au centre) au format des parcours de Créno
+  function parcoursTrace(plan, chem, o) {
+    var dep = plan.N[plan.depart], dstr = "M" + dep[0] + " " + dep[1], px = dep[0], py = dep[1];
+    var etapes = [], points = [], dist = 0, temps = 0, sx = 0, sy = 0, np = 0;
+    chem.forEach(function (e, k) {
+      var ep = k ? chem[k - 1] : null, n = plan.N[plan.de(e)];
+      if (ep === null) etapes.push({ t: "depart", txt: "Départ du centre d'examen" + (plan.nom(e) ? ", par " + plan.nom(e) : "") + ".", d: 0, x: n[0], y: n[1] });
+      else if (plan.rond(e) && !plan.rond(ep)) {
+        // giratoire : on compte les sorties jusqu'à la nôtre
+        var sortie = 0, rue = "";
+        for (var j = k; j < chem.length && plan.rond(chem[j]); j++) {
+          if (plan.sorties(plan.vers(chem[j])).some(function (f) { return !plan.rond(f); })) sortie++;
+          if (j + 1 < chem.length && !plan.rond(chem[j + 1])) { rue = plan.nom(chem[j + 1]); break; }
+        }
+        etapes.push({ t: "giratoire", txt: "Au giratoire, prends la " + (sortie ? ordinalSortie(sortie) + " sortie" : "sortie") + (rue ? " vers " + rue : "") + ".",
+          d: Math.round(dist), x: n[0], y: n[1] });
+      } else if (!plan.rond(ep)) {
+        var autres = plan.options(ep), v = plan.virage(ep, e), rue2 = plan.nom(e), sur = rue2 ? " sur " + rue2 : "";
+        var fourche = autres.some(function (f) { return f !== e && Math.abs(plan.virage(ep, f)) < 40; });
+        var txt = null, t = "droit";
+        if (autres.length > 1 || autres[0] === (ep ^ 1)) {
+          if (autres[0] === (ep ^ 1) && autres.length === 1) txt = "Au bout de l'impasse, fais demi-tour.";
+          else if (v >= 60) { t = "droite"; txt = "Tourne à droite" + sur + "."; }
+          else if (v <= -60) { t = "gauche"; txt = "Tourne à gauche" + sur + "."; }
+          else if (v >= 25) { t = "droite"; txt = "Prends légèrement à droite" + sur + "."; }
+          else if (v <= -25) { t = "gauche"; txt = "Prends légèrement à gauche" + sur + "."; }
+          else if (fourche || (rue2 && rue2 !== plan.nom(ep))) txt = "Continue tout droit" + sur + ".";
+        }
+        if (txt) etapes.push({ t: t, txt: txt, d: Math.round(dist), x: n[0], y: n[1] });
+      }
+      plan.evenements(ep, e).forEach(function (z) {
+        if (z.t === "giratoire") return;  // déjà dans les étapes
+        points.push({ t: z.t, d: Math.round(dist + z.s), x: z.x, y: z.y, txt: PARCOURS_DIRE[z.t] || (PARCOURS_TYPES[z.t] || [, ""])[1] });
+      });
+      plan.pts(e).slice(1).forEach(function (q) {
+        var x = Math.round(q[0]), y = Math.round(q[1]);
+        if (x !== px || y !== py) { dstr += "l" + (x - px) + " " + (y - py); px = x; py = y; sx += x; sy += y; np++; }
+      });
+      dist += plan.longueur(e);
+      temps += plan.temps(e);
+    });
+    etapes.push({ t: "arrivee", txt: "Arrivée au centre d'examen.", d: Math.round(dist), x: dep[0], y: dep[1] });
+    var resume = {};
+    points.concat(etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { resume[e.t] = (resume[e.t] || 0) + 1; });
+    var capMoyen = (Math.atan2(sx / (np || 1) - dep[0], -(sy / (np || 1) - dep[1])) * 180 / Math.PI + 360) % 360;
+    // lien Google Maps : 8 points de passage répartis sur le parcours (pour revoir le trajet en Street View)
+    var gm = null;
+    if (o) {
+      var s0 = llParcours(o, dep[0], dep[1]), cumul = 0, pas = dist / 9, prochain = pas, wp = [];
+      chem.forEach(function (e) {
+        cumul += plan.longueur(e);
+        if (cumul >= prochain && wp.length < 8) { var n2 = plan.N[plan.vers(e)]; wp.push(llParcours(o, n2[0], n2[1])); prochain += pas; }
+      });
+      var f = function (p) { return p[0].toFixed(6) + "," + p[1].toFixed(6); };
+      gm = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + f(s0) + "&destination=" + f(s0) +
+        (wp.length ? "&waypoints=" + encodeURIComponent(wp.map(f).join("|")) : "");
+    }
+    return { km: Math.round(dist / 100) / 10, min: Math.max(1, Math.round(temps / 60)), d: dstr, etapes: etapes, points: points,
+      resume: resume, gmaps: gm, titre: nomPerso(resume, capMoyen), rueParRue: true };
+  }
+  // les carrefours du parcours tracé (pour le garder et le partager) : [x, y] de chaque fin de rue
+  function traceVersPoints(plan, chem) { return chem.map(function (e) { var n = plan.N[plan.vers(e)]; return [Math.round(n[0]), Math.round(n[1])]; }); }
+  function pointsVersTrace(plan, pts) {
+    var chem = [];
+    for (var k = 0; k < pts.length; k++) {
+      var n = plan.noeudProche(pts[k][0], pts[k][1], 25);
+      if (n === null) return null;
+      var bout = chem.length ? chem[chem.length - 1] : null;
+      if (bout !== null && plan.vers(bout) === n) continue;
+      var morceau = plan.chemin(bout, function (e) { return plan.vers(e) === n; });
+      if (!morceau || morceau.length > 40) return null;
+      chem = chem.concat(morceau);
+    }
+    return chem.length && plan.vers(chem[chem.length - 1]) === plan.depart ? chem : null;
+  }
+  // lien partagé : carrefours en mètres, écarts depuis le précédent, en base 36 (« a.-b_c.d »)
+  function coderTrace(pts) {
+    var px = 0, py = 0;
+    return pts.map(function (p) { var s = (p[0] - px).toString(36) + "." + (p[1] - py).toString(36); px = p[0]; py = p[1]; return s; }).join("_");
+  }
+  function decoderTrace(s) {
+    var px = 0, py = 0, out = [];
+    (s || "").split("_").forEach(function (m) {
+      var q = m.split(".");
+      if (q.length !== 2) return;
+      var dx = parseInt(q[0], 36), dy = parseInt(q[1], 36);
+      if (!isFinite(dx) || !isFinite(dy)) return;
+      px += dx; py += dy;
+      out.push([px, py]);
+    });
+    return out.slice(0, 600);
+  }
+  // « Aide-moi » : pour chaque rue qu'on peut prendre, ce qu'on y trouve (en la suivant sur 400 m) et un conseil
+  var AIDE_POIDS = { giratoire: 3, priorite: 2.5, stop: 2, insertion: 2, cedez: 1.5, feux: 1.5, pn: 1, tram: 1 };
+  function conseilsTrace(plan, chem) {
+    var ep = chem.length ? chem[chem.length - 1] : null, n0 = ep === null ? plan.depart : plan.vers(ep);
+    var dejaTroncs = {}, dejaTypes = {}, fait = 0;
+    chem.forEach(function (e, k) {
+      dejaTroncs[plan.tronc(e)] = 1;
+      fait += plan.temps(e);
+      plan.evenements(k ? chem[k - 1] : null, e).forEach(function (z) { dejaTypes[z.t] = (dejaTypes[z.t] || 0) + 1; });
+    });
+    fait /= 60;
+    var retour0 = plan.retour[n0] / 60;
+    var DIRS = ["vers le nord", "vers le nord-est", "vers l'est", "vers le sud-est", "vers le sud", "vers le sud-ouest", "vers l'ouest", "vers le nord-ouest"];
+    var liste = plan.options(ep).map(function (e) {
+      // la rue choisie, puis tout droit (même nom de rue de préférence) jusqu'à 400 m
+      var prec = ep, f = e, long = 0, types = {}, garde = 0;
+      while (f !== null && long < 400 && garde++ < 15) {
+        plan.evenements(prec, f).forEach(function (z) { types[z.t] = (types[z.t] || 0) + 1; });
+        long += plan.longueur(f);
+        if (plan.rond(f)) break;
+        var suite = plan.options(f).filter(function (g) { return g !== (f ^ 1) && Math.abs(plan.virage(f, g)) < 35; });
+        var meme = suite.filter(function (g) { return plan.nom(g) && plan.nom(g) === plan.nom(f); });
+        suite = (meme.length ? meme : suite).sort(function (a, b) { return Math.abs(plan.virage(f, a)) - Math.abs(plan.virage(f, b)); });
+        prec = f;
+        f = suite.length ? suite[0] : null;
+      }
+      var score = 0, tags = [];
+      Object.keys(types).forEach(function (t) { score += (AIDE_POIDS[t] || 0) * (dejaTypes[t] ? 0.4 : 1); });
+      var deja = !!dejaTroncs[plan.tronc(e)], impasse = ep !== null && e === (ep ^ 1) ||
+        plan.options(e).length === 1 && plan.options(e)[0] === (e ^ 1);
+      if (deja) { score -= 4; tags.push("déjà prise"); }
+      if (impasse) { score -= 3; tags.push(e === (ep ^ 1) ? "demi-tour" : "impasse"); }
+      var r1 = plan.retour[plan.vers(e)] / 60, ecart = r1 - retour0;
+      if (fait < 12) score += Math.max(-1, Math.min(1, ecart));
+      else if (fait >= 20) score -= 2 * ecart;
+      if (fait + plan.temps(e) / 60 + r1 > 33) score -= 3;
+      if (types.insertion && dejaTypes.insertion) score -= 1;
+      if (ecart <= -0.5) tags.push("te rapproche du centre");
+      else if (ecart >= 0.5) tags.push("t'éloigne du centre");
+      var dir;
+      if (ep === null) dir = DIRS[Math.floor(((plan.capDebut(e) + 22.5) % 360) / 45)];
+      else if (e === (ep ^ 1)) dir = "demi-tour";
+      else {
+        var v = plan.virage(ep, e);
+        dir = v >= 60 ? "à droite" : v <= -60 ? "à gauche" : v >= 25 ? "légèrement à droite" : v <= -25 ? "légèrement à gauche" : "tout droit";
+        if (plan.rond(e) && !plan.rond(ep)) dir = "dans le giratoire";
+      }
+      var contenu = PARCOURS_RESUME.filter(function (r) { return types[r[0]]; }).map(function (r) {
+        return types[r[0]] + " " + (types[r[0]] > 1 ? r[2] : r[1]);
+      });
+      return { e: e, score: score, dir: dir, rue: plan.nom(e), contenu: contenu, tags: tags };
+    });
+    var meilleur = null;
+    liste.forEach(function (c) { if (!meilleur || c.score > meilleur.score) meilleur = c; });
+    if (meilleur && liste.length > 1) meilleur.conseille = true;
+    var conseil;
+    if (!chem.length) conseil = "Commence par t'éloigner un peu du centre, puis reviens par d'autres rues.";
+    else if (n0 === plan.depart) conseil = "Tu es revenu au centre. Touche « Terminer », ou continue.";
+    else if (fait >= 20) conseil = "Ça fait déjà " + Math.round(fait) + " min : rapproche-toi du centre (environ " + Math.max(1, Math.round(retour0)) +
+      " min pour rentrer), ou touche « Ramène-moi au centre ».";
+    else conseil = "Cherche des giratoires, des stops et des priorités à droite que tu n'as pas encore faits : ce sont eux qui comptent à l'examen.";
+    return { liste: liste, conseil: conseil, fait: fait, retour: retour0 };
+  }
   // Recherche d'un centre d'examen (section des parcours) : ville, commune, département (nom ou numéro) ou code postal.
   // La liste des centres est écrite dans la page (#parcours-centres) : rien à télécharger, rien n'est envoyé.
   function depDuCodePostal(cp) {
@@ -3270,24 +3604,52 @@
         persoDepuisLien();
       }).catch(function (e) { setStatus(etatEl, false, e.message); });
     }
-    var donneesBrutes = null;
+    var donneesBrutes = null, plansRues = {};  // plan des rues de chaque centre, chargé une fois (tracé rue par rue)
+    function chargerRues(cid) {
+      if (plansRues[cid]) return plansRues[cid].promesse;
+      var promesse = appel({ action: "parcours", id: cid, rues: true }).then(function (j) {
+        var plan = planRues(j.rues || {});
+        if (!plan.options(null).length) throw new Error("Le plan des rues de ce centre est vide.");
+        plansRues[cid].plan = plan;
+        return plan;
+      });
+      plansRues[cid] = { promesse: promesse };
+      promesse.catch(function () { delete plansRues[cid]; });
+      return promesse;
+    }
     function avecPersos(d) {
       var cid = (d.centre || {}).id, liste = persoLire()[cid] || [];
       var base = (d.parcours || []).filter(function (p) { return !p.perso; });
       return Object.assign({}, d, { parcours: base.concat(liste.map(function (x, i) {
-        return Object.assign({}, x.p, { perso: x.id, pts: x.pts, nom: "Mon parcours " + (i + 1) + " : " + (x.p.titre || "") });
+        return Object.assign({}, x.p, { perso: x.id, pts: x.pts, rues: x.rues, nom: "Mon parcours " + (i + 1) + " : " + (x.p.titre || "") });
       })) });
     }
-    function persoGarder(cid, pts, p) {
+    // quoi = { pts: points touchés (calcul IGN) } ou { rues: carrefours du tracé rue par rue }
+    function persoGarder(cid, quoi, p) {
       var t = persoLire(), l = t[cid] || [];
-      var cle = JSON.stringify(pts);
-      if (!l.some(function (x) { return JSON.stringify(x.pts) === cle; })) l.push({ id: "p" + Date.now().toString(36), pts: pts, p: p });
+      var cle = JSON.stringify(quoi.pts || quoi.rues);
+      if (!l.some(function (x) { return JSON.stringify(x.pts || x.rues) === cle; })) l.push(Object.assign({ id: "p" + Date.now().toString(36), p: p }, quoi));
       if (l.length > 10) l = l.slice(-10);
       t[cid] = l;
       return persoEcrire(t) ? l.length - 1 : -1;
     }
     // lien partagé : ?perso=x,y;x,y (en mètres autour du centre)#centre-<id>
     function persoDepuisLien() {
+      var cid = (donneesBrutes && donneesBrutes.centre || {}).id, r = /[?&]rues=([^&#]+)/.exec(location.search);
+      if (r && donneesBrutes) {  // parcours tracé rue par rue : ?rues=<carrefours codés>#centre-<id>
+        if (history.replaceState) history.replaceState(null, "", location.pathname + location.hash);
+        etatEl.textContent = "Chargement du parcours partagé…";
+        chargerRues(cid).then(function (plan) {
+          var chem = pointsVersTrace(plan, decoderTrace(decodeURIComponent(r[1])));
+          if (!chem) throw new Error("Ce parcours partagé ne correspond plus aux rues du secteur.");
+          etatEl.textContent = "";
+          var p = parcoursTrace(plan, chem, origineParcours(donneesBrutes));
+          persoGarder(cid, { rues: traceVersPoints(plan, chem) }, p);
+          var d2 = avecPersos(donneesBrutes);
+          dessiner(d2, d2.parcours.length - 1);
+        }).catch(function (e) { setStatus(etatEl, false, e.message || "Ce parcours partagé n'a pas pu être chargé."); });
+        return;
+      }
       var m = /[?&]perso=([^&#]+)/.exec(location.search);
       if (!m || !donneesBrutes) return;
       var pts = decodeURIComponent(m[1]).split(";").map(function (s) { return s.split(",").map(Number); })
@@ -3297,8 +3659,7 @@
       etatEl.textContent = "Calcul du parcours partagé…";
       calculerPerso(donneesBrutes, pts).then(function (p) {
         etatEl.textContent = "";
-        var cid = (donneesBrutes.centre || {}).id;
-        persoGarder(cid, pts, p);
+        persoGarder(cid, { pts: pts }, p);
         var d2 = avecPersos(donneesBrutes);
         dessiner(d2, d2.parcours.length - 1);
       }).catch(function (e) { setStatus(etatEl, false, e.message); });
@@ -3319,11 +3680,12 @@
             esc(m[1]) + '<span class="sub">' + (cote ? esc(cote) + " · " : "") + p.min + " min</span></button>";
         }).join("") + "</div>" +
         '<div class="perso-barre"><button type="button" class="btn btn-ghost" data-perso-creer hidden>+ Crée ton propre parcours</button></div>' +
-        '<div class="perso-mode" hidden><p><strong>Touche la carte</strong> pour choisir les endroits où tu veux passer (' + PERSO_MAX_POINTS +
+        '<div class="perso-mode perso-points" hidden><p><strong>Touche la carte</strong> pour choisir les endroits où tu veux passer (' + PERSO_MAX_POINTS +
         ' au plus). Le parcours part du centre, passe par tes points dans l\'ordre et revient au centre, par les vraies rues.</p>' +
         '<p class="perso-compte" aria-live="polite">Aucun point pour l\'instant.</p><div class="perso-boutons"><button type="button" class="btn btn-signal" data-pm="calculer" disabled>Calculer mon parcours</button>' +
         '<button type="button" class="btn btn-ghost" data-pm="annuler" disabled>Retirer le dernier point</button><button type="button" class="btn btn-ghost" data-pm="quitter">Quitter</button></div>' +
-        '<p class="form-status perso-etat" aria-live="polite"></p></div>' +
+        '<p class="form-status perso-etat" aria-live="polite"></p>' +
+        '<p class="small perso-autre" hidden><button type="button" class="lien" data-pm="rues">Ou trace-le toi-même, rue par rue</button></p></div>' +
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
@@ -3331,6 +3693,16 @@
         '<button type="button" data-g="voix" aria-pressed="true">Voix</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
         '<button type="button" data-g="stop">Arrêter</button></div><p class="gd-info"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
+        // tracé rue par rue (plan des rues du robot), SOUS la carte : ce qui change ici ne fait jamais bouger la carte
+        '<div class="perso-mode perso-trace" hidden><p class="perso-compte trace-compteur">0 min · 0 km</p>' +
+        '<p class="form-status trace-etat" aria-live="polite"></p><div class="perso-boutons">' +
+        '<button type="button" class="btn btn-ghost" data-tm="retour" disabled>↶ Retour</button>' +
+        '<button type="button" class="btn btn-ghost" data-tm="aide" aria-expanded="false">Aide-moi</button>' +
+        '<button type="button" class="btn btn-ghost" data-tm="rentrer" disabled>Ramène-moi au centre</button>' +
+        '<button type="button" class="btn btn-signal" data-tm="fin" disabled>Terminer</button>' +
+        '<button type="button" class="btn btn-ghost" data-tm="quitter">Quitter</button></div>' +
+        '<div class="trace-aide" role="region" aria-label="Aide pour choisir la prochaine rue" hidden></div>' +
+        '<p class="small perso-autre"><button type="button" class="lien" data-tm="points">Ou laisse-nous tracer : touche seulement les endroits où tu veux passer</button></p></div>' +
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le parcours choisi</span>' +
         (ps.length > 1 ? '<span class="pl-item"><span class="pl-rouge"></span>les rues des autres parcours</span>' : "") +
         (pieges.length ? '<span class="pl-item"><span class="pl-num">1</span>les pièges du secteur</span>' : "") +
@@ -3555,11 +3927,15 @@
         }
       });
 
-      // ---- « Crée ton propre parcours »
-      var persoPts = [], persoMode = $(".perso-mode", zone), persoEtat = $(".perso-etat", zone);
+      // ---- « Crée ton propre parcours » : rue par rue (par défaut) ou en touchant des points (calcul IGN)
+      var cid = (c.id || (donneesBrutes && (donneesBrutes.centre || {}).id) || "");
+      var boutonCreer = $("[data-perso-creer]", zone);
+      var persoPts = [], persoMode = $(".perso-points", zone), persoEtat = $(".perso-etat", zone);
+      var traceMode = $(".perso-trace", zone), traceEtat = $(".trace-etat", zone), traceAide = $(".trace-aide", zone);
+      var tr = null;  // { plan, chem: [arcs], pas: [nombre d'arcs ajoutés à chaque geste], aide: bool, quitter: bool }
       function persoMaj() {
         // une seule ligne de texte, toujours là : la carte ne bouge pas sous le doigt quand on ajoute un point
-        $(".perso-compte", zone).textContent = !persoPts.length ? "Aucun point pour l'instant." :
+        $(".perso-compte", persoMode).textContent = !persoPts.length ? "Aucun point pour l'instant." :
           persoPts.length + (persoPts.length > 1 ? " points choisis" : " point choisi") + " (" + PERSO_MAX_POINTS + " au plus)";
         $('[data-pm="calculer"]', zone).disabled = !persoPts.length;
         $('[data-pm="annuler"]', zone).disabled = !persoPts.length;
@@ -3567,16 +3943,22 @@
       }
       function persoQuitter() {
         persoPts = [];
+        tr = null;
         persoMode.hidden = true;
-        $("[data-perso-creer]", zone).hidden = false;
-        if (vueActuelle) { vueActuelle.surClic(null); vueActuelle.marques([]); }
+        traceMode.hidden = true;
+        traceAide.hidden = true;
+        boutonCreer.hidden = false;
+        if (vueActuelle) { vueActuelle.surClic(null); vueActuelle.marques([]); vueActuelle.trace(null); }
       }
-      $("[data-perso-creer]", zone).addEventListener("click", function () {
-        if (arreterGuidage) arreterGuidage();
+      function modePoints() {
+        tr = null;
+        traceMode.hidden = true;
+        traceAide.hidden = true;
+        vueActuelle.trace(null);
         persoPts = [];
         persoMode.hidden = false;
-        this.hidden = true;
         persoEtat.textContent = "";
+        $(".perso-autre", persoMode).hidden = !(plansRues[cid] && plansRues[cid].plan);
         persoMaj();
         vueActuelle.surClic(function (x, y) {
           if (persoPts.length >= PERSO_MAX_POINTS) { setStatus(persoEtat, false, PERSO_MAX_POINTS + " points au plus."); return; }
@@ -3584,7 +3966,145 @@
           persoEtat.textContent = "";
           persoMaj();
         });
-        conteneur.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" });
+      }
+      // ---- tracé rue par rue
+      var TRACE_AIDE = "Touche une rue en vert pour avancer, ou une rue plus loin pour y aller par le plus court chemin.";
+      function traceDire(ok, txt) {
+        traceEtat.className = "form-status trace-etat" + (ok === false ? " is-error" : ok ? " is-ok" : "");
+        traceEtat.textContent = txt || TRACE_AIDE;
+      }
+      function traceTemps() { return tr.chem.reduce(function (t, e) { return t + tr.plan.temps(e); }, 0); }
+      function traceMaj(message) {
+        var plan = tr.plan, chem = tr.chem, ep = chem.length ? chem[chem.length - 1] : null;
+        var n = ep === null ? plan.depart : plan.vers(ep), auCentre = chem.length && n === plan.depart;
+        var t = traceTemps() / 60, m = chem.reduce(function (s, e) { return s + plan.longueur(e); }, 0);
+        $(".trace-compteur", zone).textContent = Math.round(t) + " min · " + km.format(Math.round(m / 100) / 10) + " km" +
+          (chem.length && !auCentre ? " · retour : " + Math.max(1, Math.round(plan.retour[n] / 60)) + " min" : "");
+        $('[data-tm="retour"]', zone).disabled = !tr.pas.length;
+        $('[data-tm="rentrer"]', zone).disabled = !chem.length || auCentre;
+        $('[data-tm="fin"]', zone).disabled = chem.length < 2;
+        var aide = conseilsTrace(plan, chem), opts = aide.liste;
+        if (message) traceDire(message[0], message[1]);
+        else if (auCentre) traceDire(true, "Tu es revenu au centre : touche « Terminer », ou continue.");
+        else if (t >= 20 && !tr.aide) traceDire(null, aide.conseil);
+        else if (!opts.length) traceDire(false, "Plus aucune rue possible d'ici : touche « Retour ».");
+        else traceDire(null, "");
+        var p = plan.N[n];
+        vueActuelle.trace({
+          chemin: chem.reduce(function (l, e) { return l.concat(plan.pts(e).slice(1)); }, chem.length ? [plan.N[plan.depart]] : []),
+          position: chem.length ? p : null,
+          options: opts.map(function (o, i) {
+            return { e: o.e, pts: plan.pts(o.e), num: tr.aide ? i + 1 : 0, conseille: tr.aide && o.conseille, deja: o.tags.indexOf("déjà prise") >= 0 };
+          })
+        });
+        // l'aide : une carte par rue possible, par-dessus le bas de la carte (rien ne bouge au-dessus)
+        traceAide.hidden = !tr.aide;
+        $('[data-tm="aide"]', zone).setAttribute("aria-expanded", String(!!tr.aide));
+        $('[data-tm="aide"]', zone).textContent = tr.aide ? "Fermer l'aide" : "Aide-moi";
+        if (tr.aide) {
+          traceAide.innerHTML = '<p class="ta-tete">' + esc(aide.conseil) + "</p>" +
+            '<ol class="ta-liste">' + opts.map(function (o, i) {
+              return '<li' + (o.conseille ? ' class="ta-conseille"' : "") + '><span class="ta-num" aria-hidden="true">' + (i + 1) + '</span><div>' +
+                "<strong>" + esc(o.dir.charAt(0).toUpperCase() + o.dir.slice(1)) + "</strong>" + (o.rue ? ", " + esc(o.rue) : "") +
+                (o.conseille ? ' <span class="ta-badge">Conseillé</span>' : "") +
+                '<span class="small">' + esc(o.contenu.length ? "Dans les 400 m : " + o.contenu.join(", ") : "Rue calme sur 400 m") +
+                (o.tags.length ? " · " + esc(o.tags.join(", ")) : "") + '</span></div>' +
+                '<button type="button" class="btn btn-ghost" data-prendre="' + i + '">Prendre</button></li>';
+            }).join("") + "</ol>";
+        }
+      }
+      // ajoute des rues au tracé (un geste), puis avance tout seul tant qu'il n'y a qu'une seule rue possible
+      function tracePrendre(arcs, message) {
+        var plan = tr.plan, nb = arcs.length;
+        tr.chem = tr.chem.concat(arcs);
+        for (var garde = 0; garde < 60; garde++) {
+          var ep = tr.chem[tr.chem.length - 1];
+          if (plan.vers(ep) === plan.depart) break;
+          var o = plan.options(ep);
+          if (o.length !== 1 || o[0] === (ep ^ 1)) break;
+          tr.chem.push(o[0]);
+          nb++;
+        }
+        tr.pas.push(nb);
+        tr.quitter = false;
+        $('[data-tm="quitter"]', zone).textContent = "Quitter";
+        traceMaj(message);
+        var fin = tr.plan.N[tr.plan.vers(tr.chem[tr.chem.length - 1])];
+        vueActuelle.voir(fin[0], fin[1]);
+      }
+      function traceToucher(x, y, tolerance, option) {
+        if (!tr) return;
+        if (option && option.e != null) { tracePrendre([option.e]); return; }  // flèche touchée
+        var plan = tr.plan, ep = tr.chem.length ? tr.chem[tr.chem.length - 1] : null;
+        var q = plan.troncProche(x, y, Math.max(15, Math.min(60, tolerance || 30)));
+        if (!q) { traceDire(false, "Touche une rue : celles en vert sont celles que tu peux prendre maintenant."); return; }
+        var direct = plan.options(ep).filter(function (e) { return plan.tronc(e) === q.i; });
+        if (direct.length) { tracePrendre([direct[0]]); return; }
+        var ch = plan.chemin(ep, function (e) { return plan.tronc(e) === q.i; });
+        if (!ch) { traceDire(false, "Impossible de rejoindre cette rue d'ici (sens interdit, ou rue hors du plan)."); return; }
+        tracePrendre(ch, [true, "Tu rejoins cette rue par le plus court chemin. « Retour » pour annuler."]);
+      }
+      function modeTrace(plan) {
+        persoMode.hidden = true;
+        vueActuelle.marques([]);
+        tr = { plan: plan, chem: [], pas: [], aide: false, quitter: false };
+        traceMode.hidden = false;
+        $('[data-tm="quitter"]', zone).textContent = "Quitter";
+        vueActuelle.surClic(traceToucher);
+        traceMaj();
+        var p = plan.N[plan.depart];
+        vueActuelle.centrer(p[0], p[1], 17);
+      }
+      boutonCreer.addEventListener("click", function () {
+        if (arreterGuidage) arreterGuidage();
+        boutonCreer.hidden = true;
+        traceMode.hidden = false;
+        traceDire(null, "Chargement du plan des rues…");
+        conteneur.scrollIntoView({ block: "start", behavior: reduit ? "auto" : "smooth" });
+        chargerRues(cid).then(modeTrace).catch(function () {
+          // plan des rues pas encore prêt pour ce centre : on garde l'outil avec des points
+          traceMode.hidden = true;
+          modePoints();
+          persoEtat.className = "form-status perso-etat";
+          persoEtat.textContent = "Le tracé rue par rue n'est pas encore prêt pour ce centre : touche les endroits où tu veux passer.";
+        });
+      });
+      traceMode.addEventListener("click", function (ev) {
+        var b = ev.target.closest("[data-tm]");
+        if (!b || !tr) return;
+        var a = b.getAttribute("data-tm"), plan = tr.plan, ep = tr.chem.length ? tr.chem[tr.chem.length - 1] : null;
+        if (a === "retour" && tr.pas.length) { tr.chem.splice(tr.chem.length - tr.pas.pop()); traceMaj(); }
+        else if (a === "aide") { tr.aide = !tr.aide; traceMaj(); }
+        else if (a === "points") modePoints();
+        else if (a === "rentrer" && ep !== null) {
+          var ch = plan.chemin(ep, function (e) { return plan.vers(e) === plan.depart; });
+          if (ch) tracePrendre(ch, [true, "Retour au centre ajouté par le plus court chemin. « Retour » pour l'enlever."]);
+          else traceDire(false, "Pas de chemin vers le centre d'ici : touche « Retour ».");
+        } else if (a === "quitter") {
+          if (tr.chem.length > 2 && !tr.quitter) { tr.quitter = true; b.textContent = "Quitter sans garder ?"; return; }
+          persoQuitter();
+        } else if (a === "fin" && tr.chem.length) {
+          var chem = tr.chem.slice();
+          if (plan.vers(chem[chem.length - 1]) !== plan.depart) {
+            var retour = plan.chemin(chem[chem.length - 1], function (e) { return plan.vers(e) === plan.depart; });
+            if (!retour) { traceDire(false, "Pas de chemin vers le centre d'ici : touche « Retour »."); return; }
+            chem = chem.concat(retour);
+          }
+          var p = parcoursTrace(plan, chem, o);
+          if (persoGarder(cid, { rues: traceVersPoints(plan, chem) }, p) < 0) {
+            traceDire(false, "Impossible de garder le parcours sur cet appareil (navigation privée ?).");
+            return;
+          }
+          var d2 = avecPersos(donneesBrutes);
+          dessiner(d2, d2.parcours.length - 1);
+        }
+      });
+      traceAide.addEventListener("click", function (ev) {
+        if (!tr) return;
+        var b = ev.target.closest("[data-prendre]");
+        if (!b) return;
+        var c2 = conseilsTrace(tr.plan, tr.chem).liste[+b.getAttribute("data-prendre")];
+        if (c2) tracePrendre([c2.e]);
       });
       persoMode.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-pm]");
@@ -3592,14 +4112,14 @@
         var a = b.getAttribute("data-pm");
         if (a === "annuler") { persoPts.pop(); persoMaj(); }
         else if (a === "quitter") persoQuitter();
+        else if (a === "rues" && plansRues[cid] && plansRues[cid].plan) modeTrace(plansRues[cid].plan);
         else if (a === "calculer" && persoPts.length) {
           b.disabled = true;
           persoEtat.className = "form-status perso-etat";
           persoEtat.textContent = "Calcul de ton parcours par les vraies rues…";
           var pts = persoPts.slice();
           calculerPerso(donneesBrutes, pts).then(function (p) {
-            var cid = (donneesBrutes.centre || {}).id;
-            if (persoGarder(cid, pts, p) < 0) {
+            if (persoGarder(cid, { pts: pts }, p) < 0) {
               setStatus(persoEtat, false, "Impossible de garder le parcours sur cet appareil (navigation privée ?).");
               b.disabled = false;
               return;
@@ -3619,7 +4139,8 @@
           persoEcrire(t);
           dessiner(avecPersos(donneesBrutes), 0);
         } else if (ev.target.closest("[data-perso-lien]")) {
-          var lien = location.origin + location.pathname + "?perso=" + encodeURIComponent((p.pts || []).map(function (q) { return q[0] + "," + q[1]; }).join(";")) +
+          var lien = location.origin + location.pathname + (p.rues ? "?rues=" + encodeURIComponent(coderTrace(p.rues)) :
+            "?perso=" + encodeURIComponent((p.pts || []).map(function (q) { return q[0] + "," + q[1]; }).join(";"))) +
             "#centre-" + ((donneesBrutes.centre || {}).id || "");
           var fini = function () { setStatus(msg, true, "Lien copié : envoie-le à ton accompagnateur."); };
           if (navigator.share) navigator.share({ title: "Mon parcours d'entraînement (Créno)", url: lien }).catch(function () {});
@@ -3646,8 +4167,10 @@
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
           " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
           (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' : "") +
-          (p.perso ? '<div class="perso-actions"><p class="small">Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la ' +
-            'Géoplateforme (IGN) ; les stops, feux et priorités viennent des données du secteur : vérifie toujours sur place.</p>' +
+          (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
+            "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
+            "Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la Géoplateforme (IGN) ; les stops, feux et " +
+            "priorités viennent des données du secteur : vérifie toujours sur place.") + "</p>" +
             '<p><button type="button" class="btn btn-ghost" data-perso-lien>Copier le lien pour le partager</button> ' +
             '<button type="button" class="btn btn-ghost" data-perso-suppr>Supprimer ce parcours</button></p><p class="form-status perso-msg" aria-live="polite"></p></div>' : "") +
           '<details class="parcours-details"' + (detailsOuverts ? " open" : "") + '><summary><span class="pd-titre">Voir les détails du parcours' +
@@ -3737,10 +4260,15 @@
     }).addTo(map);
     map.attributionControl.setPrefix(false);
     // molette de la souris seulement après un clic sur la carte : la page défile normalement
-    var clicPerso = null, persoCalque = L.layerGroup().addTo(map);
+    var clicPerso = null, persoCalque = L.layerGroup().addTo(map), traceCalque = L.layerGroup().addTo(map), actifCarte = 0;
     map.on("click", function (ev) {
       map.scrollWheelZoom.enable();
-      if (clicPerso && o) { var xy = xyParcours(o, ev.latlng.lat, ev.latlng.lng); clicPerso(xy[0], xy[1]); }
+      if (clicPerso && o) {
+        // tolérance du toucher : environ 22 pixels, en mètres au zoom actuel
+        var mpp = 156543.03 * Math.cos(o[0] * Math.PI / 180) / Math.pow(2, map.getZoom());
+        var xy = xyParcours(o, ev.latlng.lat, ev.latlng.lng);
+        clicPerso(xy[0], xy[1], 22 * mpp);
+      }
     });
     el.addEventListener("mouseleave", function () { map.scrollWheelZoom.disable(); });
     var dep = (d.carte || {}).depart || [0, 0];
@@ -3749,7 +4277,13 @@
     var ps = d.parcours || [];
     var halo = null;
     var lignes = ps.map(function (p) { return L.polyline(points(p.d), { color: couleur, weight: 3, opacity: 0.3 }).addTo(map); });
-    lignes.forEach(function (l, i) { l.on("click", function () { var b = $('.parcours-onglet[data-p="' + i + '"]'); if (b) b.click(); }); });
+    lignes.forEach(function (l, i) {
+      l.on("click", function () {
+        if (clicPerso) return;  // en création, toucher la carte sert à tracer
+        var b = $('.parcours-onglet[data-p="' + i + '"]');
+        if (b) b.click();
+      });
+    });
     var marqueurs = L.layerGroup().addTo(map);
     var rouge = (getComputedStyle(document.documentElement).getPropertyValue("--stop") || "").trim() || "#B3141B";
     // tous les panneaux du secteur, en petit, quand on zoome assez (sinon la carte serait illisible)
@@ -3773,6 +4307,7 @@
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {
+        actifCarte = i;
         lignes.forEach(function (l, k) {
           l.setStyle(k === i ? { color: couleur, weight: 6, opacity: 0.95 } : { color: rouge, weight: 3, opacity: 0.6 });
         });
@@ -3803,6 +4338,47 @@
         if (suivre) map.setView(ll(x, y), Math.max(map.getZoom(), 16), { animate: !reduit });  // la carte suit, comme un GPS
       },
       surClic: function (fn) { clicPerso = fn; el.classList.toggle("pc-creation", !!fn); },
+      // tracé rue par rue : le chemin déjà tracé (violet), la position, et les rues possibles au prochain carrefour (vert)
+      trace: function (t) {
+        traceCalque.clearLayers();
+        lignes.forEach(function (l, k) { l.setStyle({ opacity: t ? 0.12 : k === actifCarte ? 0.95 : 0.6 }); });
+        if (halo) halo.setStyle({ opacity: t ? 0 : 0.9 });
+        marqueurs.eachLayer(function (m) { m.setOpacity(t ? 0.35 : 1); });
+        if (!t) return;
+        var vert = (getComputedStyle(document.documentElement).getPropertyValue("--ok") || "").trim() || "#1D7A45";
+        if (t.chemin.length > 1) {
+          var lls = t.chemin.map(function (p) { return ll(p[0], p[1]); });
+          L.polyline(lls, { color: "#ffffff", weight: 11, opacity: 0.9, interactive: false }).addTo(traceCalque);
+          L.polyline(lls, { color: "#6A2C91", weight: 6, opacity: 0.95, interactive: false }).addTo(traceCalque);
+        }
+        t.options.forEach(function (op) {
+          var lls = op.pts.map(function (p) { return ll(p[0], p[1]); });
+          L.polyline(lls, { color: "#ffffff", weight: 12, opacity: 0.85, interactive: false }).addTo(traceCalque);
+          L.polyline(lls, { color: vert, weight: 8, opacity: 0.9, dashArray: op.deja ? "4 10" : null, interactive: false }).addTo(traceCalque);
+          // flèche à 40 m du carrefour (au milieu si la rue est plus courte), dans le sens de la rue ; on peut la toucher
+          var p = op.pts, total = 0, k;
+          for (k = 1; k < p.length; k++) total += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
+          var reste = Math.min(40, total / 2), a = p[0], b = p[p.length - 1], ici = p[0];
+          for (k = 1; k < p.length; k++) {
+            a = p[k - 1]; b = p[k];
+            var l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+            if (l >= reste || k === p.length - 1) { var u = l ? Math.min(1, reste / l) : 0; ici = [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])]; break; }
+            reste -= l;
+          }
+          var angle = Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI;
+          L.marker(ll(ici[0], ici[1]), { zIndexOffset: 1200, keyboard: false,
+            icon: L.divIcon({ className: "tr-fleche" + (op.conseille ? " tr-conseille" : ""), iconSize: [34, 34], iconAnchor: [17, 17],
+              html: '<span class="tr-rond" style="transform:rotate(' + Math.round(angle) + 'deg)"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">' +
+                '<path d="M12 19V6M6.5 11 12 5.5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+                (op.num ? '<span class="tr-num">' + op.num + "</span>" : "") })
+          }).on("click", function () { if (clicPerso) clicPerso(ici[0], ici[1], 5, op); })
+            .addTo(traceCalque);
+        });
+        // où l'on est (au-dessus des panneaux, sous les flèches)
+        if (t.position) L.marker(ll(t.position[0], t.position[1]), { zIndexOffset: 1150, keyboard: false, interactive: false,
+          icon: L.divIcon({ className: "tr-moi", html: "<span></span>", iconSize: [24, 24], iconAnchor: [12, 12] }) }).addTo(traceCalque);
+      },
+      voir: function (x, y) { map.panInside(ll(x, y), { padding: [110, 110], animate: !reduit }); },
       marques: function (liste) {
         persoCalque.clearLayers();
         (liste || []).forEach(function (q, i) {
@@ -3882,6 +4458,8 @@
       },
       curseur: function () {},
       position: function () {},
+      trace: function () {},
+      voir: function () {},
       centrer: function (x, y) {
         var w = Math.min(vb[2], 800);
         vue = [0, 0, w, w * vb[3] / vb[2]];

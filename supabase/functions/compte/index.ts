@@ -25,6 +25,7 @@
 //   parcours   { id? }                           -> Pack candidat libre : liste des centres d'examen qui ont des parcours
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
+//                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
@@ -315,6 +316,12 @@ async function parcours(body: Record<string, unknown>) {
     if (!achat) throw new Refus("Les parcours d'examen sont réservés au Pack candidat libre.", 402);
   }
   const id = String(body.id ?? "");
+  if (id && body.rues === true) {  // plan des rues pour tracer son propre parcours (chargé seulement à la demande)
+    if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);
+    const { data } = await db(`parcours_centres?id=eq.${encodeURIComponent(id)}&select=id,rues`);
+    if (!data?.[0]?.rues) throw new Refus("Le plan des rues de ce centre n'est pas encore prêt.", 404);
+    return reply(200, { ok: true, rues: data[0].rues });
+  }
   if (id) {
     if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);
     const { data } = await db(`parcours_centres?id=eq.${encodeURIComponent(id)}&select=id,donnees,updated_at`);

@@ -453,14 +453,19 @@ def main(argv=None):
                           f"« {geo.get('label', '?')} ».")
             continue
         res["genere_le"] = date.today().isoformat()
+        rues = res.pop("rues", None)  # plan des rues pour « Crée ton parcours » : colonne à part, chargée seulement à la demande
         taille = len(json.dumps(res, ensure_ascii=False)) // 1024
+        taille_rues = len(json.dumps(rues, ensure_ascii=False, separators=(",", ":"))) // 1024 if rues else 0
         if a.sortie:
             Path(a.sortie).mkdir(parents=True, exist_ok=True)
             (Path(a.sortie) / f"{c['id']}.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+            if rues:
+                (Path(a.sortie) / f"{c['id']}--rues.json").write_text(json.dumps(rues, ensure_ascii=False, separators=(",", ":")),
+                                                                     encoding="utf-8")
         if a.supabase:
             supabase("POST", "parcours_centres?on_conflict=id", {
                 "id": c["id"], "departement": c["dep"], "ville": c["ville"], "lieu": c["lieu"],
-                "nb": len(res["parcours"]), "donnees": res, "updated_at": datetime.now(timezone.utc).isoformat()},
+                "nb": len(res["parcours"]), "donnees": res, "rues": rues, "updated_at": datetime.now(timezone.utc).isoformat()},
                 prefer="resolution=merge-duplicates,return=minimal")
         faits.append({"id": c["id"], "dep": c["dep"], "ville": c["ville"], "nb": len(res["parcours"]),
                       "minutes": [p["min"] for p in res["parcours"]], "date": res["genere_le"]})
@@ -480,7 +485,7 @@ def main(argv=None):
         if res.get("deplace"):
             precision += f" (départ décalé de {res['deplace']} m pour pouvoir faire une boucle)"
         alerte = "✅" if len(res["parcours"]) >= NB_MIN else "⚠️"
-        lignes.append(f"- {alerte} {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko{precision}.")
+        lignes.append(f"- {alerte} {c['ville']} ({c['dep']}) : {len(res['parcours'])} parcours ({details}), {taille} Ko, plan des rues {taille_rues} Ko{precision}.")
         if a.index:  # liste mise à jour après chaque centre : un lancement coupé (temps dépassé) garde ce qui est fait
             appliquer_changements(faits[-1:], [])
             Path(a.changements).write_text(json.dumps({"faits": faits, "retires": []}, ensure_ascii=False), encoding="utf-8")

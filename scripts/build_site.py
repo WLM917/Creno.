@@ -135,6 +135,8 @@ PARCOURS_ALIAS = [{"id": c["meme_que"], "dep": dep, "ville": c["ville"]}
 PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
 ONGLETS_CODE = [("code/cours/", "Le cours complet", "cours"), ("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
+# les deux sous-onglets du pack (28 décembre 2026, demande de William : la page était trop longue)
+ONGLETS_PACK = [("pack-candidat-libre/", "Choisir ta formule", "formules"), ("pack-candidat-libre/parcours/", "Parcours d'examen", "parcours")]
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
     ("code/", "Le code", "code"),
@@ -1651,6 +1653,11 @@ def build(out_dir=ROOT, explicit=False, only=None):
         }
     noms_deps = {d["code"]: d["nom"] for d in deps}
 
+    def onglets_pack(L, actif):
+        cur = ' aria-current="page"'
+        liens = "".join(f'<a href="{L(p)}"{cur if k == actif else ""}>{esc(lbl)}</a>' for p, lbl, k in ONGLETS_PACK)
+        return f'<nav class="code-onglets pack-onglets" aria-label="Le pack">{liens}</nav>'
+
     def section_parcours(L):
         """Parcours d'examen sur la page du pack : ouverts à tous (parcours_gratuits) ou réservés aux acheteurs."""
         par_dep = {}
@@ -1730,7 +1737,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
         calcul = "".join(f'<li><span class="vc-quoi">{q}</span><strong>{v}</strong><span class="vc-src">{src}</span></li>' for q, v, src in cartes)
         calcul += (f'<li class="vc-pack"><span class="vc-quoi">Le pack, parcours compris</span><strong>{esc(PRIX_PACK)}</strong>'
                    '<span class="vc-src">une seule fois, sans abonnement</span></li>')
-        suite = L.root + "compte/?suite=" + "pack-candidat-libre/%23parcours"
+        suite = L.root + "compte/?suite=" + "pack-candidat-libre/parcours/"
+        formules = L("pack-candidat-libre/") + "#formules"
         faq = [
             ("Ce sont les parcours de l'inspecteur ?",
              "Non. L'inspecteur choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Les parcours de Créno passent "
@@ -1760,8 +1768,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
             '<li><strong>Entraîne-toi sur place</strong><span>avec ton accompagnateur, guidé rue par rue par la voix.</span></li></ol>'
             '<div class="vente-appel"><h3>Le jour J, les rues ne te surprendront plus</h3>'
             f'<p>Les parcours de {nb_prets} centres, le guide du candidat libre et les alertes places : tout est dans le pack.</p>'
-            f'<div class="rank-actions"><a class="btn btn-signal" href="#formules">Prendre le pack · {esc(PRIX_PACK)}</a>'
-            '<a class="btn btn-ghost" href="#formules">Voir les deux formules</a></div>'
+            f'<div class="rank-actions"><a class="btn btn-signal" href="{formules}">Prendre le pack · {esc(PRIX_PACK)}</a>'
+            f'<a class="btn btn-ghost" href="{formules}">Voir les deux formules</a></div>'
             f'<p class="small">Paiement unique, sans abonnement. Déjà le pack ? <a href="{suite}">Connecte-toi</a>.</p></div>'
             '<h3>Questions sur les parcours</h3><div class="vente-faq">'
             + "".join(f"<details><summary>{q}</summary><p>{r}</p></details>" for q, r in faq) + "</div></div>")
@@ -1779,12 +1787,22 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "faq_prix": faq_prix, "prix_creno_pro": esc(PRIX_CRENO_PRO), **cgv,
             "test_eligibilite_pack": test_eligibilite(L, "#formules"), "delai_dossier": DELAI_DOSSIER,
             "prix_pack_ddt": esc(PRIX_PACK_DDT),
-            "li_parcours": (f'<li>Les parcours d\'entraînement autour des centres d\'examen : {len(PARCOURS_CENTRES)} centres déjà prêts '
-                            f'(<a href="#parcours">les voir</a>)</li>' if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            "li_parcours": (f'<li><strong>Les parcours d\'examen</strong> autour de ton centre : {fr_int(len(PARCOURS_CENTRES))} centres déjà prêts '
+                            f'(<a href="{L("pack-candidat-libre/parcours/")}">voir le tien</a>)</li>' if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            "pack_onglets": onglets_pack(L, "formules") if path == "pack-candidat-libre/" else "",
+            "formules_parcours": (f'<p class="formules-rappel">Les deux formules comprennent <strong>les parcours d\'examen</strong> autour de ton centre. '
+                                  f'<a href="{L("pack-candidat-libre/parcours/")}">Regarde gratuitement le début de ceux de ton centre</a>.</p>'
+                                  if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            "ddt_parcours": " (guide, parcours d'examen et alertes)" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else "",
+            "redirection_parcours": (
+                # anciens liens vers les parcours (page du pack + #parcours, #centre-…, ?perso=, ?rues=) : vers leur onglet
+                '<script>(function(){var h=location.hash,s=location.search;if(/^#(parcours|centre-)/.test(h)||/[?&](perso|rues)=/.test(s))'
+                f'location.replace("{L("pack-candidat-libre/parcours/")}"+s+(h==="#parcours"?"":h))}})()</script>'
+                if PARCOURS_CENTRES and path == "pack-candidat-libre/" else ""),
             "pas_parcours": ("<li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. "
                              "Ils servent à t'entraîner sur les rues autour du centre.</li>" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             "cgv_parcours": (", et l'accès, avec ton compte, aux parcours d'entraînement calculés par Créno autour des centres "
-                             "d'examen déjà disponibles (sur la page du pack ; ce ne sont pas les parcours de l'inspecteur)"
+                             "d'examen déjà disponibles (onglet « Parcours d'examen » du pack ; ce ne sont pas les parcours de l'inspecteur)"
                              if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             # Parcours payants : ils sont, comme le guide, un contenu numérique fourni tout de suite (rétractation, L221-28).
             "case_contenus": ("le guide et les parcours d'entraînement tout de suite après le paiement et je renonce à mon droit de "
@@ -1795,10 +1813,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
                                  "à ton droit de rétractation pour eux" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
                                  "<strong>Le guide (les deux formules) :</strong> c'est un contenu numérique fourni tout de suite. Avant "
                                  "de payer, tu demandes à y accéder immédiatement et tu renonces à ton droit de rétractation pour le guide"),
-            "section_parcours": section_parcours(L) if path == "pack-candidat-libre/" else "",
-            "hero_parcours": ('<p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d\'examen autour '
-                              'des centres, avec le plan' + (', gratuits pour l\'instant' if PARCOURS_GRATUITS else '') + ' ↓</a></p>'
-                              if PARCOURS_CENTRES and path == "pack-candidat-libre/" else ""),
+            "hero_parcours": ('<p class="hero-sub"><a class="lien-clair" href="' + L("pack-candidat-libre/parcours/") + '">Nouveau : les '
+                              'parcours d\'examen autour de ton centre, sur la vraie carte' + (', gratuits pour l\'instant' if PARCOURS_GRATUITS else '')
+                              + ' →</a></p>' if PARCOURS_CENTRES and path == "pack-candidat-libre/" else ""),
             "contact_direct": (f'<p class="small">Tu préfères un e-mail ? Écris à <a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>.</p>'
                                if CONTACT else ""),
             "pros": pros_html(L, pros), "vitrine_exemple": vitrine_html(L, VITRINE_EXEMPLE, exemple=True), "editeur": editeur_html, "mediateur": mediateur_html,
@@ -2392,14 +2409,35 @@ def build(out_dir=ROOT, explicit=False, only=None):
     write(path, page(L, path, "prive", "Noter un moniteur | Créno", "Donne ton avis sur un moniteur indépendant présent sur Créno.",
                      body, noindex=True), sitemap=False)
 
-    # --- ancienne adresse des parcours (25 décembre 2026) : ils sont maintenant sur la page du pack
-    path = "pack-candidat-libre/parcours/"
-    L = Links(depuis(path), explicit)
-    cible = "../" + ("index.html" if explicit else "") + "#parcours"
-    body = (f'<div class="wrap stack-lg page-pad"><p>Les parcours d\'examen sont maintenant sur la page du pack : '
-            f'<a href="{cible}">les voir</a>.</p><script>location.replace("{cible}")</script></div>')
-    write(path, page(L, path, "pack", "Parcours d'examen | Créno", "Les parcours d'examen sont sur la page du pack.",
-                     body, noindex=True), sitemap=False)
+    # --- onglet « Parcours d'examen » du pack (28 décembre 2026) : la recherche des centres, l'aperçu gratuit et, pour un acheteur,
+    # les parcours en entier. L'onglet « Choisir ta formule » est la page du pack (pack-candidat-libre/).
+    if PARCOURS_CENTRES:
+        path = "pack-candidat-libre/parcours/"
+        L = Links(depuis(path), explicit)
+        ariane_pc = [("Accueil", ""), ("Pack candidat libre", "pack-candidat-libre/"), ("Parcours d'examen", None)]
+        rappel = ("" if PARCOURS_GRATUITS else
+                  f'<p class="hero-sub">Compris dans les deux formules du pack, dès {esc(PRIX_PACK)}, en paiement unique. '
+                  'Sans le pack : un aperçu gratuit.</p>'
+                  f'<a class="btn btn-plate" href="{L("pack-candidat-libre/")}#formules">Choisir ma formule</a>')
+        body = f"""<div class="road road-slim">
+  <div class="wrap road-inner">
+    {fil_ariane(L, ariane_pc, "crumbs-dark")}
+    {onglets_pack(L, "parcours")}
+    <div class="hero-main pc-hero">
+      <p class="eyebrow eyebrow-clair">{"Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack"}</p>
+      <h1 class="hero-title" id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h1>
+      {rappel}
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div>
+</div>
+<div class="wrap stack-lg page-pad">
+{section_parcours(L)}
+</div>"""
+        write(path, page(L, path, "pack", "Parcours d'examen du permis autour de ton centre | Créno",
+                         f"Entraîne-toi sur les rues autour de ton centre d'examen : {fr_int(len(PARCOURS_CENTRES))} centres, 5 parcours chacun, "
+                         "giratoires, stops et priorités à droite, guidage à la voix. Aperçu gratuit, parcours complets dans le pack.",
+                         body, [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_pc])], "pack"), 0.8)
 
     # --- pages de confirmation (alertes, accès au pack) : pas dans Google
     for path, titre, etat, attente, retour, retour_txt in etats:

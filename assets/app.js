@@ -4296,8 +4296,8 @@
       var tot = {};
       liste.forEach(function (p) { var r = p.resume || {}; Object.keys(r).forEach(function (k) { tot[k] = (tot[k] || 0) + (+r[k] || 0); }); });
       var ville = c.ville || "", reste = Math.max(0, (+p0.km || 0) - (+d.metres || 0) / 1000);
-      var boutons = '<a class="btn btn-signal" href="#formules">Débloquer les ' + n + " parcours · " + esc(prixPack) + "</a>" +
-        (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/#centre-" + cid)) + '">J\'ai déjà le pack</a>');
+      var boutons = '<a class="btn btn-signal" href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Débloquer les ' + n + " parcours · " + esc(prixPack) + "</a>" +
+        (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/parcours/#centre-" + cid)) + '">J\'ai déjà le pack</a>');
       var cartes = [[n > 1 ? n + " parcours guidés" : "1 parcours guidé",
         (mins.length ? "de " + Math.min.apply(null, mins) + " à " + Math.max.apply(null, mins) + " min, " : "") + "à la voix, du départ jusqu'au retour au centre", "voix"]];
       if (tot.giratoire) cartes.push([pluriel(tot.giratoire, "giratoire", "giratoires"), "avec le numéro de la sortie à prendre", "giratoire"]);
@@ -5109,7 +5109,7 @@
     L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
     if (d.fin) L.marker(ll(d.fin[0], d.fin[1]), { zIndexOffset: 1100, keyboard: false, title: "La suite du parcours est dans le pack",
       icon: L.divIcon({ className: "pc-fin", html: "<span>" + cadenasParcours(18) + "</span>", iconSize: [34, 34], iconAnchor: [17, 17] }) })
-      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="#formules">Voir les formules</a></p>').addTo(map);
+      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Voir les formules</a></p>').addTo(map);
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {

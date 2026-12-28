@@ -619,8 +619,15 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     (bloc asphalte, « Paiement unique, sans abonnement » : notre différence avec ExamenCode à 4,99 €/mois), 5 questions. Le robot
     « Ranger les examens du code » vérifie l'aperçu sur les vraies données (Summary). Idée suivante proposée : une page par centre
     pour Google (« parcours permis <ville> »), pas faite.
-  - Section #parcours en haut de la PAGE DU PACK (templates/parcours-section.html, fonction section_parcours de build_site.py ;
-    l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Recherche des centres écrite dans
+  - **Le pack a 2 sous-onglets** (28 décembre 2026, demande de William : « c'est un peu long de tout lire ») : ONGLETS_PACK et
+    onglets_pack de build_site.py (même style que les onglets du code, .code-onglets + .pack-onglets, dans le bandeau du haut).
+    « Choisir ta formule » = /pack-candidat-libre/ (formules, guide, achat, FAQ ; une phrase « Les deux formules comprennent les
+    parcours d'examen… » sous « Choisis ta formule » et la ligne en gras dans la formule). « Parcours d'examen » =
+    /pack-candidat-libre/parcours/ (vraie page, dans le sitemap : titre dans le bandeau, « Compris dans les deux formules du pack,
+    dès 14,99 €… » + bouton « Choisir ma formule », puis section #parcours). Les boutons « Débloquer » / « Prendre le pack » de
+    l'aperçu mènent à /pack-candidat-libre/#formules. Anciens liens (/pack-candidat-libre/#parcours, #centre-<id>, ?perso=, ?rues=) :
+    un petit script de la page des formules les renvoie vers l'onglet des parcours (redirection_parcours).
+  - Section #parcours de l'onglet « Parcours d'examen » (templates/parcours-section.html, fonction section_parcours de build_site.py). Recherche des centres écrite dans
     la page (27 décembre 2026, demande de William, à la place du menu déroulant devenu trop long) : champ « Trouve ton centre
     d'examen » (combobox accessible, clavier ↑ ↓ Entrée Échap), par ville, commune, nom ou numéro du département, ou code postal
     (2A/2B : 200xx-201xx = 2A) ; JSON #parcours-centres construit par section_parcours depuis data/centres_examen.json

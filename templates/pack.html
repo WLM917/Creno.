@@ -1,10 +1,11 @@
 <div class="road road-slim">
   <div class="wrap road-inner">
     {{fil_ariane_clair}}
+    {{pack_onglets}}
     <div class="pack-hero">
       <div class="hero-main">
         <h1 class="hero-title">Le Pack candidat libre</h1>
-        <p class="hero-sub">Deux formules pour passer ton permis sans auto-école, en boîte manuelle ou automatique : le guide et les alertes, ou tout ça plus notre aide pour demander ta place à ta DDT.</p>
+        <p class="hero-sub">Deux formules pour passer ton permis sans auto-école, en boîte manuelle ou automatique : le guide, les parcours d'examen et les alertes, ou tout ça plus notre aide pour demander ta place à ta DDT.</p>
         {{hero_parcours}}
       </div>
       <div class="price-plate" aria-label="Prix">
@@ -17,10 +18,11 @@
   <div class="lane" aria-hidden="true"></div>
 </div>
 
+{{redirection_parcours}}
 <div class="wrap stack-lg page-pad">
-{{section_parcours}}
   <section class="block" id="formules" aria-labelledby="formules-title">
     <h2 id="formules-title">Choisis ta formule</h2>
+    {{formules_parcours}}
     <div class="offer-grid">
       <div class="option">
         <h3>Pack candidat libre</h3>
@@ -37,7 +39,7 @@
         <h3>Pack candidat libre + DDT</h3>
         <p class="option-price">{{prix_pack_ddt}}</p>
         <ul class="tips">
-          <li>Tout le Pack candidat libre</li>
+          <li>Tout le Pack candidat libre{{ddt_parcours}}</li>
           <li>La démarche de ton département, dans ton compte : formulaire, contact de la DDT, papiers à joindre</li>
           <li>Ta demande de place préparée et envoyée par e-mail sous {{delai_dossier}} jours. C'est toi qui l'envoies à la DDT.</li>
           <li>Démarche pas encore connue : on demande nous-mêmes à ta DDT comment elle fonctionne (une question générale, sans ton nom ni tes papiers)</li>

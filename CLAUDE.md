@@ -722,7 +722,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     dir_action=navigate (avec un départ imposé, l'appli Google Maps n'affiche que « Aperçu », jamais « Démarrer »). Durée : notre
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
-    « Durée estimée à allure prudente… » sous le nom du parcours. data.zone n'existe que pour les centres
+    « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la
+    voix », iPad) : bouton « Tester la voix » (voixTester : dit une phrase et écrit si elle a démarré, fini ou renvoyé une erreur,
+    la voix utilisée, le nombre de voix françaises et navigator.audioSession.type, pour savoir si c'est le navigateur ou le son
+    de l'appareil), ligne .gd-voix séparée de la ligne du GPS, et 2e essai automatique avec la voix par défaut (voixEtat.sansVoix)
+    si la voix choisie renvoie une erreur ou ne démarre pas en 3 s. Message « Position refusée » : Safari OU Chrome. data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026.
     « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création
     les panneaux ne captent plus le toucher), calculerPerso d'app.js demande l'itinéraire à la Géoplateforme (IGN, gratuit, sans clé,

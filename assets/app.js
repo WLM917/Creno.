@@ -4062,14 +4062,23 @@
     try { u = new SpeechSynthesisUtterance(txt); } catch (err) { if (souci) souci("aucune"); return; }
     u.lang = "fr-FR";
     u.volume = 1;
-    var v = voixFr();
+    var v = voixEtat.sansVoix ? null : voixFr();
     if (v) u.voice = v;
     var parti = false;
+    // la voix choisie ne marche pas sur cet appareil : on réessaie une fois avec la voix par défaut (langue fr-FR seule)
+    function sansVoix() {
+      if (!v || voixEtat.sansVoix) return false;
+      voixEtat.sansVoix = true;
+      voixDire(txt, true, souci);
+      return true;
+    }
     u.onstart = u.onend = function () { parti = true; };
     u.onerror = function (ev) {
       var e = (ev && ev.error) || "";
       parti = true;  // coupée par la phrase suivante (« interrupted ») : pas un souci
-      if (souci && e !== "interrupted" && e !== "canceled") souci(e || "erreur");
+      if (e === "interrupted" || e === "canceled") return;
+      if (/unavailable|synthesis-failed/.test(e) && sansVoix()) return;
+      if (souci) souci(e || "erreur");
     };
     voixEtat.gardees.push(u);  // gardée en mémoire : certains navigateurs coupent une phrase « oubliée »
     if (voixEtat.gardees.length > 4) voixEtat.gardees.shift();
@@ -4082,9 +4091,42 @@
         setTimeout(function () { try { sy.speak(u); } catch (err) { /* rien */ } }, 150);
       } else sy.speak(u);
     } catch (err) { if (souci) souci("erreur"); return; }
-    if (souci) setTimeout(function () {
-      if (!parti && !sy.speaking && !sy.pending) souci("silence");
+    setTimeout(function () {
+      if (!parti && !sy.speaking && !sy.pending && !sansVoix() && souci) souci("silence");
     }, 3000);
+  }
+  // « Tester la voix » : dit une phrase et écrit ce qui s'est passé (pour savoir si c'est le navigateur ou le son de l'appareil)
+  function voixTester(el) {
+    if (!el) return;
+    if (!voixDispo()) { el.textContent = "Test de la voix : ce navigateur n'a pas de synthèse vocale. Lis les étapes à l'écran."; return; }
+    voixDebloquer();
+    var sy = window.speechSynthesis, vs = [];
+    try { vs = sy.getVoices() || []; } catch (err) { /* rien */ }
+    var nbFr = vs.filter(function (x) { return /^fr/i.test(x.lang || ""); }).length;
+    var v = voixEtat.sansVoix ? null : voixFr();
+    var u = new SpeechSynthesisUtterance("Test de la voix de Créno. Si tu m'entends, tout marche.");
+    u.lang = "fr-FR";
+    u.volume = 1;
+    if (v) u.voice = v;
+    var etat = { debut: false, fin: false, err: "" };
+    u.onstart = function () { etat.debut = true; };
+    u.onend = function () { etat.fin = true; };
+    u.onerror = function (ev) { etat.err = (ev && ev.error) || "erreur"; };
+    voixEtat.gardees.push(u);
+    try { if (sy.paused) sy.resume(); } catch (err) { /* rien */ }
+    if (sy.speaking || sy.pending) { sy.cancel(); setTimeout(function () { sy.speak(u); }, 150); } else sy.speak(u);
+    el.textContent = "Test de la voix en cours…";
+    setTimeout(function () {
+      var res = etat.err ? "erreur « " + etat.err + " »" : etat.fin ? "la phrase a été dite jusqu'au bout" :
+        etat.debut ? "la phrase a commencé" : "la phrase n'a pas démarré";
+      var conseil = etat.err || !etat.debut ?
+        "Le navigateur bloque la voix : ferme cet onglet, rouvre la page et touche « Tester la voix » avant tout le reste." :
+        "Si tu n'as rien entendu, c'est le son de l'appareil : mode silencieux (la cloche du centre de contrôle) ou volume au " +
+        "minimum. Monte le son avec les boutons sur le côté, puis teste encore.";
+      el.textContent = "Test de la voix : " + res + ", avec " + (v ? "la voix « " + v.name + " » (" + v.lang + ")" : "la voix par défaut") +
+        " · " + nbFr + " voix françaises sur " + vs.length + " · son : " +
+        (navigator.audioSession ? navigator.audioSession.type || "?" : "réglage absent") + ". " + conseil;
+    }, 5000);
   }
   var VOIX_AIDE = "La voix ne démarre pas. Sur iPhone ou iPad : coupe le mode silencieux (la cloche du centre de contrôle), " +
     "monte le son avec les boutons sur le côté, puis réessaie. Toujours rien : Réglages > Accessibilité > " +
@@ -4909,7 +4951,8 @@
         '<div class="parcours-carte"><div class="guidage apercu-guidage" role="region" aria-label="Essai du guidage rue par rue">' +
         '<div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span><span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-a="prec">← Précédent</button><button type="button" data-a="suiv">Suivant →</button>' +
-        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div><p class="gd-info" aria-live="polite"></p></div>' +
+        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button><button type="button" data-a="test">Tester la voix</button></div>' +
+        '<p class="gd-info gd-voix" aria-live="polite"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Aperçu du parcours 1 autour du centre"></div></div>' +
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le début du parcours 1</span>' +
         '<span class="pl-item">' + cadenasParcours(16) + "la suite, avec l'abonnement</span>" +
@@ -4928,7 +4971,7 @@
       function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
       function dire(txt) {
         if (!voix) return;
-        voixDire(txt, false, function () { $(".gd-info", bandeau).textContent = VOIX_AIDE; });
+        voixDire(txt, false, function () { $(".gd-voix", bandeau).textContent = VOIX_AIDE; });
       }
       function montrer(bouger) {
         var fini = k >= items.length, e = items[k] || {}, avant = items[k - 1];
@@ -4955,13 +4998,14 @@
         var b = ev.target.closest("button[data-a]");
         if (!b) return;
         var a = b.getAttribute("data-a");
+        if (a === "test") { voixTester($(".gd-voix", bandeau)); return; }
         if (voix || a === "voix") voixDebloquer();
         if (a === "prec") k = Math.max(0, k - 1);
         if (a === "suiv") k = Math.min(items.length, k + 1);
         if (a === "voix") {
           voix = !voix && voixDispo();
           etiquetteVoix(b, voix);
-          $(".gd-info", bandeau).textContent = !voixDispo() ? "Pas de voix sur cet appareil : lis les étapes à l'écran." : "";
+          $(".gd-voix", bandeau).textContent = !voixDispo() ? "Pas de voix sur cet appareil : lis les étapes à l'écran." : "";
           if (!voix && voixDispo()) window.speechSynthesis.cancel();
         }
         montrer(a !== "voix");
@@ -5082,7 +5126,8 @@
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-g="prec">← Précédent</button><button type="button" data-g="suiv">Suivant →</button>' +
         '<button type="button" data-g="voix" aria-pressed="true">Voix activée</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
-        '<button type="button" data-g="stop">Arrêter</button></div><p class="gd-info"></p></div>' +
+        '<button type="button" data-g="test">Tester la voix</button><button type="button" data-g="stop">Arrêter</button></div>' +
+        '<p class="gd-info" aria-live="polite"></p><p class="gd-info gd-voix" aria-live="polite"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
         // tracé rue par rue (plan des rues du robot), SOUS la carte : ce qui change ici ne fait jamais bouger la carte
         '<div class="perso-mode perso-trace" hidden><p class="perso-compte trace-compteur">0 min · 0 km</p>' +
@@ -5142,7 +5187,7 @@
       // (Safari 17 et plus), et on ne coupe une phrase en cours qu'avec une petite pause (sinon Safari perd la suivante).
       function parler(txt, attendre) {
         if (!gd || !gd.voix) return;
-        voixDire(txt, attendre, function () { if (gd && gd.voix) info(VOIX_AIDE); });
+        voixDire(txt, attendre, function () { if (gd && gd.voix) $(".gd-voix", bandeau).textContent = VOIX_AIDE; });
       }
       function info(txt) { $(".gd-info", bandeau).textContent = txt || ""; }
       function montrer(dist) {
@@ -5250,7 +5295,8 @@
           montrer(gd.items[k].d - gd.s);
         }, function (err) {
           info(err.code === 1 ? "Position refusée. Sur iPhone et iPad : Réglages > Confidentialité et sécurité > Service de localisation > " +
-            "Sites web Safari > « Lorsque l'app est active », puis touche de nouveau « Suivre ma position ». En attendant, avance avec « Suivant »." :
+            "« Sites web Safari » (ou « Chrome » si tu es sur Chrome) > « Lorsque l'app est active ». Puis recharge la page et touche de nouveau " +
+            "« Démarrer le GPS ». En attendant, avance avec « Suivant »." :
             "Position perdue pour l'instant (tunnel, bâtiments…) : le guidage reprend dès qu'elle revient.");
           if (err.code === 1) arreterGps();  // un signal perdu un moment n'arrête pas le guidage
         }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
@@ -5262,8 +5308,9 @@
         voixDebloquer();  // pendant le toucher sur « Lancer le guidage » : sinon iPhone et iPad gardent la voix muette
         bandeau.hidden = false;
         etiquetteVoix($('[data-g="voix"]', bandeau), gd.voix);
-        if (!gd.voix) info("Pas de voix sur cet appareil : lis les étapes à l'écran.");
-        else info("Tu n'entends rien ? Coupe le mode silencieux (la cloche dans le centre de contrôle) et monte le volume.");
+        info("");
+        $(".gd-voix", bandeau).textContent = !gd.voix ? "Pas de voix sur cet appareil : lis les étapes à l'écran." :
+          "Tu n'entends rien ? Touche « Tester la voix ».";
         if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (gd) gd.veille = w; else w.release(); }).catch(function () {});
         $(".guidage-lancer", zone).hidden = true;
         arreterGuidage = function () {
@@ -5286,6 +5333,7 @@
         var b = ev.target.closest("[data-g]");
         if (!b || !gd) return;
         var g = b.getAttribute("data-g");
+        if (g === "test") { voixTester($(".gd-voix", bandeau)); return; }
         if (g !== "stop" && (gd.voix || g === "voix")) voixDebloquer();
         if (g === "prec") aller(gd.i - 1);
         else if (g === "suiv") aller(gd.i + 1);
@@ -5293,7 +5341,7 @@
         else if (g === "voix") {
           gd.voix = !gd.voix && voixDispo();
           etiquetteVoix(b, gd.voix);
-          if (!gd.voix) { if (voixDispo()) speechSynthesis.cancel(); info(""); }
+          if (!gd.voix) { if (voixDispo()) speechSynthesis.cancel(); $(".gd-voix", bandeau).textContent = ""; }
           else parler(phrase(gd.items[gd.i], 0));
         } else if (g === "gps") {
           if (gd.gps) { arreterGps(); info(""); } else suivreGps();

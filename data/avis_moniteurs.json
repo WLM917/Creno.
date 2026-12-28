@@ -1,5 +1,4 @@
 {
- "explication": "Avis publiés des élèves sur les moniteurs indépendants (copiés chaque jour depuis Supabase par scripts/sync_prix.py, 3 ans au plus). Ne pas modifier à la main.",
- "maj": null,
+ "maj": "2026-12-28",
  "moniteurs": {}
 }

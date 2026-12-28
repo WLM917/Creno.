@@ -2374,7 +2374,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     if explicit:
         body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
     write(path, page(L, path, "candidat-libre", "Demander une place d'examen en candidat libre à la DDT | Créno",
-                     "Pas de place candidat libre sur RdvPermis ? Dans la plupart des départements, il faut la demander à la DDT. "
+                     "Pas de place candidat libre sur RdvPermis ? Certains départements ont une démarche à part, souvent à la DDT. "
                      "Ce qu'est la DDT, le test pour savoir si tu peux passer en candidat libre, et comment monter ta demande.",
                      body, [jsonld_ariane([("Accueil", ""), ("Candidat libre", "candidat-libre/"), ("Demander une place", path)])],
                      "candidat-libre"), 0.8)

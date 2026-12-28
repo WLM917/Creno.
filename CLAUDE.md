@@ -484,9 +484,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Candidat libre : la vraie situation (novembre 2026) et la page « Demander une place »
 
-- Presque tous les départements ne publient plus de places candidat libre en libre accès sur RdvPermis
-  (réponse écrite de la DDT du Bas-Rhin, 30 avril 2026) : il faut les demander à la DDT (bureau de l'éducation
-  routière), par formulaire en ligne (Lot, Somme, Tarn-et-Garonne) ou sur dossier par e-mail (Bas-Rhin).
+- **Ne pas généraliser** (corrigé le 28 décembre 2026) : une seule source, la DDT du Bas-Rhin (réponse écrite, 30 avril 2026), dit que
+  presque tous les départements ne publient plus de places candidat libre en accès direct, et que la démarche varie. Ne jamais
+  écrire « il faut demander à la DDT » pour toute la France : certains ont une démarche (Somme : formulaire ; Bas-Rhin : dossier),
+  d'autres renvoient vers RdvPermis (Var, Seine-et-Marne) ; formulaires du Lot et du Tarn-et-Garonne fermés le 5 mai 2026.
+  Paris et petite couronne : bureaux de l'éducation routière de la DRIEAT, pas une DDT. La DDT ne garantit pas une date plus rapide.
   Souvent réservé aux habitants du département. La Somme exige d'avoir appris avec des proches, sans cours payants.
 - /candidat-libre/demander-une-place/ (templates/demande-place.html, fonction test_eligibilite de build_site.py) :
   ce qu'est la DDT, le test « Peux-tu passer en candidat libre ? » (calculé dans le navigateur, rien n'est envoyé :

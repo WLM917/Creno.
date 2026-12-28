@@ -922,6 +922,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   « Offres des pros » = /annonces/ (templates/annonces.html), « Demandes des élèves » = /annonces/demandes/ (templates/annonces-demandes.html,
   qui remplace /pro/demandes/ : cette adresse renvoie vers la nouvelle, les e-mails déjà envoyés y mènent ; le formulaire de l'élève
   a quitté /moniteurs/#demande, qui renvoie vers /annonces/demandes/#publier), « Mes messages » = /messages/ (noindex, hors sitemap).
+- « Pas de date d'examen ? » (28 décembre 2026, choix de William) : retiré de la page du pack, qui ne montre plus que les 2 formules ;
+  encadré en haut de /annonces/ -> /annonces/demandes/#presentation-examen (besoin déjà choisi, gardé après la connexion : initGates).
 - Demande de l'élève À SON PRIX : budget obligatoire (1 à 5 000 €), heures, quand (vite, 1-mois, 1-3-mois, 3-mois-plus, date), boîte,
   précisions ; aide « une heure coûte en moyenne N € » calculée depuis data/tarifs.json (5 prix au moins, sinon pas de phrase).
   Le pro répond (fonction pros, repondre) : « J'accepte son prix » (accepte) ou « Je propose un autre prix » (prix), message, contact

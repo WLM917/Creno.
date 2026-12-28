@@ -220,6 +220,12 @@
   // data-compte="tous" (élève ou pro) ou "pro" ; data-suite = où revenir après la connexion ;
   // data-compte-txt = pourquoi il faut un compte ; data-compte-pro = activité préchoisie à l'inscription.
   function initGates() {
+    // /annonces/demandes/#presentation-examen : besoin déjà choisi, et gardé après la connexion.
+    var dem = location.hash === "#presentation-examen" && $("#demande-form");
+    if (dem) {
+      $("#dem-besoin", dem).value = "presentation-examen";
+      dem.setAttribute("data-suite", "annonces/demandes/#presentation-examen");
+    }
     var forms = $all("form[data-compte]");
     if (!forms.length || !supabaseReady()) return;
     var s = auth.session();

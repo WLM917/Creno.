@@ -152,7 +152,6 @@ NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
     ("code/", "Le code", "code"),
     ("candidat-libre/", "Candidat libre", "candidat-libre"),
-    ("annonces/", "Annonces", "annonces"),
     ("alertes/", "Alertes places", "alertes"),
     ("pack-candidat-libre/", "Le pack", "pack"),
     ("pro/", "Espace pros", "pro"),
@@ -160,7 +159,7 @@ NAV = [
 ]
 FOOTER = [
     ("auto-ecoles/", "Auto-écoles"), ("candidat-libre/", "Candidat libre"),
-    ("alertes/", "Alertes places"),
+    ("alertes/", "Alertes places"), ("annonces/", "Annonces"),
     ("pack-candidat-libre/", "Pack candidat libre"), ("moniteurs/", "Moniteurs"), ("cout-du-permis/", "Coût du permis"),
     ("code/", "Le code"), ("examen/", "Jour de l'examen"), ("pro/", "Espace pros"), ("methode/", "Méthode"),
     ("contact/", "Nous contacter"), ("confidentialite/", "Confidentialité"), ("mentions-legales/", "Mentions légales"),
@@ -1120,6 +1119,10 @@ def page(L, path, kind, title, description, body, jsonld=None, section=None, dep
     nav = "".join(
         f'<a href="{L(p)}"{current if section == key else ""}>{esc(label)}</a>'
         for p, label, key in NAV)
+    # « Annonces » n'est plus un onglet (il poussait « Nous contacter » hors de l'écran) : bouton en haut à droite.
+    # Dans le menu à trois barres du téléphone, il reste aussi dans la liste (classe nav-tel).
+    ici_annonces = current if section == "annonces" and path != "messages/" else ""
+    nav = nav.replace(f'<a href="{L("alertes/")}"', f'<a class="nav-tel" href="{L("annonces/")}"{ici_annonces}>Annonces</a><a href="{L("alertes/")}"', 1)
     ld = ""
     for block in (jsonld or []):
         ld += '<script type="application/ld+json">' + json.dumps(block, ensure_ascii=False).replace("</", "<\\/") + "</script>\n"
@@ -1171,6 +1174,10 @@ def page(L, path, kind, title, description, body, jsonld=None, section=None, dep
         <circle cx="32" cy="32" r="2.2" fill="var(--signal)"/>
       </svg>
       <span class="logo-word">créno</span>
+    </a>
+    <a class="annonce-btn" href="{L("annonces/")}"{ici_annonces}>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5V19M5 12H19" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <span class="annonce-long">Publier une annonce</span><span class="annonce-court">Annonce</span>
     </a>
     <a class="compte-btn msg-btn" href="{L("messages/")}"{current if path == "messages/" else ""} data-messages-btn hidden aria-label="Mes messages" title="Mes messages">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>

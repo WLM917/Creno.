@@ -873,7 +873,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)
 
-- Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Annonces, Alertes places, Le pack, Espace pros, Nous contacter,
+- **« Annonces » n'est plus un onglet** (28 décembre 2026 au soir, choix de William : il poussait « Nous contacter » hors de l'écran) :
+  bouton jaune « + Publier une annonce » en haut à droite (.annonce-btn, « + Annonce » sous 720 px), vers /annonces/ ; il reste dans la
+  liste des trois barres du téléphone (nav-tel). En-tête sur deux lignes à toutes les tailles.
+- Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
   puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
   11 décembre 2026, pour que l'en-tête tienne sur une ligne). Depuis le 28 décembre 2026 (onglet Annonces ajouté), le menu passe sur
   sa propre ligne sous 1 160 px (avant : 1 080 px). Enveloppe « Mes messages » à gauche de l'icône du compte, seulement quand on est

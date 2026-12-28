@@ -144,8 +144,7 @@ PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
 ONGLETS_CODE = [("code/cours/", "Le cours complet", "cours"), ("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
 # les sous-onglets des annonces (28 décembre 2026, demande de William : « l'endroit des demandes des élèves est caché »)
-ONGLETS_ANNONCES = [("annonces/", "Offres des pros", "offres"), ("annonces/demandes/", "Demandes des élèves", "demandes"),
-                    ("messages/", "Mes messages", "messages")]
+ONGLETS_ANNONCES = [("annonces/", "Offres des pros", "offres"), ("annonces/demandes/", "Demandes des élèves", "demandes")]
 # les deux sous-onglets du pack (28 décembre 2026, demande de William : la page était trop longue)
 ONGLETS_PACK = [("pack-candidat-libre/", "Le pack", "formules"), ("pack-candidat-libre/parcours/", "Parcours d'examen", "parcours")]
 NAV = [
@@ -2407,9 +2406,9 @@ def build(out_dir=ROOT, explicit=False, only=None):
     path = "messages/"
     L = Links(depuis(path), explicit)
     body = fill((TPL / "messages.html").read_text(encoding="utf-8"), {
-        **common, "root": L.root, "annonces_onglets": onglets_annonces(L, "messages"),
-        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Annonces", "annonces/"), ("Mes messages", None)])})
-    write(path, page(L, path, "annonces", "Mes messages | Créno", "Tes échanges avec les pros (ou les élèves) sur Créno.",
+        **common, "root": L.root, 
+        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Mes messages", None)])})
+    write(path, page(L, path, "messages", "Mes messages | Créno", "Tes échanges avec les pros (ou les élèves) sur Créno.",
                      fix_explicit(body) if explicit else body, noindex=True), sitemap=False)
 
     # ancienne adresse des demandes (pro/demandes/) : vers l'onglet des annonces (les liens des anciens e-mails y mènent)

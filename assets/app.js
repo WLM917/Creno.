@@ -3074,8 +3074,9 @@
   function initMessagesBtn() {
     var s = auth.session();
     var btns = $all("[data-messages-btn]");
-    if (!btns.length || !s || !supabaseReady()) return;
-    btns.forEach(function (b) { b.hidden = false; });
+    if (!btns.length || !supabaseReady()) return;
+    btns.forEach(function (b) { b.hidden = false; }); // sans compte : la page propose de se connecter
+    if (!s) return;
     var cache = null;
     try { cache = JSON.parse(sessionStorage.getItem("creno-non-lus") || "null"); } catch (e) { cache = null; }
     if (cache && Date.now() - cache.t < 60000 && cache.u === s.user.id) { majPastilleMessages(cache.n); return; }
@@ -3092,7 +3093,13 @@
     var s = auth.session();
     if (!supabaseReady()) { etatEl.textContent = "La messagerie ouvre très bientôt."; return; }
     if (!s) {
-      etatEl.innerHTML = 'Connecte-toi pour voir tes messages. <a href="' + esc(lienCompte("messages/")) + '">Se connecter</a>';
+      etatEl.hidden = true;
+      var gate = document.createElement("div");
+      gate.className = "compte-gate";
+      gate.innerHTML = "<p><strong>Il faut un compte pour envoyer et recevoir des messages.</strong> C'est gratuit, et c'est le même compte pour publier une annonce.</p>" +
+        '<div class="rank-actions"><a class="btn btn-signal btn-small" href="' + esc(lienCompte("messages/")) + '">Se connecter</a>' +
+        '<a class="btn btn-ghost btn-small" href="' + esc(lienCompte("messages/", "&onglet=inscription")) + '">Créer un compte</a></div>';
+      box.appendChild(gate);
       return;
     }
     var convs = [], ouverte = null, dernierId = 0, minuteurFil = null, minuteurListe = null;
@@ -3102,7 +3109,9 @@
         : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
     }
     function liste() {
-      etatEl.textContent = convs.length ? "" : "Pas encore de message. Les réponses des pros à tes demandes, et tes échanges sur les offres, arrivent ici.";
+      etatEl.textContent = convs.length ? "" : "Pas encore de message. " + (s.user.type === "pro"
+        ? "Les élèves intéressés par ton offre, et tes échanges avec ceux à qui tu réponds, arrivent ici."
+        : "Les réponses des pros à ta demande, et tes échanges sur leurs offres, arrivent ici.");
       grille.hidden = !convs.length;
       ul.innerHTML = convs.map(function (c) {
         return '<li><button type="button" class="msg-conv" data-conv="' + c.id + '"' + (ouverte && ouverte.id === c.id ? ' aria-current="true"' : "") + ">" +

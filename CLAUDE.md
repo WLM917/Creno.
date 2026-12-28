@@ -879,8 +879,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 - Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
   puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
   11 décembre 2026, pour que l'en-tête tienne sur une ligne). Depuis le 28 décembre 2026 (onglet Annonces ajouté), le menu passe sur
-  sa propre ligne sous 1 160 px (avant : 1 080 px). Enveloppe « Mes messages » à gauche de l'icône du compte, seulement quand on est
-  connecté, avec la pastille jaune du nombre de messages non lus (initMessagesBtn, action non_lus, gardé 60 s dans sessionStorage).
+  sa propre ligne sous 1 160 px (avant : 1 080 px). Enveloppe « Mes messages » à gauche de l'icône du compte, toujours visible,
+  avec la pastille jaune du nombre de messages non lus (initMessagesBtn, action non_lus, gardé 60 s dans sessionStorage).
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste
   (initMenu dans app.js ; sans JavaScript, les onglets restent affichés comme avant).
 - /pro/ : trois onglets (auto-écoles : présentation, « Donner mes tarifs », « Trouver mon badge » ;
@@ -922,10 +922,13 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 ## Annonces et messagerie (28 décembre 2026, demande de William : « l'endroit des demandes des élèves est caché ; l'élève indique son
 ## prix et l'auto-école d'accord accepte ; les pros font leurs offres ; un endroit pour discuter à travers Créno »)
 
-- Onglet du menu « Annonces », 3 sous-onglets (ONGLETS_ANNONCES / onglets_annonces de build_site.py, style .code-onglets) :
+- « Mes messages » (/messages/) est une page À PART, sans sous-onglet (28 décembre 2026 au soir, choix de William) : on y entre par
+  l'enveloppe, visible même sans compte (la page propose alors de se connecter ou de créer un compte). Publier, écrire et recevoir :
+  compte obligatoire (vérifié aussi par les fonctions). Les annonces n'ont plus que 2 sous-onglets.
+- Page « Annonces », 2 sous-onglets (ONGLETS_ANNONCES / onglets_annonces de build_site.py, style .code-onglets) :
   « Offres des pros » = /annonces/ (templates/annonces.html), « Demandes des élèves » = /annonces/demandes/ (templates/annonces-demandes.html,
   qui remplace /pro/demandes/ : cette adresse renvoie vers la nouvelle, les e-mails déjà envoyés y mènent ; le formulaire de l'élève
-  a quitté /moniteurs/#demande, qui renvoie vers /annonces/demandes/#publier), « Mes messages » = /messages/ (noindex, hors sitemap).
+  a quitté /moniteurs/#demande, qui renvoie vers /annonces/demandes/#publier), et à part « Mes messages » = /messages/ (noindex, hors sitemap).
 - « Pas de date d'examen ? » (28 décembre 2026, choix de William) : retiré de la page du pack, qui ne montre plus que les 2 formules ;
   encadré en haut de /annonces/ -> /annonces/demandes/#presentation-examen (besoin déjà choisi, gardé après la connexion : initGates).
 - Demande de l'élève À SON PRIX : budget obligatoire (1 à 5 000 €), heures, quand (vite, 1-mois, 1-3-mois, 3-mois-plus, date), boîte,

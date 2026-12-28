@@ -1293,6 +1293,7 @@ textarea:focus-visible { border-color: var(--signal); }
   gap: 0.35rem;
   align-items: flex-start;
   min-width: 15rem;
+  max-width: 20rem;
   background: var(--plate);
   color: var(--plate-ink);
   border-radius: var(--radius-sign);
@@ -1383,7 +1384,7 @@ textarea:focus-visible { border-color: var(--signal); }
 @media (max-width: 760px) {
   .steps-inline { grid-template-columns: minmax(0, 1fr); }
   .pack-hero { grid-template-columns: minmax(0, 1fr); }
-  .price-plate { min-width: 0; }
+  .price-plate { min-width: 0; max-width: none; }
   .toc { grid-template-columns: minmax(0, 1fr); }
   .buy-box { grid-template-columns: minmax(0, 1fr); }
   .facts { grid-template-columns: minmax(0, 1fr); }

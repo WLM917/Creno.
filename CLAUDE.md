@@ -714,7 +714,15 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     de déblocage, sinon Safari bloque sans rien dire), voix française par défaut de l'appareil (jamais les voix fantaisie Eddy, Flo,
     Grand-mère…, VOIX_FANTAISIE), bouton « Voix activée » / « Écouter » (avant : « Voix », allumé par défaut, qu'on éteignait sans le
     savoir), et message VOIX_AIDE si la voix renvoie une erreur ou ne démarre pas en 3 s (mode silencieux, volume, Réglages >
-    Accessibilité > Contenu énoncé > Voix). data.zone n'existe que pour les centres
+    Accessibilité > Contenu énoncé > Voix). Même soir (William : « je veux un vrai GPS qui me dit tourne à gauche, attention
+    stop à la prochaine intersection ») : bouton « Démarrer le GPS » AU-DESSUS de la carte (guidage + voix + suivi de la position en
+    un seul toucher ; « Étape par étape, sans GPS » à côté), annonces « Attention, stop dans 100 mètres. Arrêt complet. »
+    (phraseParcours, PARCOURS_NOMS / PARCOURS_CONSIGNES), « Rends-toi au départ du parcours » tant qu'on n'y est pas encore (au lieu
+    de « Tu es sorti du parcours »). Lien Google Maps « Lancer dans Google Maps » (lienGpsGoogle) : SANS origin, avec
+    dir_action=navigate (avec un départ imposé, l'appli Google Maps n'affiche que « Aperçu », jamais « Démarrer »). Durée : notre
+    estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
+    plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
+    « Durée estimée à allure prudente… » sous le nom du parcours. data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026.
     « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création
     les panneaux ne captent plus le toucher), calculerPerso d'app.js demande l'itinéraire à la Géoplateforme (IGN, gratuit, sans clé,

@@ -4098,6 +4098,27 @@
 
   var PARCOURS_DIRE = { stop: "Stop. Arrêt complet.", priorite: "Priorité à droite probable. Regarde à droite.", cedez: "Cédez-le-passage.",
     feux: "Feux tricolores.", pn: "Passage à niveau.", tram: "Voies de tramway. Laisse passer le tram." };
+  // annonce des panneaux et carrefours du parcours : « Attention, stop dans 100 mètres. Arrêt complet. »
+  var PARCOURS_NOMS = { stop: "stop", priorite: "priorité à droite probable", cedez: "cédez-le-passage", feux: "feux tricolores",
+    pn: "passage à niveau", tram: "voies de tramway" };
+  var PARCOURS_CONSIGNES = { stop: "Arrêt complet.", priorite: "Regarde à droite.", tram: "Laisse passer le tram." };
+  function arrondiParcours(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
+  function phraseParcours(e, dist) {
+    if (e.t === "depart") return e.txt;
+    if (PARCOURS_NOMS[e.t]) {
+      return ("Attention, " + PARCOURS_NOMS[e.t] + (dist >= 30 ? " dans " + arrondiParcours(dist) + " mètres. " : ". ") + (PARCOURS_CONSIGNES[e.t] || "")).trim();
+    }
+    var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
+    return dist >= 30 ? "Dans " + arrondiParcours(dist) + " mètres. " + quoi : quoi;
+  }
+  // lien Google Maps qu'on peut LANCER : sans point de départ imposé (« Démarrer » n'apparaît que si l'itinéraire part de ta
+  // position) et avec dir_action=navigate. Les points de passage et l'arrivée au centre ne changent pas.
+  function lienGpsGoogle(url) {
+    var u = String(url || "");
+    if (!/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(u)) return u;
+    u = u.replace(/&origin=[^&]*/, "");
+    return /[?&]dir_action=/.test(u) ? u : u + "&dir_action=navigate";
+  }
   var PIEGES_POIDS = { pn: 6, tram: 5, insertion: 5, stop: 4, priorite: 3, sortie: 3, cedez: 2, giratoire: 2, feux: 1 };
   function llParcours(o, x, y) {
     return [o[0] - y / 110540, o[1] + x / (Math.cos(o[0] * Math.PI / 180) * 111320)];
@@ -4925,8 +4946,7 @@
           $(".gd-txt", bandeau).textContent = e.txt || "";
           $(".gd-num", bandeau).textContent = (k + 1) + " / " + items.length + " de l'aperçu";
           if (bouger && vueActuelle) { vueActuelle.curseur(e.x, e.y); vueActuelle.centrer(e.x, e.y, 17); }
-          var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
-          dire(e.t === "depart" ? e.txt : dist >= 30 ? "Dans " + arrondi(dist) + " mètres. " + quoi : quoi);
+          dire(phraseParcours(e, dist));
         }
         bPrec.disabled = k === 0;
         bSuiv.disabled = fini;
@@ -5052,6 +5072,11 @@
         '<button type="button" class="btn btn-ghost" data-pm="annuler" disabled>Retirer le dernier point</button><button type="button" class="btn btn-ghost" data-pm="quitter">Quitter</button></div>' +
         '<p class="form-status perso-etat" aria-live="polite"></p>' +
         '<p class="small perso-autre" hidden><button type="button" class="lien" data-pm="rues">Ou trace-le toi-même, rue par rue</button></p></div>' +
+        '<div class="guidage-lancer"><button type="button" class="btn btn-signal gps-demarrer" data-guidage="gps">' +
+        '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>Démarrer le GPS</button>' +
+        '<button type="button" class="btn btn-ghost" data-guidage="etapes">Étape par étape, sans GPS</button>' +
+        '<span class="small">La voix t\'annonce chaque virage, puis « Attention, stop dans 100 mètres », les priorités à droite, les feux… ' +
+        'Pose le téléphone sur un support, ou le passager le tient : ne le touche pas en conduisant.</span></div>' +
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
@@ -5074,8 +5099,6 @@
         (pieges.length ? '<span class="pl-item"><span class="pl-num">1</span>les pièges du secteur</span>' : "") +
         ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : tous les panneaux du secteur</span>" : "") +
         '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
-        '<div class="guidage-lancer"><button type="button" class="btn btn-signal" data-guidage>Lancer le guidage avec la voix</button>' +
-        '<span class="small">Le passager tient le téléphone : ne le touche pas en conduisant.</span></div>' +
         '<div class="parcours-detail"></div>' +
         (pieges.length ? '<section class="parcours-pieges" aria-labelledby="pieges-titre"><h3 id="pieges-titre">Les pièges du secteur</h3>' +
           '<p class="small">Les endroits les plus délicats de tes parcours, numérotés comme sur la carte. Regarde-les avant en Street View.</p><ol>' +
@@ -5114,11 +5137,7 @@
       var bandeau = $(".guidage", zone), gd = null;
       var iconeEtape = iconeEtapeParcours;
       function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
-      function phrase(e, dist) {
-        var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
-        if (e.t === "depart") return e.txt;
-        return dist >= 30 ? "Dans " + arrondi(dist) + " mètres. " + quoi : quoi;
-      }
+      var phrase = phraseParcours;
       // iPhone / iPad : la voix du navigateur se tait en mode silencieux ; « playback » la fait passer comme une vidéo
       // (Safari 17 et plus), et on ne coupe une phrase en cours qu'avec une petite pause (sinon Safari perd la suivante).
       function parler(txt, attendre) {
@@ -5197,11 +5216,18 @@
             if (r2.dist + 20 < r.dist) r = r2;
           }
           if (r.dist > 60) {
+            if (!gd.surParcours) {
+              info("Rends-toi au départ du parcours (à " + arrondi(r.dist) + " m) : le guidage commence dès que tu y es." +
+                (pos.coords.accuracy > 60 ? " (Position encore imprécise.)" : ""));
+              if (!gd.ditDepart && pos.coords.accuracy < 60) { gd.ditDepart = true; parler("Rends-toi au départ du parcours. Le guidage commence dès que tu y es.", true); }
+              return;
+            }
             info("Tu es à " + arrondi(r.dist) + " m du parcours : rejoins-le, le guidage reprendra." +
               (pos.coords.accuracy > 60 ? " (Position encore imprécise.)" : ""));
             if (!gd.ditHors && pos.coords.accuracy < 60) { gd.ditHors = true; parler("Tu es sorti du parcours."); }
             return;
           }
+          gd.surParcours = true;
           gd.ditHors = false;
           info("");
           gd.s = r.s;
@@ -5229,7 +5255,8 @@
           if (err.code === 1) arreterGps();  // un signal perdu un moment n'arrête pas le guidage
         }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
       }
-      function lancerGuidage() {
+      function lancerGuidage(ev) {
+        var avecGps = !!(ev && ev.currentTarget && ev.currentTarget.getAttribute("data-guidage") === "gps");
         if (arreterGuidage) arreterGuidage();
         gd = { items: itemsActifs.slice(), i: 0, voix: voixDispo(), gps: false, watch: null, annonce: -1 };
         voixDebloquer();  // pendant le toucher sur « Lancer le guidage » : sinon iPhone et iPad gardent la voix muette
@@ -5252,8 +5279,9 @@
         };
         bandeau.scrollIntoView({ block: "start", behavior: reduit ? "auto" : "smooth" });
         aller(0);
+        if (avecGps) suivreGps();  // même toucher : Safari demande la position tout de suite
       }
-      $("[data-guidage]", zone).addEventListener("click", lancerGuidage);
+      $all("[data-guidage]", zone).forEach(function (b) { b.addEventListener("click", lancerGuidage); });
       bandeau.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-g]");
         if (!b || !gd) return;
@@ -5511,7 +5539,11 @@
         var nbEtapes = (p.etapes || []).length;
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
           " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
-          (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(p.gmaps) + '" target="_blank" rel="noopener">Ouvrir ce parcours dans Google Maps</a></p>' : "") +
+          '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris. Sans circulation, ' +
+          "Google Maps affiche souvent moins.</p>" +
+          (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(lienGpsGoogle(p.gmaps)) + '" target="_blank" rel="noopener">Lancer dans Google Maps</a>' +
+            '<span class="small gm-note">Pars du centre d\'examen : Google Maps démarre de ta position, passe par 8 points du parcours et revient au ' +
+            "centre. Entre ces points, il peut prendre un autre chemin, et il n'annonce pas les stops ni les priorités : le GPS de Créno, si.</span></p>" : "") +
           (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
             "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
             "Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la Géoplateforme (IGN) ; les stops, feux et " +
@@ -5521,7 +5553,7 @@
           '<details class="parcours-details"' + (detailsOuverts ? " open" : "") + '><summary><span class="pd-titre">Voir les détails du parcours' +
           '<span class="sub">' + nbEtapes + " étapes, rue par rue</span></span>" +
           '<svg class="pd-fleche" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>' +
-          (p.gmaps ? '<p class="small">Le lien Google Maps sert à revoir le trajet en Street View. Google peut prendre un chemin un peu différent entre les points de passage : suis plutôt les étapes ci-dessous.</p>' : "") +
+
           '<ol class="parcours-etapes">' + items.map(function (e) {
             var ev = PARCOURS_TYPES[e.t] && e.t !== "giratoire";
             return '<li class="' + (ev ? "pe-evt pe-" + esc(e.t) : "pe-etape") + '"><button type="button" data-x="' + (+e.x) + '" data-y="' + (+e.y) + '">' +

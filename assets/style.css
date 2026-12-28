@@ -2275,7 +2275,11 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .pc-bulle a { display: inline-block; margin-top: 0.2rem; font-weight: 700; color: #0A4F8F; }
 .pc-bulle-num { margin: 0 0 0.3rem; font: 800 0.8rem var(--font-body); color: #B3141B; text-transform: uppercase; letter-spacing: 0.04em; }
 /* guidage rue par rue */
-.guidage-lancer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin: 0.8rem 0 0; }
+.guidage-lancer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin: 0.8rem 0 0.9rem; }
+.guidage-lancer .small { flex-basis: 100%; }
+.gps-demarrer { display: inline-flex; align-items: center; gap: 0.45rem; }
+.gm-note { display: block; margin-top: 0.45rem; }
+.parcours-duree { margin-top: 0.3rem; }
 .guidage-lancer[hidden] { display: none; }
 .guidage { background: var(--asphalt); color: var(--asphalt-ink); padding: 0.8rem 0.9rem 0.7rem; }
 .guidage[hidden] { display: none; }

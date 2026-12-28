@@ -290,7 +290,9 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   (choix de William : pas d'images IA payantes ni volées), nos schémas animés à la place.
                                   Examens suivants : PAYANTS, 4 € UNE SEULE FOIS pour tous, présents et à venir (site.json
                                   prix_examens_code, choix de William). 25 décembre 2026 : n° 2 à 5 (160 questions, écrites par Créno,
-                                  position des bonnes réponses équilibrée). Voir « Examens blancs payants » plus bas.
+                                  position des bonnes réponses équilibrée). 28 décembre 2026 : n° 6 à 11 (240 questions sur les 10 thèmes, y compris les
+                                  nouvelles leçons ; rangées par le robot le même jour). Banque totale : 400 questions payantes + 214 gratuites.
+                                  Voir « Examens blancs payants » plus bas.
                                   code/inscription/ : l'ancienne page « Passer le code » (templates/code-inscription.html) : NEPH (ANTS),
                                   les 5 centres agréés avec les liens officiels de service-public.fr, 30 € partout. Aucune affiliation.
                                   Ensuite (ordre de William) : parcours d'examen (dans le pack, fait le 25 décembre 2026, voir

@@ -2230,7 +2230,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
                       f'<button type="button" class="btn btn-signal" data-exb-examen="1">Commencer</button></li>')
     if CODE_EXAMENS:
         cartes_examens += (f'<li class="exb-carte exb-payant exb-hasard"><span class="examen-etat">🔒 Payant</span><h3>Examen au hasard</h3>'
-                           f'<p>40 questions tirées de toutes les questions ({len(publiques) + q_payants}), sur les 10 thèmes : jamais le même deux fois.</p>'
+                           f'<p>40 questions tirées de toutes les questions ({len(publiques) + q_payants}), sur les 10 thèmes : un nouveau tirage à chaque fois.</p>'
                            f'<button type="button" class="btn btn-ghost" data-exb-examen="hasard">🔒 Débloquer</button></li>')
         nums = "".join(f'<button type="button" class="btn btn-ghost exb-num-btn" data-exb-examen="{int(e["numero"])}" '
                        f'aria-label="{esc(e["titre"])}">🔒 n° {int(e["numero"])}</button>' for e in CODE_EXAMENS)

@@ -15,7 +15,7 @@
   "prix_creno_pro": "19,99 €",
   "prix_creno_pro_moniteur": "9,99 €",
   "prix_examens_code": "4 €",
-  "parcours_gratuits": true,
+  "parcours_gratuits": false,
   "paiement_au_contact": false,
   "prix_contact_centimes": 200,
   "alertes_payantes": false,

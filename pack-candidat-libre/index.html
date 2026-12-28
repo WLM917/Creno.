@@ -58,7 +58,7 @@
       <div class="hero-main">
         <h1 class="hero-title">Le Pack candidat libre</h1>
         <p class="hero-sub">Deux formules pour passer ton permis sans auto-école, en boîte manuelle ou automatique : le guide et les alertes, ou tout ça plus notre aide pour demander ta place à ta DDT.</p>
-        <p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d'examen autour des centres, avec le plan, gratuits pour l'instant ↓</a></p>
+        <p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d'examen autour des centres, avec le plan ↓</a></p>
       </div>
       <div class="price-plate" aria-label="Prix">
         <span class="price-amount">14,99 €</span>
@@ -71,13 +71,13 @@
 </div>
 
 <div class="wrap stack-lg page-pad">
-  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="1" data-defaut="91-etampes">
-    <p class="eyebrow">Nouveau · gratuit pour l'instant</p>
+  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="0" data-defaut="91-etampes">
+    <p class="eyebrow">Compris dans le pack</p>
     <h2 id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h2>
     <p>Pour chaque centre, 5 parcours différents, d'environ 20 à 30 minutes pour la plupart, qui partent du centre et y reviennent : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite à travailler. Tu peux aussi tracer ton propre parcours, rue par rue, avec un bouton « Aide-moi » quand tu ne sais pas où passer.</p>
     <p class="notice"><strong>Ce ne sont pas les parcours de l'inspecteur :</strong> il choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Ces parcours sont calculés par Créno avec les rues d'OpenStreetMap, pour t'entraîner autour du centre. Les panneaux ont pu changer : vérifie sur place avec ton accompagnateur, ou sur Google Street View avec le lien de chaque parcours.</p>
 
-    <div class="parcours-verrou" id="parcours-verrou" hidden>
+    <div class="parcours-verrou" id="parcours-verrou">
       <h3>Réservé au Pack candidat libre</h3>
       <p id="parcours-verrou-txt">Les parcours sont compris dans le Pack candidat libre, avec ou sans la formule + DDT. Connecte-toi avec le compte qui a acheté le pack.</p>
       <div class="rank-actions">
@@ -93,7 +93,7 @@
       <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h7l9-7v24l-9-7H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M28 14a8 8 0 0 1 0 12M32 10a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><div><strong>Des parcours guidés</strong><span>rue par rue, avec la voix</span></div></li>
     </ul>
 
-    <div class="parcours-app" id="parcours-app">
+    <div class="parcours-app" id="parcours-app" hidden>
       <div class="field centre-finder">
         <label for="parcours-recherche">Trouve ton centre d'examen</label>
         <div class="centre-boite">
@@ -136,7 +136,7 @@
           <li>Le guide en PDF, du dossier jusqu'au jour J, disponible tout de suite</li>
           <li>Le programme d'entraînement de ton accompagnateur et l'examen blanc noté</li>
           <li>Les alertes de tous les départements que tu veux (en gratuit : un seul)</li>
-          
+          <li>Les parcours d'entraînement autour des centres d'examen : 568 centres déjà prêts (<a href="#parcours">les voir</a>)</li>
         </ul>
         <a class="btn btn-ghost" href="#acheter" data-formule="pack">Choisir ce pack</a>
       </div>
@@ -190,7 +190,7 @@
         <li>Ce n'est pas un service officiel. Les démarches auprès de la DDT et de RdvPermis sont gratuites : tu paies l'aide pour préparer ton dossier, pas la place.</li>
         <li>On ne fait pas la démarche à ta place, on ne se connecte jamais à ton compte RdvPermis et on ne te demande jamais ta pièce d'identité.</li>
         <li>Il ne remplace pas les informations officielles : il t'y renvoie à chaque étape.</li>
-        
+        <li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. Ils servent à t'entraîner sur les rues autour du centre.</li>
         <li>Il ne remplace pas un moniteur. Si tu as besoin d'un pro, regarde la page <a href="../moniteurs/">Moniteurs</a>.</li>
       </ul>
     </section>
@@ -220,7 +220,7 @@
           <label class="check-inline" for="formule-ddt"><input id="formule-ddt" type="radio" name="formule" value="ddt"> Pack candidat libre + DDT (24,99 €)</label>
         </fieldset>
         <label class="check-inline" for="pack-places"><input id="pack-places" type="checkbox" required> J'ai compris que le pack ne garantit pas de place d'examen : c'est la DDT ou RdvPermis qui les donne.</label>
-        <label class="check-inline" for="pack-ok"><input id="pack-ok" type="checkbox" required> Je veux le guide tout de suite après le paiement et je renonce à mon droit de rétractation pour ce contenu numérique. Avec la formule + DDT, je demande aussi que la préparation de ma demande de place commence dès que je l'envoie, et je sais que je ne pourrai plus me rétracter pour ce service une fois ma demande préparée reçue.</label>
+        <label class="check-inline" for="pack-ok"><input id="pack-ok" type="checkbox" required> Je veux le guide et les parcours d'entraînement tout de suite après le paiement et je renonce à mon droit de rétractation pour ces contenus numériques. Avec la formule + DDT, je demande aussi que la préparation de ma demande de place commence dès que je l'envoie, et je sais que je ne pourrai plus me rétracter pour ce service une fois ma demande préparée reçue.</label>
         <label class="check-inline" for="pack-cgv"><input id="pack-cgv" type="checkbox" required><span>J'accepte les <a href="../cgv/">conditions de vente</a>.</span></label>
         <div class="form-actions">
           <button class="btn btn-signal" type="submit" id="pack-payer">Payer 14,99 €</button>

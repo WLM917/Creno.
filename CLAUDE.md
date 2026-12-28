@@ -566,8 +566,15 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
 
 - **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, choix de William) :
-  - **GRATUITS POUR L'INSTANT** (site.json `parcours_gratuits: true`, 25 décembre 2026 au soir : William les teste et donne son avis
-    avant de les rendre payants). Ensuite : `false` = réservés au pack (les deux formules), sans autre changement de code.
+  - **PAYANTS depuis le 28 décembre 2026** (site.json `parcours_gratuits: false`, choix de William) : compris dans les deux formules
+    du pack. Gratuits du 25 au 28 décembre 2026 pour les tests (`true` = ouverts à tous, sans compte). Case d'achat et CGV : guide ET
+    parcours = contenus numériques, renonciation à la rétractation (case_contenus, cgv_retract_pack de build_site.py).
+    **Les offres (28 décembre 2026, choix de William, tout en paiement unique, pas d'abonnement)** : examens blancs du code 4 € à part
+    (on révise le code avant la conduite : petit premier achat) ; Pack candidat libre 14,99 € = guide + parcours d'examen + alertes
+    sans limite de départements ; Pack + DDT 24,99 € = tout le pack + démarche du département + demande de place préparée.
+    Pas d'abonnement pour les parcours ni pour la DDT (besoin de quelques semaines, public au budget serré, et faire payer chaque mois
+    pendant l'attente d'une démarche gratuite serait mal vu). Le seul abonnement prévu : les alertes (9,99 €/mois, prêt, éteint).
+    Question ouverte : laisser les élèves en auto-école acheter les parcours (le nom « candidat libre » ne leur parle pas).
   - Section #parcours en haut de la PAGE DU PACK (templates/parcours-section.html, fonction section_parcours de build_site.py ;
     l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Recherche des centres écrite dans
     la page (27 décembre 2026, demande de William, à la place du menu déroulant devenu trop long) : champ « Trouve ton centre

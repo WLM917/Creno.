@@ -1717,9 +1717,18 @@ def build(out_dir=ROOT, explicit=False, only=None):
                             f'(<a href="#parcours">les voir</a>)</li>' if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             "pas_parcours": ("<li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. "
                              "Ils servent à t'entraîner sur les rues autour du centre.</li>" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
-            "cgv_parcours": (", et l'accès, dans ton compte, aux parcours d'entraînement calculés par Créno autour des centres "
-                             "d'examen déjà disponibles (liste sur la page du pack ; ce ne sont pas les parcours de l'inspecteur)"
+            "cgv_parcours": (", et l'accès, avec ton compte, aux parcours d'entraînement calculés par Créno autour des centres "
+                             "d'examen déjà disponibles (sur la page du pack ; ce ne sont pas les parcours de l'inspecteur)"
                              if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            # Parcours payants : ils sont, comme le guide, un contenu numérique fourni tout de suite (rétractation, L221-28).
+            "case_contenus": ("le guide et les parcours d'entraînement tout de suite après le paiement et je renonce à mon droit de "
+                              "rétractation pour ces contenus numériques" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
+                              "le guide tout de suite après le paiement et je renonce à mon droit de rétractation pour ce contenu numérique"),
+            "cgv_retract_pack": ("<strong>Le guide et les parcours d'entraînement (les deux formules) :</strong> ce sont des contenus "
+                                 "numériques fournis tout de suite. Avant de payer, tu demandes à y accéder immédiatement et tu renonces "
+                                 "à ton droit de rétractation pour eux" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
+                                 "<strong>Le guide (les deux formules) :</strong> c'est un contenu numérique fourni tout de suite. Avant "
+                                 "de payer, tu demandes à y accéder immédiatement et tu renonces à ton droit de rétractation pour le guide"),
             "section_parcours": section_parcours(L) if path == "pack-candidat-libre/" else "",
             "hero_parcours": ('<p class="hero-sub"><a class="lien-clair" href="#parcours">Nouveau : les parcours d\'examen autour '
                               'des centres, avec le plan' + (', gratuits pour l\'instant' if PARCOURS_GRATUITS else '') + ' ↓</a></p>'

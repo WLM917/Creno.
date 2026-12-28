@@ -3841,7 +3841,7 @@
         app.hidden = false;
         depart();
       }).catch(function (e) {
-        if (e.status === 402) { $("#parcours-verrou-txt").textContent = e.message + " Il est compris dans les deux formules."; return; }
+        if (e.status === 402) { $("#parcours-verrou-txt").textContent = e.message + " Ils sont compris dans les deux formules du pack."; return; }
         if (e.status === 401) { $("#parcours-connexion").hidden = false; return; }
         $("#parcours-verrou-txt").textContent = e.message;
       });

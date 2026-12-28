@@ -632,6 +632,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
 
 - **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, choix de William) :
+  - **INTERRUPTEUR GRATUIT / PAYANT** (28 décembre 2026, 23 h 30, demande de William) : il filme le site pour des vidéos et veut
+    les parcours entièrement visibles, puis les repasser payants, souvent. Garder LES DEUX versions : passer site.json
+    `parcours_gratuits` à true (gratuit) ou false (payant), build_site.py, push ; les fonctions suivent en 1 min (pros-reglages.json,
+    cache de 60 s). Remis en GRATUIT le 28 décembre 2026 à 23 h 30. Autre possibilité pour filmer la vue d'un abonné sans tout
+    ouvrir : accès offert « Pack + parcours d'examen » sur son compte (tableau de bord).
   - **PAYANTS depuis le 28 décembre 2026** (site.json `parcours_gratuits: false`, choix de William) : depuis le soir du même jour, dans
     l'ABONNEMENT « Pack + parcours d'examen » seulement (voir « Les deux formules du pack » plus haut ; ce qui suit sur le paiement
     unique est l'historique de la journée). Gratuits du 25 au 28 décembre 2026 pour les tests (`true` = ouverts à tous, sans compte). Case d'achat et CGV : guide ET

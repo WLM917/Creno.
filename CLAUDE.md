@@ -495,10 +495,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   d'autres renvoient vers RdvPermis (Var, Seine-et-Marne) ; formulaires du Lot et du Tarn-et-Garonne fermés le 5 mai 2026.
   Paris et petite couronne : bureaux de l'éducation routière de la DRIEAT, pas une DDT. La DDT ne garantit pas une date plus rapide.
   Souvent réservé aux habitants du département. La Somme exige d'avoir appris avec des proches, sans cours payants.
-- /candidat-libre/demander-une-place/ (templates/demande-place.html, fonction test_eligibilite de build_site.py) :
-  ce qu'est la DDT, le test « Peux-tu passer en candidat libre ? » (calculé dans le navigateur, rien n'est envoyé :
-  initTestEligibilite), un encadré qui renvoie vers le pack, et un formulaire « Ta DDT t'a répondu ? » (Nous contacter,
-  type élève, département dans la colonne ville).
+- /candidat-libre/demander-une-place/ (templates/demande-place.html), « Pas de place : tes solutions », raccourcie le 28 décembre 2026
+  (choix de William) : repasser l'examen avec une auto-école (-> annonces), préparer son dossier, et une courte explication avec la
+  source du Bas-Rhin. Le test « Peux-tu passer en candidat libre ? » (test_eligibilite, initTestEligibilite, rien n'est envoyé) n'est
+  plus que sur /candidat-libre/#test.
 - **Les démarches de chaque département sont RÉSERVÉES À LA FORMULE PACK + DDT** (choix de William, 25 novembre 2026) : elles ne sont
   plus sur la page publique ni dans le dépôt (public sur GitHub), mais dans la table Supabase ddt_demarches
   (departement, fiche jsonb). La fonction compte les renvoie (moi -> ddt) seulement avec la formule + DDT ;
@@ -508,7 +508,7 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   n'est pas datée. Au 25 novembre 2026 : 46 et 82 (formulaires fermés depuis le 5 mai 2026), 67, 80, 83, 91 (à confirmer).
   La plupart des départements ne publient pas leur démarche : William écrit aux DDT (à la demande, quand un
   acheteur du pack vient d'un département inconnu, et en avance pour l'Île-de-France).
-- Le même test est sur /candidat-libre/ depuis le 28 décembre 2026 (choix de William), à la place de « Trouver une date plus vite »
+- Le test est sur /candidat-libre/ depuis le 28 décembre 2026 (choix de William), à la place de « Trouver une date plus vite »
   (conseils, délais d'annulation, encadré alertes : retirés). Il n'est plus sur la page du pack.
 
 ## Services payants (alertes, pack, Créno Pro)

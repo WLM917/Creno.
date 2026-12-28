@@ -2428,13 +2428,12 @@ def build(out_dir=ROOT, explicit=False, only=None):
         **common, "root": L.root, "options_departements": options_deps, "prix_pack": esc(PRIX_PACK),
         "prix_pack_ddt": esc(PRIX_PACK_DDT),
         "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Candidat libre", "candidat-libre/"), ("Pas de place : tes solutions", None)]),
-        "test_eligibilite": test_eligibilite(L, L("pack-candidat-libre/")),
     })
     if explicit:
         body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
     write(path, page(L, path, "candidat-libre", "Pas de place d'examen en candidat libre : tes solutions | Créno",
                      "Pas de place candidat libre sur RdvPermis ? Une auto-école peut te présenter à l'examen, parfois sans tout un forfait. "
-                     "Les solutions, et le test pour savoir si tu peux passer en candidat libre.",
+                     "Les solutions, et les papiers à préparer pour rester en candidat libre.",
                      body, [jsonld_ariane([("Accueil", ""), ("Candidat libre", "candidat-libre/"), ("Pas de place : tes solutions", path)])],
                      "candidat-libre"), 0.8)
 

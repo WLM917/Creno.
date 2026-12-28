@@ -231,8 +231,21 @@ auto-ecoles/<nom>-<code>/<ville>/ une page par ville d'au moins 2 auto-écoles (
 candidat-libre/, candidat-libre/demander-une-place/ (test d'éligibilité + démarche DDT par département),
 cout-du-permis/, examen/, methode/, confidentialite/, alertes/, pack-candidat-libre/,
 code/                             onglet « Le code » (25 décembre 2026, choix de William, idée tirée d'ExamenCode et PermiFast),
-                                  sous-onglets (ONGLETS_CODE de build_site.py) : Fiches de révision · Examens blancs · S'inscrire à l'examen.
-                                  code/fiches/ + code/fiches/<slug>/ : fiches ÉCRITES PAR CRÉNO (data/code/fiches.json, 17 fiches sur les
+                                  sous-onglets (ONGLETS_CODE de build_site.py) : Le cours complet · Fiches de révision · Examens blancs · S'inscrire à l'examen.
+                                  code/cours/ + code/cours/<chapitre>/ : LE COURS COMPLET (28 décembre 2026, demande de William : « un vrai code de
+                                  la route complet comme le manuel CER », sans recopier ses textes ni ses images) : data/code/cours.json,
+                                  8 chapitres dans l'ordre d'un manuel, chaque leçon = une fiche (ou la page des panneaux), 27 leçons, et un
+                                  test de 10 questions écrites par Créno à la fin de chaque chapitre (bloc_questions de build_site.py, même
+                                  moteur que l'examen blanc : seuil 9/10, messages « chapitre » de lancerQuiz). Les fiches du cours ont
+                                  « Chapitre N · leçon x sur y », leçon précédente / suivante dans l'ordre du cours (nav_cours), et la dernière
+                                  leçon mène au test. Progression (leçons lues, meilleur score des tests) gardée SEULEMENT dans le navigateur
+                                  (localStorage « creno-cours », initCours d'app.js), expliquée sur Confidentialité. Gratuit ; seuls les
+                                  examens blancs n° 2 et suivants sont payants. 9 leçons ajoutées le même jour (marquage au sol, feux et agents,
+                                  se placer et changer de direction, tunnels, croiser, conduire la nuit, papiers, constat, remorque), chiffres
+                                  vérifiés sur service-public.fr, Légifrance (R412-30 à 32, R414-3), Bison Futé, l'instruction interministérielle
+                                  (7e partie) ; nouveaux visuels de visuels_code.py : marquages (bandes de marquage), agents (gestes),
+                                  axe « annonce » / « mixte-bas » / « mixte-haut », flèches de rabattement.
+                                  code/fiches/ + code/fiches/<slug>/ : fiches ÉCRITES PAR CRÉNO (data/code/fiches.json, 26 fiches depuis le 28 décembre 2026, 17 avant, sur les
                                   10 thèmes officiels, chiffres vérifiés sur service-public.fr, sources citées) ; jamais recopier ExamenCode.
                                   SCHÉMAS ET MISES EN SITUATION (27 décembre 2026, demande de William : « le code est trop nu, plus personne
                                   ne lit des pavés ») : data/code/visuels.json (par fiche : « sections » = visuels sous la section de même

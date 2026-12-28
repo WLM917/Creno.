@@ -785,6 +785,414 @@
     "B26",
     "A19"
    ]
+  },
+  {
+   "slug": "marquage-au-sol",
+   "titre": "Le marquage au sol",
+   "theme": "La circulation routière",
+   "resume": "Les lignes, les flèches et les couleurs peintes sur la route : ce qu'elles te permettent et ce qu'elles t'interdisent.",
+   "sections": [
+    {
+     "titre": "Les lignes au milieu de la route",
+     "points": [
+      "<strong>Ligne continue</strong> : tu ne peux ni la franchir ni rouler dessus, même pour dépasser ou tourner. La franchir : 135 € et 3 points.",
+      "<strong>Ligne discontinue</strong> (traits espacés) : tu peux la franchir pour dépasser ou tourner, si c'est sans danger.",
+      "<strong>Ligne d'annonce</strong> (traits longs et serrés) : elle annonce une ligne continue. Ne commence plus de dépassement.",
+      "<strong>Ligne mixte</strong> (une continue et une discontinue côte à côte) : tu peux franchir seulement si la ligne discontinue est de ton côté."
+     ]
+    },
+    {
+     "titre": "Les flèches",
+     "points": [
+      "<strong>Flèches de rabattement</strong> (courbées, sur la ligne d'annonce) : une ligne continue ou la fin d'une voie arrive. Rabats-toi du côté qu'elles montrent et ne commence pas de dépassement.",
+      "<strong>Flèches de sélection</strong> (avant un carrefour) : place-toi tôt sur la voie de ta direction, puis suis la flèche de cette voie."
+     ]
+    },
+    {
+     "titre": "Aux intersections et aux passages",
+     "points": [
+      "<strong>Ligne continue large</strong> : c'est la ligne du stop. Tu t'arrêtes à cet endroit, roues immobilisées.",
+      "<strong>Ligne discontinue large</strong> : la limite de la route prioritaire, au cédez-le-passage. Un triangle peint peut l'annoncer.",
+      "<strong>Passage piéton</strong> (bandes blanches) : tu laisses passer les piétons, et tu ne t'y arrêtes jamais.",
+      "<strong>Damier</strong> (carrés blancs) au milieu d'un carrefour : il t'aide à voir le chemin, mais il ne change pas les priorités."
+     ]
+    },
+    {
+     "titre": "Les couleurs",
+     "points": [
+      "<strong>Blanc</strong> : le marquage normal.",
+      "<strong>Jaune pendant des travaux</strong> : c'est un marquage temporaire. Il remplace les lignes blanches : suis le jaune.",
+      "<strong>Jaune le long du trottoir</strong> : en tirets, le stationnement est interdit ; continu, l'arrêt et le stationnement sont interdits.",
+      "<strong>Zigzag jaune</strong> : un arrêt de bus. Ni arrêt ni stationnement sur toute la zone."
+     ]
+    }
+   ],
+   "retenir": [
+    "Ligne continue : jamais la franchir ni rouler dessus.",
+    "Ligne d'annonce et flèches de rabattement : une ligne continue arrive, ne dépasse plus.",
+    "Ligne mixte : tu franchis seulement si la discontinue est de ton côté.",
+    "Jaune de travaux : il remplace le blanc."
+   ],
+   "sources": [
+    "Code de la route (article R412-19)",
+    "Instruction interministérielle sur la signalisation routière, 7e partie : marques sur chaussées"
+   ],
+   "panneaux": [
+    "B3",
+    "C20a"
+   ]
+  },
+  {
+   "slug": "feux-agents",
+   "titre": "Feux et agents de la circulation",
+   "theme": "La circulation routière",
+   "resume": "Les feux fixes, clignotants et en forme de flèche, et les gestes des agents, qui passent avant tout le reste.",
+   "sections": [
+    {
+     "titre": "Les feux tricolores",
+     "points": [
+      "<strong>Vert</strong> : tu passes, mais seulement si tu peux traverser le carrefour. Ne t'y engage pas si tu risques d'y rester bloqué.",
+      "<strong>Orange fixe</strong> : tu t'arrêtes, sauf si tu es trop près pour t'arrêter sans danger. Ne pas t'arrêter alors que tu pouvais : 35 €.",
+      "<strong>Rouge</strong> : arrêt absolu à la ligne. Passer au rouge : 135 € et 4 points.",
+      "Le code appelle l'orange « jaune » : à l'examen, tu peux lire les deux mots."
+     ]
+    },
+    {
+     "titre": "Feux clignotants et flèches",
+     "points": [
+      "<strong>Orange clignotant</strong> : prudence. Le feu ne règle plus le carrefour : suis les panneaux, ou la priorité à droite s'il n'y en a pas.",
+      "<strong>Rouge clignotant</strong> (passage à niveau, pont mobile, sortie de pompiers) : arrêt absolu, comme au rouge fixe.",
+      "<strong>Flèche verte</strong> : tu peux aller dans sa direction, depuis la voie prévue pour elle.",
+      "<strong>Flèche orange clignotante</strong> à côté du feu rouge : tu peux tourner dans sa direction malgré le rouge, avec prudence, en laissant passer piétons et véhicules.",
+      "Au-dessus des voies (tunnel, autoroute) : <strong>croix rouge</strong> = voie fermée, <strong>flèche verte vers le bas</strong> = voie ouverte."
+     ]
+    },
+    {
+     "titre": "Les agents de la circulation",
+     "points": [
+      "Les indications d'un agent passent avant les feux, les panneaux et les règles de priorité : obéis à l'agent.",
+      "<strong>Bras levé à la verticale</strong> : arrêt pour tous, sauf ceux qui ne peuvent plus s'arrêter sans danger et ceux déjà engagés dans le carrefour.",
+      "<strong>Bras tendus à l'horizontale</strong> : arrêt pour ceux qui arrivent de face ou de dos. Ceux qui le voient de profil peuvent passer.",
+      "<strong>Lampe rouge balancée</strong> : arrêt pour ceux vers qui elle est tournée."
+     ]
+    }
+   ],
+   "retenir": [
+    "Orange fixe = arrêt, sauf si c'est dangereux.",
+    "Rouge, fixe ou clignotant = arrêt absolu.",
+    "Orange clignotant = prudence et priorités normales.",
+    "L'agent passe avant les feux et les panneaux."
+   ],
+   "sources": [
+    "Code de la route (articles R411-28, R412-30 à R412-32, R415-2)",
+    "Convention de Vienne sur la circulation routière (article 6 : gestes des agents)"
+   ],
+   "panneaux": [
+    "A17"
+   ]
+  },
+  {
+   "slug": "placement-direction",
+   "titre": "Se placer et changer de direction",
+   "theme": "La circulation routière",
+   "resume": "Où rouler sur la chaussée, comment tourner à droite ou à gauche, et changer de voie sans surprendre les autres.",
+   "sections": [
+    {
+     "titre": "Ta place sur la chaussée",
+     "points": [
+      "En temps normal, roule près du bord droit de la chaussée.",
+      "Hors agglomération, quand ton sens a plusieurs voies, reste sur celle de droite : celles de gauche servent à dépasser.",
+      "En agglomération, s'il y a plusieurs voies dans ton sens, tu peux prendre celle qui va vers ta destination.",
+      "Les voies de bus et les pistes cyclables ne sont pas pour toi : n'y roule pas et ne t'y arrête pas."
+     ]
+    },
+    {
+     "titre": "Tourner",
+     "points": [
+      "Avant de tourner : rétroviseurs, angle mort, clignotant assez tôt, puis ralentis.",
+      "<strong>À droite</strong> : serre le bord droit de la chaussée.",
+      "<strong>À gauche</strong> : rapproche-toi de l'axe sur une route à double sens, ou du bord gauche sur une route à sens unique. Laisse passer ceux qui arrivent en face.",
+      "En tournant, laisse passer les piétons qui traversent la rue où tu entres."
+     ]
+    },
+    {
+     "titre": "Changer de voie et faire demi-tour",
+     "points": [
+      "Pour changer de voie : rétroviseur, angle mort, clignotant, puis déplace-toi doucement, sans couper la route à personne.",
+      "Mets ton clignotant même quand il n'y a personne. L'oublier : 35 € et 3 points.",
+      "Le demi-tour est interdit quand un panneau l'interdit et sur l'autoroute. Ailleurs, fais-le seulement si tu vois loin et que personne ne vient."
+     ]
+    }
+   ],
+   "retenir": [
+    "En temps normal : près du bord droit.",
+    "À gauche : près de l'axe, et tu laisses passer ceux d'en face.",
+    "Clignotant toujours : 35 € et 3 points sinon."
+   ],
+   "sources": [
+    "Code de la route (articles R412-9, R412-10, R415-4, R421-7)"
+   ],
+   "panneaux": [
+    "B2a",
+    "B2b",
+    "B2c",
+    "C12"
+   ]
+  },
+  {
+   "slug": "tunnels",
+   "titre": "Les tunnels",
+   "theme": "La route",
+   "resume": "Ce que t'impose le panneau d'entrée de tunnel, et quoi faire en cas de panne, de bouchon ou de fumée.",
+   "sections": [
+    {
+     "titre": "À l'entrée du tunnel",
+     "points": [
+      "Le panneau d'entrée de tunnel t'oblige à allumer tes feux de croisement, même si le tunnel est éclairé.",
+      "Dans le tunnel, il est interdit de faire demi-tour, et de s'arrêter ou de stationner ailleurs que sur les emplacements d'arrêt d'urgence.",
+      "Respecte la vitesse affichée (souvent 70 km/h) et garde une grande distance avec le véhicule devant, même quand la circulation ralentit."
+     ]
+    },
+    {
+     "titre": "Panne ou bouchon",
+     "points": [
+      "<strong>Panne</strong> : allume tes feux de détresse et sors du tunnel si tu peux. Sinon, va jusqu'à un emplacement d'arrêt d'urgence, ou le plus à droite possible.",
+      "Appelle avec un téléphone d'urgence du tunnel : les secours savent tout de suite où tu es, ce que ton portable ne leur dit pas.",
+      "<strong>Bouchon</strong> : feux de détresse, garde ta distance même à l'arrêt et écoute la radio d'information routière."
+     ]
+    },
+    {
+     "titre": "Fumée ou incendie",
+     "points": [
+      "Ta voiture prend feu : sors du tunnel avec elle si tu peux. Sinon, arrête-toi et préviens avec un téléphone d'urgence.",
+      "Tu vois de la fumée : coupe le moteur, laisse la clé sur la voiture, sors avec tous tes passagers et va à pied à l'issue de secours la plus proche (en général tous les 200 à 300 m).",
+      "Attends les secours dehors, et ne retourne pas à ta voiture sans qu'on te le dise."
+     ]
+    }
+   ],
+   "retenir": [
+    "Feux de croisement obligatoires, même de jour.",
+    "Jamais de demi-tour, pas d'arrêt hors des emplacements d'urgence.",
+    "Fumée : moteur coupé, clé dessus, issue de secours à pied."
+   ],
+   "sources": [
+    "Code de la route (panneau C111, article R417-10)",
+    "Bison Futé, « Conduire dans un tunnel »"
+   ],
+   "panneaux": [
+    "C111",
+    "C112"
+   ]
+  },
+  {
+   "slug": "croisement",
+   "titre": "Croiser un véhicule",
+   "theme": "La circulation routière",
+   "resume": "Quand la route est étroite : qui serre à droite, qui s'arrête et qui recule.",
+   "sections": [
+    {
+     "titre": "Croiser normalement",
+     "points": [
+      "Quand tu croises quelqu'un, serre à droite autant qu'il faut pour vous laisser de la place.",
+      "La nuit, passe en feux de croisement pour ne pas éblouir celui qui arrive en face."
+     ]
+    },
+    {
+     "titre": "Quand le passage est étroit",
+     "points": [
+      "<strong>Panneau rond (flèche rouge de ton côté)</strong> : tu laisses passer ceux qui arrivent en face. Ne t'engage que si tu peux traverser tout le passage.",
+      "<strong>Panneau carré bleu (flèche blanche de ton côté)</strong> : tu as la priorité sur ceux d'en face, mais reste prudent.",
+      "Sans panneau, si la route est trop étroite : les véhicules les plus grands (camions, cars) ralentissent et s'arrêtent pour laisser passer les plus petits."
+     ]
+    },
+    {
+     "titre": "En montagne et dans les fortes pentes",
+     "points": [
+      "Si le croisement est difficile, c'est celui qui <strong>descend</strong> qui s'arrête le premier, à temps.",
+      "S'il faut reculer entre deux véhicules du même genre : celui qui descend recule, sauf si c'est nettement plus facile pour celui qui monte (une place juste derrière lui).",
+      "Entre véhicules différents : le véhicule seul recule devant celui qui tire une remorque, et le plus léger devant le plus lourd."
+     ]
+    }
+   ],
+   "retenir": [
+    "Croiser = serrer à droite.",
+    "Flèche rouge de ton côté : tu cèdes. Flèche blanche de ton côté : tu passes.",
+    "En pente : celui qui descend s'arrête le premier."
+   ],
+   "sources": [
+    "Code de la route (articles R414-1 à R414-3)",
+    "Panneaux B15 et C18"
+   ],
+   "panneaux": [
+    "B15",
+    "C18",
+    "A3"
+   ]
+  },
+  {
+   "slug": "conduite-nuit",
+   "titre": "Conduire la nuit",
+   "theme": "La route",
+   "resume": "Bien éclairer sans éblouir, voir les piétons et les cyclistes, et résister à la fatigue.",
+   "sections": [
+    {
+     "titre": "Éclairer sans éblouir",
+     "points": [
+      "Hors agglomération, sur une route sans éclairage : feux de route, qui éclairent au moins 100 m.",
+      "Dès que tu croises ou que tu suis quelqu'un : feux de croisement, qui éclairent au moins 30 m sans éblouir.",
+      "Ébloui par une voiture en face : ralentis et regarde le bord droit de la route, sans fixer ses phares."
+     ]
+    },
+    {
+     "titre": "Voir et être vu",
+     "points": [
+      "Les piétons et les cyclistes se voient très tard : ralentis en ville, près des arrêts de bus et des sorties d'école.",
+      "Garde tes phares et tes vitres propres : tu vois mieux, et tu éblouis moins.",
+      "Si tu dois sortir de la voiture sur le bord de la route, enfile ton gilet avant de sortir."
+     ]
+    },
+    {
+     "titre": "La fatigue la nuit",
+     "points": [
+      "Entre 2 h et 5 h du matin, c'est le moment où l'on est le moins vigilant : évite de rouler à ces heures.",
+      "Fais une pause au moins toutes les 2 heures, et arrête-toi au premier bâillement : une sieste de 15 à 20 minutes aide."
+     ]
+    }
+   ],
+   "retenir": [
+    "Feux de route : jamais face à quelqu'un ou derrière lui.",
+    "Ébloui : ralentis et regarde à droite.",
+    "Fatigue la nuit : arrête-toi tout de suite."
+   ],
+   "sources": [
+    "Code de la route (articles R313-2 et R313-3 : portée des feux)",
+    "Sécurité routière"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "papiers",
+   "titre": "Les papiers à avoir",
+   "theme": "Les notions diverses",
+   "resume": "Ce que tu dois présenter lors d'un contrôle, l'assurance sans carte verte, et le contrôle technique de la voiture.",
+   "sections": [
+    {
+     "titre": "Au contrôle routier",
+     "points": [
+      "Ton <strong>permis de conduire</strong> : la carte, ou sa version numérique dans l'application France Identité.",
+      "La <strong>carte grise</strong> (certificat d'immatriculation) de la voiture, et celle de la remorque si elle en a une. Elle aussi peut être dans France Identité.",
+      "En conduite accompagnée, ton accompagnateur présente son propre permis."
+     ]
+    },
+    {
+     "titre": "L'assurance",
+     "points": [
+      "Toute voiture doit être assurée, au moins « au tiers » : l'assurance paie les dégâts que tu causes aux autres. Rouler sans assurance est un délit.",
+      "Depuis le 1er avril 2024, il n'y a plus de carte verte ni de vignette sur le pare-brise : les policiers vérifient dans le fichier des véhicules assurés."
+     ]
+    },
+    {
+     "titre": "Le contrôle technique",
+     "points": [
+      "Une voiture passe son premier contrôle technique dans les 6 mois avant ses 4 ans, puis tous les 2 ans.",
+      "S'il trouve des défauts importants, une contre-visite doit être faite dans les 2 mois.",
+      "Quand tu achètes une voiture d'occasion de plus de 4 ans, le vendeur doit te donner un contrôle technique de moins de 6 mois."
+     ]
+    }
+   ],
+   "retenir": [
+    "Permis et carte grise : en papier ou dans France Identité.",
+    "Plus de carte verte depuis avril 2024, mais l'assurance reste obligatoire.",
+    "Contrôle technique : avant 4 ans, puis tous les 2 ans."
+   ],
+   "sources": [
+    "service-public.fr : documents à présenter lors d'un contrôle routier",
+    "service-public.fr : comment prouver qu'un véhicule est assuré",
+    "service-public.fr : contrôle technique d'une voiture"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "accident-constat",
+   "titre": "Après un accident : le constat",
+   "theme": "Les notions diverses",
+   "resume": "Que faire après un accrochage : sécuriser, appeler si besoin, remplir le constat et prévenir ton assurance.",
+   "sections": [
+    {
+     "titre": "Sur place",
+     "points": [
+      "Protège d'abord : feux de détresse, gilet, triangle (voir la leçon sur les premiers secours).",
+      "S'il y a un blessé, un danger, ou si l'autre conducteur refuse de s'arrêter : appelle le 17 (police ou gendarmerie) ou le 112.",
+      "Ne repars jamais sans t'arrêter : quitter les lieux d'un accident sans s'arrêter est un délit de fuite."
+     ]
+    },
+    {
+     "titre": "Le constat amiable",
+     "points": [
+      "Remplis le recto avec l'autre conducteur, sur place : date, lieu, assurances, cases des circonstances et croquis. Il existe aussi l'e-constat sur téléphone.",
+      "Vous le signez tous les deux. Une fois signé, le recto ne se corrige plus : si tu n'es pas d'accord, écris-le dans « Observations » avant de signer.",
+      "Si l'autre conducteur s'enfuit ou refuse de signer, remplis quand même le constat et écris-le dans les observations."
+     ]
+    },
+    {
+     "titre": "Après l'accident",
+     "points": [
+      "Envoie le constat à ton assurance dans les 5 jours ouvrés.",
+      "Garde ton exemplaire et prends des photos des dégâts et des lieux."
+     ]
+    }
+   ],
+   "retenir": [
+    "Blessé ou danger : 17 ou 112.",
+    "Constat signé : le recto ne se modifie plus.",
+    "5 jours ouvrés pour l'envoyer à ton assurance."
+   ],
+   "sources": [
+    "service-public.fr : remplir le constat amiable après un accident"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "remorque",
+   "titre": "Tirer une remorque ou une caravane",
+   "theme": "Les notions diverses",
+   "resume": "Ce que le permis B te permet de tracter, la plaque de la remorque et les bons réflexes au volant.",
+   "sections": [
+    {
+     "titre": "Ce que permet le permis B",
+     "points": [
+      "Le PTAC (poids total autorisé en charge) est écrit sur la carte grise de la voiture et sur celle de la remorque.",
+      "Remorque de 750 kg de PTAC au plus : le permis B suffit.",
+      "Remorque de plus de 750 kg : le permis B suffit si le PTAC de la voiture et celui de la remorque ne dépassent pas 3 500 kg à eux deux.",
+      "Entre 3 500 et 4 250 kg à eux deux : il faut la mention 96, après une formation de 7 heures. Au-delà : le permis BE."
+     ]
+    },
+    {
+     "titre": "La plaque et la carte grise",
+     "points": [
+      "Remorque de plus de 500 kg de PTAC : elle a sa propre carte grise et sa propre plaque.",
+      "Remorque de 500 kg ou moins : pas de carte grise, mais une plaque avec le même numéro que la voiture qui la tracte."
+     ]
+    },
+    {
+     "titre": "Conduire avec une remorque",
+     "points": [
+      "Avant de partir : vérifie l'attelage et les feux de la remorque (clignotants, feux stop).",
+      "L'ensemble freine moins vite et prend plus de place : augmente tes distances et prends les virages plus larges.",
+      "Si la remorque te cache la vue vers l'arrière, ajoute des rétroviseurs adaptés."
+     ]
+    }
+   ],
+   "retenir": [
+    "750 kg ou moins : permis B.",
+    "Plus de 750 kg : total jusqu'à 3 500 kg avec le B, jusqu'à 4 250 kg avec la mention 96.",
+    "Plus de 500 kg : carte grise et plaque à elle."
+   ],
+   "sources": [
+    "service-public.fr : quels véhicules peut-on conduire avec le permis B ?",
+    "service-public.fr : faut-il immatriculer une caravane ou une remorque ?"
+   ],
+   "panneaux": []
   }
  ]
 }

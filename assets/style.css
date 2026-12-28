@@ -2753,3 +2753,59 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .vente-appel .rank-actions .btn-ghost:hover { background: var(--asphalt-ink); color: var(--asphalt); }
 .parcours-vente > h3 { margin-top: 1.7rem; }
 .parcours-atouts-titre[hidden], .parcours-atouts[hidden] { display: none; }
+
+/* ---- Cours complet : marquages au sol et gestes des agents (scripts/visuels_code.py) ---- */
+.sc-axe-annonce { stroke: var(--sc-marquage); stroke-width: 2.5; stroke-dasharray: 34 8; }
+.sc-fleche-sol { stroke: var(--sc-marquage); stroke-width: 3; stroke-linecap: round; }
+.sc-fleche-sol-pointe, .sc-marquage-plein { fill: var(--sc-marquage); }
+.sc-marquage-vide { fill: none; stroke: var(--sc-marquage); stroke-width: 2.5; stroke-linejoin: round; }
+.sc-sol-texte { fill: var(--sc-marquage); font: 800 15px/1 var(--font-display); letter-spacing: 0.06em; }
+.sc-jaune { stroke: #F2B705; stroke-width: 3.5; }
+.sc-jaune-tirets { stroke-dasharray: 12 9; }
+.sc-lampe { fill: #E53935; stroke: #E53935; }
+.vis-marquages { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); gap: 0.55rem; }
+.vis-marquages li { display: grid; grid-template-columns: 8.75rem 1fr; gap: 0.75rem; align-items: center; padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--surface); }
+.vis-marquages svg { display: block; width: 100%; height: auto; }
+.vis-marquages strong { display: block; font-size: var(--step-0); line-height: 1.25; }
+.vis-marquages span { display: block; font-size: var(--step--1); color: var(--muted); margin-top: 0.1rem; }
+.vm-verdict { display: inline-flex; gap: 0.3rem; margin-top: 0.3rem; font-style: normal; font-weight: 700; font-size: var(--step--1); }
+.vm-oui { color: var(--ok); }
+.vm-non { color: var(--stop); }
+.vis-agents { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.55rem; }
+.vis-agents li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 0.7rem; align-items: center; padding: 0.6rem 0.7rem;
+  border: 1px solid var(--line); border-left: 5px solid var(--stop); border-radius: var(--radius-field); background: var(--surface); }
+.vis-agents li.va-oui { border-left-color: var(--ok); }
+.vis-agents .va-dessin { width: 4.5rem; height: auto; color: var(--ink); }
+.vis-agents strong { display: block; }
+.vis-agents span { display: block; font-size: var(--step--1); color: var(--muted); }
+@media (max-width: 420px) { .vis-marquages li { grid-template-columns: 7rem 1fr; } }
+
+/* ---------- Cours complet du code ---------- */
+.cours-sommaire { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.8rem; max-width: 50rem; }
+.cours-chap { border: 2px solid var(--ink); border-radius: var(--radius-sign); background: var(--surface); overflow: hidden; }
+.cours-chap-lien { display: flex; gap: 0.9rem; align-items: flex-start; padding: 0.9rem 1rem 0.6rem; color: var(--ink); text-decoration: none; }
+.cours-chap-lien:hover strong { text-decoration: underline; text-underline-offset: 0.18em; }
+.cours-num { flex: none; width: 2.4rem; height: 2.4rem; border-radius: 6px; display: grid; place-items: center; background: var(--signal); color: var(--signal-ink);
+  font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.cours-chap-txt { display: grid; gap: 0.2rem; min-width: 0; }
+.cours-chap-txt strong { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; }
+.cours-chap-txt > span { color: var(--muted); }
+.cours-chap-txt .cours-etat { color: var(--ink); font-size: var(--step--1); font-weight: 700; }
+.cours-chap-txt .cours-etat:empty { display: none; }
+.cours-chap.cours-fait .cours-num { background: var(--ok); color: var(--surface); }
+.cours-lecons { list-style: none; margin: 0; padding: 0 1rem 0.9rem 4.3rem; display: flex; flex-wrap: wrap; gap: 0.35rem; font-size: var(--step--1); }
+.cours-lecons li { padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.cours-lecons li.lu { border-color: var(--ok); color: var(--ink); }
+.cours-lecons li.lu::before { content: "✓ "; color: var(--ok); font-weight: 700; }
+@media (max-width: 520px) { .cours-lecons { padding-left: 1rem; } }
+.cours-progres { max-width: 50rem; border-left: 4px solid var(--chantier); padding: 0.4rem 0 0.4rem 0.9rem; }
+.cours-progres p { margin: 0.2rem 0; }
+.cours-barre { height: 0.6rem; border-radius: 999px; background: var(--line); overflow: hidden; margin: 0.4rem 0; }
+.cours-barre span { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 999px; }
+.cours-lecons-grille { list-style: none; padding: 0; }
+.cours-lecons-grille > li { display: flex; }
+.cours-lecons-grille .cours-lecon { width: 100%; }
+.cours-lecon-num { font-size: var(--step--1); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cours-lu { font-size: var(--step--1); font-weight: 700; color: var(--ok); }
+.cours-carte { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }

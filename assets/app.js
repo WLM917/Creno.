@@ -2903,6 +2903,57 @@
     });
   }
 
+  /* ---------- Cours complet : progression gardée sur cet appareil (leçons lues, meilleur score de chaque test) ---------- */
+  var COURS_CLE = "creno-cours";
+  function coursLire() {
+    try { var o = JSON.parse(localStorage.getItem(COURS_CLE) || "{}"); return o && typeof o === "object" ? o : {}; }
+    catch (e) { return {}; }
+  }
+  function coursNoter(quoi, cle, bonnes, total) {
+    try {
+      var o = coursLire();
+      o[quoi] = o[quoi] || {};
+      if (quoi === "lu") o.lu[cle] = 1;
+      else {
+        var avant = o.tests[cle];
+        if (!avant || bonnes > avant[0]) o.tests[cle] = [bonnes, total];
+      }
+      localStorage.setItem(COURS_CLE, JSON.stringify(o));
+    } catch (e) { /* stockage indisponible (navigation privée) : rien n'est gardé */ }
+  }
+  function initCours() {
+    var lecon = $("[data-lecon]");
+    if (lecon) coursNoter("lu", lecon.getAttribute("data-lecon"));
+    var o = coursLire(), lu = o.lu || {}, tests = o.tests || {};
+    $all("[data-lecon-lien]").forEach(function (a) {
+      var m = $(".cours-lu", a);
+      if (m && lu[a.getAttribute("data-lecon-lien")]) m.hidden = false;
+    });
+    var chaps = $all(".cours-chap");
+    if (!chaps.length) return;
+    var faits = 0, lus = 0, total = 0;
+    chaps.forEach(function (c) {
+      var slug = c.getAttribute("data-chap");
+      var ls = $all("[data-lecon-liste]", c);
+      var nbLus = ls.filter(function (li) { var ok = !!lu[li.getAttribute("data-lecon-liste")]; li.classList.toggle("lu", ok); return ok; }).length;
+      lus += nbLus; total += ls.length;
+      var t = tests[slug], etat = $("[data-etat]", c), bouts = [];
+      if (nbLus) bouts.push(nbLus + " leçon" + (nbLus > 1 ? "s" : "") + " lue" + (nbLus > 1 ? "s" : "") + " sur " + ls.length);
+      if (t) bouts.push("test : " + t[0] + "/" + t[1]);
+      var reussi = t && t[0] >= Math.ceil(t[1] * 35 / 40);
+      if (reussi) faits++;
+      c.classList.toggle("cours-fait", !!reussi);
+      if (etat) etat.textContent = bouts.length ? (reussi ? "✓ " : "") + bouts.join(" · ") : "";
+    });
+    var box = $("#cours-progres");
+    if (box && (lus || faits)) {
+      box.hidden = false;
+      $("[data-progres-txt]", box).textContent = faits + " chapitre" + (faits > 1 ? "s" : "") + " réussi" + (faits > 1 ? "s" : "") + " sur " + chaps.length +
+        " · " + lus + " leçon" + (lus > 1 ? "s" : "") + " lue" + (lus > 1 ? "s" : "") + " sur " + total;
+      $(".cours-barre span", box).style.width = Math.round((lus / Math.max(1, total)) * 50 + (faits / chaps.length) * 50) + "%";
+    }
+  }
+
   function initQuiz() {
     Array.prototype.forEach.call(document.querySelectorAll("[data-quiz]"), function (sec) {
       var dataEl = document.getElementById(sec.getAttribute("data-quiz"));
@@ -2978,10 +3029,16 @@
           else erreurs.push({ k: k, q: q, attendu: attendu, donne: donne });
         });
         var total = qs.length;
-        var reussi = bonnes >= Math.ceil(total * 35 / 40);
+        var seuil = data.seuil || Math.ceil(total * 35 / 40);
+        var reussi = bonnes >= seuil;
+        var chapitre = data.mode === "chapitre";
+        if (chapitre && data.cle) coursNoter("tests", data.cle, bonnes, total);
         var html = '<div class="quiz-score ' + (reussi ? "reussi" : "rate") + '"><strong>' + bonnes + " / " + total + "</strong>"
-          + "<p>" + (reussi ? "Réussi : le jour de l'examen, avec ce score, tu aurais ton code."
-            : "Pas encore : il faut au moins " + Math.ceil(total * 35 / 40) + " bonnes réponses. Relis les fiches de tes erreurs et recommence.") + "</p></div>";
+          + "<p>" + (chapitre
+            ? (reussi ? "Chapitre réussi : tu peux passer au suivant."
+              : "Pas encore : il faut au moins " + seuil + " bonnes réponses. Relis les leçons de tes erreurs et recommence.")
+            : (reussi ? "Réussi : le jour de l'examen, avec ce score, tu aurais ton code."
+              : "Pas encore : il faut au moins " + seuil + " bonnes réponses. Relis les fiches de tes erreurs et recommence.")) + "</p></div>";
         if (erreurs.length) {
           html += "<h3>Tes " + erreurs.length + " erreur" + (erreurs.length > 1 ? "s" : "") + ", expliquées</h3><ul class=\"quiz-erreurs\">";
           erreurs.forEach(function (e) {
@@ -2991,12 +3048,12 @@
               + "<p>Ta réponse : " + (e.donne.length ? e.donne.map(function (d) { return esc(texteChoix(e.q, d)); }).join(" ; ") : "aucune") + "</p>"
               + '<p class="bonne">Bonne réponse : ' + e.attendu.map(function (d) { return esc(texteChoix(e.q, d)); }).join(" ; ") + "</p>"
               + "<p>" + esc(info.explication || "") + "</p>"
-              + (info.fiche ? '<p><a href="' + esc(info.fiche) + '">Revoir la fiche « ' + esc(info.fiche_titre || "") + " »</a></p>" : "")
+              + (info.fiche ? '<p><a href="' + esc(info.fiche) + '">' + (chapitre ? "Revoir la leçon « " : "Revoir la fiche « ") + esc(info.fiche_titre || "") + " »</a></p>" : "")
               + "</li>";
           });
           html += "</ul>";
         }
-        html += '<div class="quiz-nav"><button type="button" class="btn btn-signal" data-quiz-reprendre>Recommencer l\'examen</button></div>';
+        html += '<div class="quiz-nav"><button type="button" class="btn btn-signal" data-quiz-reprendre>' + (chapitre ? "Recommencer le test" : "Recommencer l\'examen") + "</button></div>";
         res.innerHTML = html;
         form.hidden = true;
         res.hidden = false;
@@ -4941,6 +4998,7 @@
     initDemandesPros();
     initProTabs();
     initQuiz();
+    initCours();
     initScenes();
     initExamensPayants();
     initParcours();

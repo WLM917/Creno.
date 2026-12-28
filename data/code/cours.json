@@ -1,0 +1,1154 @@
+{
+ "explication": "Le cours complet du code (/code/cours/) : 8 chapitres dans l'ordre d'un manuel. lecons = slugs de data/code/fiches.json (« panneaux » = la page des panneaux) ; test = 10 questions corrigées, gratuites (même format que examen-1.json). Textes Créno.",
+ "chapitres": [
+  {
+   "slug": "signalisation",
+   "titre": "La signalisation",
+   "resume": "Les panneaux et tout ce qui est peint sur la route : lignes, flèches et couleurs.",
+   "lecons": [
+    "panneaux",
+    "marquage-au-sol"
+   ],
+   "test": [
+    {
+     "q": "Ce panneau t'oblige à :",
+     "choix": [
+      "Ralentir, et t'arrêter seulement si quelqu'un arrive",
+      "T'arrêter à la ligne, même si personne ne vient",
+      "Klaxonner avant de passer"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Au stop, l'arrêt est obligatoire dans tous les cas, roues immobilisées à la ligne. Ensuite, tu laisses passer tout le monde.",
+     "fiche": "panneaux",
+     "img": "AB4"
+    },
+    {
+     "q": "Ce panneau rond, rouge avec une barre blanche, veut dire :",
+     "choix": [
+      "Stationnement interdit",
+      "Sens interdit : tu ne peux pas entrer",
+      "Fin de toutes les interdictions"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "C'est le sens interdit : la rue est interdite à tous les véhicules dans ton sens.",
+     "fiche": "panneaux",
+     "img": "B1"
+    },
+    {
+     "q": "Ce panneau carré bleu avec une flèche blanche veut dire :",
+     "choix": [
+      "Une obligation de tourner",
+      "Une rue en sens unique",
+      "Le début d'une autoroute"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Carré bleu et flèche blanche vers le haut : la rue est en sens unique, tout le monde va dans le même sens.",
+     "fiche": "panneaux",
+     "img": "C12"
+    },
+    {
+     "q": "Ce panneau rond, avec une voiture rouge et une noire, veut dire :",
+     "choix": [
+      "Interdiction de dépasser les autres voitures",
+      "Attention, accidents fréquents",
+      "Fin de l'interdiction de dépasser"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Le panneau rond à bord rouge interdit : ici, de dépasser les véhicules à moteur, sauf les deux-roues.",
+     "fiche": "panneaux",
+     "img": "B3"
+    },
+    {
+     "q": "Une ligne blanche continue sépare les deux sens. Tu peux :",
+     "choix": [
+      "La franchir pour dépasser une voiture lente",
+      "Rouler dessus un court instant",
+      "Ni la franchir, ni rouler dessus"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Une ligne continue ne se franchit pas et ne se chevauche pas, même pour dépasser ou tourner : 135 € et 3 points.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "La ligne est double : discontinue de ton côté, continue de l'autre. Tu peux dépasser ?",
+     "choix": [
+      "Non, jamais avec une ligne double",
+      "Oui, si c'est sans danger",
+      "Seulement la nuit"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Avec une ligne mixte, c'est la ligne de ton côté qui compte. Discontinue de ton côté : tu peux dépasser si c'est sans danger.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Des flèches courbées sont peintes sur la ligne discontinue. Elles t'annoncent :",
+     "choix": [
+      "Une sortie d'autoroute",
+      "Une ligne continue ou la fin d'une voie : rabats-toi",
+      "Un parking à droite"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Ce sont les flèches de rabattement : une ligne continue ou la fin d'une voie arrive. Ne commence pas de dépassement.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Une ligne jaune continue est peinte le long du trottoir. Tu peux :",
+     "choix": [
+      "Ni t'arrêter, ni stationner",
+      "T'arrêter 2 minutes",
+      "Stationner, mais pas t'arrêter"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Jaune continu le long du trottoir : arrêt et stationnement interdits. En tirets, seul le stationnement est interdit.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Pendant des travaux, des lignes jaunes sont peintes par-dessus les lignes blanches. Tu suis :",
+     "choix": [
+      "Les lignes blanches",
+      "Les deux à la fois",
+      "Les lignes jaunes"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Le marquage jaune de travaux est temporaire : il remplace les lignes blanches. Suis le jaune.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Des carrés blancs (un damier) sont peints au milieu d'un carrefour. Ils :",
+     "choix": [
+      "Te donnent la priorité",
+      "T'aident à voir le chemin, sans changer les priorités",
+      "Interdisent de tourner"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Le damier guide dans un carrefour compliqué. Il ne change rien aux règles de priorité.",
+     "fiche": "marquage-au-sol"
+    }
+   ]
+  },
+  {
+   "slug": "intersections",
+   "titre": "Intersections et priorités",
+   "resume": "Qui passe en premier : priorité à droite, panneaux, giratoires, feux et agents.",
+   "lecons": [
+    "priorites",
+    "feux-agents"
+   ],
+   "test": [
+    {
+     "q": "À une intersection sans panneau ni feu, tu laisses passer :",
+     "choix": [
+      "Ceux qui arrivent de ta gauche",
+      "Ceux qui arrivent de ta droite",
+      "Le plus gros véhicule"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Sans panneau, ni feu, ni agent : c'est la priorité à droite.",
+     "fiche": "priorites"
+    },
+    {
+     "q": "À ce panneau, tu :",
+     "choix": [
+      "Laisses passer ceux de la route que tu rejoins, et t'arrêtes seulement si quelqu'un arrive",
+      "T'arrêtes toujours",
+      "As la priorité"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Cédez-le-passage : tu ralentis, tu regardes, et tu ne t'arrêtes que si quelqu'un arrive.",
+     "fiche": "priorites",
+     "img": "AB3a"
+    },
+    {
+     "q": "Ce losange jaune veut dire :",
+     "choix": [
+      "Fin de la route prioritaire",
+      "Cédez le passage",
+      "Tu es prioritaire aux intersections, jusqu'au panneau de fin"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Le losange jaune (route prioritaire) te donne la priorité à toutes les intersections, jusqu'au losange barré.",
+     "fiche": "priorites",
+     "img": "AB6"
+    },
+    {
+     "q": "Au giratoire avec un cédez-le-passage à l'entrée, qui passe en premier ?",
+     "choix": [
+      "Ceux qui entrent",
+      "Ceux qui sont déjà dans l'anneau",
+      "Ceux qui viennent de droite"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Au giratoire, le cédez-le-passage est pour ceux qui entrent : ceux qui tournent déjà dans l'anneau passent d'abord.",
+     "fiche": "priorites"
+    },
+    {
+     "q": "Le feu passe à l'orange fixe et tu es encore loin de la ligne. Tu :",
+     "choix": [
+      "Accélères pour passer",
+      "Passes en klaxonnant",
+      "T'arrêtes"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Orange fixe : arrêt, sauf si tu es trop près pour t'arrêter sans danger. Loin de la ligne, tu t'arrêtes.",
+     "fiche": "feux-agents"
+    },
+    {
+     "q": "Le feu orange clignote à l'intersection. Tu :",
+     "choix": [
+      "Passes avec prudence, en suivant les panneaux ou la priorité à droite",
+      "T'arrêtes obligatoirement",
+      "Es prioritaire"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "L'orange clignotant ne règle plus le carrefour : prudence, et les règles de priorité habituelles s'appliquent.",
+     "fiche": "feux-agents"
+    },
+    {
+     "q": "Un feu rouge clignote avant un passage à niveau. Tu :",
+     "choix": [
+      "Ralentis seulement",
+      "Marques l'arrêt absolu",
+      "Passes vite avant le train"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Rouge, fixe ou clignotant : arrêt absolu.",
+     "fiche": "feux-agents"
+    },
+    {
+     "q": "Le feu est vert, mais un agent lève un bras à la verticale. Tu :",
+     "choix": [
+      "T'arrêtes : l'agent passe avant le feu",
+      "Passes, le feu est vert",
+      "Klaxonnes"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Les indications d'un agent passent avant les feux et les panneaux. Bras levé : arrêt pour tous, sauf ceux déjà engagés.",
+     "fiche": "feux-agents"
+    },
+    {
+     "q": "Le feu est vert, mais la file devant toi est bloquée au milieu du carrefour. Tu :",
+     "choix": [
+      "Avances quand même jusqu'au milieu",
+      "Passes par la voie de bus",
+      "Attends avant le carrefour d'avoir la place de le traverser"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Ne t'engage dans un carrefour que si tu peux le traverser : sinon tu bloques ceux qui arrivent des autres côtés.",
+     "fiche": "feux-agents"
+    },
+    {
+     "q": "À côté du feu rouge, une flèche orange clignote vers la droite. Tu peux :",
+     "choix": [
+      "Aller tout droit",
+      "Tourner à droite avec prudence, en laissant passer piétons et véhicules",
+      "Rien faire, il faut attendre le vert"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "La flèche orange clignotante te permet de tourner dans sa direction malgré le rouge, en cédant le passage à tous.",
+     "fiche": "feux-agents"
+    }
+   ]
+  },
+  {
+   "slug": "circuler",
+   "titre": "Circuler",
+   "resume": "Ta place sur la route, les vitesses, les distances, l'autoroute, les tunnels et les autres usagers.",
+   "lecons": [
+    "placement-direction",
+    "vitesses",
+    "distances",
+    "autoroute",
+    "tunnels",
+    "usagers-vulnerables"
+   ],
+   "test": [
+    {
+     "q": "En temps normal, tu roules :",
+     "choix": [
+      "Au milieu de la chaussée",
+      "Sur la voie de gauche",
+      "Près du bord droit de la chaussée"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "En marche normale, on garde sa voiture près du bord droit de la chaussée.",
+     "fiche": "placement-direction"
+    },
+    {
+     "q": "Pour tourner à gauche sur une route à double sens, tu te places :",
+     "choix": [
+      "Près de l'axe de la chaussée",
+      "Près du bord droit",
+      "Sur la voie d'en face"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Pour tourner à gauche, rapproche-toi de l'axe (sur une route à sens unique : du bord gauche), et laisse passer ceux d'en face.",
+     "fiche": "placement-direction"
+    },
+    {
+     "q": "Changer de direction sans mettre ton clignotant coûte :",
+     "choix": [
+      "Rien s'il n'y a personne",
+      "35 € et 3 points",
+      "135 € et 6 points"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Le clignotant est obligatoire même quand il n'y a personne : 35 € et 3 points sinon.",
+     "fiche": "placement-direction"
+    },
+    {
+     "q": "Hors agglomération, sur une route à double sens sans séparateur et sans panneau, ta vitesse maximale est :",
+     "choix": [
+      "80 km/h",
+      "70 km/h",
+      "90 km/h"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Route à double sens sans séparateur : 80 km/h, sauf panneau qui la remet à 90 km/h.",
+     "fiche": "vitesses"
+    },
+    {
+     "q": "Avec ton permis probatoire, sur autoroute par temps sec, tu peux rouler à :",
+     "choix": [
+      "130 km/h",
+      "110 km/h au plus",
+      "100 km/h au plus"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Jeune conducteur : 110 km/h sur autoroute, au lieu de 130 km/h.",
+     "fiche": "vitesses"
+    },
+    {
+     "q": "La distance de sécurité minimale avec la voiture devant, c'est :",
+     "choix": [
+      "1 seconde",
+      "10 mètres",
+      "2 secondes"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Garde au moins 2 secondes : quand la voiture devant passe un repère, compte « un, deux » avant d'y arriver.",
+     "fiche": "distances"
+    },
+    {
+     "q": "À 50 km/h sur route sèche, ta distance d'arrêt est d'environ :",
+     "choix": [
+      "15 m",
+      "40 m",
+      "100 m"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Réaction : 5 × 3 = 15 m. Freinage : 5 × 5 = 25 m. Total : environ 40 m.",
+     "fiche": "distances"
+    },
+    {
+     "q": "En entrant dans un tunnel, tu dois :",
+     "choix": [
+      "Allumer tes feux de croisement",
+      "Faire demi-tour si ça bouchonne",
+      "Garder une grande distance avec le véhicule devant"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Feux de croisement obligatoires et grande distance de sécurité. Le demi-tour est interdit dans un tunnel.",
+     "fiche": "tunnels"
+    },
+    {
+     "q": "De la fumée apparaît dans le tunnel. Tu :",
+     "choix": [
+      "Restes dans ta voiture, vitres fermées",
+      "Fais demi-tour",
+      "Coupes le moteur, laisses la clé et vas à pied à l'issue de secours"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Avec de la fumée, on quitte sa voiture (moteur coupé, clé dessus) et on rejoint à pied l'issue de secours la plus proche.",
+     "fiche": "tunnels"
+    },
+    {
+     "q": "Pour dépasser un cycliste hors agglomération, tu laisses au moins :",
+     "choix": [
+      "1,5 m",
+      "1 m",
+      "50 cm"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Au moins 1 m en ville et 1,5 m hors agglomération entre toi et le cycliste.",
+     "fiche": "usagers-vulnerables"
+    }
+   ]
+  },
+  {
+   "slug": "croiser-depasser",
+   "titre": "Croiser et dépasser",
+   "resume": "Croiser sur une route étroite ou en pente, et dépasser sans danger.",
+   "lecons": [
+    "croisement",
+    "depassement"
+   ],
+   "test": [
+    {
+     "q": "Quand tu croises un véhicule, tu :",
+     "choix": [
+      "Klaxonnes pour prévenir",
+      "Roules au milieu",
+      "Serres à droite autant qu'il faut"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Pour croiser, chacun serre à droite autant qu'il faut.",
+     "fiche": "croisement"
+    },
+    {
+     "q": "Ce panneau est de ton côté avant un passage étroit. Tu :",
+     "choix": [
+      "Laisses passer ceux qui arrivent en face",
+      "Es prioritaire sur ceux d'en face",
+      "Peux stationner"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Flèche rouge de ton côté : tu cèdes le passage à ceux qui arrivent en face.",
+     "fiche": "croisement",
+     "img": "B15"
+    },
+    {
+     "q": "Ce panneau carré bleu est de ton côté avant un passage étroit. Tu :",
+     "choix": [
+      "Dois céder le passage",
+      "As la priorité sur ceux qui arrivent en face",
+      "Entres dans un sens unique"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Flèche blanche de ton côté : tu es prioritaire sur ceux d'en face, mais reste prudent.",
+     "fiche": "croisement",
+     "img": "C18"
+    },
+    {
+     "q": "Route de montagne étroite, croisement difficile. Qui s'arrête le premier ?",
+     "choix": [
+      "Celui qui monte",
+      "Celui qui descend",
+      "Le plus rapide"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "En forte pente, celui qui descend s'arrête le premier, à temps.",
+     "fiche": "croisement"
+    },
+    {
+     "q": "Il faut reculer : une voiture seule et une voiture qui tire une remorque. Qui recule ?",
+     "choix": [
+      "La voiture qui tire la remorque",
+      "La voiture seule"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Le véhicule seul recule devant l'ensemble avec remorque, plus difficile à manœuvrer.",
+     "fiche": "croisement"
+    },
+    {
+     "q": "En règle générale, on dépasse :",
+     "choix": [
+      "Par la gauche",
+      "Par la droite",
+      "Du côté le plus libre"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "On dépasse par la gauche, après rétroviseurs, angle mort et clignotant.",
+     "fiche": "depassement"
+    },
+    {
+     "q": "Tu peux dépasser par la droite quand :",
+     "choix": [
+      "Le véhicule devant roule trop lentement",
+      "Le véhicule devant tourne à gauche et s'est placé au milieu",
+      "Tu es pressé"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Par la droite, c'est permis notamment quand le véhicule devant tourne à gauche et s'est déporté vers le milieu.",
+     "fiche": "depassement"
+    },
+    {
+     "q": "Il est interdit de dépasser :",
+     "choix": [
+      "Dans un virage sans visibilité",
+      "Sur une ligne discontinue, quand personne n'arrive en face",
+      "Quand une ligne continue t'obligerait à la franchir"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Pas de dépassement sans visibilité, ni en franchissant une ligne continue. Avec une ligne discontinue et la voie libre, tu peux.",
+     "fiche": "depassement"
+    },
+    {
+     "q": "Une voiture s'arrête devant un passage piéton pour laisser traverser. Tu peux la dépasser ?",
+     "choix": [
+      "Oui, s'il n'y a personne en face",
+      "Non"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Interdit : un piéton peut traverser juste devant elle, caché à ta vue.",
+     "fiche": "depassement"
+    },
+    {
+     "q": "Avant de dépasser, tu vérifies :",
+     "choix": [
+      "Tes rétroviseurs et ton angle mort",
+      "La station de radio",
+      "Que personne n'arrive en face"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Rétroviseurs, angle mort, voie libre devant assez loin, puis clignotant.",
+     "fiche": "depassement"
+    }
+   ]
+  },
+  {
+   "slug": "arret-stationnement",
+   "titre": "S'arrêter et stationner",
+   "resume": "Arrêt ou stationnement, les endroits interdits, et quitter ta voiture sans danger.",
+   "lecons": [
+    "arret-stationnement",
+    "quitter-vehicule"
+   ],
+   "test": [
+    {
+     "q": "Tu déposes un ami une minute en restant au volant. C'est :",
+     "choix": [
+      "Un stationnement",
+      "Un arrêt"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Un court moment, conducteur au volant ou tout près : c'est un arrêt.",
+     "fiche": "arret-stationnement"
+    },
+    {
+     "q": "Stationner sur un trottoir, c'est :",
+     "choix": [
+      "Très gênant : 135 €",
+      "Gênant : 35 €",
+      "Autorisé si on laisse 1 m"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Le stationnement sur un trottoir est très gênant : 135 €.",
+     "fiche": "arret-stationnement"
+    },
+    {
+     "q": "Stationner près d'un virage, quand on voit mal, c'est :",
+     "choix": [
+      "Gênant : 35 €",
+      "Autorisé la nuit",
+      "Dangereux : 135 € et 3 points"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Près d'une intersection, d'un virage ou d'un haut de côte sans visibilité : stationnement dangereux, 135 € et 3 points.",
+     "fiche": "arret-stationnement"
+    },
+    {
+     "q": "En général, on s'arrête ou on stationne :",
+     "choix": [
+      "À droite, dans le sens de la circulation",
+      "À gauche, face aux voitures",
+      "N'importe où sur la chaussée"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Sur la droite de la chaussée, dans le sens de la circulation (en sens unique, aussi à gauche).",
+     "fiche": "arret-stationnement"
+    },
+    {
+     "q": "Une voiture garée au même endroit sur la voie publique peut partir en fourrière au bout de :",
+     "choix": [
+      "24 heures",
+      "7 jours",
+      "1 mois"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Au-delà de 7 jours au même endroit sur la voie publique, la fourrière peut l'enlever.",
+     "fiche": "arret-stationnement"
+    },
+    {
+     "q": "Des zigzags jaunes sont peints le long du trottoir. C'est :",
+     "choix": [
+      "Une place de livraison",
+      "Un parking gratuit",
+      "Un arrêt de bus : ni arrêt ni stationnement"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Le zigzag jaune marque un arrêt de bus : interdit de s'y arrêter et d'y stationner.",
+     "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Tu te gares en descente le long d'un trottoir. Tu tournes les roues :",
+     "choix": [
+      "Vers le trottoir",
+      "Vers la route",
+      "Tout droit"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Roues vers le trottoir : si la voiture bouge, le trottoir l'arrête.",
+     "fiche": "quitter-vehicule"
+    },
+    {
+     "q": "Garé en descente, tu engages :",
+     "choix": [
+      "La 1re",
+      "La marche arrière",
+      "Le point mort"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "La 1re en montée, la marche arrière en descente, en plus du frein de stationnement.",
+     "fiche": "quitter-vehicule"
+    },
+    {
+     "q": "Avant d'ouvrir ta portière côté rue, tu :",
+     "choix": [
+      "Ouvres vite pour ne pas gêner",
+      "Regardes dans le rétroviseur et par-dessus ton épaule",
+      "Klaxonnes"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Un vélo ou une moto peut arriver : regarde dans le rétroviseur et par-dessus ton épaule avant d'ouvrir.",
+     "fiche": "quitter-vehicule"
+    },
+    {
+     "q": "Les passagers descendent de préférence :",
+     "choix": [
+      "Côté route",
+      "Côté trottoir"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Côté trottoir, à l'abri de la circulation.",
+     "fiche": "quitter-vehicule"
+    }
+   ]
+  },
+  {
+   "slug": "nuit-intemperies",
+   "titre": "La nuit et le mauvais temps",
+   "resume": "Les feux, la conduite de nuit, la pluie, le brouillard, la neige et le verglas.",
+   "lecons": [
+    "feux",
+    "conduite-nuit",
+    "meteo"
+   ],
+   "test": [
+    {
+     "q": "Les feux de croisement éclairent au moins :",
+     "choix": [
+      "30 m",
+      "100 m",
+      "10 m"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Feux de croisement : au moins 30 m, sans éblouir.",
+     "fiche": "feux"
+    },
+    {
+     "q": "Les feux de route éclairent au moins :",
+     "choix": [
+      "30 m",
+      "50 m",
+      "100 m"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Feux de route : au moins 100 m, mais ils éblouissent.",
+     "fiche": "feux"
+    },
+    {
+     "q": "La nuit, en feux de route, une voiture arrive en face. Tu :",
+     "choix": [
+      "Passes en feux de croisement",
+      "Gardes tes feux de route",
+      "Éteins tes phares"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Dès que tu croises ou suis quelqu'un : feux de croisement.",
+     "fiche": "conduite-nuit"
+    },
+    {
+     "q": "Tu es ébloui par les phares d'en face. Tu :",
+     "choix": [
+      "Fais un appel de phares prolongé",
+      "Ralentis et regardes le bord droit de la route",
+      "Fixes les phares"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Ralentis et porte ton regard sur le bord droit de la route.",
+     "fiche": "conduite-nuit"
+    },
+    {
+     "q": "Le feu de brouillard arrière s'allume :",
+     "choix": [
+      "Par simple pluie",
+      "La nuit en ville",
+      "Par brouillard ou chute de neige"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Seulement par brouillard ou chute de neige : par pluie, il éblouit ceux qui te suivent.",
+     "fiche": "feux"
+    },
+    {
+     "q": "Par temps de pluie, sur autoroute, ta vitesse maximale est :",
+     "choix": [
+      "110 km/h",
+      "130 km/h",
+      "90 km/h"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Pluie : 110 km/h sur autoroute (déjà la vitesse d'un jeune conducteur).",
+     "fiche": "meteo"
+    },
+    {
+     "q": "Tu vois à moins de 50 m à cause du brouillard. Ta vitesse maximale :",
+     "choix": [
+      "70 km/h",
+      "50 km/h",
+      "90 km/h"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Visibilité de moins de 50 m : 50 km/h partout, même sur autoroute.",
+     "fiche": "meteo"
+    },
+    {
+     "q": "Aquaplaning : ta voiture flotte sur l'eau. Tu :",
+     "choix": [
+      "Freines fort",
+      "Accélères",
+      "Lâches l'accélérateur sans freiner brusquement"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Lâche l'accélérateur, tiens le volant droit, ne freine pas brusquement : les pneus vont retrouver la route.",
+     "fiche": "meteo"
+    },
+    {
+     "q": "Le verglas se forme surtout :",
+     "choix": [
+      "Sur les ponts",
+      "En plein soleil l'après-midi",
+      "À l'ombre"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Ponts, endroits à l'ombre et tôt le matin : là où la route gèle en premier.",
+     "fiche": "meteo"
+    },
+    {
+     "q": "La nuit, on est le moins vigilant :",
+     "choix": [
+      "Entre 20 h et 22 h",
+      "Entre 2 h et 5 h du matin",
+      "Vers minuit"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Entre 2 h et 5 h du matin, l'envie de dormir est la plus forte : évite de rouler à ces heures.",
+     "fiche": "conduite-nuit"
+    }
+   ]
+  },
+  {
+   "slug": "conducteur",
+   "titre": "Le conducteur",
+   "resume": "Alcool, fatigue et téléphone, le permis probatoire, les papiers, l'accident et les premiers secours.",
+   "lecons": [
+    "alcool-drogues",
+    "fatigue-telephone",
+    "permis-probatoire",
+    "papiers",
+    "accident-constat",
+    "premiers-secours"
+   ],
+   "test": [
+    {
+     "q": "En permis probatoire, ton taux d'alcool doit rester sous :",
+     "choix": [
+      "0,5 g par litre de sang",
+      "0,2 g par litre de sang",
+      "0,8 g par litre de sang"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Probatoire ou apprentissage : 0,2 g par litre de sang, autant dire zéro verre.",
+     "fiche": "alcool-drogues"
+    },
+    {
+     "q": "Pour faire baisser ton taux d'alcool :",
+     "choix": [
+      "Tu bois un café",
+      "Tu prends une douche froide",
+      "Tu attends : seul le temps le fait baisser"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Ni café ni douche : seul le temps fait baisser le taux.",
+     "fiche": "alcool-drogues"
+    },
+    {
+     "q": "Tenir ton téléphone en main en conduisant :",
+     "choix": [
+      "Est interdit",
+      "Est permis à l'arrêt au feu, moteur allumé",
+      "Est permis avec une oreillette"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Téléphone tenu en main interdit, même arrêté au feu moteur allumé ; oreillettes et écouteurs aussi.",
+     "fiche": "fatigue-telephone"
+    },
+    {
+     "q": "Sur la route, tu fais une pause au moins :",
+     "choix": [
+      "Toutes les 5 heures",
+      "Toutes les 2 heures",
+      "Jamais si tu as bien dormi"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Une pause au moins toutes les 2 heures.",
+     "fiche": "fatigue-telephone"
+    },
+    {
+     "q": "Un permis probatoire commence avec :",
+     "choix": [
+      "12 points",
+      "6 points",
+      "8 points"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "6 points au départ, jusqu'à 12 au bout de la période probatoire sans infraction.",
+     "fiche": "permis-probatoire"
+    },
+    {
+     "q": "Au contrôle routier, tu dois présenter :",
+     "choix": [
+      "Ton permis, en carte ou dans France Identité",
+      "La carte verte d'assurance",
+      "La carte grise"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Permis et carte grise. La carte verte n'existe plus depuis le 1er avril 2024.",
+     "fiche": "papiers"
+    },
+    {
+     "q": "Depuis avril 2024, pour vérifier que ta voiture est assurée, les policiers :",
+     "choix": [
+      "Regardent la vignette sur le pare-brise",
+      "Consultent le fichier des véhicules assurés",
+      "Appellent ton assureur"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Carte verte et vignette ont disparu : les forces de l'ordre consultent le fichier des véhicules assurés.",
+     "fiche": "papiers"
+    },
+    {
+     "q": "Tu dois envoyer le constat amiable à ton assurance dans :",
+     "choix": [
+      "Les 5 jours ouvrés",
+      "Le mois",
+      "Les 24 heures"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "5 jours ouvrés après l'accident.",
+     "fiche": "accident-constat"
+    },
+    {
+     "q": "Accident avec un blessé : tu appelles :",
+     "choix": [
+      "D'abord ton garagiste",
+      "Le 112",
+      "Le 15 (SAMU)"
+     ],
+     "bonnes": [
+      1,
+      2
+     ],
+     "explication": "112 (numéro d'urgence européen) ou 15 (SAMU). 17 : police ou gendarmerie, 18 : pompiers.",
+     "fiche": "premiers-secours"
+    },
+    {
+     "q": "Sur un accident, dans quel ordre agis-tu ?",
+     "choix": [
+      "Secourir, alerter, protéger",
+      "Protéger, alerter, secourir",
+      "Alerter, secourir, protéger"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Protéger (éviter un deuxième accident), alerter les secours, puis secourir les victimes.",
+     "fiche": "premiers-secours"
+    }
+   ]
+  },
+  {
+   "slug": "vehicule",
+   "titre": "Le véhicule",
+   "resume": "Entretien et équipements, passagers et enfants, éco-conduite, remorque et caravane.",
+   "lecons": [
+    "entretien-equipements",
+    "passagers-enfants",
+    "eco-conduite",
+    "remorque"
+   ],
+   "test": [
+    {
+     "q": "La profondeur minimale des rainures d'un pneu est de :",
+     "choix": [
+      "1,6 mm",
+      "3 mm",
+      "0,5 mm"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "En dessous de 1,6 mm, le pneu est usé et doit être changé.",
+     "fiche": "entretien-equipements"
+    },
+    {
+     "q": "Un voyant rouge s'allume au tableau de bord. Tu :",
+     "choix": [
+      "Continues, c'est une simple information",
+      "T'arrêtes dès que possible sans danger",
+      "Attends la prochaine révision"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Rouge : problème grave, arrête-toi dès que tu peux le faire sans danger.",
+     "fiche": "entretien-equipements"
+    },
+    {
+     "q": "Une voiture neuve passe son premier contrôle technique :",
+     "choix": [
+      "À 1 an",
+      "Dans les 6 mois avant ses 4 ans",
+      "À 10 ans"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Premier contrôle dans les 6 mois avant les 4 ans, puis tous les 2 ans.",
+     "fiche": "papiers"
+    },
+    {
+     "q": "Après un contrôle technique avec des défauts importants, la contre-visite se fait dans :",
+     "choix": [
+      "1 semaine",
+      "1 an",
+      "2 mois"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "La contre-visite doit être faite dans les 2 mois.",
+     "fiche": "papiers"
+    },
+    {
+     "q": "Un enfant de 6 ans voyage :",
+     "choix": [
+      "Dans un siège ou un réhausseur adapté",
+      "Sur les genoux d'un adulte",
+      "Sans ceinture à l'arrière"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Jusqu'à 10 ans, un siège ou un réhausseur adapté à sa taille et à son poids.",
+     "fiche": "passagers-enfants"
+    },
+    {
+     "q": "Un siège bébé dos à la route est installé à l'avant. L'airbag passager :",
+     "choix": [
+      "Doit rester actif",
+      "Doit être désactivé",
+      "N'a pas d'importance"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Airbag passager désactivé : en se gonflant, il serait dangereux pour le bébé.",
+     "fiche": "passagers-enfants"
+    },
+    {
+     "q": "Pour consommer moins de carburant :",
+     "choix": [
+      "Anticiper et rouler souple",
+      "Rouler avec des pneus sous-gonflés",
+      "Retirer une galerie de toit vide"
+     ],
+     "bonnes": [
+      0,
+      2
+     ],
+     "explication": "Conduite souple, pneus bien gonflés, rien d'inutile sur le toit.",
+     "fiche": "eco-conduite"
+    },
+    {
+     "q": "Avec le permis B, tu peux tirer une remorque de 750 kg de PTAC :",
+     "choix": [
+      "Non, il faut le permis BE",
+      "Oui, sans rien d'autre"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Jusqu'à 750 kg de PTAC, le permis B suffit.",
+     "fiche": "remorque"
+    },
+    {
+     "q": "Voiture de 2 000 kg et caravane de 1 800 kg (PTAC). Il te faut :",
+     "choix": [
+      "Le permis B seul",
+      "La mention 96, après une formation de 7 heures",
+      "Le permis C"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "2 000 + 1 800 = 3 800 kg : entre 3 500 et 4 250 kg, il faut la mention 96.",
+     "fiche": "remorque"
+    },
+    {
+     "q": "Une remorque de 400 kg de PTAC porte :",
+     "choix": [
+      "Sa propre plaque et sa carte grise",
+      "Aucune plaque",
+      "Une plaque avec le même numéro que la voiture"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "500 kg ou moins : pas de carte grise, mais le même numéro que la voiture qui la tracte.",
+     "fiche": "remorque"
+    }
+   ]
+  }
+ ]
+}

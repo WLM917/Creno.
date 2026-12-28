@@ -341,9 +341,15 @@ def scene_route(s, L):
         if not s.get("trottoirs"):
             out.append(f'<line class="sc-bord" x1="0" y1="73" x2="{larg}" y2="73"/><line class="sc-bord" x1="0" y1="147" x2="{larg}" y2="147"/>')
         axe = s.get("axe", "discontinue")
-        if isinstance(axe, list):  # [[x1, x2, "continue" | "discontinue"], ...]
+        if isinstance(axe, list):  # [[x1, x2, "continue" | "discontinue" | "annonce" | "mixte-bas" | "mixte-haut"], ...]
             for x1, x2, t in axe:
-                out.append(f'<line class="{"sc-ligne-continue" if t == "continue" else "sc-axe-long"}" x1="{X(x1)}" y1="110" x2="{X(x2)}" y2="110"/>')
+                if t.startswith("mixte"):  # continue + discontinue côte à côte : la discontinue est du côté de la voie nommée
+                    yd, yc = (114, 106) if t == "mixte-bas" else (106, 114)
+                    out.append(f'<line class="sc-ligne-continue" x1="{X(x1)}" y1="{yc}" x2="{X(x2)}" y2="{yc}"/>'
+                               f'<line class="sc-axe-long" x1="{X(x1)}" y1="{yd}" x2="{X(x2)}" y2="{yd}"/>')
+                    continue
+                classe = {"continue": "sc-ligne-continue", "annonce": "sc-axe-annonce"}.get(t, "sc-axe-long")
+                out.append(f'<line class="{classe}" x1="{X(x1)}" y1="110" x2="{X(x2)}" y2="110"/>')
         elif axe != "aucun":
             out.append(f'<line class="{"sc-ligne-continue" if axe == "continue" else "sc-axe-long"}" x1="0" y1="110" x2="{larg}" y2="110"/>')
     for e in s.get("elements", []):
@@ -393,6 +399,10 @@ def scene_route(s, L):
             out.append(f'<path d="M{e["x"]} {e.get("y", 140) - 9}l8 14h-16z" fill="none" stroke="#E53935" stroke-width="3" stroke-linejoin="round"/>')
         elif t == "brouillard":
             out.append(f'<rect class="sc-brouillard" x="{e["x"]}" y="0" width="{larg - e["x"]}" height="{haut}"/>')
+        elif t == "rabattement":  # flèche peinte, légèrement courbée, vers la voie de droite (du bas)
+            x0 = e["x"]
+            out.append(f'<path class="sc-fleche-sol" d="M{_r(x0)} 92c14 0 22 3 30 9" fill="none"/>'
+                       f'<path class="sc-fleche-sol-pointe" d="M{_r(x0 + 33)} 104l-11 -1l6 -7z"/>')
     if s.get("pluie"):
         i = _id("pl")
         out.append(f'<defs><pattern id="{i}" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M14 0l-6 14" stroke="#CFE6FF" '
@@ -614,7 +624,73 @@ def _barres(v, L):
             '<span class="vd-f"></span> freinage</p></div>')
 
 
-RENDUS = {"chiffres": _chiffres, "vitesses": _vitesses, "bareme": _bareme, "etapes": _etapes, "compare": _compare,
+def _bande(marque):
+    """Petit bout de route (140 × 44) avec un marquage : continue, discontinue, annonce, mixte, rabattement, selection,
+    stop, cedez, passage, damier, jaune-discontinue, jaune-continue, zigzag, travaux."""
+    w, h = 140, 44
+    route = f'<rect class="sc-route" x="0" y="0" width="{w}" height="{h}" rx="3"/>'
+    trottoir = f'<rect class="sc-trottoir" x="0" y="0" width="{w}" height="12"/>'
+    blanc = "sc-ligne-continue"
+    m = {
+        "continue": f'<line class="{blanc}" x1="0" y1="22" x2="{w}" y2="22"/>',
+        "discontinue": f'<line class="sc-axe-long" x1="0" y1="22" x2="{w}" y2="22"/>',
+        "annonce": f'<line class="sc-axe-annonce" x1="0" y1="22" x2="{w}" y2="22"/>',
+        "mixte": f'<line class="{blanc}" x1="0" y1="18" x2="{w}" y2="18"/><line class="sc-axe-long" x1="0" y1="26" x2="{w}" y2="26"/>',
+        "rabattement": (f'<line class="sc-axe-annonce" x1="0" y1="22" x2="{w}" y2="22"/>'
+                        + "".join(f'<path class="sc-fleche-sol" d="M{x} 9c9 0 15 2 20 6" fill="none"/><path class="sc-fleche-sol-pointe" d="M{x + 23} 17l-8 -1l4 -5z"/>'
+                                  for x in (12, 58, 104))),
+        "selection": ('<path class="sc-fleche-sol" d="M18 12h40" fill="none"/><path class="sc-fleche-sol-pointe" d="M64 12l-9 -5v10z"/>'
+                      '<path class="sc-fleche-sol" d="M18 32h28c8 0 10 -4 10 -10" fill="none"/><path class="sc-fleche-sol-pointe" d="M56 15l-5 8h10z"/>'
+                      f'<line class="sc-axe-long" x1="0" y1="22" x2="{w}" y2="22"/>'),
+        "stop": f'<rect class="sc-marquage-plein" x="96" y="0" width="7" height="{h}"/><text class="sc-sol-texte" x="64" y="27" text-anchor="middle">STOP</text>',
+        "cedez": ("".join(f'<rect class="sc-marquage-plein" x="96" y="{y}" width="7" height="6"/>' for y in range(1, h, 10))
+                  + '<path class="sc-marquage-vide" d="M52 12l28 10l-28 10z"/>'),
+        "passage": "".join(f'<rect class="sc-marquage-plein" x="{x}" y="4" width="9" height="36"/>' for x in range(20, 130, 18)),
+        "damier": "".join(f'<rect class="sc-marquage-plein" x="{x}" y="{y}" width="8" height="8"/>'
+                          for y in (6, 22) for x in range(30 + (0 if y == 6 else 8), 112, 16)),
+        "jaune-discontinue": trottoir + f'<line class="sc-jaune sc-jaune-tirets" x1="0" y1="14" x2="{w}" y2="14"/>',
+        "jaune-continue": trottoir + f'<line class="sc-jaune" x1="0" y1="14" x2="{w}" y2="14"/>',
+        "zigzag": trottoir + '<path class="sc-jaune" fill="none" d="M4 15l12 10l12 -10l12 10l12 -10l12 10l12 -10l12 10l12 -10l12 10l12 -10"/>',
+        "travaux": (f'<line class="sc-axe-long" x1="0" y1="22" x2="{w}" y2="22" opacity="0.35"/>'
+                    f'<path class="sc-jaune" fill="none" d="M0 30h40c20 0 24 -14 46 -14h54"/>'),
+    }
+    return (f'<svg viewBox="0 0 {w} {h}" width="{w}" height="{h}" aria-hidden="true" focusable="false">'
+            f'{route}{m.get(marque, m["continue"])}</svg>')
+
+
+def _marquages(v, L):
+    def verdict(i):
+        if i.get("ok") is None:
+            return ""
+        ok = i["ok"]
+        return (f'<em class="vm-verdict {"vm-oui" if ok else "vm-non"}"><span aria-hidden="true">{"✓" if ok else "✗"}</span> '
+                f'{esc(i.get("verdict", "Tu peux la franchir" if ok else "Interdit de la franchir"))}</em>')
+    return '<ul class="vis-marquages">' + "".join(
+        f'<li>{_bande(i["marque"])}<div><strong>{esc(i["titre"])}</strong>'
+        + (f'<span>{esc(i["texte"])}</span>' if i.get("texte") else "") + verdict(i) + "</div></li>" for i in v["items"]) + "</ul>"
+
+
+def _agent(pose):
+    """Agent de la circulation dessiné simplement (80 × 100) : leve, tendus, profil, lampe."""
+    corps = '<circle cx="40" cy="16" r="9"/><path d="M40 25v38M40 63l-10 30M40 63l10 30"/><path d="M31 13h18" stroke-width="3"/>'
+    bras = {
+        "leve": '<path d="M40 33l14 -2l2 -24"/><path d="M40 33l-12 22"/>',
+        "tendus": '<path d="M40 33h-32M40 33h32"/>',
+        "profil": '<path d="M40 33h30"/><path d="M40 35l-6 20"/>',
+        "lampe": ('<path d="M40 33l-12 22"/><path d="M40 33l18 14"/><circle class="sc-lampe" cx="61" cy="51" r="6"/>'
+                  '<path d="M50 70c8 4 18 4 26 -2" stroke-dasharray="3 3"/>'),
+    }
+    return (f'<svg class="va-dessin" viewBox="0 0 80 100" width="80" height="100" aria-hidden="true" fill="none" stroke="currentColor" '
+            f'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">{corps}{bras.get(pose, bras["leve"])}</svg>')
+
+
+def _agents(v, L):
+    return '<ul class="vis-agents">' + "".join(
+        f'<li class="{"va-oui" if i.get("ok") else "va-non"}">{_agent(i["pose"])}<div><strong>{esc(i["titre"])}</strong>'
+        + (f'<span>{esc(i["texte"])}</span>' if i.get("texte") else "") + "</div></li>" for i in v["items"]) + "</ul>"
+
+
+RENDUS = {"marquages": _marquages, "agents": _agents, "chiffres": _chiffres, "vitesses": _vitesses, "bareme": _bareme, "etapes": _etapes, "compare": _compare,
           "icones": _icones, "jauge": _jauge, "points": _points, "feux_tri": _feux_tri, "barres": _barres}
 
 

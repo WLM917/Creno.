@@ -14,6 +14,7 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/candidat-libre/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/candidat-libre/demander-une-place/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/examens-blancs/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/cout-du-permis/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/pack-candidat-libre/</loc><lastmod>2026-10-29</lastmod><priority>0.8</priority></url>
@@ -111,6 +112,14 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/vienne-86/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/vosges-88/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yonne-89/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/arret-stationnement/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/circuler/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/conducteur/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/croiser-depasser/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/intersections/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/nuit-intemperies/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/signalisation/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/cours/vehicule/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/panneaux/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/inscription/</loc><lastmod>2026-10-29</lastmod><priority>0.7</priority></url>
@@ -418,21 +427,30 @@
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yvelines-78/villepreux/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yvelines-78/viroflay/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/auto-ecoles/yvelines-78/voisins-le-bretonneux/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/accident-constat/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/alcool-drogues/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/arret-stationnement/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/autoroute/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/conduite-nuit/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/croisement/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/depassement/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/distances/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/eco-conduite/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/entretien-equipements/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/fatigue-telephone/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/feux-agents/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/feux/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/marquage-au-sol/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/meteo/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/papiers/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/passagers-enfants/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/permis-probatoire/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/placement-direction/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/premiers-secours/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/priorites/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/quitter-vehicule/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/remorque/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
+  <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/tunnels/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/usagers-vulnerables/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/code/fiches/vitesses/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>
   <url><loc>https://www.xn--crnopermis-c7a.fr/examen/</loc><lastmod>2026-10-29</lastmod><priority>0.6</priority></url>

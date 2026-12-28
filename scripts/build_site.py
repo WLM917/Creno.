@@ -118,6 +118,7 @@ CODE_VISUELS = _json("data/code/visuels.json", {})  # schémas, mises en situati
 CODE_PANNEAUX = _json("data/code/panneaux.json", {"categories": {}, "panneaux": []})
 CODE_CREDITS = _json("data/panneaux_credits.json", {})
 CODE_EXAMEN_1 = _json("data/code/examen-1.json", {"questions": []})
+CODE_COURS = _json("data/code/cours.json", {"chapitres": []})  # le cours complet : 8 chapitres, leçons dans l'ordre, tests
 # Examens payants : seulement la liste publique (numéro, titre, nombre de questions). Les questions sont chiffrées
 # dans data/code/prive/ et rangées dans Supabase par le robot « Ranger les examens du code ».
 CODE_EXAMENS = _json("data/code/examens.json", {"examens": []}).get("examens", [])
@@ -131,7 +132,7 @@ PARCOURS_ALIAS = [{"id": c["meme_que"], "dep": dep, "ville": c["ville"]}
                   for c in info.get("centres", []) if c.get("meme_que") in _ids_parcours]
 # true : parcours ouverts à tous, sans compte (test de William) ; false : réservés aux acheteurs du pack.
 PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
-ONGLETS_CODE = [("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
+ONGLETS_CODE = [("code/cours/", "Le cours complet", "cours"), ("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
@@ -1826,6 +1827,72 @@ def build(out_dir=ROOT, explicit=False, only=None):
 
     fiches = CODE_FICHES["fiches"]
     pans = [p for p in CODE_PANNEAUX["panneaux"] if (ROOT / "assets" / "panneaux" / f'{p["code"]}.svg').exists()]
+    # le cours complet (data/code/cours.json) : chaque leçon est une fiche (ou la page des panneaux), lue dans l'ordre d'un manuel
+    CHAPS = CODE_COURS.get("chapitres", [])
+    titres_lecons = {**{f["slug"]: f["titre"] for f in fiches}, "panneaux": "Les panneaux de signalisation"}
+    ordre_cours = [(ci, l) for ci, c in enumerate(CHAPS) for l in c["lecons"]]
+    place_cours = {l: (ci, k) for ci, c in enumerate(CHAPS) for k, l in enumerate(c["lecons"])}
+
+    def chemin_chap(c):
+        return f'code/cours/{c["slug"]}/'
+
+    def eyebrow_cours(slug, defaut):
+        if slug not in place_cours:
+            return esc(defaut)
+        ci, k = place_cours[slug]
+        return f'Chapitre {ci + 1} · {esc(CHAPS[ci]["titre"])} · leçon {k + 1} sur {len(CHAPS[ci]["lecons"])}'
+
+    def ariane_cours(slug, titre):
+        if slug not in place_cours:
+            return None
+        ci, _ = place_cours[slug]
+        return [("Accueil", ""), ("Le code", "code/"), ("Le cours complet", "code/cours/"),
+                (f"Chapitre {ci + 1}", chemin_chap(CHAPS[ci])), (titre, None)]
+
+    def nav_cours(L, slug):
+        """Leçon précédente / suivante dans l'ordre du cours ; après la dernière leçon d'un chapitre : son test."""
+        if slug not in place_cours:
+            return ""
+        i = next(n for n, (_, l) in enumerate(ordre_cours) if l == slug)
+        ci, k = place_cours[slug]
+        if i > 0:
+            pci, pl = ordre_cours[i - 1]
+            gauche = f'<a href="{L("code/fiches/" + pl + "/")}"><span>← Leçon précédente</span>{esc(titres_lecons[pl])}</a>'
+        else:
+            gauche = f'<a href="{L("code/cours/")}"><span>← Le cours complet</span>Le sommaire</a>'
+        if k + 1 < len(CHAPS[ci]["lecons"]):
+            nl = CHAPS[ci]["lecons"][k + 1]
+            droite = f'<a class="suiv" href="{L("code/fiches/" + nl + "/")}"><span>Leçon suivante →</span>{esc(titres_lecons[nl])}</a>'
+        else:
+            droite = (f'<a class="suiv" href="{L(chemin_chap(CHAPS[ci]))}#test"><span>Fin du chapitre {ci + 1} →</span>'
+                      f'Le test : 10 questions</a>')
+        return f'<nav class="fiche-nav" aria-label="Leçons du cours">{gauche}{droite}</nav>'
+
+    def bloc_questions(L, questions, qid, titre, consigne, extra=None):
+        """Questions à cocher (même moteur que l'examen blanc : initQuiz d'app.js) et correction expliquée."""
+        nb = len(questions)
+        html_q = ""
+        for n, qu in enumerate(questions, 1):
+            img = img_panneau(L, qu["img"], "Panneau de la question", 110) if qu.get("img") else ""
+            choix = "".join(f'<label class="quiz-choix"><input type="checkbox" name="{qid}-q{n}" value="{k}"><span class="quiz-lettre">{"ABCD"[k]}</span>'
+                            f'<span>{esc(c)}</span></label>' for k, c in enumerate(qu["choix"]))
+            html_q += (f'<fieldset class="quiz-q" data-n="{n}"><legend><span class="quiz-num">Question {n} sur {nb}</span>'
+                       f'<span class="quiz-texte">{esc(qu["q"])}</span></legend>{img}<div class="quiz-choix-liste">{choix}</div></fieldset>')
+        donnees = {"questions": [{"bonnes": qu["bonnes"], "explication": qu["explication"],
+                                  "fiche": L("code/fiches/" + qu["fiche"] + "/") if qu.get("fiche") else "",
+                                  "fiche_titre": titres_lecons.get(qu.get("fiche"), "")} for qu in questions], **(extra or {})}
+        donnees = json.dumps(donnees, ensure_ascii=False).replace("</", "<\\/")
+        return f"""<section class="block quiz" id="test" aria-labelledby="{qid}-t" data-quiz="{qid}">
+    <h2 id="{qid}-t">{esc(titre)}</h2>
+    <p class="small">{consigne}</p>
+    <noscript><p class="note">Active JavaScript pour répondre et voir ta correction.</p></noscript>
+    <form class="quiz-form" novalidate>
+      {html_q}
+      <div class="quiz-actions"><button type="submit" class="btn btn-signal">Voir mon résultat</button></div>
+    </form>
+    <div class="quiz-resultat" hidden aria-live="polite"></div>
+    <script type="application/json" id="{qid}">{donnees}</script>
+  </section>"""
     nb_q1 = len(CODE_EXAMEN_1["questions"])
     nb_visuels = sum(len(x) for v in CODE_VISUELS.values() for x in v.get("sections", {}).values())
     nb_situations = sum(len(v.get("situations", [])) for v in CODE_VISUELS.values())
@@ -1843,7 +1910,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <header class="view-head code-tete">
     <p class="eyebrow">Le code de la route</p>
     <h1>Réviser et réussir ton code</h1>
-    <p class="lede">Des fiches claires sur les 10 thèmes de l'examen, avec des schémas animés et des mises en situation, les panneaux à connaître et des examens blancs de 40 questions. Les fiches sont gratuites.</p>
+    <p class="lede">Un cours complet, dans l'ordre comme un manuel, avec des schémas animés, des mises en situation et un test à la fin de chaque chapitre. Puis des examens blancs de 40 questions. Le cours est gratuit.</p>
   </header>
   {onglets_code(L, None)}
   <ul class="code-chiffres" aria-label="L'examen en chiffres">
@@ -1853,6 +1920,10 @@ def build(out_dir=ROOT, explicit=False, only=None):
     <li><strong>5 ans</strong><span>de validité</span></li>
   </ul>
   <div class="offer-grid code-cartes">
+    <a class="option option-link cours-carte" href="{L("code/cours/")}">
+      <h2>Le cours complet</h2>
+      <p>{len(CHAPS)} chapitres, {len(ordre_cours)} leçons et {sum(len(c.get("test", [])) for c in CHAPS)} questions corrigées, dans l'ordre d'un manuel. Gratuit.</p>
+    </a>
     <a class="option option-link" href="{L("code/fiches/")}">
       <h2>Fiches de révision</h2>
       <p>{len(fiches)} fiches avec {nb_visuels} schémas et {nb_situations} mises en situation animées, et {len(pans)} panneaux expliqués. Gratuit.</p>
@@ -1942,19 +2013,29 @@ def build(out_dir=ROOT, explicit=False, only=None):
                      if pan_liste else "")
         prec = fiches[i - 1] if i > 0 else None
         suiv = fiches[i + 1] if i + 1 < len(fiches) else None
-        nav_f = '<nav class="fiche-nav" aria-label="Autres fiches">'
-        nav_f += (f'<a href="{L("code/fiches/" + prec["slug"] + "/")}"><span>← Fiche précédente</span>{esc(prec["titre"])}</a>' if prec else "<span></span>")
-        nav_f += (f'<a class="suiv" href="{L("code/fiches/" + suiv["slug"] + "/")}"><span>Fiche suivante →</span>{esc(suiv["titre"])}</a>' if suiv else "<span></span>")
-        nav_f += "</nav>"
-        body = f"""<div class="wrap stack-lg page-pad">
-  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), (f["titre"], None)])}
+        nav_f = nav_cours(L, f["slug"])
+        if not nav_f:  # fiche hors du cours : ordre de data/code/fiches.json
+            nav_f = '<nav class="fiche-nav" aria-label="Autres fiches">'
+            nav_f += (f'<a href="{L("code/fiches/" + prec["slug"] + "/")}"><span>← Fiche précédente</span>{esc(prec["titre"])}</a>' if prec else "<span></span>")
+            nav_f += (f'<a class="suiv" href="{L("code/fiches/" + suiv["slug"] + "/")}"><span>Fiche suivante →</span>{esc(suiv["titre"])}</a>' if suiv else "<span></span>")
+            nav_f += "</nav>"
+        ariane_f = ariane_cours(f["slug"], f["titre"]) or [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), (f["titre"], None)]
+        if f["slug"] in place_cours:
+            chap = CHAPS[place_cours[f["slug"]][0]]
+            cta = (f'<div class="fiche-cta"><p><strong>Teste-toi sur ce chapitre</strong> : 10 questions corrigées, gratuites.</p>'
+                   f'<a class="btn btn-signal" href="{L(chemin_chap(chap))}#test">Le test du chapitre {place_cours[f["slug"]][0] + 1}</a></div>')
+        else:
+            cta = ('<div class="fiche-cta"><p><strong>Teste-toi</strong> avec l\'examen blanc gratuit : 40 questions corrigées.</p>'
+                   f'<a class="btn btn-signal" href="{L("code/examens-blancs/")}#examen">Passer l\'examen blanc gratuit</a></div>')
+        body = f"""<div class="wrap stack-lg page-pad" data-lecon="{esc(f["slug"])}">
+  {fil_ariane(L, ariane_f)}
   <header class="view-head code-tete">
-    <p class="eyebrow">{esc(f["theme"])}</p>
+    <p class="eyebrow">{eyebrow_cours(f["slug"], f["theme"])}</p>
     <h1>{esc(f["titre"])}</h1>
     <p class="lede">{esc(f["resume"])}</p>
     {compte_html}
   </header>
-  {onglets_code(L, "fiches")}
+  {onglets_code(L, "cours" if f["slug"] in place_cours else "fiches")}
   <div class="fiche-corps">
     {pan_fiche}
     {sections}
@@ -1964,16 +2045,12 @@ def build(out_dir=ROOT, explicit=False, only=None):
       <ul>{"".join(f"<li>{esc(r)}</li>" for r in f["retenir"])}</ul>
     </aside>
   </div>
-  <div class="fiche-cta">
-    <p><strong>Teste-toi</strong> avec l'examen blanc gratuit : 40 questions corrigées.</p>
-    <a class="btn btn-signal" href="{L("code/examens-blancs/")}#examen">Passer l'examen blanc gratuit</a>
-  </div>
+  {cta}
   {nav_f}
   <p class="small">Sources : {esc(" · ".join(f["sources"]))}. Fiche écrite par Créno pour réviser : en cas de doute, c'est le code de la route qui fait foi.</p>
 </div>"""
         write(path, page(L, path, "code", f'{f["titre"]} : fiche de révision du code de la route | Créno', f["resume"],
-                         fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"),
-                                                             (f["titre"], path)])], "code"), 0.6)
+                         fix_explicit(body), [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_f])], "code"), 0.6)
 
     # les panneaux (dans les fiches)
     path = "code/fiches/panneaux/"
@@ -1996,14 +2073,15 @@ def build(out_dir=ROOT, explicit=False, only=None):
         f'{esc(CODE_CREDITS[p["code"]].get("licence") or "")}</a>, '
         f'<a href="{esc(CODE_CREDITS[p["code"]].get("page") or "")}" rel="noopener" target="_blank">fichier d’origine</a></li>'
         for p in pans if p["code"] in CODE_CREDITS)
-    body = f"""<div class="wrap stack-lg page-pad">
-  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), ("Panneaux", None)])}
+    ariane_p = ariane_cours("panneaux", "Panneaux") or [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), ("Panneaux", None)]
+    body = f"""<div class="wrap stack-lg page-pad" data-lecon="panneaux">
+  {fil_ariane(L, ariane_p)}
   <header class="view-head code-tete">
-    <p class="eyebrow">Fiches de révision</p>
+    <p class="eyebrow">{eyebrow_cours("panneaux", "Fiches de révision")}</p>
     <h1>Les panneaux de signalisation</h1>
     <p class="lede">{len(pans)} panneaux à connaître pour le code, classés par famille, avec ce qu'ils veulent dire et ce que tu dois faire.</p>
   </header>
-  {onglets_code(L, "fiches")}
+  {onglets_code(L, "cours" if "panneaux" in place_cours else "fiches")}
   <section class="block pan-formes" aria-labelledby="pan-formes-t">
     <h2 id="pan-formes-t">Reconnaître un panneau à sa forme</h2>
     <ul>
@@ -2021,11 +2099,84 @@ def build(out_dir=ROOT, explicit=False, only=None):
     <p class="small">Dessins de Wikimedia Commons, réutilisés selon leur licence (domaine public, ou Creative Commons avec le nom de l'auteur). Fichiers nettoyés (métadonnées retirées), sous la même licence. Les textes sont écrits par Créno.</p>
     <ul class="small">{cred}</ul>
   </details>
+  {nav_cours(L, "panneaux")}
 </div>"""
     write(path, page(L, path, "code", "Panneaux de signalisation du code de la route expliqués | Créno",
                      f"Les {len(pans)} panneaux à connaître pour l'examen du code : danger, priorités, interdictions, obligations, indications, avec leur signification.",
-                     fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"),
-                                                         ("Panneaux", path)])], "code"), 0.7)
+                     fix_explicit(body), [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_p])], "code"), 0.7)
+
+    # --- le cours complet : sommaire et une page par chapitre (leçons dans l'ordre + test de 10 questions, gratuit)
+    nb_lecons = len(ordre_cours)
+    nb_q_cours = sum(len(c.get("test", [])) for c in CHAPS)
+    if CHAPS:
+        path = "code/cours/"
+        L = Links(depuis(path), explicit)
+        cartes = ""
+        for ci, c in enumerate(CHAPS):
+            lecons = "".join(f'<li data-lecon-liste="{esc(l)}">{esc(titres_lecons[l])}</li>' for l in c["lecons"])
+            cartes += (f'<li class="cours-chap" data-chap="{esc(c["slug"])}" data-nb="{len(c["lecons"])}">'
+                       f'<a class="cours-chap-lien" href="{L(chemin_chap(c))}"><span class="cours-num" aria-hidden="true">{ci + 1}</span>'
+                       f'<span class="cours-chap-txt"><strong>Chapitre {ci + 1} · {esc(c["titre"])}</strong><span>{esc(c["resume"])}</span>'
+                       f'<span class="cours-etat" data-etat></span></span></a>'
+                       f'<ul class="cours-lecons">{lecons}</ul></li>')
+        body = f"""<div class="wrap stack-lg page-pad">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Le cours complet", None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Le cours complet</p>
+    <h1>Le cours complet du code de la route</h1>
+    <p class="lede">Tout le code, dans l'ordre, comme un manuel : {len(CHAPS)} chapitres, {nb_lecons} leçons avec des schémas animés et des mises en situation, et un test de 10 questions corrigées à la fin de chaque chapitre. Gratuit.</p>
+  </header>
+  {onglets_code(L, "cours")}
+  <div class="cours-progres" id="cours-progres" hidden><p><strong data-progres-txt></strong></p><div class="cours-barre" aria-hidden="true"><span></span></div>
+    <p class="small">Ta progression est gardée sur cet appareil seulement : rien n'est envoyé à Créno.</p></div>
+  <ol class="cours-sommaire">{cartes}</ol>
+  <div class="fiche-cta"><p><strong>Tout le cours est fait ?</strong> Entraîne-toi en conditions réelles : 40 questions, 35 bonnes réponses pour réussir.</p>
+    <a class="btn btn-signal" href="{L("code/examens-blancs/")}#examen">Passer l'examen blanc gratuit</a></div>
+  <p class="small">Cours écrit par Créno à partir du code de la route et des fiches officielles (service-public.fr, Sécurité routière). Les schémas sont dessinés par Créno. En cas de doute, c'est le code de la route qui fait foi.</p>
+</div>"""
+        write(path, page(L, path, "code", "Cours complet du code de la route gratuit : 8 chapitres et tests corrigés | Créno",
+                         f"Le code de la route complet et gratuit : {len(CHAPS)} chapitres, {nb_lecons} leçons avec schémas animés, et un test de 10 questions corrigées par chapitre.",
+                         fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Le cours complet", path)])], "code"), 0.8)
+        for ci, c in enumerate(CHAPS):
+            path = chemin_chap(c)
+            L = Links(depuis(path), explicit)
+            resumes = {**{f["slug"]: f["resume"] for f in fiches}, "panneaux": f"{len(pans)} panneaux expliqués, classés par famille."}
+            lecons = "".join(
+                f'<li><a class="option option-link cours-lecon" href="{L("code/fiches/" + l + "/")}" data-lecon-lien="{esc(l)}">'
+                f'<span class="cours-lecon-num">Leçon {k + 1}</span><h3>{esc(titres_lecons[l])}</h3><p>{esc(resumes.get(l, ""))}</p>'
+                f'<span class="cours-lu" hidden>✓ Lue</span></a></li>' for k, l in enumerate(c["lecons"]))
+            nb_t = len(c.get("test", []))
+            seuil = -(-nb_t * 35 // 40)
+            test = bloc_questions(L, c.get("test", []), f"test-{c['slug']}", f"Le test du chapitre {ci + 1}",
+                                  f"{nb_t} questions sur tout le chapitre. Coche toutes les bonnes réponses : il peut y en avoir une ou plusieurs. "
+                                  f"Comme à l'examen, il faut presque tout bon : au moins {seuil} sur {nb_t}.",
+                                  {"seuil": seuil, "cle": c["slug"], "mode": "chapitre"})
+            prec_c, suiv_c = (CHAPS[ci - 1] if ci > 0 else None), (CHAPS[ci + 1] if ci + 1 < len(CHAPS) else None)
+            nav_c = '<nav class="fiche-nav" aria-label="Chapitres">'
+            nav_c += (f'<a href="{L(chemin_chap(prec_c))}"><span>← Chapitre {ci}</span>{esc(prec_c["titre"])}</a>' if prec_c
+                      else f'<a href="{L("code/cours/")}"><span>← Le cours complet</span>Le sommaire</a>')
+            nav_c += (f'<a class="suiv" href="{L(chemin_chap(suiv_c))}"><span>Chapitre {ci + 2} →</span>{esc(suiv_c["titre"])}</a>' if suiv_c
+                      else f'<a class="suiv" href="{L("code/examens-blancs/")}#examen"><span>Fin du cours →</span>L\'examen blanc gratuit</a>')
+            nav_c += "</nav>"
+            ariane_c = [("Accueil", ""), ("Le code", "code/"), ("Le cours complet", "code/cours/"), (f"Chapitre {ci + 1}", None)]
+            body = f"""<div class="wrap stack-lg page-pad" data-chapitre="{esc(c["slug"])}">
+  {fil_ariane(L, ariane_c)}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Chapitre {ci + 1} sur {len(CHAPS)}</p>
+    <h1>{esc(c["titre"])}</h1>
+    <p class="lede">{esc(c["resume"])}</p>
+  </header>
+  {onglets_code(L, "cours")}
+  <section class="block" aria-labelledby="lecons-t"><h2 id="lecons-t">Les leçons du chapitre</h2>
+    <p class="small">Lis-les dans l'ordre, puis fais le test en bas de la page.</p>
+    <ol class="offer-grid cours-lecons-grille">{lecons}</ol></section>
+  {test}
+  {nav_c}
+  <p class="small">Questions écrites par Créno à partir du code de la route et des fiches officielles. Ce ne sont pas les questions de l'examen officiel, qui ne sont pas publiques.</p>
+</div>"""
+            write(path, page(L, path, "code", f'Chapitre {ci + 1} : {c["titre"]} | Cours du code de la route | Créno',
+                             f'{c["resume"]} {len(c["lecons"])} leçons et un test de {nb_t} questions corrigées, gratuit.',
+                             fix_explicit(body), [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_c])], "code"), 0.7)
 
     # examens blancs
     path = "code/examens-blancs/"

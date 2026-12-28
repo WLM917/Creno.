@@ -2939,5 +2939,1253 @@
     }
    }
   ]
+ },
+ "marquage-au-sol": {
+  "sections": {
+   "Les lignes au milieu de la route": [
+    {
+     "type": "marquages",
+     "place": "avant",
+     "items": [
+      {
+       "marque": "continue",
+       "titre": "Ligne continue",
+       "texte": "jamais franchie, jamais chevauchée",
+       "ok": false
+      },
+      {
+       "marque": "discontinue",
+       "titre": "Ligne discontinue",
+       "texte": "pour dépasser ou tourner, si c'est sans danger",
+       "ok": true
+      },
+      {
+       "marque": "annonce",
+       "titre": "Ligne d'annonce",
+       "texte": "une ligne continue arrive bientôt",
+       "ok": true,
+       "verdict": "Franchissable, mais ne commence plus de dépassement"
+      },
+      {
+       "marque": "mixte",
+       "titre": "Ligne mixte",
+       "texte": "tu franchis seulement si la discontinue est de ton côté",
+       "ok": null
+      }
+     ]
+    },
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "La ligne discontinue devient une ligne d'annonce avec des flèches de rabattement, puis une ligne continue.",
+      "axe": [
+       [
+        0,
+        250,
+        "discontinue"
+       ],
+       [
+        250,
+        470,
+        "annonce"
+       ],
+       [
+        470,
+        640,
+        "continue"
+       ]
+      ],
+      "elements": [
+       {
+        "type": "rabattement",
+        "x": 290
+       },
+       {
+        "type": "rabattement",
+        "x": 360
+       },
+       {
+        "type": "rabattement",
+        "x": 430
+       },
+       {
+        "type": "texte",
+        "x": 125,
+        "y": 62,
+        "texte": "discontinue"
+       },
+       {
+        "type": "texte",
+        "x": 360,
+        "y": 62,
+        "texte": "annonce"
+       },
+       {
+        "type": "texte",
+        "x": 555,
+        "y": 62,
+        "texte": "continue"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          40,
+          "bas"
+         ],
+         [
+          600,
+          "bas"
+         ]
+        ],
+        "duree": 4
+       }
+      ]
+     },
+     "legende": "La ligne d'annonce et les flèches de rabattement te préviennent : la ligne continue arrive. Si tu dépassais, rabats-toi ; sinon, ne commence pas."
+    }
+   ],
+   "Les flèches": [
+    {
+     "type": "marquages",
+     "items": [
+      {
+       "marque": "rabattement",
+       "titre": "Flèches de rabattement",
+       "texte": "rabats-toi du côté qu'elles montrent",
+       "ok": null
+      },
+      {
+       "marque": "selection",
+       "titre": "Flèches de sélection",
+       "texte": "chaque voie a sa direction : place-toi tôt",
+       "ok": null
+      }
+     ]
+    }
+   ],
+   "Aux intersections et aux passages": [
+    {
+     "type": "marquages",
+     "items": [
+      {
+       "marque": "stop",
+       "titre": "Ligne du stop",
+       "texte": "arrêt complet à cette ligne",
+       "ok": null
+      },
+      {
+       "marque": "cedez",
+       "titre": "Ligne du cédez-le-passage",
+       "texte": "limite de la route prioritaire, souvent annoncée par un triangle",
+       "ok": null
+      },
+      {
+       "marque": "passage",
+       "titre": "Passage piéton",
+       "texte": "les piétons passent, tu ne t'y arrêtes jamais",
+       "ok": null
+      },
+      {
+       "marque": "damier",
+       "titre": "Damier",
+       "texte": "guide dans le carrefour, sans changer les priorités",
+       "ok": null
+      }
+     ]
+    }
+   ],
+   "Les couleurs": [
+    {
+     "type": "marquages",
+     "place": "avant",
+     "items": [
+      {
+       "marque": "travaux",
+       "titre": "Jaune de travaux",
+       "texte": "il remplace les lignes blanches : suis le jaune",
+       "ok": null
+      },
+      {
+       "marque": "jaune-discontinue",
+       "titre": "Jaune en tirets le long du trottoir",
+       "texte": "stationnement interdit",
+       "ok": null
+      },
+      {
+       "marque": "jaune-continue",
+       "titre": "Jaune continu le long du trottoir",
+       "texte": "arrêt et stationnement interdits",
+       "ok": null
+      },
+      {
+       "marque": "zigzag",
+       "titre": "Zigzag jaune",
+       "texte": "arrêt de bus : ni arrêt ni stationnement",
+       "ok": null
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "La ligne est double : discontinue de ton côté, continue de l'autre. Tu peux dépasser la voiture lente A ?",
+    "choix": [
+     "Oui, si c'est sans danger",
+     "Non, jamais avec une ligne double",
+     "Oui, mais seulement en klaxonnant"
+    ],
+    "explication": "Avec une ligne mixte, c'est la ligne de ton côté qui compte. Ici c'est la discontinue : tu peux dépasser, si personne n'arrive en face et que tu vois assez loin.",
+    "scene": {
+     "type": "route",
+     "alt": "Ligne mixte : discontinue du côté de ta voie, continue de l'autre côté. La voiture A roule lentement devant toi.",
+     "axe": [
+      [
+       0,
+       640,
+       "mixte-bas"
+      ]
+     ],
+     "vehicules": [
+      {
+       "lettre": "A",
+       "couleur": "gris",
+       "trajet": [
+        [
+         250,
+         "bas"
+        ],
+        [
+         380,
+         "bas"
+        ]
+       ],
+       "duree": 4.2
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         60,
+         "bas"
+        ],
+        [
+         170,
+         "bas"
+        ],
+        [
+         240,
+         "haut"
+        ],
+        [
+         430,
+         "haut"
+        ],
+        [
+         500,
+         "bas"
+        ],
+        [
+         620,
+         "bas"
+        ]
+       ],
+       "duree": 4.2,
+       "clignotant": "gauche"
+      }
+     ]
+    }
+   },
+   {
+    "question": "Des flèches courbées apparaissent sur la ligne, devant toi. Tu commences ton dépassement ?",
+    "choix": [
+     "Non : une ligne continue arrive, je reste derrière",
+     "Oui, si j'accélère fort",
+     "Oui, les flèches m'y invitent"
+    ],
+    "explication": "Les flèches de rabattement annoncent une ligne continue ou la fin d'une voie. Tu ne commences pas de dépassement, et tu finis celui qui est déjà commencé avant la ligne continue.",
+    "scene": {
+     "type": "route",
+     "alt": "Flèches de rabattement sur la ligne d'annonce, une voiture A devant toi.",
+     "axe": [
+      [
+       0,
+       220,
+       "discontinue"
+      ],
+      [
+       220,
+       470,
+       "annonce"
+      ],
+      [
+       470,
+       640,
+       "continue"
+      ]
+     ],
+     "elements": [
+      {
+       "type": "rabattement",
+       "x": 270
+      },
+      {
+       "type": "rabattement",
+       "x": 345
+      },
+      {
+       "type": "rabattement",
+       "x": 420
+      }
+     ],
+     "vehicules": [
+      {
+       "lettre": "A",
+       "couleur": "gris",
+       "trajet": [
+        [
+         300,
+         "bas"
+        ],
+        [
+         600,
+         "bas"
+        ]
+       ],
+       "duree": 3.6
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         120,
+         "bas"
+        ],
+        [
+         420,
+         "bas"
+        ]
+       ],
+       "duree": 3.6
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "feux-agents": {
+  "sections": {
+   "Les feux tricolores": [
+    {
+     "type": "feux_tri",
+     "place": "avant",
+     "textes": [
+      "Arrêt absolu.",
+      "Arrêt, sauf si tu ne peux plus t'arrêter sans danger.",
+      "Prudence : suis les panneaux, ou la priorité à droite.",
+      "Tu passes, si tu peux traverser le carrefour."
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "135 € · 4 points",
+       "t": "si tu passes au rouge",
+       "ton": "stop",
+       "icone": "stop"
+      },
+      {
+       "n": "35 €",
+       "t": "si tu ne t'arrêtes pas à l'orange fixe alors que tu pouvais",
+       "ton": "alerte",
+       "icone": "attention"
+      }
+     ]
+    }
+   ],
+   "Feux clignotants et flèches": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "●",
+       "teinte": "#C62828",
+       "titre": "Rouge clignotant",
+       "texte": "passage à niveau, pont mobile : arrêt absolu"
+      },
+      {
+       "pastille": "↱",
+       "teinte": "#E09100",
+       "titre": "Flèche orange clignotante",
+       "texte": "tu peux tourner malgré le rouge, en laissant passer tout le monde"
+      },
+      {
+       "pastille": "✕",
+       "teinte": "#C62828",
+       "titre": "Croix rouge au-dessus de la voie",
+       "texte": "voie fermée"
+      },
+      {
+       "pastille": "↓",
+       "teinte": "#2E7D32",
+       "titre": "Flèche verte au-dessus de la voie",
+       "texte": "voie ouverte"
+      }
+     ]
+    }
+   ],
+   "Les agents de la circulation": [
+    {
+     "type": "agents",
+     "place": "avant",
+     "items": [
+      {
+       "pose": "leve",
+       "titre": "Bras levé",
+       "texte": "arrêt pour tous (sauf ceux déjà engagés dans le carrefour)",
+       "ok": false
+      },
+      {
+       "pose": "tendus",
+       "titre": "Bras tendus, vu de face ou de dos",
+       "texte": "arrêt",
+       "ok": false
+      },
+      {
+       "pose": "profil",
+       "titre": "Bras tendus, vu de profil",
+       "texte": "tu peux passer",
+       "ok": true
+      },
+      {
+       "pose": "lampe",
+       "titre": "Lampe rouge balancée vers toi",
+       "texte": "arrêt",
+       "ok": false
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Les feux clignotent à l'orange. Qui passe en premier ?",
+    "choix": [
+     "A, qui arrive de ta droite",
+     "Toi, tu vas tout droit",
+     "Celui qui klaxonne"
+    ],
+    "explication": "À l'orange clignotant, le feu ne règle plus rien : ici il n'y a pas de panneau, donc c'est la priorité à droite. A arrive de ta droite : il passe d'abord.",
+    "scene": {
+     "type": "carrefour",
+     "alt": "Carrefour avec des feux orange clignotants ; A arrive de ta droite.",
+     "signaux": {
+      "s": "feux",
+      "e": "feux",
+      "n": "feux",
+      "o": "feux"
+     },
+     "feux": {
+      "s": "orange-cl",
+      "e": "orange-cl",
+      "n": "orange-cl",
+      "o": "orange-cl"
+     },
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "tout droit",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "depuis": "e",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ]
+    }
+   },
+   {
+    "question": "Le feu est vert, mais l'agent au milieu du carrefour lève un bras à la verticale. Que fais-tu ?",
+    "choix": [
+     "Je m'arrête : l'agent passe avant le feu",
+     "Je passe : le feu est vert",
+     "Je klaxonne pour qu'il se pousse"
+    ],
+    "explication": "Les indications d'un agent passent avant les feux et les panneaux. Bras levé : arrêt pour tous, sauf ceux déjà engagés dans le carrefour."
+   },
+   {
+    "question": "Tu vois l'agent de profil, les deux bras tendus à l'horizontale. Que fais-tu ?",
+    "choix": [
+     "Je peux passer, avec prudence",
+     "Je m'arrête"
+    ],
+    "explication": "Bras tendus : arrêt pour ceux qui le voient de face ou de dos. De profil, tu arrives dans le sens de ses bras : tu peux passer."
+   }
+  ]
+ },
+ "placement-direction": {
+  "sections": {
+   "Ta place sur la chaussée": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Ta place",
+      "points": [
+       "Près du bord droit de la chaussée",
+       "Hors agglomération, sur la voie de droite quand il y en a plusieurs"
+      ]
+     },
+     "non": {
+      "titre": "Pas pour toi",
+      "points": [
+       "Les voies de bus",
+       "Les pistes et bandes cyclables"
+      ]
+     }
+    }
+   ],
+   "Tourner": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "carrefour",
+      "alt": "Tu tournes à gauche ; A arrive en face et va tout droit.",
+      "vehicules": [
+       {
+        "toi": true,
+        "depuis": "s",
+        "vers": "gauche",
+        "ordre": 2
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "depuis": "n",
+        "vers": "tout droit",
+        "ordre": 1
+       }
+      ]
+     },
+     "legende": "Pour tourner à gauche, place-toi près de l'axe et laisse passer A, qui arrive en face et va tout droit."
+    }
+   ],
+   "Changer de voie et faire demi-tour": [
+    {
+     "type": "etapes",
+     "items": [
+      {
+       "icone": "retro",
+       "titre": "Rétroviseurs",
+       "texte": "intérieur et extérieur"
+      },
+      {
+       "icone": "oeil",
+       "titre": "Angle mort",
+       "texte": "un coup d'œil par-dessus l'épaule"
+      },
+      {
+       "icone": "attention",
+       "titre": "Clignotant",
+       "texte": "assez tôt, même s'il n'y a personne"
+      },
+      {
+       "icone": "volant",
+       "titre": "Déplace-toi doucement",
+       "texte": "sans couper la route à personne"
+      }
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "35 € · 3 points",
+       "t": "si tu ne mets pas ton clignotant",
+       "ton": "alerte",
+       "icone": "attention"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu tournes à droite. Un piéton commence à traverser la rue où tu vas entrer. Que fais-tu ?",
+    "choix": [
+     "Je le laisse traverser",
+     "Je passe devant lui, j'étais là avant",
+     "Je klaxonne et je passe"
+    ],
+    "explication": "En tournant, tu laisses passer les piétons qui traversent la rue où tu entres. Ne pas céder le passage à un piéton : 135 € et 6 points."
+   },
+   {
+    "question": "Dans quel ordre passez-vous ?",
+    "choix": [
+     "A, puis toi",
+     "Toi, puis A"
+    ],
+    "explication": "Tu tournes à gauche et A arrive en face pour aller tout droit : tu le laisses passer, puis tu tournes.",
+    "scene": {
+     "type": "carrefour",
+     "alt": "Tu tournes à gauche, A arrive en face tout droit.",
+     "vehicules": [
+      {
+       "toi": true,
+       "depuis": "s",
+       "vers": "gauche",
+       "ordre": 2
+      },
+      {
+       "lettre": "A",
+       "couleur": "jaune",
+       "depuis": "n",
+       "vers": "tout droit",
+       "ordre": 1
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "tunnels": {
+  "sections": {
+   "À l'entrée du tunnel": [
+    {
+     "type": "icones",
+     "place": "avant",
+     "items": [
+      {
+       "panneau": "C111",
+       "titre": "Entrée de tunnel",
+       "texte": "feux de croisement obligatoires, même de jour"
+      },
+      {
+       "panneau": "B2c",
+       "titre": "Pas de demi-tour",
+       "texte": "dans tout le tunnel"
+      },
+      {
+       "icone": "stop",
+       "teinte": "#C62828",
+       "titre": "Pas d'arrêt",
+       "texte": "sauf sur un emplacement d'arrêt d'urgence"
+      }
+     ]
+    }
+   ],
+   "Panne ou bouchon": [
+    {
+     "type": "etapes",
+     "items": [
+      {
+       "icone": "detresse",
+       "titre": "Feux de détresse",
+       "texte": "tout de suite"
+      },
+      {
+       "icone": "voiture",
+       "titre": "Sors du tunnel",
+       "texte": "si tu peux rouler"
+      },
+      {
+       "icone": "borne",
+       "titre": "Emplacement d'urgence",
+       "texte": "sinon, ou le plus à droite possible"
+      },
+      {
+       "icone": "telephone",
+       "titre": "Téléphone du tunnel",
+       "texte": "il donne ta position aux secours"
+      }
+     ]
+    }
+   ],
+   "Fumée ou incendie": [
+    {
+     "type": "etapes",
+     "place": "avant",
+     "titre": "De la fumée dans le tunnel",
+     "items": [
+      {
+       "icone": "moteur_off",
+       "titre": "Coupe le moteur",
+       "texte": "et laisse la clé sur la voiture"
+      },
+      {
+       "icone": "portiere",
+       "titre": "Sors",
+       "texte": "avec tous tes passagers"
+      },
+      {
+       "icone": "marche",
+       "titre": "Issue de secours",
+       "texte": "à pied, la plus proche (tous les 200 à 300 m environ)"
+      },
+      {
+       "icone": "attention",
+       "titre": "Attends dehors",
+       "texte": "ne reviens pas à ta voiture sans qu'on te le dise"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu es dans un bouchon dans le tunnel, et de la fumée apparaît devant. Que fais-tu ?",
+    "choix": [
+     "Je coupe le moteur, je laisse la clé et je vais à pied à l'issue de secours",
+     "Je reste dans ma voiture, vitres fermées",
+     "Je fais demi-tour pour ressortir"
+    ],
+    "explication": "Avec de la fumée, on quitte sa voiture : moteur coupé, clé dessus (pour que les secours puissent la déplacer), et on rejoint à pied l'issue de secours la plus proche. Le demi-tour est interdit et dangereux."
+   },
+   {
+    "question": "Ta voiture tombe en panne dans le tunnel. Tu t'es rangé et tu as allumé tes feux de détresse. Comment appelles-tu les secours ?",
+    "choix": [
+     "Avec un téléphone d'urgence du tunnel",
+     "Je klaxonne pour prévenir",
+     "J'attends qu'une patrouille passe"
+    ],
+    "explication": "Le téléphone d'urgence du tunnel indique tout de suite aux secours où tu es. Ton portable ne leur donne pas ta position aussi précisément."
+   }
+  ]
+ },
+ "croisement": {
+  "sections": {
+   "Croiser normalement": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Tu croises la voiture A : chacun serre à droite.",
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          40,
+          "bas"
+         ],
+         [
+          620,
+          "bas"
+         ]
+        ],
+        "duree": 3.4
+       },
+       {
+        "lettre": "A",
+        "couleur": "rouge",
+        "voie": "haut",
+        "trajet": [
+         [
+          590,
+          "haut"
+         ],
+         [
+          40,
+          "haut"
+         ]
+        ],
+        "duree": 3.4
+       }
+      ]
+     },
+     "legende": "Quand tu croises quelqu'un, chacun serre à droite. La nuit, passe en feux de croisement."
+    }
+   ],
+   "Quand le passage est étroit": [
+    {
+     "type": "icones",
+     "place": "avant",
+     "items": [
+      {
+       "panneau": "B15",
+       "titre": "Flèche rouge de ton côté",
+       "texte": "tu laisses passer ceux d'en face"
+      },
+      {
+       "panneau": "C18",
+       "titre": "Flèche blanche de ton côté",
+       "texte": "tu passes en premier, avec prudence"
+      }
+     ]
+    }
+   ],
+   "En montagne et dans les fortes pentes": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "↘",
+       "teinte": "#1B66B3",
+       "titre": "Celui qui descend",
+       "texte": "s'arrête le premier, à temps"
+      },
+      {
+       "pastille": "↶",
+       "teinte": "#E09100",
+       "titre": "S'il faut reculer",
+       "texte": "le véhicule seul devant l'ensemble avec remorque, le léger devant le lourd ; sinon, celui qui descend"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Ce panneau est de ton côté avant un passage étroit, et A arrive en face. Qui passe en premier ?",
+    "choix": [
+     "A, qui arrive en face",
+     "Toi, tu étais là avant",
+     "Le plus rapide des deux"
+    ],
+    "explication": "Le panneau à flèche rouge de ton côté t'oblige à laisser passer ceux qui arrivent en face. Tu ne t'engages que quand tu peux traverser tout le passage.",
+    "scene": {
+     "type": "route",
+     "alt": "Panneau de passage étroit de ton côté ; la voiture A arrive en face.",
+     "axe": "aucun",
+     "elements": [
+      {
+       "type": "panneau",
+       "code": "B15",
+       "x": 210,
+       "y": 176
+      }
+     ],
+     "vehicules": [
+      {
+       "lettre": "A",
+       "couleur": "rouge",
+       "voie": "haut",
+       "trajet": [
+        [
+         590,
+         "haut"
+        ],
+        [
+         60,
+         "haut"
+        ]
+       ],
+       "duree": 3,
+       "ordre": 1
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         120,
+         "bas"
+        ],
+        [
+         600,
+         "bas"
+        ]
+       ],
+       "duree": 3,
+       "ordre": 2
+      }
+     ]
+    }
+   },
+   {
+    "question": "Route de montagne très étroite : tu descends, une voiture monte en face. Le croisement est difficile. Qui s'arrête le premier ?",
+    "choix": [
+     "Moi, qui descends",
+     "La voiture qui monte",
+     "Personne, on passe en même temps"
+    ],
+    "explication": "En montagne ou en forte pente, quand le croisement est difficile, c'est celui qui descend qui s'arrête le premier, à temps : celui qui monte aurait plus de mal à repartir."
+   }
+  ]
+ },
+ "conduite-nuit": {
+  "sections": {
+   "Éclairer sans éblouir": [
+    {
+     "type": "chiffres",
+     "place": "avant",
+     "items": [
+      {
+       "n": "30 m",
+       "t": "au moins, avec les feux de croisement",
+       "icone": "feu_croisement"
+      },
+      {
+       "n": "100 m",
+       "t": "au moins, avec les feux de route",
+       "icone": "feu_route"
+      }
+     ]
+    }
+   ],
+   "Voir et être vu": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "marche",
+       "titre": "Piétons",
+       "texte": "vus très tard : ralentis en ville"
+      },
+      {
+       "icone": "velo",
+       "titre": "Cyclistes",
+       "texte": "laisse-leur de la place"
+      },
+      {
+       "icone": "gilet",
+       "titre": "Gilet",
+       "texte": "avant de sortir sur le bord de la route"
+      }
+     ]
+    }
+   ],
+   "La fatigue la nuit": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "2 h – 5 h",
+       "t": "les heures où l'on est le moins vigilant",
+       "icone": "lune",
+       "ton": "alerte"
+      },
+      {
+       "n": "2 h",
+       "t": "de route au plus avant une pause",
+       "icone": "horloge"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "La nuit, hors agglomération, tu roules en feux de route. Une voiture arrive en face. Que fais-tu ?",
+    "choix": [
+     "Je passe en feux de croisement",
+     "Je garde mes feux de route",
+     "J'éteins mes phares"
+    ],
+    "explication": "Les feux de route éblouissent. Dès que tu croises ou que tu suis quelqu'un, passe en feux de croisement.",
+    "scene": {
+     "type": "route",
+     "nuit": true,
+     "alt": "De nuit, tes feux de route éclairent loin ; la voiture A arrive en face.",
+     "elements": [
+      {
+       "type": "zone",
+       "ton": "lumiere",
+       "points": [
+        [
+         97,
+         124
+        ],
+        [
+         520,
+         106
+        ],
+        [
+         520,
+         154
+        ],
+        [
+         97,
+         136
+        ]
+       ]
+      }
+     ],
+     "vehicules": [
+      {
+       "toi": true,
+       "x": 60,
+       "voie": "bas"
+      },
+      {
+       "lettre": "A",
+       "couleur": "gris",
+       "voie": "haut",
+       "x": 560
+      }
+     ]
+    }
+   },
+   {
+    "question": "Tu es ébloui par les phares de la voiture d'en face. Que fais-tu ?",
+    "choix": [
+     "Je ralentis et je regarde le bord droit de la route",
+     "Je fais un appel de phares prolongé",
+     "Je regarde fixement ses phares"
+    ],
+    "explication": "Ralentis et porte ton regard sur le bord droit de la route : tu gardes ta trajectoire sans être aveuglé."
+   }
+  ]
+ },
+ "papiers": {
+  "sections": {
+   "Au contrôle routier": [
+    {
+     "type": "icones",
+     "place": "avant",
+     "items": [
+      {
+       "icone": "document",
+       "titre": "Ton permis",
+       "texte": "la carte, ou dans l'application France Identité"
+      },
+      {
+       "icone": "document",
+       "titre": "La carte grise",
+       "texte": "et celle de la remorque si elle en a une"
+      }
+     ]
+    }
+   ],
+   "L'assurance": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "1er avril 2024",
+       "t": "fin de la carte verte et de la vignette : les policiers consultent le fichier des véhicules assurés",
+       "icone": "document"
+      }
+     ]
+    }
+   ],
+   "Le contrôle technique": [
+    {
+     "type": "chiffres",
+     "place": "avant",
+     "items": [
+      {
+       "n": "4 ans",
+       "t": "le premier contrôle, dans les 6 mois avant",
+       "icone": "outil"
+      },
+      {
+       "n": "2 ans",
+       "t": "entre deux contrôles ensuite",
+       "icone": "horloge"
+      },
+      {
+       "n": "2 mois",
+       "t": "pour faire la contre-visite",
+       "icone": "attention",
+       "ton": "alerte"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Contrôle routier : tu as oublié ton permis à la maison, mais tu l'as ajouté dans l'application France Identité. Tu peux le présenter ?",
+    "choix": [
+     "Oui, je le montre dans l'application",
+     "Non, seul le permis en carte compte"
+    ],
+    "explication": "Depuis 2024, le permis numérique de l'application France Identité peut être présenté lors d'un contrôle routier."
+   },
+   {
+    "question": "Ta voiture a fêté ses 4 ans le mois dernier et n'a jamais passé le contrôle technique. Où en es-tu ?",
+    "choix": [
+     "En retard : il fallait le faire dans les 6 mois avant les 4 ans",
+     "Dans les temps : j'ai jusqu'à ses 5 ans",
+     "Pas concerné : c'est seulement pour les voitures de 10 ans"
+    ],
+    "explication": "Le premier contrôle technique se fait dans les 6 mois qui précèdent les 4 ans de la voiture, puis tous les 2 ans."
+   }
+  ]
+ },
+ "accident-constat": {
+  "sections": {
+   "Sur place": [
+    {
+     "type": "etapes",
+     "place": "avant",
+     "items": [
+      {
+       "icone": "detresse",
+       "titre": "Protège",
+       "texte": "feux de détresse, gilet, triangle"
+      },
+      {
+       "icone": "telephone",
+       "titre": "Appelle si besoin",
+       "texte": "17 ou 112 : blessé, danger, conducteur qui refuse de s'arrêter"
+      },
+      {
+       "icone": "stop",
+       "titre": "Ne repars pas",
+       "texte": "partir sans s'arrêter est un délit de fuite"
+      }
+     ]
+    }
+   ],
+   "Le constat amiable": [
+    {
+     "type": "etapes",
+     "items": [
+      {
+       "icone": "document",
+       "titre": "Remplissez le recto ensemble",
+       "texte": "date, lieu, assurances, cases, croquis"
+      },
+      {
+       "icone": "attention",
+       "titre": "Pas d'accord ?",
+       "texte": "écris-le dans « Observations » avant de signer"
+      },
+      {
+       "icone": "main",
+       "titre": "Signez tous les deux",
+       "texte": "le recto signé ne se corrige plus"
+      }
+     ]
+    }
+   ],
+   "Après l'accident": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "5 jours ouvrés",
+       "t": "pour envoyer le constat à ton assurance",
+       "icone": "horloge",
+       "ton": "alerte"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Petit accrochage sans blessé. L'autre conducteur et toi n'êtes pas d'accord sur ce qui s'est passé. Que fais-tu ?",
+    "choix": [
+     "Je remplis le constat et j'écris mon désaccord dans « Observations » avant de signer",
+     "Je signe tout de suite et je corrigerai après",
+     "Je pars sans rien remplir"
+    ],
+    "explication": "Une fois signé, le recto ne se modifie plus. Ton désaccord s'écrit dans « Observations » avant la signature. Partir sans t'arrêter serait un délit de fuite."
+   },
+   {
+    "question": "Tu as rempli le constat lundi. Dans quel délai dois-tu l'envoyer à ton assurance ?",
+    "choix": [
+     "Dans les 5 jours ouvrés",
+     "Dans le mois",
+     "Avant la fin de l'année"
+    ],
+    "explication": "Le constat (papier ou e-constat) doit arriver à ton assurance dans les 5 jours ouvrés après l'accident."
+   }
+  ]
+ },
+ "remorque": {
+  "sections": {
+   "Ce que permet le permis B": [
+    {
+     "type": "bareme",
+     "place": "avant",
+     "titre": "Quel permis pour ta remorque ?",
+     "items": [
+      {
+       "quoi": "Remorque de 750 kg de PTAC ou moins",
+       "sanction": "Permis B"
+      },
+      {
+       "quoi": "Plus de 750 kg, voiture + remorque jusqu'à 3 500 kg",
+       "sanction": "Permis B"
+      },
+      {
+       "quoi": "Voiture + remorque de 3 500 à 4 250 kg",
+       "sanction": "Mention 96 (7 h)"
+      },
+      {
+       "quoi": "Voiture + remorque au-delà de 4 250 kg",
+       "sanction": "Permis BE"
+      }
+     ]
+    }
+   ],
+   "La plaque et la carte grise": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "≤ 500",
+       "teinte": "#2E7D32",
+       "titre": "500 kg ou moins",
+       "texte": "même numéro que la voiture, pas de carte grise"
+      },
+      {
+       "pastille": "> 500",
+       "teinte": "#1B66B3",
+       "titre": "Plus de 500 kg",
+       "texte": "sa propre carte grise et sa propre plaque"
+      }
+     ]
+    }
+   ],
+   "Conduire avec une remorque": [
+    {
+     "type": "etapes",
+     "items": [
+      {
+       "icone": "outil",
+       "titre": "Attelage",
+       "texte": "bien fixé avant de partir"
+      },
+      {
+       "icone": "feu_croisement",
+       "titre": "Feux de la remorque",
+       "texte": "clignotants et feux stop"
+      },
+      {
+       "icone": "retro",
+       "titre": "Rétroviseurs",
+       "texte": "ajoutes-en si la remorque cache la vue"
+      },
+      {
+       "icone": "vitesse",
+       "titre": "Plus de distance",
+       "texte": "et des virages plus larges"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Ta voiture a un PTAC de 1 800 kg. Tu veux tirer une remorque de 1 500 kg de PTAC. Ton permis B suffit ?",
+    "choix": [
+     "Oui : 1 800 + 1 500 = 3 300 kg, pas plus de 3 500 kg",
+     "Non, il faut le permis BE",
+     "Non, il faut la mention 96"
+    ],
+    "explication": "La remorque dépasse 750 kg, alors on additionne les deux PTAC : 3 300 kg. Ça ne dépasse pas 3 500 kg : le permis B suffit."
+   },
+   {
+    "question": "Voiture de 2 000 kg et caravane de 1 800 kg de PTAC. Que te faut-il ?",
+    "choix": [
+     "La mention 96, après une formation de 7 heures",
+     "Le permis B, rien de plus",
+     "Le permis C"
+    ],
+    "explication": "2 000 + 1 800 = 3 800 kg : c'est entre 3 500 et 4 250 kg. Il faut ajouter la mention 96 au permis B, après une formation de 7 heures."
+   }
+  ]
  }
 }

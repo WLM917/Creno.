@@ -730,9 +730,7 @@
           '<p class="form-status" role="status" id="pack-etat"></p>' +
           (j.pack.ddt
             ? '<p>Formule + DDT : tu as aussi la démarche de ton département, ta demande de place préparée et les alertes de tous les départements que tu veux. <a class="link-strong" href="#demarches">La démarche de mon département</a></p>'
-            : '<p>Ton pack comprend les alertes de tous les départements que tu veux. Pour avoir aussi la démarche de ton département et ta demande de place préparée, passe à la formule + DDT' +
-              ($("#compte-page").getAttribute("data-prix-ddt") ? " (" + esc($("#compte-page").getAttribute("data-prix-ddt")) + ")" : "") +
-              ' : <a href="' + esc(link("contact/")) + '">écris-nous</a>, tu ne paies que la différence.</p>');
+            : '<p>Ton pack comprend aussi les parcours d\'examen et les alertes de tous les départements que tu veux.</p>');
         $("#pack-dl").addEventListener("click", function () {
           var b = this, st = $("#pack-etat");
           b.disabled = true; st.textContent = "Préparation du lien…"; st.className = "form-status";
@@ -752,7 +750,7 @@
           }).catch(function (e) { b.disabled = false; setStatus(st, false, e.message); });
         });
       } else {
-        zp.innerHTML = "<p>Tu n'as pas encore le pack. Il te guide du dossier jusqu'au jour J, te prépare ta demande de place pour ta DDT et te permet de suivre tous les départements que tu veux.</p>" +
+        zp.innerHTML = "<p>Tu n'as pas encore le pack. Il te guide du dossier jusqu'au jour J, t'ouvre les parcours d'examen et te permet de suivre tous les départements que tu veux.</p>" +
           '<a class="link-strong" href="' + esc(link("pack-candidat-libre/")) + '">Découvrir le pack</a>' +
           '<p class="small">Tu l\'as acheté avant d\'avoir un compte ? Utilise le lien reçu après ton paiement, ou écris-nous : on le relie à ton compte.</p>';
       }
@@ -1626,10 +1624,10 @@
       } else {
         classe = r.appris === "non" || r.voiture === "non" ? "is-attention" : "";
         titre = "Bonne nouvelle : tu remplis les conditions de base";
-        texte.push("Tu peux demander une place d'examen en candidat libre. Souvent, il faut habiter dans le département où tu la demandes.");
-        if (r.appris === "non") texte.push("Attention : certaines DDT, comme celle de la Somme, demandent d'avoir appris à conduire avec des proches, sans cours payants. Vérifie la démarche de ton département.");
-        if (r.voiture === "non") texte.push("Il te faudra une voiture à double commande assurée pour le jour de l'examen : certaines DDT demandent même un devis de location dans le dossier.");
-        liens.push(lienBtn(a.pack, "Le pack prépare ta demande de place", true), lienBtn(a.ddt, "Comment demander une place"));
+        texte.push("Tu peux chercher une place d'examen en candidat libre sur RdvPermis. Elles sont rares : si tu n'en trouves pas, une auto-école peut te présenter à l'examen.");
+        if (r.appris === "non") texte.push("Attention : certains départements, comme la Somme, réservent leurs places à ceux qui ont appris avec des proches, sans cours payants.");
+        if (r.voiture === "non") texte.push("Il te faudra une voiture à double commande assurée pour le jour de l'examen.");
+        liens.push(lienBtn(a.pack, "Voir le Pack candidat libre", true), lienBtn(a.ddt, "Pas de place ? Tes solutions"));
       }
       box.className = "test-resultat " + classe;
       box.innerHTML = "<h3>" + esc(titre) + "</h3>" + texte.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") +
@@ -1699,7 +1697,7 @@
     var form = $("#pack-form");
     if (!form) return;
     var prix = { pack: form.getAttribute("data-prix-pack"), ddt: form.getAttribute("data-prix-ddt") };
-    // Deux formules : le Pack (14,99 €) et le Pack + DDT (24,99 €), deux liens de paiement Stripe
+    // Une seule formule en vente : le Pack (14,99 €). Le Pack + DDT (24,99 €) n'est plus vendu depuis le 28 décembre 2026.
     function formule() { var r = $("input[name=formule]:checked", form); return r ? r.value : "pack"; }
     function majFormule() {
       var f = formule();
@@ -1713,7 +1711,6 @@
         if (r) { r.checked = true; majFormule(); }
       });
     });
-    if (location.hash === "#ddt") { $("#formule-ddt").checked = true; }
     majFormule();
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -4254,7 +4251,7 @@
       }).catch(function (e) {
         if (e.status === 402 && statut) {
           statut.hidden = false;
-          statut.textContent = "Ton compte n'a pas encore le pack : voici un aperçu gratuit. Les parcours en entier sont compris dans les deux formules.";
+          statut.textContent = "Ton compte n'a pas encore le pack : voici un aperçu gratuit. Les parcours en entier sont compris dans le pack.";
         }
         depart();
       });
@@ -5109,7 +5106,7 @@
     L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
     if (d.fin) L.marker(ll(d.fin[0], d.fin[1]), { zIndexOffset: 1100, keyboard: false, title: "La suite du parcours est dans le pack",
       icon: L.divIcon({ className: "pc-fin", html: "<span>" + cadenasParcours(18) + "</span>", iconSize: [34, 34], iconAnchor: [17, 17] }) })
-      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Voir les formules</a></p>').addTo(map);
+      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Voir le pack</a></p>').addTo(map);
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {

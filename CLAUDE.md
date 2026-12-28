@@ -533,7 +533,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   vide = lancement gratuit (les essais se prolongent tout seuls : 15 jours renouvelés par la tâche du jour, et le site
   n'affiche alors aucune date de fin, ni sur la confirmation ni dans le compte). `alertes_payantes` dans site.json
   doit être d'accord avec lui (textes du site), puis relancer build_site.py et pousser.
-- **Deux formules depuis le 25 novembre 2026** (choix de William) : **Pack candidat libre** (`prix_pack`, 14,99 € :
+- **Pack + DDT RETIRÉ DE LA VENTE le 28 décembre 2026** (choix de William : des heures de mails et d'appels pour 10 €, presque aucun
+  département ne publie sa démarche). Une seule formule en vente : Pack candidat libre 14,99 €. À la place, on met en avant « repasser
+  l'examen avec une auto-école » (/candidat-libre/demander-une-place/#auto-ecole -> /moniteurs/#demande, besoin presentation-examen).
+  Gardé pour d'éventuels acheteurs : compte (démarches, demande préparée), CGV, tableau de bord. lienPaiementPackDdt vidé. Ne pas
+  promettre de délai ni vendre une place. Prochaine étape : accords avec des auto-écoles (91 d'abord), commission par élève inscrit.
+- Historique : **Deux formules depuis le 25 novembre 2026** (choix de William) : **Pack candidat libre** (`prix_pack`, 14,99 € :
   guide PDF + alertes sans limite de départements) et **Pack candidat libre + DDT** (`prix_pack_ddt`, 24,99 € :
   en plus, les démarches des départements et la demande de place préparée). Deux liens Stripe dans config.js
   (`lienPaiementPack`, `lienPaiementPackDdt` : vide = « bientôt »), même référence pack-<compte>. La formule dépend

@@ -1,12 +1,24 @@
 <div class="wrap stack-lg page-pad">
   {{fil_ariane}}
   <header class="view-head">
-    <h1>Demander une place d'examen en candidat libre</h1>
-    <p class="lede">Tu cherches tous les jours sur RdvPermis et tu ne vois aucune place ? C'est courant pour les candidats libres. Tu peux alors écrire au service de l'État qui gère les examens dans ton département, souvent la DDT. Certains ont une démarche à part, d'autres te renvoient vers RdvPermis. Voici comment faire.</p>
+    <h1>Pas de place en candidat libre ? Tes solutions</h1>
+    <p class="lede">Tu cherches tous les jours sur RdvPermis et tu ne vois aucune place ? C'est courant pour les candidats libres. Tu peux aussi passer l'examen avec une auto-école, parfois sans refaire tout un forfait.</p>
   </header>
 
+  <section class="block panel" id="auto-ecole" aria-labelledby="ae-titre">
+    <h2 id="ae-titre">Repasser l'examen avec une auto-école</h2>
+    <ul class="tips">
+      <li>L'auto-école réserve la place sur RdvPermis et vient avec sa voiture et son moniteur.</li>
+      <li>Elle peut te demander une évaluation et quelques heures avant de te présenter : c'est elle qui décide.</li>
+      <li>La date dépend des places libres et, après un échec, du délai à respecter. Personne ne peut te la garantir.</li>
+      <li>Demande le prix total par écrit avant de signer : inscription, heures et présentation à l'examen.</li>
+    </ul>
+    <div class="rank-actions"><a class="btn btn-signal" href="{{root}}moniteurs/#demande">Demander une présentation à l'examen</a><a class="btn btn-ghost" href="{{root}}auto-ecoles/">Comparer les auto-écoles</a></div>
+    <p class="small">Demande gratuite. Les pros de Créno qui peuvent t'aider te répondent par e-mail, avec leur prix.</p>
+  </section>
+
   <section class="block note-block" aria-labelledby="ddt-avant">
-    <h2 id="ddt-avant">Avant d'envoyer ta demande</h2>
+    <h2 id="ddt-avant">Rester en candidat libre : prépare ton dossier</h2>
     <ul class="tips">
       <li>Inscris-toi en candidat libre sur <a href="https://candidat.permisdeconduire.gouv.fr" target="_blank" rel="noopener">RdvPermis</a> avec ton NEPH, et déclare ton accompagnateur.</li>
       <li>Garde sous la main ton attestation d'inscription au permis (AIPC, sur le site de l'ANTS), ton attestation de réussite au code et ton livret d'apprentissage.</li>
@@ -31,31 +43,6 @@
   </div>
 
   {{test_eligibilite}}
-
-  <section class="block note-block" id="departements" aria-labelledby="ddt-dep-titre">
-    <h2 id="ddt-dep-titre">La démarche de ton département</h2>
-    <p>Chaque département fait différemment : formulaire en ligne, dossier par e-mail, réservation directe sur RdvPermis… et certains formulaires ferment sans prévenir. La plupart ne publient même pas leur démarche.</p>
-    <p>Avec le <strong>Pack candidat libre + DDT</strong>, tu as accès aux démarches qu'on a déjà vérifiées (contact, formulaire, papiers à joindre). Si on n'a pas encore celle de ton département, on demande nous-mêmes à ta DDT comment elle fonctionne (une question générale, sans ton nom), puis on te prépare ta demande.</p>
-    <a class="btn btn-signal" href="{{root}}pack-candidat-libre/#formules">Découvrir le pack + DDT ({{prix_pack_ddt}})</a>
-  </section>
-
-  <section class="block panel" id="partager" aria-labelledby="partager-titre">
-    <h2 id="partager-titre">Ta DDT t'a répondu ? Partage la démarche</h2>
-    <p>Recopie ce qu'elle t'a dit (sans ton nom ni ton numéro de dossier). On vérifie, et on l'ajoute aux démarches du Pack candidat libre + DDT.</p>
-    <form class="form-grid" id="ddt-form" data-form-type="contact_pro">
-      <input type="hidden" name="type" value="eleve">
-      <input type="hidden" name="nom" value="Démarche d'une DDT (page Demander une place)">
-      <div class="field"><label for="ddt-form-dep">Département</label>
-        <select id="ddt-form-dep" name="ville" required><option value="">Choisis</option>{{options_ddt_form}}</select>
-      </div>
-      <div class="field"><label for="ddt-form-contact">Ton e-mail ou téléphone, au cas où on a une question</label><input id="ddt-form-contact" name="contact" required maxlength="200" autocomplete="email"></div>
-      <div class="field field-wide"><label for="ddt-form-msg">Ce que la DDT t'a répondu</label><textarea id="ddt-form-msg" name="message" rows="6" required maxlength="1000" placeholder="Ex. formulaire en ligne (avec le lien), ou dossier à envoyer par e-mail, papiers demandés, délai de réponse…"></textarea></div>
-      <div class="form-actions field-wide">
-        <button class="btn" type="submit">Envoyer</button>
-        <p class="form-status" role="status"></p>
-      </div>
-    </form>
-  </section>
 
   <p class="pledge">Créno est un service privé et indépendant, ce n'est pas un site officiel. Les démarches auprès de la DDT et de RdvPermis sont gratuites, et Créno n'a aucun accès privilégié aux places d'examen.</p>
 </div>

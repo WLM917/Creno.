@@ -1,7 +1,8 @@
 # Créno : copie dans le site les bibliothèques qu'il utilise, pour ne dépendre d'aucun CDN.
 #
-# Leaflet (carte interactive des parcours d'examen, licence BSD-2) : téléchargé depuis le registre npm, dont
-# l'intégrité est vérifiée par npm, puis copié dans assets/vendor/leaflet/ et publié.
+# Leaflet (carte interactive des parcours d'examen, licence BSD-2) et MapLibre GL JS (vue GPS inclinée qui tourne avec la
+# route, comme une appli de navigation, licence BSD-3) : téléchargés depuis le registre npm, dont l'intégrité est vérifiée
+# par npm, puis copiés dans assets/vendor/ et publiés.
 # Lancement à la main : onglet Actions > « Bibliothèques du site » > Run workflow.
 name: Bibliothèques du site
 
@@ -11,6 +12,9 @@ on:
       leaflet:
         description: "Version de Leaflet"
         default: "1.9.4"
+      maplibre:
+        description: "Version de MapLibre GL JS (5 = la dernière 5.x)"
+        default: "5"
 
 permissions:
   contents: write
@@ -43,13 +47,30 @@ jobs:
             echo ""
             echo "- Leaflet $VERSION copié dans assets/vendor/leaflet/ ($(wc -c < assets/vendor/leaflet/leaflet.js) octets)."
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Télécharger MapLibre GL JS
+        env:
+          VERSION: ${{ inputs.maplibre }}
+        run: |
+          set -e
+          mkdir -p "$RUNNER_TEMP/ml" && cd "$RUNNER_TEMP/ml"
+          npm pack "maplibre-gl@$VERSION" --silent
+          tar xzf maplibre-gl-*.tgz
+          EXACTE=$(node -p "require('./package/package.json').version")
+          INTEGRITE=$(npm view "maplibre-gl@$EXACTE" dist.integrity)
+          cd "$GITHUB_WORKSPACE"
+          rm -rf assets/vendor/maplibre && mkdir -p assets/vendor/maplibre
+          cp "$RUNNER_TEMP/ml/package/dist/maplibre-gl.js" "$RUNNER_TEMP/ml/package/dist/maplibre-gl.css" assets/vendor/maplibre/
+          cp "$RUNNER_TEMP/ml/package/LICENSE.txt" assets/vendor/maplibre/LICENSE.txt 2>/dev/null || cp "$RUNNER_TEMP/ml/package/LICENSE"* assets/vendor/maplibre/
+          printf 'MapLibre GL JS %s (https://maplibre.org), licence BSD-3-Clause.\nCopié depuis le registre npm, intégrité %s\n' \
+            "$EXACTE" "$INTEGRITE" > assets/vendor/maplibre/VERSION.txt
+          echo "- MapLibre GL JS $EXACTE copié dans assets/vendor/maplibre/ ($(wc -c < assets/vendor/maplibre/maplibre-gl.js) octets)." >> "$GITHUB_STEP_SUMMARY"
       - name: Publier
         run: |
           git add assets/vendor
           if git diff --cached --quiet; then echo "Rien de nouveau."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Robot : Leaflet copié dans le site (carte des parcours)"
+          git commit -m "Robot : bibliothèques de carte copiées dans le site (Leaflet, MapLibre)"
           for essai in 1 2 3; do
             if git push; then exit 0; fi
             git pull --rebase

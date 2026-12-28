@@ -1,0 +1,2 @@
+MapLibre GL JS 5.24.2 (https://maplibre.org), licence BSD-3-Clause.
+Copié depuis le registre npm, intégrité sha512-DDk/s+91kHQ7FTz967meLpVdb1+H0g8Sn6izPaT7Mlm2LUcOk+VqcMjiTxoMuWsnvTnrkcIEgDSx7hIVAcqWWQ==

@@ -826,7 +826,7 @@ def loueurs_html(L, loueurs, dep=None):
 
 def test_eligibilite(L, pack_href):
     """Test « Peux-tu passer en candidat libre ? ». Rien n'est envoyé : le résultat est calculé sur le téléphone
-    (initTestEligibilite dans app.js). pack_href : lien du bouton vers le pack (#acheter sur la page du pack)."""
+    (initTestEligibilite dans app.js). pack_href : lien du bouton vers le pack."""
     questions = [
         ("code", "As-tu réussi ton code il y a moins de 5 ans, et as-tu ton numéro NEPH ?", "Oui", "Non, pas encore"),
         ("mandat", "Es-tu libre de toute auto-école ? Tu n'y es plus inscrit, et elle ne réserve plus ta place.",
@@ -847,7 +847,7 @@ def test_eligibilite(L, pack_href):
   <p>Cinq questions, une minute. Rien n'est envoyé : le résultat se calcule sur ton téléphone.</p>
   <form class="form-stack test-elig" id="test-form" data-test-elig data-pack="{esc(pack_href)}"
         data-ddt="{esc(L("candidat-libre/demander-une-place/"))}" data-moniteurs="{esc(L("moniteurs/"))}"
-        data-auto-ecoles="{esc(L("auto-ecoles/"))}" data-candidat-libre="{esc(L("candidat-libre/"))}">
+        data-auto-ecoles="{esc(L("auto-ecoles/"))}" data-candidat-libre="{esc(L("candidat-libre/"))}#steps-title">
     {q_html}
     <div class="form-actions"><button class="btn btn-signal" type="submit">Voir mon résultat</button></div>
     <div class="test-resultat" role="status" aria-live="polite" hidden></div>
@@ -1567,7 +1567,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
     # --- pages fixes
     fixes = [
         ("candidat-libre/", "candidat-libre.html", "candidat-libre", "Passer le permis en candidat libre : étapes, voiture, date d'examen | Créno",
-         "Comment passer le permis B en candidat libre : NEPH, RdvPermis, accompagnateur, location d'une voiture à double commande, délais d'annulation.",
+         "Comment passer le permis B en candidat libre : NEPH, RdvPermis, accompagnateur, location d'une voiture à double commande, et le test pour savoir si tu peux.",
          "Candidat libre", 0.8),
         ("cout-du-permis/", "cout-du-permis.html", "cout-du-permis", "Prix du permis de conduire : calcule le coût réel de ton devis | Créno",
          "Calcule ce que ton permis va vraiment coûter : forfait, heures en plus, frais d'examen. Compare avec ton budget.",
@@ -1801,7 +1801,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "prix_pack": esc(PRIX_PACK), "prix_alertes": esc(PRIX_ALERTES), "essai_alertes": ESSAI_ALERTES,
             "offre_alertes": offre_alertes, "bouton_alertes": bouton_alertes,
             "faq_prix": faq_prix, "prix_creno_pro": esc(PRIX_CRENO_PRO), **cgv,
-            "test_eligibilite_pack": test_eligibilite(L, "#formules"), "delai_dossier": DELAI_DOSSIER,
+            "test_eligibilite_cl": test_eligibilite(L, L("pack-candidat-libre/")), "delai_dossier": DELAI_DOSSIER,
             "prix_pack_ddt": esc(PRIX_PACK_DDT), "prix_parcours": esc(PRIX_PARCOURS),
             "nb_centres_parcours": fr_int(len(PARCOURS_CENTRES)),
             "li_parcours": (f'<li><strong>Les parcours d\'examen</strong> autour de ton centre : {fr_int(len(PARCOURS_CENTRES))} centres déjà prêts '

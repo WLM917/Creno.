@@ -508,7 +508,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   n'est pas datée. Au 25 novembre 2026 : 46 et 82 (formulaires fermés depuis le 5 mai 2026), 67, 80, 83, 91 (à confirmer).
   La plupart des départements ne publient pas leur démarche : William écrit aux DDT (à la demande, quand un
   acheteur du pack vient d'un département inconnu, et en avance pour l'Île-de-France).
-- Le même test est sur la page du pack, juste avant l'achat.
+- Le même test est sur /candidat-libre/ depuis le 28 décembre 2026 (choix de William), à la place de « Trouver une date plus vite »
+  (conseils, délais d'annulation, encadré alertes : retirés). Il n'est plus sur la page du pack.
 
 ## Services payants (alertes, pack, Créno Pro)
 

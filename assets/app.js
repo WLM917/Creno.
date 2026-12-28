@@ -1703,7 +1703,7 @@
         titre = "Le candidat libre n'est pas possible pour toi aujourd'hui";
         texte.push("Sans un proche bénévole pour t'accompagner le jour de l'examen, tu ne peux pas passer en candidat libre. Un moniteur ou un pro payé ne peut pas t'accompagner en candidat libre.");
         texte.push("La solution : une auto-école peut te présenter à l'examen avec sa voiture et son moniteur, parfois sans tout un forfait.");
-        liens.push(lienBtn(a.moniteurs + "#demande", "Demander une présentation à l'examen", true), lienBtn(a.ae, "Comparer les auto-écoles"));
+        liens.push(lienBtn(link("annonces/demandes/") + "#presentation-examen", "Demander une présentation à l'examen", true), lienBtn(a.ae, "Comparer les auto-écoles"));
       } else if (r.mandat === "non") {
         classe = "is-non";
         titre = "D'abord, ton auto-école";

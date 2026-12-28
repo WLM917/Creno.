@@ -4815,6 +4815,413 @@
       '<path d="' + (ouvert ? "M8 10.5V7.5a4 4 0 0 1 7.6-1.7" : "M8 10.5V7.5a4 4 0 0 1 8 0v3") + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
   }
 
+  // ---- GPS plein écran, façon appli de navigation (demande de William, 29 décembre 2026 : « on copie Google Maps ») :
+  // carte inclinée qui tourne avec la route (MapLibre GL JS, copiée dans assets/vendor/maplibre/, chargée seulement ici),
+  // trajet de ta position jusqu'au centre d'examen (calcul d'itinéraire de la Géoplateforme, IGN, gratuit et sans clé),
+  // puis le parcours enchaîne tout seul. « Recentrer » quand on a bougé la carte, temps restant et heure d'arrivée en bas.
+  // La position reste sur l'appareil (comme « Suivre ma position ») ; seuls ses points de départ et d'arrivée partent à l'IGN
+  // pour calculer le trajet jusqu'au centre (page Confidentialité).
+  var maplibrePromesse = null;
+  function chargerMaplibre() {
+    if (window.maplibregl && window.maplibregl.Map) return Promise.resolve(window.maplibregl);
+    if (maplibrePromesse) return maplibrePromesse;
+    maplibrePromesse = new Promise(function (ok, ko) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = link("assets/vendor/maplibre/maplibre-gl.css");
+      document.head.appendChild(css);
+      var s = document.createElement("script");
+      s.src = link("assets/vendor/maplibre/maplibre-gl.js");
+      s.onload = function () { if (window.maplibregl && window.maplibregl.Map) ok(window.maplibregl); else ko(new Error("MapLibre")); };
+      s.onerror = function () { maplibrePromesse = null; ko(new Error("MapLibre")); };
+      document.head.appendChild(s);
+    });
+    return maplibrePromesse;
+  }
+  function webglDispo() {
+    try { var c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { return false; }
+  }
+  var NAV_STYLE = "https://data.geopf.fr/annexes/ressources/vectorTiles/styles/PLAN.IGN/standard.json";
+  var NAV_RASTER = { version: 8, sources: { plan: { type: "raster", tileSize: 256, maxzoom: 18,
+    tiles: ["https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2" +
+      "&STYLE=normal&TILEMATRIXSET=PM&FORMAT=image/png&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}"] } },
+    layers: [{ id: "fond", type: "background", paint: { "background-color": "#e9e7e1" } }, { id: "plan", type: "raster", source: "plan" }] };
+  var NAV_ATTRIB = 'Fond : Plan IGN © <a href="https://www.ign.fr/" target="_blank" rel="noopener">IGN</a> · Parcours : © ' +
+    '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">contributeurs d\'OpenStreetMap</a>';
+  var NAV_TOURNANTS = { droite: 1, gauche: 1, giratoire: 1, droit: 1, arrivee: 1 };
+  // un tracé en mètres (x vers l'est, y vers le sud) avec la distance depuis le départ à chaque point ; total = longueur voulue
+  function navTrace(pts, total) {
+    var cum = [0];
+    for (var i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+    var fin = cum[cum.length - 1] || 1, k = total ? total / fin : 1;
+    return { pts: pts, cum: cum.map(function (c) { return c * k; }), total: total || fin };
+  }
+  function navProjeter(tr, x, y, debut, fin) {
+    var mieux = { dist: Infinity, s: 0 };
+    for (var i = 1; i < tr.pts.length; i++) {
+      if (tr.cum[i] < debut || tr.cum[i - 1] > fin) continue;
+      var a = tr.pts[i - 1], b = tr.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+      var u = l2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2)) : 0;
+      var d = Math.hypot(a[0] + u * dx - x, a[1] + u * dy - y);
+      if (d < mieux.dist) mieux = { dist: d, s: tr.cum[i - 1] + u * (tr.cum[i] - tr.cum[i - 1]) };
+    }
+    return mieux;
+  }
+  function navPoint(tr, s) {
+    var p = tr.pts;
+    if (!p.length) return [0, 0];
+    if (s <= 0) return p[0];
+    for (var i = 1; i < p.length; i++) {
+      if (tr.cum[i] >= s) {
+        var u = (s - tr.cum[i - 1]) / ((tr.cum[i] - tr.cum[i - 1]) || 1);
+        return [p[i - 1][0] + u * (p[i][0] - p[i - 1][0]), p[i - 1][1] + u * (p[i][1] - p[i - 1][1])];
+      }
+    }
+    return p[p.length - 1];
+  }
+  function navCap(tr, s) {  // direction de la route à cet endroit, en degrés depuis le nord (sens des aiguilles d'une montre)
+    var a = navPoint(tr, Math.max(0, s - 5)), b = navPoint(tr, Math.min(tr.total, s + 35));
+    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 2) return null;
+    return (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360;
+  }
+  function navDuree(sec) {
+    var m = Math.max(1, Math.round(sec / 60));
+    return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60 < 10 ? "0" : "") + (m % 60);
+  }
+  // trajet de ta position jusqu'au départ du parcours (Géoplateforme), au format du guidage
+  function navItineraire(o, lat, lon, arrivee) {
+    var fin = llParcours(o, arrivee[0], arrivee[1]);
+    var url = "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest" +
+      "&start=" + lon.toFixed(6) + "," + lat.toFixed(6) + "&end=" + fin[1].toFixed(6) + "," + fin[0].toFixed(6) +
+      "&getSteps=true&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&waysAttributes=name";
+    return fetch(url).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok || j.status === "ERROR" || !j.geometry) throw new Error("itinéraire");
+        return j;
+      });
+    }).then(function (j) {
+      var pts = (j.geometry.coordinates || []).map(function (c) { return xyParcours(o, c[1], c[0]); });
+      var items = [], dist = 0, por = (j.portions || [])[0] || {};
+      (por.steps || []).forEach(function (st) {
+        var g = ((st.geometry || {}).coordinates || [])[0], ins = st.instruction || {}, rue = nomRue(st.attributes);
+        var xy = g ? xyParcours(o, g[1], g[0]) : [0, 0], e = null;
+        if (ins.type === "depart") e = { t: "depart", txt: "Direction le centre d'examen" + (rue ? ", par " + rue : "") + "." };
+        else if (ins.type === "arrive") e = null;
+        else if (ins.type && !/exit (roundabout|rotary)/.test(ins.type) && !(ins.type === "new name" && /straight/.test(ins.modifier || "")))
+          e = phraseVirage(ins, rue, ins.exit);
+        if (e) { e.d = Math.round(dist); e.x = xy[0]; e.y = xy[1]; items.push(e); }
+        dist += +st.distance || 0;
+      });
+      var total = +j.distance || dist;
+      items.push({ t: "arrivee", txt: "Tu arrives au centre d'examen. Le parcours commence ici.", d: Math.round(total), x: arrivee[0], y: arrivee[1] });
+      return { tr: navTrace(pts, total), items: items, duree: +j.duration || total / 8 };
+    });
+  }
+  var NAV_ICONES = {
+    recentrer: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>',
+    voix: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    muet: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    vue: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 18l6-12h6l6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v12M5.5 13h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+  };
+  // opts : { o, parcours: { nom, d, min }, items, zone, depart: [x, y], secours() }
+  function ouvrirNavigation(opts) {
+    var o = opts.o, p = opts.parcours || {}, reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var ptsBoucle = [], x = 0, y = 0, re = /([Ml])(-?\d+) (-?\d+)/g, m;
+    while ((m = re.exec(p.d || ""))) {
+      if (m[1] === "M") { x = +m[2]; y = +m[3]; } else { x += +m[2]; y += +m[3]; }
+      ptsBoucle.push([x, y]);
+    }
+    var itemsBoucle = (opts.items || []).slice();
+    var boucle = navTrace(ptsBoucle, (itemsBoucle[itemsBoucle.length - 1] || {}).d || 0);
+    var depart = ptsBoucle[0] || opts.depart || [0, 0];
+    var dureeBoucle = (+p.min || 20) * 60;
+    var etat = { phase: "attente", s: 0, dits: {}, voix: voixDispo(), suivi: true, vue3d: true, cap: 0, approche: null,
+      horsCompte: 0, dernierCalcul: 0, calcul: false, watch: null, veille: null, fin: false, lat: null, lon: null };
+    voixDebloquer();  // pendant le toucher sur « Démarrer le GPS »
+
+    var ov = document.createElement("div");
+    ov.className = "nav-gps";
+    ov.setAttribute("role", "dialog");
+    ov.setAttribute("aria-modal", "true");
+    ov.setAttribute("aria-label", "GPS du parcours");
+    ov.innerHTML = '<div class="nav-carte"></div>' +
+      '<div class="nav-haut"><div class="nav-man"><span class="nav-ico" aria-hidden="true"></span><span class="nav-man-txt">' +
+      '<span class="nav-dist"></span><span class="nav-txt" aria-live="polite"></span></span></div>' +
+      '<div class="nav-puis" hidden><span>Puis</span><span class="nav-puis-ico" aria-hidden="true"></span></div>' +
+      '<p class="nav-info" aria-live="polite"></p></div>' +
+      '<div class="nav-cotes"><button type="button" class="nav-rond" data-nav="voix" aria-pressed="true" aria-label="Voix activée">' + NAV_ICONES.voix + '</button>' +
+      '<button type="button" class="nav-rond" data-nav="vue" aria-pressed="true" aria-label="Vue inclinée (3D)">' + NAV_ICONES.vue + "</button></div>" +
+      '<button type="button" class="nav-recentrer" data-nav="recentrer" hidden>' + NAV_ICONES.recentrer + "Recentrer</button>" +
+      '<div class="nav-bas"><div class="nav-bas-txt"><span class="nav-phase"></span><span class="nav-reste"></span><span class="nav-km"></span></div>' +
+      '<button type="button" class="nav-quitter" data-nav="quitter">Quitter</button></div>';
+    document.body.appendChild(ov);
+    document.documentElement.classList.add("nav-ouverte");
+    var q = function (s) { return ov.querySelector(s); };
+    var carteEl = q(".nav-carte");
+    function info(t) { q(".nav-info").textContent = t || ""; }
+    function dire(t, attendre) { if (etat.voix && t) voixDire(t, attendre, function () { info(VOIX_AIDE); }); }
+    q(".nav-quitter").focus();
+
+    var map = null, marqueurs = [], moi = null, ml = null;
+    function ll(xy) { var a = llParcours(o, xy[0], xy[1]); return [a[1], a[0]]; }
+    function ligne(tr) { return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: tr ? tr.pts.map(ll) : [] } }; }
+    function couches() {
+      if (!map.getSource("nav-boucle")) map.addSource("nav-boucle", { type: "geojson", data: ligne(boucle) });
+      if (!map.getSource("nav-approche")) map.addSource("nav-approche", { type: "geojson", data: ligne(etat.approche && etat.approche.tr) });
+      var ajoute = function (id, src, couleur, large) {
+        if (map.getLayer(id)) return;
+        map.addLayer({ id: id, type: "line", source: src, layout: { "line-cap": "round", "line-join": "round" },
+          paint: { "line-color": couleur, "line-width": ["interpolate", ["linear"], ["zoom"], 12, large / 3, 17, large] } });
+      };
+      ajoute("nav-boucle-bord", "nav-boucle", "#ffffff", 15);
+      ajoute("nav-boucle-ligne", "nav-boucle", "#1a5fd0", 10);
+      ajoute("nav-approche-bord", "nav-approche", "#0b4f7a", 15);
+      ajoute("nav-approche-ligne", "nav-approche", "#4cc3f5", 10);
+    }
+    function poserMarqueurs() {
+      marqueurs.forEach(function (mk) { mk.remove(); });
+      marqueurs = [];
+      itemsBoucle.forEach(function (e) {
+        if (!PARCOURS_PANNEAUX[e.t]) return;
+        var el = document.createElement("div");
+        el.className = "nav-panneau";
+        el.innerHTML = panneauParcours(e.t, 30);
+        marqueurs.push(new ml.Marker({ element: el, anchor: "bottom" }).setLngLat(ll([e.x, e.y])).addTo(map));
+      });
+      var d = document.createElement("div");
+      d.className = "nav-depart";
+      d.textContent = "D";
+      marqueurs.push(new ml.Marker({ element: d }).setLngLat(ll(depart)).addTo(map));
+    }
+    function camera(lat, lon, instant) {
+      if (!map || !etat.suivi) return;
+      var h = carteEl.clientHeight || 600;
+      map.easeTo({ center: [lon, lat], bearing: etat.vue3d ? etat.cap : 0, pitch: etat.vue3d ? 60 : 0, zoom: etat.vue3d ? 17.3 : 16,
+        offset: [0, Math.round(h * (etat.vue3d ? 0.24 : 0.12))], duration: instant || reduit ? 0 : 950, easing: function (t) { return t; } });
+    }
+
+    // ---- bandeau du haut et barre du bas
+    function prochain(items, s) {
+      var k = 0;
+      while (k < items.length - 1 && items[k].d <= s + 8) k++;
+      return k;
+    }
+    function afficher() {
+      var items = etat.phase === "approche" && etat.approche ? etat.approche.items : itemsBoucle;
+      var k = prochain(items, etat.s), e = items[k] || {}, dist = Math.max(0, (e.d || 0) - etat.s);
+      if (etat.phase === "attente") {
+        q(".nav-ico").innerHTML = NAV_ICONES.recentrer;
+        q(".nav-dist").textContent = "GPS";
+        q(".nav-txt").textContent = "Recherche de ta position…";
+      } else if (etat.fin) {
+        q(".nav-ico").innerHTML = '<svg viewBox="0 0 24 24" width="40" height="40"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        q(".nav-dist").textContent = "Terminé";
+        q(".nav-txt").textContent = "Parcours terminé. Bravo !";
+      } else {
+        q(".nav-ico").innerHTML = iconeEtapeParcours(e);
+        q(".nav-dist").textContent = e.t === "depart" ? "Départ" : dist >= 30 ? (dist >= 1000 ? (Math.round(dist / 100) / 10).toString().replace(".", ",") + " km" : arrondiParcours(dist) + " m") : "Maintenant";
+        q(".nav-txt").textContent = e.txt || "";
+      }
+      var suivant = null;
+      for (var j = k + 1; j < items.length; j++) if (NAV_TOURNANTS[items[j].t]) { suivant = items[j]; break; }
+      var puis = q(".nav-puis");
+      puis.hidden = !suivant || etat.phase === "attente" || etat.fin || !NAV_TOURNANTS[e.t];
+      if (suivant) q(".nav-puis-ico").innerHTML = iconeEtapeParcours(suivant);
+      // temps restant, kilomètres, heure d'arrivée
+      var resteM = 0, resteS = 0;
+      if (etat.phase === "approche" && etat.approche) {
+        var ra = Math.max(0, etat.approche.tr.total - etat.s);
+        resteM = ra + boucle.total;
+        resteS = etat.approche.duree * ra / (etat.approche.tr.total || 1) + dureeBoucle;
+      } else if (etat.phase === "parcours") {
+        var rb = Math.max(0, boucle.total - etat.s);
+        resteM = rb;
+        resteS = dureeBoucle * rb / (boucle.total || 1);
+      } else { resteM = boucle.total; resteS = dureeBoucle; }
+      var arrivee = new Date(Date.now() + resteS * 1000);
+      q(".nav-phase").textContent = etat.phase === "approche" ? "Vers le centre d'examen, puis le parcours" : (p.nom || "Parcours");
+      q(".nav-reste").textContent = etat.fin ? "Fini" : navDuree(resteS);
+      q(".nav-km").textContent = etat.fin ? "" : (Math.round(resteM / 100) / 10).toString().replace(".", ",") + " km · arrivée " +
+        arrivee.getHours() + ":" + (arrivee.getMinutes() < 10 ? "0" : "") + arrivee.getMinutes();
+    }
+    function annoncer(items) {
+      var a = [];
+      for (var j = prochain(items, etat.s); j < items.length && items[j].d - etat.s <= 260; j++) {
+        var e = items[j], dist = e.d - etat.s, cle = etat.phase + j;
+        if (NAV_TOURNANTS[e.t]) {
+          if (dist <= 45 && !etat.dits[cle + "p"]) { etat.dits[cle + "p"] = etat.dits[cle + "l"] = 1; a.push(e.txt); }
+          else if (dist > 45 && !etat.dits[cle + "l"]) { etat.dits[cle + "l"] = 1; a.push(phraseParcours(e, dist)); }
+        } else if (dist <= 120 && !etat.dits[cle + "e"]) { etat.dits[cle + "e"] = 1; a.push(phraseParcours(e, dist)); }
+      }
+      if (a.length) dire(a.join(" "), true);
+    }
+
+    // ---- trajet jusqu'au centre
+    function calculerApproche(lat, lon, nouveau) {
+      if (etat.calcul) return;
+      etat.calcul = true;
+      etat.dernierCalcul = Date.now();
+      info(nouveau ? "Nouvel itinéraire…" : "Calcul du trajet jusqu'au centre d'examen…");
+      navItineraire(o, lat, lon, depart).then(function (r) {
+        etat.calcul = false;
+        if (etat.phase !== "approche" && etat.phase !== "attente") return;
+        etat.approche = r;
+        etat.phase = "approche";
+        etat.s = 0;
+        etat.dits = {};
+        info("");
+        if (map && map.getSource("nav-approche")) map.getSource("nav-approche").setData(ligne(r.tr));
+        dire(nouveau ? "Nouvel itinéraire." : "C'est parti. Direction le centre d'examen, à " +
+          (r.tr.total >= 1000 ? (Math.round(r.tr.total / 100) / 10).toString().replace(".", ",") + " kilomètres." : arrondiParcours(r.tr.total) + " mètres."));
+        afficher();
+      }).catch(function () {
+        etat.calcul = false;
+        etat.phase = etat.phase === "attente" ? "approche" : etat.phase;
+        info("Le trajet jusqu'au centre n'a pas pu être calculé. Rends-toi au centre d'examen : le parcours commence dès que tu y es.");
+        afficher();
+      });
+    }
+    function commencerBoucle() {
+      etat.phase = "parcours";
+      etat.s = 0;
+      etat.dits = {};
+      etat.horsCompte = 0;
+      if (map && map.getSource("nav-approche")) map.getSource("nav-approche").setData(ligne(null));
+      dire("Tu es au centre d'examen. Le parcours commence. " + ((itemsBoucle[0] || {}).txt || ""), true);
+      etat.dits["parcours0e"] = etat.dits["parcours0l"] = etat.dits["parcours0p"] = 1;
+    }
+
+    // ---- position
+    function position(pos) {
+      if (etat.fin && etat.phase === "fini") return;
+      var c = pos.coords, xy = xyParcours(o, c.latitude, c.longitude), precis = c.accuracy < 60;
+      etat.lat = c.latitude;
+      etat.lon = c.longitude;
+      if (etat.phase === "attente") {
+        var aLaBoucle = navProjeter(boucle, xy[0], xy[1], 0, 400);
+        if (Math.hypot(xy[0] - depart[0], xy[1] - depart[1]) <= 120 || aLaBoucle.dist <= 30) commencerBoucle();
+        else calculerApproche(c.latitude, c.longitude, false);
+      }
+      var tr = null, r = null;
+      if (etat.phase === "approche" && etat.approche) {
+        tr = etat.approche.tr;
+        r = navProjeter(tr, xy[0], xy[1], etat.s - 100, etat.s + 1500);
+        if (r.dist > 50) { var r2 = navProjeter(tr, xy[0], xy[1], -Infinity, Infinity); if (r2.dist + 20 < r.dist) r = r2; }
+        if (Math.hypot(xy[0] - depart[0], xy[1] - depart[1]) <= 35 || (r.dist <= 50 && r.s >= tr.total - 25)) { commencerBoucle(); tr = boucle; r = navProjeter(boucle, xy[0], xy[1], 0, 300); }
+        else if (r.dist > 50 && precis) {
+          etat.horsCompte++;
+          if (etat.horsCompte >= 2 && Date.now() - etat.dernierCalcul > 15000) { etat.horsCompte = 0; calculerApproche(c.latitude, c.longitude, true); }
+        } else etat.horsCompte = 0;
+      } else if (etat.phase === "approche") {
+        // pas de trajet calculé (service indisponible) : on attend d'être au centre, et on réessaie de temps en temps
+        if (Math.hypot(xy[0] - depart[0], xy[1] - depart[1]) <= 60) { commencerBoucle(); tr = boucle; r = navProjeter(boucle, xy[0], xy[1], 0, 300); }
+        else if (Date.now() - etat.dernierCalcul > 30000) calculerApproche(c.latitude, c.longitude, false);
+      }
+      if (etat.phase === "parcours" && tr !== boucle) {
+        tr = boucle;
+        r = navProjeter(tr, xy[0], xy[1], etat.s - 100, etat.s + 1200);
+        if (r.dist > 60) { var r3 = navProjeter(tr, xy[0], xy[1], -Infinity, Infinity); if (r3.dist + 20 < r.dist) r = r3; }
+        if (r.dist > 60) {
+          info("Tu es à " + arrondiParcours(r.dist) + " m du parcours : rejoins-le, le guidage reprendra.");
+          if (!etat.ditHors && precis) { etat.ditHors = true; dire("Tu es sorti du parcours."); }
+        } else { etat.ditHors = false; if (!etat.calcul) info(""); }
+      }
+      if (tr && r && r.dist <= 60) {
+        etat.s = Math.max(etat.phase === "parcours" ? etat.s - 30 : 0, r.s);  // jamais de grand retour en arrière d'un coup
+        var cap = navCap(tr, etat.s);
+        if (cap !== null) etat.cap = cap;
+        annoncer(tr === boucle ? itemsBoucle : etat.approche.items);
+        if (tr === boucle && etat.s >= boucle.total - 25 && !etat.fin) {
+          etat.fin = true;
+          dire("Parcours terminé. Bravo !", true);
+        }
+      } else if (c.heading != null && !isNaN(c.heading) && c.speed > 2) etat.cap = c.heading;
+      if (moi) { moi.setLngLat([c.longitude, c.latitude]); moi.setRotation(etat.cap); }
+      camera(c.latitude, c.longitude, false);
+      afficher();
+    }
+    function erreurPosition(err) {
+      info(err.code === 1 ? "Position refusée. Réglages > Confidentialité et sécurité > Service de localisation > « Sites web Safari » " +
+        "(ou « Chrome ») > « Lorsque l'app est active », puis recharge la page." : "Position perdue pour l'instant (tunnel, bâtiments…) : le guidage reprend dès qu'elle revient.");
+    }
+    if (navigator.geolocation) {
+      etat.watch = navigator.geolocation.watchPosition(position, erreurPosition, { enableHighAccuracy: true, maximumAge: 1000, timeout: 30000 });
+    } else info("Cet appareil ne donne pas sa position.");
+    if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (ov.isConnected) etat.veille = w; else w.release(); }).catch(function () {});
+
+    // ---- la carte
+    function fermer() {
+      if (etat.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(etat.watch);
+      etat.watch = null;
+      if (voixDispo()) { try { speechSynthesis.cancel(); } catch (e) { /* rien */ } }
+      if (etat.veille) { try { etat.veille.release(); } catch (e) { /* rien */ } }
+      if (map) { try { map.remove(); } catch (e) { /* rien */ } }
+      document.removeEventListener("keydown", clavier);
+      document.documentElement.classList.remove("nav-ouverte");
+      ov.remove();
+      if (opts.fermer) opts.fermer();
+    }
+    function clavier(ev) { if (ev.key === "Escape") fermer(); }
+    document.addEventListener("keydown", clavier);
+    ov.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-nav]");
+      if (!b) return;
+      var a = b.getAttribute("data-nav");
+      if (a === "quitter") fermer();
+      else if (a === "recentrer") {
+        etat.suivi = true;
+        b.hidden = true;
+        if (etat.lat != null) camera(etat.lat, etat.lon, false);
+      } else if (a === "voix") {
+        etat.voix = !etat.voix && voixDispo();
+        if (etat.voix) voixDebloquer(); else if (voixDispo()) speechSynthesis.cancel();
+        b.setAttribute("aria-pressed", String(etat.voix));
+        b.setAttribute("aria-label", etat.voix ? "Voix activée" : "Voix coupée");
+        b.innerHTML = etat.voix ? NAV_ICONES.voix : NAV_ICONES.muet;
+        if (etat.voix) dire("Voix activée.");
+      } else if (a === "vue") {
+        etat.vue3d = !etat.vue3d;
+        b.setAttribute("aria-pressed", String(etat.vue3d));
+        b.setAttribute("aria-label", etat.vue3d ? "Vue inclinée (3D)" : "Vue du dessus (2D)");
+        etat.suivi = true;
+        q(".nav-recentrer").hidden = true;
+        if (etat.lat != null) camera(etat.lat, etat.lon, false);
+        else if (map) map.easeTo({ pitch: etat.vue3d ? 60 : 0, bearing: etat.vue3d ? etat.cap : 0, duration: reduit ? 0 : 600 });
+      }
+    });
+    afficher();
+    (webglDispo() ? chargerMaplibre() : Promise.reject(new Error("WebGL"))).then(function (lib) {
+      if (!ov.isConnected) return;
+      ml = lib;
+      var debut = ll(depart);
+      map = new ml.Map({ container: carteEl, style: NAV_STYLE, center: debut, zoom: 15.5, pitch: 60, bearing: navCap(boucle, 0) || 0,
+        attributionControl: false, maxPitch: 70, dragRotate: true });
+      map.addControl(new ml.AttributionControl({ compact: true, customAttribution: NAV_ATTRIB }), "bottom-left");
+      var erreurs = 0, tuileVue = false, raster = false;
+      map.on("data", function (e) { if (e.dataType === "source" && e.tile) tuileVue = true; });
+      map.on("error", function () {
+        erreurs++;
+        if (!raster && !tuileVue && erreurs >= 3) { raster = true; map.setStyle(NAV_RASTER); }  // fond vectoriel indisponible : Plan IGN en images
+      });
+      setTimeout(function () { if (map && !raster && !tuileVue && !map.isStyleLoaded()) { raster = true; map.setStyle(NAV_RASTER); } }, 12000);
+      map.on("style.load", couches);
+      poserMarqueurs();
+      var el = document.createElement("div");
+      el.className = "nav-moi";
+      el.innerHTML = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#fff"/>' +
+        '<circle cx="20" cy="20" r="15" fill="#1a73e8"/><path d="M20 8l8 20-8-5-8 5z" fill="#fff"/></svg>';
+      moi = new ml.Marker({ element: el, rotationAlignment: "map", pitchAlignment: "map" }).setLngLat(debut);
+      moi.addTo(map);
+      var bouge = function (e) { if (e.originalEvent && etat.suivi) { etat.suivi = false; q(".nav-recentrer").hidden = false; } };
+      ["dragstart", "zoomstart", "rotatestart", "pitchstart"].forEach(function (ev) { map.on(ev, bouge); });
+      if (etat.lat != null) { moi.setLngLat([etat.lon, etat.lat]); camera(etat.lat, etat.lon, true); }
+    }).catch(function () {
+      fermer();
+      if (opts.secours) opts.secours();  // pas de carte 3D sur cet appareil : le GPS habituel
+    });
+    return { fermer: fermer };
+  }
+
   function initParcours() {
     var sec = $("[data-parcours]");
     if (!sec) return;
@@ -5328,7 +5735,15 @@
         aller(0);
         if (avecGps) suivreGps();  // même toucher : Safari demande la position tout de suite
       }
-      $all("[data-guidage]", zone).forEach(function (b) { b.addEventListener("click", lancerGuidage); });
+      $all("[data-guidage]", zone).forEach(function (b) {
+        b.addEventListener("click", function (ev) {
+          if (b.getAttribute("data-guidage") !== "gps" || !o) { lancerGuidage(ev); return; }
+          // GPS plein écran (carte inclinée, trajet jusqu'au centre puis le parcours) ; sans carte 3D : le GPS habituel
+          if (arreterGuidage) arreterGuidage();
+          ouvrirNavigation({ o: o, parcours: ps[actif], items: itemsActifs.slice(), depart: (d.carte || {}).depart,
+            secours: function () { lancerGuidage({ currentTarget: b }); } });
+        });
+      });
       bandeau.addEventListener("click", function (ev) {
         var b = ev.target.closest("[data-g]");
         if (!b || !gd) return;

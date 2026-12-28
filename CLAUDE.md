@@ -726,7 +726,19 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     voix », iPad) : bouton « Tester la voix » (voixTester : dit une phrase et écrit si elle a démarré, fini ou renvoyé une erreur,
     la voix utilisée, le nombre de voix françaises et navigator.audioSession.type, pour savoir si c'est le navigateur ou le son
     de l'appareil), ligne .gd-voix séparée de la ligne du GPS, et 2e essai automatique avec la voix par défaut (voixEtat.sansVoix)
-    si la voix choisie renvoie une erreur ou ne démarre pas en 3 s. Message « Position refusée » : Safari OU Chrome. data.zone n'existe que pour les centres
+    si la voix choisie renvoie une erreur ou ne démarre pas en 3 s. Message « Position refusée » : Safari OU Chrome. 29 décembre 2026, 0 h 30 (William, captures de Google Maps : « on copie
+    Google Maps ») : « Démarrer le GPS » ouvre un GPS PLEIN ÉCRAN (ouvrirNavigation d'app.js) : carte MapLibre GL JS 5.24.2
+    (assets/vendor/maplibre/, copiée par le robot « Bibliothèques du site », 1 Mo, chargée SEULEMENT à ce moment ; exception à la
+    règle 5 : une carte inclinée qui tourne avec la route) sur le fond vectoriel Plan IGN (NAV_STYLE, data.geopf.fr, gratuit ;
+    repli NAV_RASTER = même Plan IGN en images si le vectoriel ne répond pas), inclinée à 60° et tournée dans le sens de la route
+    (navCap), voiture en bas de l'écran ; si on est à plus de 120 m du départ, trajet jusqu'au centre d'abord (navItineraire :
+    calcul d'itinéraire de la Géoplateforme, de la position au départ du parcours), recalculé si on s'en écarte (50 m, 2 fois,
+    15 s entre deux calculs), puis « Tu es au centre d'examen. Le parcours commence » et le parcours enchaîne. Bandeau vert en
+    haut (prochaine manœuvre, distance, « Puis »), barre du bas (temps restant, km, heure d'arrivée, Quitter), boutons Voix,
+    Vue 3D / 2D, « Recentrer » quand on a bougé la carte. Sans WebGL ou si MapLibre ne charge pas : l'ancien GPS (Leaflet +
+    « Suivre ma position »). Confidentialité : la position part à l'IGN seulement pour ce trajet. Testé avec une conduite
+    simulée (Chrome sans écran + SwiftShader, style et itinéraire simulés : data.geopf.fr est refusé dans le bac à sable).
+    Piège CSS : maplibre-gl.css met .maplibregl-map en position: relative (la carte faisait 300 px de haut). data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026.
     « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création
     les panneaux ne captent plus le toucher), calculerPerso d'app.js demande l'itinéraire à la Géoplateforme (IGN, gratuit, sans clé,

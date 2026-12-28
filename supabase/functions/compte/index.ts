@@ -32,6 +32,15 @@
 //                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
 //                                                   Avec apercu: true (sans compte) : la vitrine, seulement le début du
 //                                                   parcours 1, les panneaux autour du départ et la liste des parcours.
+//   conversations {}                             -> la messagerie : les conversations du compte (élève ou pro), la plus récente
+//                                                   d'abord, avec le nombre de messages non lus et le dernier message
+//   conversation { id, apres? }                  -> les messages d'une conversation du compte (apres : seulement les nouveaux),
+//                                                   et la marque comme lue
+//   ecrire     { id, texte }                     -> envoie un message (l'autre est prévenu par e-mail au 1er message non lu)
+//   contacter  { offre, texte }                  -> compte élève : écrit au pro d'une offre (ouvre la conversation)
+//   non_lus    {}                                -> nombre de messages non lus (pastille de l'en-tête)
+//   bloquer    { id, debloquer? }                -> ne plus recevoir de messages dans cette conversation (ou le permettre à nouveau)
+//   signaler   { id, raison? }                   -> signale la conversation à William (il peut alors la lire)
 //   avis      { moniteur, note, prestation, experience, texte?, auteur?, atteste } -> compte élève : note (1 à 5 étoiles)
 //                                                   d'un moniteur de data/moniteurs-index.json. Un avis par compte et par
 //                                                   moniteur : le renvoyer le remplace et le remet en contrôle (William le
@@ -351,6 +360,217 @@ async function abonnement(body: Record<string, unknown>) {
   return reply(200, { ok: true, abonnement: vueAbo(a, min), ancien_pack: !!achat?.ancien, prix_centimes: min });
 }
 
+// ---------------------------------------------------------------- messagerie élèves / pros
+// Une conversation par paire de comptes (table conversations, ouverte par une réponse à une demande ou par « Ça m'intéresse »
+// sur une offre), ses messages dans la table messages. Seuls les deux comptes la lisent ; William seulement si elle est signalée.
+// Supprimée 12 mois après le dernier message (tâche du jour de la fonction alertes) et avec l'un des deux comptes.
+type Conv = { id: number; created_at: string; maj_le: string; eleve_id: string; pro_id: string; pro_nom: string; pro_type: string;
+  pro_verifie: boolean; sujet: string; demande_id: number | null; offre_id: number | null; non_lu_eleve: number; non_lu_pro: number;
+  bloquee_par: string | null; signalee: boolean };
+const CHAMPS_CONV = "id,created_at,maj_le,eleve_id,pro_id,pro_nom,pro_type,pro_verifie,sujet,demande_id,offre_id,non_lu_eleve,non_lu_pro,bloquee_par,signalee";
+const MESSAGES_10_MIN = 30;
+
+async function maConversation(u: Utilisateur, idBrut: unknown) {
+  const id = Number(idBrut);
+  if (!Number.isInteger(id) || id <= 0) throw new Refus("Conversation introuvable.", 404);
+  const { data } = await db(`conversations?id=eq.${id}&select=${CHAMPS_CONV}`);
+  const c = data?.[0] as Conv | undefined;
+  const moi = c ? (c.eleve_id === u.id ? "eleve" : c.pro_id === u.id ? "pro" : null) : null;
+  if (!c || !moi) throw new Refus("Conversation introuvable.", 404);
+  return { c, moi: moi as "eleve" | "pro" };
+}
+
+async function prenoms(ids: string[]) {
+  if (!ids.length) return {} as Record<string, string>;
+  const { data } = await db(`profils?user_id=in.(${[...new Set(ids)].join(",")})&select=user_id,prenom`);
+  const r: Record<string, string> = {};
+  for (const p of (data ?? []) as { user_id: string; prenom: string | null }[]) if (p.prenom) r[p.user_id] = p.prenom;
+  return r;
+}
+
+// Ce que chacun voit de l'autre : le pro par le nom de son établissement, l'élève par son prénom (s'il l'a donné).
+function vueConv(c: Conv, moi: "eleve" | "pro", noms: Record<string, string>) {
+  return {
+    id: c.id, sujet: c.sujet, maj_le: c.maj_le, moi,
+    autre: moi === "eleve" ? c.pro_nom : (noms[c.eleve_id] ? `${noms[c.eleve_id]}, élève` : "Un élève"),
+    autre_type: moi === "eleve" ? c.pro_type : "eleve", pro_verifie: c.pro_verifie,
+    non_lu: moi === "eleve" ? c.non_lu_eleve : c.non_lu_pro,
+    bloquee: !!c.bloquee_par, bloquee_par_moi: c.bloquee_par === moi, signalee: c.signalee,
+  };
+}
+
+async function emailDe(uid: string) {
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${uid}`, { headers: authHeaders() });
+  if (!r.ok) return null;
+  const j = await r.json();
+  return j?.email ? String(j.email) : null;
+}
+
+async function ouvrirConversation(c: { eleve: string; pro: string; proNom: string; proType: string; verifie: boolean; sujet: string;
+  demande?: number; offre?: number }): Promise<number> {
+  const { data: deja } = await db(`conversations?eleve_id=eq.${c.eleve}&pro_id=eq.${c.pro}&select=id,bloquee_par`);
+  const maj: Record<string, unknown> = { pro_nom: c.proNom, pro_type: c.proType, pro_verifie: c.verifie, sujet: c.sujet.slice(0, 200),
+    maj_le: new Date().toISOString() };
+  if (c.demande) maj.demande_id = c.demande;
+  if (c.offre) maj.offre_id = c.offre;
+  if (deja?.[0]) {
+    if (deja[0].bloquee_par) return -1;
+    await db(`conversations?id=eq.${deja[0].id}`, { method: "PATCH", body: JSON.stringify(maj) });
+    return Number(deja[0].id);
+  }
+  const { data } = await db("conversations", {
+    method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ eleve_id: c.eleve, pro_id: c.pro, ...maj }),
+  });
+  return Number(data[0].id);
+}
+
+// Ajoute le message et compte un non-lu chez l'autre. Au 1er message non lu, l'autre reçoit un e-mail.
+async function posterMessage(c: Conv, auteur: "eleve" | "pro", texte: string, contexte: string | null, nomAuteur: string) {
+  await db("messages", { method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ conversation_id: c.id, auteur, texte, contexte }) });
+  const champ = auteur === "pro" ? "non_lu_eleve" : "non_lu_pro";
+  const avant = n(auteur === "pro" ? c.non_lu_eleve : c.non_lu_pro);
+  await db(`conversations?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ [champ]: avant + 1, maj_le: new Date().toISOString() }) });
+  if (avant > 0) return;
+  const dest = await emailDe(auteur === "pro" ? c.eleve_id : c.pro_id);
+  if (!dest) return;
+  const lien = `${SITE_URL}/messages/?c=${c.id}`;
+  const extrait = texte.length > 300 ? texte.slice(0, 300) + "…" : texte;
+  await sendEmail({
+    to: [dest], subject: `Nouveau message de ${nomAuteur} sur Créno`,
+    html: `<div style="font-family:Arial,sans-serif;color:#1A1F25;max-width:540px;line-height:1.5">
+      <p style="font-size:20px;font-weight:bold">Nouveau message sur Créno</p>
+      <p><strong>${esc(nomAuteur)}</strong>${contexte ? ` · ${esc(contexte)}` : ""}</p>
+      <p style="white-space:pre-line;border-left:4px solid #0A4F8F;padding-left:12px">${esc(extrait)}</p>
+      <p><a href="${lien}" style="display:inline-block;background:#0A4F8F;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">Répondre sur Créno</a></p>
+      <p style="color:#55606B;font-size:13px">Ne réponds pas à cet e-mail : réponds sur Créno. Tu ne reçois qu'un e-mail tant que tu n'as pas lu le message.
+      Un souci avec ce contact ? Ouvre la conversation et touche « Signaler ».</p></div>`,
+    text: `Nouveau message de ${nomAuteur} sur Créno : ${extrait}\nRépondre : ${lien}`,
+  }).catch(() => false);
+}
+
+async function conversations(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const { data } = await db(`conversations?or=(eleve_id.eq.${u.id},pro_id.eq.${u.id})&select=${CHAMPS_CONV}&order=maj_le.desc&limit=100`);
+  const liste = (data ?? []) as Conv[];
+  const noms = await prenoms(liste.map((c) => c.eleve_id));
+  const derniers: Record<number, { texte: string; auteur: string; created_at: string }> = {};
+  if (liste.length) {
+    const { data: ms } = await db(`messages?conversation_id=in.(${liste.map((c) => c.id).join(",")})&select=conversation_id,texte,auteur,created_at` +
+      "&order=id.desc&limit=400");
+    for (const m of (ms ?? []) as { conversation_id: number; texte: string; auteur: string; created_at: string }[]) {
+      if (!derniers[m.conversation_id]) derniers[m.conversation_id] = { texte: m.texte.slice(0, 140), auteur: m.auteur, created_at: m.created_at };
+    }
+  }
+  return reply(200, { ok: true, conversations: liste.map((c) => {
+    const moi = c.eleve_id === u.id ? "eleve" : "pro";
+    const d = derniers[c.id];
+    return { ...vueConv(c, moi, noms), dernier: d ? { texte: d.texte, de_moi: d.auteur === moi, created_at: d.created_at } : null };
+  }) });
+}
+
+async function conversation(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const { c, moi } = await maConversation(u, body.id);
+  const apres = Math.trunc(n(body.apres));
+  const { data } = await db(`messages?conversation_id=eq.${c.id}${apres > 0 ? `&id=gt.${apres}` : ""}&select=id,created_at,auteur,texte,contexte` +
+    "&order=id.asc&limit=500");
+  const champ = moi === "eleve" ? "non_lu_eleve" : "non_lu_pro";
+  if (n(c[champ as keyof Conv])) await db(`conversations?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ [champ]: 0 }) });
+  const noms = await prenoms([c.eleve_id]);
+  return reply(200, { ok: true, conversation: { ...vueConv(c, moi, noms), non_lu: 0 },
+    messages: ((data ?? []) as Record<string, unknown>[]).map((m) => ({ ...m, de_moi: m.auteur === moi })) });
+}
+
+async function ecrire(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const { c, moi } = await maConversation(u, body.id);
+  if (c.bloquee_par) {
+    throw new Refus(c.bloquee_par === moi ? "Tu as bloqué cette conversation : débloque-la pour écrire." : "Cette personne ne reçoit plus de messages de ta part.", 403);
+  }
+  const texte = String(body.texte ?? "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim().slice(0, 2000);
+  if (!texte) throw new Refus("Écris ton message.");
+  const depuis = new Date(Date.now() - 10 * 60000).toISOString();
+  if (await compte(`messages?conversation_id=eq.${c.id}&auteur=eq.${moi}&created_at=gte.${depuis}&select=id`) >= MESSAGES_10_MIN) {
+    throw new Refus("Tu as envoyé beaucoup de messages d'un coup. Attends quelques minutes.", 429);
+  }
+  const noms = await prenoms([c.eleve_id]);
+  await posterMessage(c, moi, texte, null, moi === "pro" ? c.pro_nom : (noms[c.eleve_id] ? `${noms[c.eleve_id]} (élève)` : "Un élève"));
+  return reply(200, { ok: true });
+}
+
+const TYPES_OFFRE_NOMS: Record<string, string> = {
+  "presentation-examen": "Présentation à l'examen", "heures": "Heures de conduite", "examen-blanc": "Examen blanc",
+  "location-voiture": "Location de voiture à double commande", "promo-location": "Bon plan location",
+};
+const UNITES: Record<string, string> = { forfait: "", heure: " de l'heure", jour: " par jour" };
+
+async function contacter(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const p = await profil(u);
+  if (p.type !== "eleve") throw new Refus("Pour répondre à une offre, connecte-toi avec un compte élève.", 403);
+  const id = Number(body.offre);
+  if (!Number.isInteger(id) || id <= 0) throw new Refus("Offre introuvable.", 404);
+  const { data } = await db(`offres_pros?id=eq.${id}&select=id,user_id,pro_ref,pro_type,pro_nom,type,titre,prix,unite,fin,statut`);
+  const o = data?.[0];
+  const aujourdhui = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+  if (!o || o.statut !== "publiee" || String(o.fin) < aujourdhui) throw new Refus("Cette offre n'est plus en ligne.", 409);
+  if (o.user_id === u.id) throw new Refus("C'est ta propre offre.");
+  const texte = String(body.texte ?? "").replace(/\r/g, "").trim().slice(0, 2000);
+  if (!texte) throw new Refus("Écris ton message au pro.");
+  const conv = await ouvrirConversation({ eleve: u.id, pro: String(o.user_id), proNom: String(o.pro_nom), proType: String(o.pro_type),
+    verifie: true, sujet: `${TYPES_OFFRE_NOMS[String(o.type)] ?? "Offre"} : ${o.titre}`, offre: id });
+  if (conv === -1) throw new Refus("Tu as bloqué ce pro : débloque la conversation dans tes messages pour lui écrire.", 403);
+  const { c } = await maConversation(u, conv);
+  await posterMessage(c, "eleve", texte, `À propos de l'offre « ${o.titre} » : ${o.prix} €${UNITES[String(o.unite)] ?? ""}`.slice(0, 200),
+    p.prenom ? `${p.prenom} (élève)` : "Un élève");
+  return reply(200, { ok: true, conversation: conv });
+}
+
+async function nonLus(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const [{ data: e }, { data: p }] = await Promise.all([
+    db(`conversations?eleve_id=eq.${u.id}&non_lu_eleve=gt.0&select=non_lu_eleve`),
+    db(`conversations?pro_id=eq.${u.id}&non_lu_pro=gt.0&select=non_lu_pro`),
+  ]);
+  const total = ((e ?? []) as { non_lu_eleve: number }[]).reduce((t, x) => t + n(x.non_lu_eleve), 0) +
+    ((p ?? []) as { non_lu_pro: number }[]).reduce((t, x) => t + n(x.non_lu_pro), 0);
+  return reply(200, { ok: true, non_lus: total });
+}
+
+async function bloquer(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const { c, moi } = await maConversation(u, body.id);
+  if (body.debloquer === true) {
+    if (c.bloquee_par !== moi) throw new Refus("Cette conversation n'a pas été bloquée par toi.");
+    await db(`conversations?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ bloquee_par: null }) });
+  } else if (!c.bloquee_par) {
+    await db(`conversations?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ bloquee_par: moi }) });
+  }
+  return reply(200, { ok: true });
+}
+
+async function signaler(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const { c, moi } = await maConversation(u, body.id);
+  const raison = String(body.raison ?? "").trim().slice(0, 500);
+  await db(`conversations?id=eq.${c.id}`, { method: "PATCH", body: JSON.stringify({ signalee: true }) });
+  const admin = env("ADMIN_EMAIL");
+  if (admin) {
+    const { data } = await db(`messages?conversation_id=eq.${c.id}&select=created_at,auteur,texte&order=id.desc&limit=15`);
+    const lignes = ((data ?? []) as { created_at: string; auteur: string; texte: string }[]).reverse()
+      .map((m) => `<p><strong>${m.auteur === "pro" ? esc(c.pro_nom) : "Élève"}</strong> (${esc(m.created_at.slice(0, 16).replace("T", " "))}) : ${esc(m.texte)}</p>`).join("");
+    await sendEmail({
+      to: [admin], reply_to: u.email, subject: `[Créno] Conversation signalée (n° ${c.id})`,
+      html: `<p>Signalée par ${moi === "pro" ? "le pro" : "l'élève"} (${esc(u.email)}). Pro : ${esc(c.pro_nom)}. Sujet : ${esc(c.sujet)}.</p>
+        ${raison ? `<p>Raison : ${esc(raison)}</p>` : ""}<p>Les 15 derniers messages :</p>${lignes}
+        <p>Pour la bloquer : <a href="${SITE_URL}/admin/">tableau de bord</a>, « Conversations signalées ».</p>`,
+      text: `Conversation ${c.id} signalée par ${u.email}. ${raison}`,
+    }).catch(() => false);
+  }
+  return reply(200, { ok: true });
+}
+
 // ---------------------------------------------------------------- crédits de contact des moniteurs
 // Payer au contact : allumé ou éteint dans site.json (paiement_au_contact), publié par le site dans data/pros-reglages.json.
 type Reglages = { actif: boolean; prix: number; parcoursGratuits: boolean; packCentimes: number; parcoursCentimes: number };
@@ -605,7 +825,7 @@ async function moi(body: Record<string, unknown>) {
       .then((r) => ((r.data ?? []) as Array<Record<string, unknown>>).map(({ token, ...a }) => ({
         ...a, arreter: a.statut === "actif" || a.statut === "en_attente" ? `${SITE_URL}/alertes/desabonner/?t=${token}` : null,
       }))),
-    db(`demandes_pros?user_id=eq.${u.id}&select=id,created_at,besoin,departement,ville,statut,nb_reponses,token&order=created_at.desc&limit=20`)
+    db(`demandes_pros?user_id=eq.${u.id}&select=id,created_at,besoin,departement,ville,statut,nb_reponses,token,budget,heures,quand&order=created_at.desc&limit=20`)
       .then((r) => r.data ?? []),
     db(`liens_pros?user_id=eq.${u.id}&select=id,created_at,pro_ref,nom,departement,statut&order=created_at`).then((r) => r.data ?? []),
     // Pros : les réponses qu'ils ont envoyées aux demandes d'élèves (l'élève leur répond ensuite par e-mail ou téléphone)
@@ -625,7 +845,7 @@ async function moi(body: Record<string, unknown>) {
   // Réponses des pros aux demandes de l'élève
   const ids = (demandes as { id: number }[]).map((d) => d.id);
   const reponses = ids.length
-    ? (await db(`reponses_demandes?demande_id=in.(${ids.join(",")})&select=demande_id,created_at,pro_type,pro_nom,contact,message&order=created_at`)).data ?? []
+    ? (await db(`reponses_demandes?demande_id=in.(${ids.join(",")})&select=demande_id,created_at,pro_type,pro_nom,contact,message,prix,accepte,conversation_id&order=created_at`)).data ?? []
     : [];
   for (const d of demandes as Record<string, unknown>[]) {
     d.reponses = (reponses as Record<string, unknown>[]).filter((r) => r.demande_id === d.id);
@@ -990,6 +1210,13 @@ Deno.serve(async (req) => {
       case "examens": return await examens(body);
       case "parcours": return await parcours(body);
       case "abonnement": return await abonnement(body);
+      case "conversations": return await conversations(body);
+      case "conversation": return await conversation(body);
+      case "ecrire": return await ecrire(body);
+      case "contacter": return await contacter(body);
+      case "non_lus": return await nonLus(body);
+      case "bloquer": return await bloquer(body);
+      case "signaler": return await signaler(body);
       case "avis": return await deposerAvis(body);
       case "mes_avis": return await mesAvis(body);
       case "avis_supprimer": return await supprimerAvis(body);

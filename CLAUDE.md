@@ -63,8 +63,10 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis examens_code (examens_code, achats_examens, cles_privees : aucun accès public).
                                   Puis parcours_centres (parcours d'entraînement du pack, aucun accès public), parcours_rues.
                                   Puis avis_moniteurs (avis des élèves sur les moniteurs, aucun accès public).
-                                  Dernière : abonnements_parcours (table abonnements : abonnement Stripe « Pack + parcours d'examen »
-                                  ou accès offert offert-<uuid>, aucun accès public)
+                                  Puis abonnements_parcours (table abonnements : abonnement Stripe « Pack + parcours d'examen »
+                                  ou accès offert offert-<uuid>, aucun accès public).
+                                  Dernière : annonces_messages (demandes_pros + budget, heures, quand, boite, precisions ; reponses_demandes
+                                  + prix, accepte, conversation_id, contact facultatif ; offres_pros, conversations, messages : aucun accès public)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -861,8 +863,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   le compte le retrouve (sinon il cherche chez Stripe) et redonne un lien de 1 h (ou par e-mail, 7 jours).
 - Élève : pack, alertes (bouton « Arrêter » = le lien de désabonnement des e-mails, /alertes/desabonner/?t=…, renvoyé
   par moi seulement au titulaire du compte) + places signalées 30 jours dans le département, demandes avec les réponses des
-  pros (et « fermer ma demande »). Pas de messagerie dans le site : l'élève répond au pro par e-mail ou
-  téléphone (le contact du pro est dans sa réponse).
+  pros (et « fermer ma demande »). Messagerie dans le site depuis le 28 décembre 2026 (voir « Annonces et messagerie ») :
+  « Lui répondre sur Créno » sous chaque réponse ; le contact du pro n'y est que s'il l'a donné.
 - Pro : relie son établissement (liens_pros, 5 au plus). William vérifie (« Comptes pros à vérifier »,
   bouton Valider) avant que le pro voie son rang (data/rangs), son badge, ses chiffres (stats_pro),
   son lien de rapport, ses réponses envoyées et son statut Créno Pro (partenaires.json / loueurs.json).
@@ -870,9 +872,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)
 
-- Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Alertes places, Le pack, Espace pros, Nous contacter,
+- Menu du haut (NAV) : Auto-écoles, Le code, Candidat libre, Annonces, Alertes places, Le pack, Espace pros, Nous contacter,
   puis l'icône du compte (petit bonhomme, à droite ; pastille jaune quand on est connecté ; sans le texte « Compte » depuis le
-  11 décembre 2026, pour que l'en-tête tienne sur une ligne).
+  11 décembre 2026, pour que l'en-tête tienne sur une ligne). Depuis le 28 décembre 2026 (onglet Annonces ajouté), le menu passe sur
+  sa propre ligne sous 1 160 px (avant : 1 080 px). Enveloppe « Mes messages » à gauche de l'icône du compte, seulement quand on est
+  connecté, avec la pastille jaune du nombre de messages non lus (initMessagesBtn, action non_lus, gardé 60 s dans sessionStorage).
   Sur téléphone (720 px et moins) : bouton à trois barres à gauche du logo qui ouvre les onglets en liste
   (initMenu dans app.js ; sans JavaScript, les onglets restent affichés comme avant).
 - /pro/ : trois onglets (auto-écoles : présentation, « Donner mes tarifs », « Trouver mon badge » ;
@@ -911,7 +915,37 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   (table clics) pour prouver le trafic envoyé avant de demander une commission.
 - Statistiques de visite : Vercel Web Analytics (sans cookie), à activer dans le projet Vercel.
 
-## Demandes d'élèves (/moniteurs/#demande -> /pro/demandes/)
+## Annonces et messagerie (28 décembre 2026, demande de William : « l'endroit des demandes des élèves est caché ; l'élève indique son
+## prix et l'auto-école d'accord accepte ; les pros font leurs offres ; un endroit pour discuter à travers Créno »)
+
+- Onglet du menu « Annonces », 3 sous-onglets (ONGLETS_ANNONCES / onglets_annonces de build_site.py, style .code-onglets) :
+  « Offres des pros » = /annonces/ (templates/annonces.html), « Demandes des élèves » = /annonces/demandes/ (templates/annonces-demandes.html,
+  qui remplace /pro/demandes/ : cette adresse renvoie vers la nouvelle, les e-mails déjà envoyés y mènent ; le formulaire de l'élève
+  a quitté /moniteurs/#demande, qui renvoie vers /annonces/demandes/#publier), « Mes messages » = /messages/ (noindex, hors sitemap).
+- Demande de l'élève À SON PRIX : budget obligatoire (1 à 5 000 €), heures, quand (vite, 1-mois, 1-3-mois, 3-mois-plus, date), boîte,
+  précisions ; aide « une heure coûte en moyenne N € » calculée depuis data/tarifs.json (5 prix au moins, sinon pas de phrase).
+  Le pro répond (fonction pros, repondre) : « J'accepte son prix » (accepte) ou « Je propose un autre prix » (prix), message, contact
+  FACULTATIF. Ça ouvre une conversation dans la messagerie (une par paire élève / pro, unique(eleve_id, pro_id)) avec le message du pro
+  et un contexte (« Réponse à ta demande : X accepte ton prix de 300 € »), et un e-mail à l'élève avec « Lui répondre sur Créno ».
+- Offres des pros (fonction pros : offres, offre_publier, offre_retirer, mes_offres) : SEULEMENT un compte pro dont l'établissement est
+  vérifié par William (liens_pros statut verifie) ; publiée tout de suite, sous le nom vérifié, e-mail à William ; types : présentation à
+  l'examen (auto-école seulement : c'est elle qui a les places), heures, examen blanc (auto-école, moniteur), location, bon plan location
+  (loueurs, 31 jours au plus ; autres offres 90 jours) ; prix + unité (forfait, heure, jour) ; 10 offres en ligne au plus par compte.
+  Liste publique de la plus récente à la plus ancienne (personne ne paie pour passer devant : écrit sur la page et dans les CGV #annonces).
+  « Ça m'intéresse : écrire au pro » : compte ÉLÈVE, action contacter de la fonction compte -> conversation. « Mes offres » dans le compte
+  pro (Retirer). Tableau de bord : « Annonces et messagerie » (Retirer une offre, Bloquer une conversation signalée ; fonction stats,
+  action annonce_admin).
+- Messagerie (fonction compte : conversations, conversation { id, apres }, ecrire, contacter, non_lus, bloquer, signaler) : seuls les
+  deux comptes lisent ; le pro voit le prénom de l'élève s'il l'a mis (sinon « Un élève »), jamais son e-mail ; e-mail à l'autre au 1er
+  message non lu seulement ; 30 messages par 10 minutes au plus ; Bloquer (l'autre ne peut plus écrire, Débloquer possible) ; Signaler
+  (e-mail à William avec les 15 derniers messages). Page /messages/ : liste + fil, nouveaux messages toutes les 10 s quand le fil est
+  ouvert, liste toutes les 30 s, Ctrl/Cmd + Entrée envoie ; sur téléphone, la liste OU le fil (bouton « ← Conversations »).
+  Suppression : conversations 12 mois après le dernier message et offres 6 mois après leur fin (tâche du jour de la fonction alertes),
+  tout de suite avec un des deux comptes (clés étrangères on delete cascade). Confidentialité #messages, CGV #annonces.
+- Créno ne prend aucune commission et ne gère aucun paiement dans les annonces (le contrat est entre l'élève et le pro). Règle 8 rappelée
+  dans le formulaire des offres, la page et chaque conversation.
+
+## Demandes d'élèves (historique : /moniteurs/#demande -> /pro/demandes/, déplacées dans les annonces le 28 décembre 2026)
 
 - L'élève publie son besoin (examen blanc, présentation à l'examen, heures, location de voiture), son
   département, sa ville, ses disponibilités, son e-mail (obligatoire) et son téléphone (facultatif,

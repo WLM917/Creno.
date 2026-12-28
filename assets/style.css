@@ -1647,7 +1647,7 @@ textarea:focus-visible { border-color: var(--signal); }
 .compte-btn-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .compte-btn.is-connecte::after { left: 26px; top: 4px; }
 .site-nav a { padding-inline: 0.6rem; }
-@media (max-width: 1080px) {
+@media (max-width: 1160px) {
   .compte-btn { order: 1; }
   .site-nav { order: 2; flex-basis: 100%; }
 }
@@ -2923,3 +2923,68 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .pack-formules legend { font-weight: 700; margin-bottom: 0.4rem; }
 .abo-etat { display: grid; gap: 0.6rem; }
 .abo-confirmer { border-left: 4px solid var(--chantier); padding: 0.6rem 0.9rem; background: var(--surface); border-radius: 0 var(--radius-field) var(--radius-field) 0; }
+
+/* ---------- Annonces et messagerie (28 décembre 2026) ---------- */
+.msg-btn { order: 3; }
+.msg-btn .msg-pastille {
+  position: absolute; top: -4px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px;
+  background: var(--chantier); color: var(--chantier-ink); font-size: 0.75rem; font-weight: 900; line-height: 20px; text-align: center;
+  box-shadow: 0 0 0 2px var(--asphalt);
+}
+@media (max-width: 1160px) { .msg-btn { order: 1; } }
+.annonces-onglets { margin: 0.2rem 0 1rem; }
+.annonces-filtres { display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; margin-bottom: 0.6rem; }
+.annonces-filtres .field { min-width: min(100%, 15rem); }
+.annonces-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.annonce { display: flex; flex-direction: column; gap: 0.4rem; padding: 1rem 1.1rem; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-sign); min-width: 0; }
+.annonce h3 { font-size: 1.08rem; margin: 0; overflow-wrap: anywhere; }
+.annonce p { margin: 0; overflow-wrap: anywhere; }
+.annonce-tete { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+.annonce-type { font-family: var(--font-display); font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.annonce-type.is-promo { color: var(--chantier-ink); background: var(--chantier); padding: 0.05rem 0.45rem; border-radius: 4px; }
+.annonce-prix { display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+.annonce-prix strong { font-family: var(--font-display); font-weight: 900; font-size: 1.35rem; background: var(--plate); color: var(--plate-ink);
+  border: 1px solid var(--line); border-radius: 6px; padding: 0.05rem 0.5rem; }
+.annonce-pro { font-weight: 700; }
+.badge-verif { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.82rem; font-weight: 700; color: var(--ok); }
+.annonce .btn { align-self: flex-start; margin-top: auto; }
+.annonce-ecrire { margin-top: 0.4rem; }
+.demande-prix { font-family: var(--font-display); font-weight: 900; font-size: 1.15rem; }
+.rep-offre { border: 0; padding: 0; margin: 0; display: grid; gap: 0.45rem; }
+.rep-offre legend { font-weight: 700; margin-bottom: 0.3rem; }
+.lien-bouton { background: none; border: 0; padding: 0; color: var(--signal); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+.lien-bouton:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.messagerie { max-width: 70rem; }
+.msg-grille { display: grid; grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.msg-liste ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+.msg-conv { display: grid; gap: 0.15rem; width: 100%; text-align: left; padding: 0.7rem 0.8rem; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--radius-field); font: inherit; cursor: pointer; }
+.msg-conv[aria-current="true"] { border-color: var(--signal); box-shadow: inset 4px 0 0 var(--signal); }
+.msg-conv strong { display: flex; justify-content: space-between; gap: 0.5rem; }
+.msg-conv .msg-nb { background: var(--chantier); color: var(--chantier-ink); border-radius: 999px; padding: 0 0.45rem; font-size: 0.8rem; }
+.msg-conv span { color: var(--muted); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.msg-fil { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sign); padding: 0.9rem; display: grid; gap: 0.7rem; min-width: 0; }
+.msg-tete { display: flex; gap: 0.7rem; align-items: center; }
+.msg-tete h2 { font-size: 1.1rem; margin: 0; }
+.msg-tete p { margin: 0; }
+.msg-retour { display: none; }
+.msg-messages { list-style: none; margin: 0; padding: 0.2rem; display: flex; flex-direction: column; gap: 0.5rem; max-height: 60vh; overflow-y: auto; }
+.msg { max-width: 85%; padding: 0.55rem 0.8rem; border-radius: 14px; background: var(--paper, var(--bg)); border: 1px solid var(--line); white-space: pre-line; overflow-wrap: anywhere; }
+.msg.de-moi { align-self: flex-end; background: var(--signal); border-color: var(--signal); color: var(--signal-ink); }
+.msg-ctx { display: block; font-size: 0.82rem; font-weight: 700; opacity: 0.85; margin-bottom: 0.2rem; white-space: normal; }
+.msg-heure { display: block; font-size: 0.75rem; opacity: 0.75; margin-top: 0.2rem; }
+.msg-ecrire textarea { width: 100%; }
+.msg-actions { margin: 0; }
+@media (max-width: 720px) {
+  .msg-grille { grid-template-columns: minmax(0, 1fr); }
+  .msg-grille.fil-ouvert .msg-liste { display: none; }
+  .msg-grille:not(.fil-ouvert) .msg-fil { display: none; }
+  .msg-retour { display: inline-flex; }
+  .msg-messages { max-height: 55vh; }
+}
+.annonce .dep-code { margin-block: 0; min-height: 2rem; min-width: 2.8rem; font-size: 1.05rem; border-radius: 4px; }
+.msg-tete { flex-wrap: wrap; align-items: flex-start; }
+.msg-tete > div { flex: 1 1 12rem; min-width: 0; }
+.msg-retour { flex: none; white-space: nowrap; }

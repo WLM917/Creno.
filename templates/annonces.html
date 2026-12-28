@@ -1,0 +1,96 @@
+<div class="road road-slim">
+  <div class="wrap road-inner">
+    {{fil_ariane_clair}}
+    {{annonces_onglets}}
+    <div class="hero-main pc-hero">
+      <p class="eyebrow eyebrow-clair">Annonces · gratuit</p>
+      <h1 class="hero-title">Les offres des auto-écoles, moniteurs et loueurs</h1>
+      <p class="hero-sub">Présentation à l'examen, heures de conduite, examen blanc, voiture à double commande : les pros publient leur prix. Une offre te plaît ? Écris au pro sur Créno.</p>
+      <div class="rank-actions"><a class="btn btn-plate" href="{{root}}annonces/demandes/#publier">Je propose mon prix</a></div>
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div>
+</div>
+
+<div class="wrap stack-lg page-pad">
+  <section class="block" id="offres" aria-labelledby="offres-titre">
+    <h2 id="offres-titre">Les offres en ce moment</h2>
+    <div class="annonces-filtres">
+      <div class="field"><label for="off-dep">Département</label>
+        <select id="off-dep"><option value="">Tous les départements</option>{{options_departements}}</select></div>
+      <div class="field"><label for="off-type">Ce que tu cherches</label>
+        <select id="off-type">
+          <option value="">Tout</option>
+          <option value="presentation-examen">Être présenté à l'examen</option>
+          <option value="heures">Des heures de conduite</option>
+          <option value="examen-blanc">Un examen blanc</option>
+          <option value="location-voiture">Louer une voiture à double commande</option>
+          <option value="promo-location">Les bons plans des loueurs</option>
+        </select></div>
+    </div>
+    <p class="zone-summary" id="off-etat" role="status">Chargement des offres…</p>
+    <ul class="annonces-liste" id="off-liste"></ul>
+    <p class="small">Les offres sont publiées par les pros eux-mêmes, de la plus récente à la plus ancienne : personne ne paie pour passer devant. Créno vérifie l'établissement, pas chaque prix, et ne prend aucune commission. <a href="#regles">Les règles des annonces</a></p>
+  </section>
+
+  <form class="form-stack panel annonce-ecrire" id="off-ecrire" hidden>
+    <h3>Écrire à ce pro</h3>
+    <input type="hidden" name="offre" value="">
+    <div class="field"><label for="off-texte">Ton message</label><textarea id="off-texte" name="texte" rows="4" maxlength="2000" required></textarea></div>
+    <p class="small">Il arrive dans sa messagerie Créno. Il voit ton prénom (s'il est dans ton compte), jamais ton e-mail : à toi de donner ton contact si tu veux.</p>
+    <div class="form-actions">
+      <button class="btn btn-signal" type="submit">Envoyer</button>
+      <button class="btn btn-ghost" type="button" id="off-annuler">Annuler</button>
+      <p class="form-status" role="status"></p>
+    </div>
+  </form>
+
+  <section class="block panel" id="publier-offre" aria-labelledby="pub-titre">
+    <h2 id="pub-titre">Tu es pro ? Publie ton offre</h2>
+    <p>C'est gratuit. Ton offre apparaît ici avec le nom de ton établissement, vérifié par Créno. Les élèves t'écrivent dans ta messagerie Créno. Les loueurs peuvent aussi publier un bon plan de quelques jours.</p>
+    <form class="form-grid" id="offre-form" data-compte="pro" data-suite="annonces/#publier-offre" data-compte-txt="Les offres sont publiées par des comptes pros dont l'établissement a été vérifié par Créno.">
+      <div class="field field-wide"><label for="offre-lien">Établissement</label>
+        <select id="offre-lien" name="lien" required><option value="">Chargement…</option></select>
+        <p class="small" id="offre-lien-aide"></p></div>
+      <div class="field"><label for="offre-type">Type d'offre</label>
+        <select id="offre-type" name="type" required>
+          <option value="">Choisis</option>
+          <option value="presentation-examen" data-pour="auto-ecole">Présentation à l'examen (auto-école)</option>
+          <option value="heures" data-pour="auto-ecole moniteur">Heures de conduite</option>
+          <option value="examen-blanc" data-pour="auto-ecole moniteur">Examen blanc</option>
+          <option value="location-voiture" data-pour="loueur">Location de voiture à double commande</option>
+          <option value="promo-location" data-pour="loueur">Bon plan location (31 jours au plus)</option>
+        </select></div>
+      <div class="field"><label for="offre-dep">Département</label>
+        <select id="offre-dep" name="departement" required><option value="">Choisis</option>{{options_departements}}</select></div>
+      <div class="field field-wide"><label for="offre-titre">Titre</label>
+        <input id="offre-titre" name="titre" maxlength="90" required placeholder="Ex. Présentation à l'examen + 2 h de conduite"></div>
+      <div class="field"><label for="offre-prix">Prix (€, TTC)</label><input id="offre-prix" name="prix" type="number" min="1" max="5000" inputmode="numeric" required></div>
+      <div class="field"><label for="offre-unite">Le prix est</label>
+        <select id="offre-unite" name="unite"><option value="forfait">un forfait</option><option value="heure">par heure</option><option value="jour">par jour</option></select></div>
+      <div class="field"><label for="offre-heures">Heures de conduite comprises (facultatif)</label><input id="offre-heures" name="heures" type="number" min="0" max="60" inputmode="numeric"></div>
+      <div class="field"><label for="offre-boite">Boîte de vitesses</label>
+        <select id="offre-boite" name="boite"><option value="">Pas précisé</option><option value="manuelle">Boîte manuelle</option><option value="automatique">Boîte automatique</option><option value="les-deux">Les deux</option></select></div>
+      <div class="field"><label for="offre-villes">Villes (facultatif)</label><input id="offre-villes" name="villes" maxlength="160" placeholder="Ex. Évry, Corbeil-Essonnes"></div>
+      <div class="field"><label for="offre-fin">Valable jusqu'au</label><input id="offre-fin" name="fin" type="date" required></div>
+      <div class="field field-wide"><label for="offre-desc">Description (facultatif)</label><textarea id="offre-desc" name="description" rows="4" maxlength="800" placeholder="Ce qui est compris, les conditions, les délais"></textarea></div>
+      <label class="check-inline field-wide" for="offre-ok"><input id="offre-ok" name="engagement" type="checkbox" required><span>Je représente cet établissement, je respecte le prix affiché et la loi : pas d'accompagnement payant d'un candidat libre le jour de l'examen, des cours seulement dans le cadre d'une auto-école agréée, aucune place d'examen promise.</span></label>
+      <div class="form-actions field-wide">
+        <button class="btn btn-signal" type="submit">Publier mon offre</button>
+        <p class="form-status" role="status"></p>
+      </div>
+    </form>
+    <p class="small">Tes offres en ligne sont dans ton compte (« Mes offres ») : tu les retires quand tu veux. 10 au plus en même temps.</p>
+  </section>
+
+  <section class="block note-block" id="regles" aria-labelledby="regles-titre">
+    <h2 id="regles-titre">Les règles des annonces</h2>
+    <ul class="tips">
+      <li>Créno ne prend aucune commission et ne gère aucun paiement : tu paies directement le pro, comme d'habitude.</li>
+      <li>Les offres sont publiées par les pros, sous leur responsabilité. Créno vérifie l'établissement (auto-école de la liste officielle, agence de location), pas chaque prix ni chaque disponibilité.</li>
+      <li>Ordre : de la plus récente à la plus ancienne. Personne ne paie pour passer devant.</li>
+      <li>Interdit : faire payer l'accompagnement d'un candidat libre le jour de l'examen (l'accompagnateur est un proche bénévole), donner des cours payants hors d'une auto-école agréée, promettre une place d'examen.</li>
+      <li>Une offre qui ne respecte pas ces règles est retirée. Un souci avec un pro ? Signale la conversation dans tes messages.</li>
+    </ul>
+  </section>
+</div>

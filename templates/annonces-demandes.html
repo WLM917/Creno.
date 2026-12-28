@@ -1,0 +1,121 @@
+<div class="road road-slim">
+  <div class="wrap road-inner">
+    {{fil_ariane_clair}}
+    {{annonces_onglets}}
+    <div class="hero-main pc-hero">
+      <p class="eyebrow eyebrow-clair">Annonces · gratuit</p>
+      <h1 class="hero-title">Les demandes des élèves : c'est l'élève qui propose son prix</h1>
+      <p class="hero-sub">Un élève dit ce qu'il cherche, combien d'heures, quand il veut passer l'examen et à quel prix. Une auto-école ou un moniteur est d'accord ? Il accepte. Sinon, il propose son prix.</p>
+      <div class="rank-actions"><a class="btn btn-plate" href="#publier">Publier ma demande</a></div>
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div>
+</div>
+
+<div class="wrap stack-lg page-pad">
+  <section class="block" id="demandes" aria-labelledby="demandes-titre">
+    <h2 id="demandes-titre">Les demandes ouvertes</h2>
+    <div class="annonces-filtres">
+      <div class="field dem-filtre"><label for="dem-filtre-dep">Département</label>
+        <select id="dem-filtre-dep"><option value="">Tous les départements</option>{{options_departements}}</select></div>
+    </div>
+    <p class="zone-summary" id="dem-etat" role="status">Chargement des demandes…</p>
+    <ul class="demandes" id="dem-liste"></ul>
+    <p class="small">Pros : tu vois le besoin, le prix, la ville et les disponibilités de l'élève, jamais son nom ni son contact. Trois réponses au plus par demande, une seule par pro. Réponds seulement si tu peux aider.</p>
+  </section>
+
+  <form class="form-grid panel rep-form" id="rep-form" hidden>
+    <h3 class="field-wide">Répondre à cet élève</h3>
+    <input type="hidden" name="demande" value="">
+    <fieldset class="field field-wide rep-offre"><legend>Ta réponse</legend>
+      <label class="check-inline" for="rep-accepte"><input id="rep-accepte" name="reponse" type="radio" value="accepte" checked><span>J'accepte son prix : <strong id="rep-budget"></strong></span></label>
+      <label class="check-inline" for="rep-propose"><input id="rep-propose" name="reponse" type="radio" value="propose"><span>Je propose un autre prix</span></label>
+      <div class="field" id="rep-prix-champ" hidden><label for="rep-prix">Ton prix (€, TTC)</label><input id="rep-prix" name="prix" type="number" min="1" max="5000" inputmode="numeric"></div>
+    </fieldset>
+    <div class="field field-wide"><label for="rep-type">Tu es</label>
+      <select id="rep-type" name="pro_type" required>
+        <option value="">Choisis</option>
+        <option value="auto-ecole">Une auto-école</option>
+        <option value="moniteur">Un moniteur d'une auto-école</option>
+        <option value="loueur">Un loueur de voitures à double commande</option>
+      </select>
+    </div>
+    <div class="field" data-pour="ae"><label for="rep-dep">Département de ton auto-école</label>
+      <select id="rep-dep" name="departement_pro" data-load-ecoles><option value="">Choisis</option>{{options_departements}}</select>
+    </div>
+    <div class="field" data-pour="ae"><label for="rep-ecole">Ton auto-école</label>
+      <input id="rep-ecole" name="auto_ecole_nom" list="rep-ecoles" autocomplete="off" maxlength="160" placeholder="Choisis d'abord le département">
+      <datalist id="rep-ecoles"></datalist>
+      <input type="hidden" name="auto_ecole_id" value="">
+    </div>
+    <div class="field field-wide" data-pour="moniteur" hidden><label for="rep-nom">Ton nom de moniteur</label><input id="rep-nom" name="nom" maxlength="80" autocomplete="name"></div>
+    <div class="field field-wide" data-pour="loueur" hidden><label for="rep-loueur">Ton agence</label>
+      <select id="rep-loueur" name="loueur"><option value="">Choisis</option></select>
+      <p class="small">Ton agence n'est pas dans la liste ? <a href="{{root}}pro/#inscrire-agence">Inscris-la</a>.</p>
+    </div>
+    <div class="field field-wide"><label for="rep-message">Ton message</label><textarea id="rep-message" name="message" rows="4" maxlength="600"></textarea></div>
+    <div class="field field-wide"><label for="rep-contact">Ton e-mail ou téléphone (facultatif : vous pouvez aussi vous écrire sur Créno)</label><input id="rep-contact" name="contact" maxlength="200" autocomplete="email"></div>
+    {{note_contact_demandes}}
+    <label class="check-inline field-wide" for="rep-ok"><input id="rep-ok" name="engagement" type="checkbox" required><span>Je suis bien ce professionnel et je contacte cet élève seulement pour son besoin.</span></label>
+    <div class="form-actions field-wide">
+      <button class="btn btn-signal" type="submit">Envoyer ma réponse</button>
+      <button class="btn btn-ghost" type="button" id="rep-annuler">Annuler</button>
+      <p class="form-status" role="status"></p>
+    </div>
+  </form>
+
+  <section class="block panel" id="publier" aria-labelledby="publier-titre">
+    <h2 id="publier-titre">Tu es élève ? Publie ta demande, à ton prix</h2>
+    <p>Ta demande apparaît chez les pros de Créno, sans ton nom ni ton contact. Ceux qui sont d'accord avec ton prix l'acceptent, les autres peuvent te proposer le leur. Tu discutes ensuite avec eux dans ta messagerie Créno. Trois réponses au plus.</p>
+    <form class="form-grid" id="demande-form" data-form-type="demande_pro" data-compte="tous" data-suite="annonces/demandes/#publier" data-compte-txt="Les réponses des pros arrivent dans ta messagerie Créno, et par e-mail.">
+      <div class="field"><label for="dem-besoin">Ce dont tu as besoin</label>
+        <select id="dem-besoin" name="besoin" required>
+          <option value="">Choisis</option>
+          <option value="presentation-examen">Être présenté à l'examen par une auto-école</option>
+          <option value="heures">Des heures de conduite avec un moniteur</option>
+          <option value="examen-blanc">Une évaluation ou un examen blanc</option>
+          <option value="location-voiture">Louer une voiture à double commande</option>
+        </select>
+      </div>
+      <div class="field"><label for="dem-dep">Département</label>
+        <select id="dem-dep" name="departement" required><option value="">Choisis</option>{{options_departements}}</select>
+      </div>
+      <div class="field"><label for="dem-budget">Le prix que tu proposes (€, tout compris)</label>
+        <input id="dem-budget" name="budget" type="number" min="1" max="5000" inputmode="numeric" required>
+        <p class="small">C'est toi qui fixes ton prix. Pour t'aider : une heure de conduite coûte souvent entre 50 et 70 €.</p></div>
+      <div class="field"><label for="dem-heures">Combien d'heures de conduite veux-tu ? (facultatif)</label>
+        <input id="dem-heures" name="heures" type="number" min="0" max="60" inputmode="numeric"></div>
+      <div class="field"><label for="dem-quand">Tu veux passer l'examen</label>
+        <select id="dem-quand" name="quand">
+          <option value="">Pas précisé</option>
+          <option value="vite">Le plus vite possible</option>
+          <option value="1-mois">Dans moins d'un mois</option>
+          <option value="1-3-mois">Dans 1 à 3 mois</option>
+          <option value="3-mois-plus">Dans plus de 3 mois</option>
+          <option value="date">J'ai déjà une date d'examen</option>
+        </select></div>
+      <div class="field"><label for="dem-boite">Boîte de vitesses</label>
+        <select id="dem-boite" name="boite"><option value="">Pas précisé</option><option value="manuelle">Boîte manuelle</option><option value="automatique">Boîte automatique</option><option value="les-deux">Les deux me vont</option></select></div>
+      <div class="field"><label for="dem-ville">Ville</label><input id="dem-ville" name="ville" maxlength="80" autocomplete="address-level2"></div>
+      <div class="field"><label for="dem-dispo">Tes disponibilités</label><input id="dem-dispo" name="disponibilites" maxlength="300" placeholder="Ex. le samedi matin"></div>
+      <div class="field field-wide"><label for="dem-precisions">Précisions (facultatif)</label><textarea id="dem-precisions" name="precisions" rows="3" maxlength="500" placeholder="Ex. j'ai raté une fois, j'ai déjà 25 heures"></textarea></div>
+      <div class="field"><label for="dem-email">Ton e-mail (les réponses arrivent aussi ici)</label><input id="dem-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
+      <div class="field"><label for="dem-tel">Ton téléphone (facultatif)</label><input id="dem-tel" name="telephone" type="tel" maxlength="30" autocomplete="tel"></div>
+      <label class="check-inline field-wide" for="dem-tel-ok"><input id="dem-tel-ok" name="partage_tel" type="checkbox"> Les pros qui me répondent peuvent voir mon numéro pour m'appeler.</label>
+      <label class="check-inline field-wide" for="dem-ok"><input id="dem-ok" name="consentement" type="checkbox" required> J'accepte que ma demande et mon prix soient visibles par les pros de Créno, sans mon nom ni mon contact, et que leurs réponses m'arrivent dans ma messagerie Créno et par e-mail.</label>
+      <div class="form-actions field-wide">
+        <button class="btn btn-signal" type="submit">Publier ma demande</button>
+        <p class="form-status" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <section class="block note-block" aria-labelledby="regles-dem-titre">
+    <h2 id="regles-dem-titre">Bon à savoir</h2>
+    <ul class="tips">
+      <li>Une demande reste ouverte 30 jours. Tu as trouvé ? Ferme-la depuis ton compte ou le lien de l'e-mail.</li>
+      <li>Le prix se paie directement au pro. Créno ne prend aucune commission et ne garantit ni le prix ni la date d'examen.</li>
+      <li>En candidat libre, un pro ne peut pas être payé pour t'accompagner le jour de l'examen : pour être accompagné par un moniteur, il faut être présenté par une auto-école.</li>
+    </ul>
+  </section>
+</div>

@@ -2,11 +2,18 @@
 //
 // Le site appelle cette fonction en POST avec un JSON { action, ... } :
 // Les actions demande, repondre et les formulaires des pros demandent { jeton } : le jeton de connexion du compte.
-//   demande    { besoin, departement, ville?, disponibilites?, email, telephone?, partage_tel?, consentement }
-//              -> un élève publie sa demande. Elle apparaît chez les pros SANS son nom ni son contact.
-//   liste      { departement? }  -> demandes ouvertes, sans aucun contact (page « Demandes d'élèves » des pros)
-//   repondre   { demande, pro_type, departement_pro, auto_ecole_id? | loueur?, nom?, contact, message?, engagement }
-//              -> un pro répond : son message part à l'élève par e-mail, et tu es prévenu.
+//   demande    { besoin, departement, budget, heures?, quand?, boite?, precisions?, ville?, disponibilites?, email,
+//                telephone?, partage_tel?, consentement }
+//              -> un élève publie sa demande AVEC SON PRIX. Elle apparaît chez les pros SANS son nom ni son contact.
+//   liste      { departement? }  -> demandes ouvertes, sans aucun contact (onglet « Demandes des élèves » des annonces)
+//   repondre   { demande, pro_type, departement_pro, auto_ecole_id? | loueur?, nom?, accepte | prix, contact?, message?, engagement }
+//              -> un pro accepte le prix de l'élève ou propose le sien : une conversation s'ouvre dans la messagerie
+//                 Créno (table conversations), l'élève est prévenu par e-mail, et tu es prévenu.
+//   offres     { departement?, type? } -> offres publiées par les pros, encore valables (onglet « Offres des pros »)
+//   offre_publier { lien, type, titre, description?, prix, unite, heures?, boite?, villes?, fin, engagement }
+//              -> un compte pro dont l'établissement (lien) a été vérifié par Créno publie une offre
+//   offre_retirer { id }  -> le pro retire son offre
+//   mes_offres {}         -> les offres du compte pro, avec leur état
 //   fermer     { t }              -> l'élève ferme sa demande (lien dans ses e-mails)
 //   formulaire { type: pro | contact_pro | tarifs | loueur | creno_pro, ... } -> enregistre le formulaire et te prévient par e-mail
 //
@@ -41,6 +48,21 @@ const DEPARTEMENT = /^([0-9]{2,3}|2[AB])$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const AGREMENT = /^[A-Z0-9_]{6,24}$/;
+const MAX_OFFRES = 10;
+const QUAND: Record<string, string> = {
+  "vite": "le plus vite possible", "1-mois": "dans moins d'un mois", "1-3-mois": "dans 1 à 3 mois",
+  "3-mois-plus": "dans plus de 3 mois", "date": "il a déjà une date d'examen",
+};
+const BOITES: Record<string, string> = { manuelle: "boîte manuelle", automatique: "boîte automatique", "les-deux": "boîte manuelle ou automatique" };
+const TYPES_OFFRE: Record<string, { nom: string; pour: string[] }> = {
+  // Présentation à l'examen : seulement une auto-école (c'est elle qui a les places d'examen ; un moniteur indépendant passe par
+  // l'auto-école à laquelle il est rattaché, et un pro ne peut pas être payé pour accompagner un candidat libre).
+  "presentation-examen": { nom: "Présentation à l'examen", pour: ["auto-ecole"] },
+  "heures": { nom: "Heures de conduite", pour: ["auto-ecole", "moniteur"] },
+  "examen-blanc": { nom: "Examen blanc", pour: ["auto-ecole", "moniteur"] },
+  "location-voiture": { nom: "Location de voiture à double commande", pour: ["loueur"] },
+  "promo-location": { nom: "Bon plan location", pour: ["loueur"] },
+};
 const BESOINS: Record<string, string> = {
   "examen-blanc": "une évaluation ou un examen blanc",
   "presentation-examen": "être présenté à l'examen par une auto-école",
@@ -49,7 +71,7 @@ const BESOINS: Record<string, string> = {
 };
 // Limites anti-abus : [nombre maximum, fenêtre en minutes]
 const LIMITES: Record<string, [number, number]> = {
-  demande: [3, 60], repondre: [30, 1440], formulaire: [6, 60],
+  demande: [3, 60], repondre: [30, 1440], formulaire: [6, 60], offre: [10, 1440],
 };
 
 function reply(status: number, body: Record<string, unknown>, extra: Record<string, string> = {}) {
@@ -200,6 +222,122 @@ async function loueurReference(nomSlug: string) {
   return (data.loueurs ?? []).find((l: { nom: string }) => slug(l.nom) === nomSlug) ?? null;
 }
 
+// ---------------------------------------------------------------- messagerie (aussi dans la fonction compte)
+// Une conversation par paire élève / pro (table conversations), ses messages dans la table messages.
+async function proVerifie(uid: string, proRef: string) {
+  return await compte(`liens_pros?user_id=eq.${uid}&pro_ref=eq.${encodeURIComponent(proRef)}&statut=eq.verifie&select=id`) > 0;
+}
+// Ouvre (ou reprend) la conversation entre l'élève et le pro. -1 : l'élève l'a bloquée.
+async function ouvrirConversation(c: { eleve: string; pro: string; proNom: string; proType: string; verifie: boolean; sujet: string;
+  demande?: number; offre?: number }): Promise<number> {
+  const { data: deja } = await db(`conversations?eleve_id=eq.${c.eleve}&pro_id=eq.${c.pro}&select=id,bloquee_par`);
+  const maj: Record<string, unknown> = { pro_nom: c.proNom, pro_type: c.proType, pro_verifie: c.verifie, sujet: c.sujet.slice(0, 200),
+    maj_le: new Date().toISOString() };
+  if (c.demande) maj.demande_id = c.demande;
+  if (c.offre) maj.offre_id = c.offre;
+  if (deja?.[0]) {
+    if (deja[0].bloquee_par) return -1;
+    await db(`conversations?id=eq.${deja[0].id}`, { method: "PATCH", body: JSON.stringify(maj) });
+    return Number(deja[0].id);
+  }
+  const { data } = await db("conversations", {
+    method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ eleve_id: c.eleve, pro_id: c.pro, ...maj }),
+  });
+  return Number(data[0].id);
+}
+async function ecrireMessage(conv: number, auteur: "eleve" | "pro", texte: string, contexte?: string) {
+  await db("messages", { method: "POST", headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({ conversation_id: conv, auteur, texte: texte.slice(0, 2000), contexte: contexte ? contexte.slice(0, 200) : null }) });
+  const { data } = await db(`conversations?id=eq.${conv}&select=non_lu_eleve,non_lu_pro`);
+  const champ = auteur === "pro" ? "non_lu_eleve" : "non_lu_pro";
+  await db(`conversations?id=eq.${conv}`, { method: "PATCH",
+    body: JSON.stringify({ [champ]: (Number(data?.[0]?.[champ]) || 0) + 1, maj_le: new Date().toISOString() }) });
+}
+
+// ---------------------------------------------------------------- offres des pros
+const proTypeDe = (ref: string) => ref.startsWith("ae-") ? "auto-ecole" : ref.startsWith("moniteur-") ? "moniteur" : ref.startsWith("loueur-") ? "loueur" : "";
+const CHAMPS_OFFRE = "id,created_at,pro_type,pro_nom,departement,villes,type,titre,description,prix,unite,heures,boite,fin";
+
+async function offres(body: Record<string, unknown>) {
+  const dep = String(body.departement ?? "").toUpperCase();
+  const type = String(body.type ?? "");
+  const aujourdhui = jourParis();
+  const { data } = await db(`offres_pros?statut=eq.publiee&fin=gte.${aujourdhui}` +
+    (DEPARTEMENT.test(dep) ? `&departement=eq.${dep}` : "") + (TYPES_OFFRE[type] ? `&type=eq.${type}` : "") +
+    `&select=${CHAMPS_OFFRE}&order=created_at.desc&limit=200`);
+  return reply(200, { offres: data ?? [] }, { "Cache-Control": "public, max-age=60" });
+}
+
+async function liensVerifies(uid: string) {
+  const { data } = await db(`liens_pros?user_id=eq.${uid}&statut=eq.verifie&select=pro_ref,nom,departement`);
+  return (data ?? []) as { pro_ref: string; nom: string; departement: string | null }[];
+}
+
+async function offrePublier(body: Record<string, unknown>, req: Request) {
+  if (robot(body)) return reply(200, { ok: true });
+  const u = await connecte(body, "publier une offre");
+  if (u.type !== "pro") return reply(403, { erreur: "Les offres sont réservées aux comptes pros." });
+  const liens = await liensVerifies(u.id);
+  if (!liens.length) {
+    return reply(403, { erreur: "Relie d'abord ton établissement dans ton compte (Gérer mon compte). Dès que Créno l'a vérifié, tu peux publier tes offres." });
+  }
+  const lien = liens.find((l) => l.pro_ref === String(body.lien ?? "")) ?? (liens.length === 1 ? liens[0] : null);
+  if (!lien) return reply(400, { erreur: "Choisis l'établissement qui publie l'offre." });
+  const proType = proTypeDe(lien.pro_ref);
+  const type = String(body.type ?? "");
+  if (!TYPES_OFFRE[type] || !TYPES_OFFRE[type].pour.includes(proType)) return reply(400, { erreur: "Choisis le type d'offre." });
+  const titre = clean(body.titre, 90);
+  if (!titre || titre.length < 4) return reply(400, { erreur: "Donne un titre à ton offre (4 caractères au moins)." });
+  const prix = Math.round(Number(body.prix));
+  if (!Number.isFinite(prix) || prix < 1 || prix > 5000) return reply(400, { erreur: "Indique ton prix en euros (entre 1 et 5 000)." });
+  const unite = ["forfait", "heure", "jour"].includes(String(body.unite)) ? String(body.unite) : "";
+  if (!unite) return reply(400, { erreur: "Dis si le prix est un forfait, par heure ou par jour." });
+  const heures = body.heures === null || body.heures === undefined || body.heures === "" ? null : Math.round(Number(body.heures));
+  if (heures !== null && (!Number.isFinite(heures) || heures < 0 || heures > 60)) return reply(400, { erreur: "Le nombre d'heures doit être entre 0 et 60." });
+  const fin = String(body.fin ?? "");
+  const maxJours = type === "promo-location" ? 31 : 90;
+  const tFin = Date.parse(fin + "T12:00:00Z");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fin) || !Number.isFinite(tFin) || fin < jourParis() || tFin > Date.now() + maxJours * 86400000) {
+    return reply(400, { erreur: `Choisis jusqu'à quand l'offre est valable (${maxJours} jours au plus).` });
+  }
+  if (body.engagement !== true) return reply(400, { erreur: "Coche la case d'engagement pour publier." });
+  if (await compte(`offres_pros?user_id=eq.${u.id}&statut=eq.publiee&fin=gte.${jourParis()}&select=id`) >= MAX_OFFRES) {
+    return reply(409, { erreur: `Tu as déjà ${MAX_OFFRES} offres en ligne. Retire-en une dans ton compte pour en publier une nouvelle.` });
+  }
+  await limiter(await empreinte(req), "offre");
+  const departement = DEPARTEMENT.test(String(body.departement ?? "").toUpperCase()) ? String(body.departement).toUpperCase()
+    : (lien.departement ?? "");
+  if (!DEPARTEMENT.test(departement)) return reply(400, { erreur: "Choisis le département de ton offre." });
+  const row = {
+    user_id: u.id, pro_ref: lien.pro_ref, pro_type: proType, pro_nom: lien.nom, departement, villes: clean(body.villes, 160),
+    type, titre, description: cleanText(body.description, 800), prix, unite, heures,
+    boite: BOITES[String(body.boite ?? "")] ? String(body.boite) : null, fin,
+  };
+  const { data } = await db("offres_pros", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+  await prevenirAdmin(`Nouvelle offre : ${lien.nom}`, [
+    ["Établissement", lien.nom], ["Type", TYPES_OFFRE[type].nom], ["Titre", titre], ["Prix", `${prix} € (${unite})`],
+    ["Département", departement], ["Villes", row.villes], ["Valable jusqu'au", fin], ["Description", row.description], ["Compte", u.email],
+  ]);
+  return reply(200, { ok: true, id: data?.[0]?.id });
+}
+
+async function offreRetirer(body: Record<string, unknown>) {
+  const u = await connecte(body, "retirer ton offre");
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id <= 0) return reply(400, { erreur: "Offre introuvable." });
+  await db(`offres_pros?id=eq.${id}&user_id=eq.${u.id}`, { method: "PATCH", body: JSON.stringify({ statut: "retiree" }) });
+  return reply(200, { ok: true });
+}
+
+async function mesOffres(body: Record<string, unknown>) {
+  const u = await connecte(body, "voir tes offres");
+  const [{ data }, liens] = await Promise.all([
+    db(`offres_pros?user_id=eq.${u.id}&select=${CHAMPS_OFFRE},statut,motif&order=created_at.desc&limit=50`),
+    liensVerifies(u.id),
+  ]);
+  return reply(200, { offres: data ?? [], liens, max: MAX_OFFRES });
+}
+
 // ---------------------------------------------------------------- actions
 async function demande(body: Record<string, unknown>, req: Request) {
   if (robot(body)) {
@@ -215,25 +353,34 @@ async function demande(body: Record<string, unknown>, req: Request) {
   if (!DEPARTEMENT.test(departement)) return reply(400, { erreur: "Choisis un département." });
   if (!EMAIL.test(email) || email.length > 200) return reply(400, { erreur: "Cette adresse e-mail n'est pas valide." });
   if (body.consentement !== true) return reply(400, { erreur: "Coche la case pour accepter que les pros voient ta demande." });
+  const budget = Math.round(Number(body.budget));
+  if (!Number.isFinite(budget) || budget < 1 || budget > 5000) return reply(400, { erreur: "Indique le prix que tu proposes, en euros (entre 1 et 5 000)." });
+  const heures = body.heures === null || body.heures === undefined || body.heures === "" ? null : Math.round(Number(body.heures));
+  if (heures !== null && (!Number.isFinite(heures) || heures < 0 || heures > 60)) return reply(400, { erreur: "Le nombre d'heures doit être entre 0 et 60." });
+  const quand = QUAND[String(body.quand ?? "")] ? String(body.quand) : null;
+  const boite = BOITES[String(body.boite ?? "")] ? String(body.boite) : null;
   await limiter(await empreinte(req), "demande");
 
   const row = {
     besoin, departement, email, contact: email, telephone, partage_tel: body.partage_tel === true && !!telephone,
     ville: clean(body.ville, 80), disponibilites: clean(body.disponibilites, 300), consentement: true, user_id: u.id,
+    budget, heures, quand, boite, precisions: cleanText(body.precisions, 500),
   };
   const { data } = await db("demandes_pros", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
   const d = data[0];
   const fermer = `${SITE_URL}/pro/demandes/fermer/?t=${d.token}`;
   await sendEmail({
     to: [email], subject: "Ta demande est en ligne sur Créno",
-    html: layout("Ta demande est en ligne", `<p>Tu cherches ${esc(BESOINS[besoin])} dans le ${esc(departement)}${row.ville ? ` (${esc(row.ville)})` : ""}.</p>
-      <p>Les auto-écoles, moniteurs et loueurs vérifiés de Créno voient ta demande, <strong>sans ton nom ni ton e-mail</strong>. Quand l'un d'eux te répond, tu retrouves son message dans ton compte Créno (et ici par e-mail), avec son contact. Tu choisis ensuite qui tu rappelles. Au plus ${MAX_REPONSES} réponses.</p>
-      <p>${bouton(`${SITE_URL}/compte/`, "Voir mes demandes")}</p>
+    html: layout("Ta demande est en ligne", `<p>Tu cherches ${esc(BESOINS[besoin])} dans le ${esc(departement)}${row.ville ? ` (${esc(row.ville)})` : ""}, pour <strong>${budget} €</strong>.</p>
+      <p>Les auto-écoles, moniteurs et loueurs de Créno voient ta demande, <strong>sans ton nom ni ton e-mail</strong>. Ceux qui sont d'accord avec ton prix l'acceptent, les autres peuvent te proposer le leur. Tu discutes ensuite avec eux dans ta messagerie Créno. Au plus ${MAX_REPONSES} réponses.</p>
+      <p>${bouton(`${SITE_URL}/messages/`, "Ouvrir mes messages")}</p>
       <p style="color:#55606B;font-size:13px">Tu as trouvé ? <a href="${fermer}">Fermer ma demande</a>. Sinon, elle se ferme toute seule dans ${JOURS_OUVERTE} jours.</p>`),
-    text: `Ta demande est en ligne sur Créno. Les pros te répondront par e-mail. Fermer ta demande : ${fermer}`,
+    text: `Ta demande est en ligne sur Créno (${budget} €). Les pros te répondront dans ta messagerie Créno : ${SITE_URL}/messages/ . Fermer ta demande : ${fermer}`,
   });
   await prevenirAdmin("Nouvelle demande d'élève", [
-    ["Besoin", BESOINS[besoin]], ["Département", departement], ["Ville", row.ville], ["Disponibilités", row.disponibilites],
+    ["Besoin", BESOINS[besoin]], ["Prix proposé", `${budget} €`], ["Heures", heures], ["Quand", quand ? QUAND[quand] : null],
+    ["Boîte", boite ? BOITES[boite] : null], ["Département", departement], ["Ville", row.ville], ["Disponibilités", row.disponibilites],
+    ["Précisions", row.precisions],
   ]);
   return reply(200, { ok: true });
 }
@@ -243,7 +390,8 @@ async function liste(body: Record<string, unknown>) {
   const depuis = new Date(Date.now() - JOURS_OUVERTE * 86400000).toISOString();
   const filtreDep = DEPARTEMENT.test(dep) ? `&departement=eq.${dep}` : "";
   const { data } = await db(`demandes_pros?statut=eq.ouverte&consentement=eq.true&nb_reponses=lt.${MAX_REPONSES}` +
-    `&email=not.is.null&created_at=gte.${depuis}${filtreDep}&select=id,created_at,besoin,departement,ville,disponibilites,nb_reponses` +
+    `&email=not.is.null&created_at=gte.${depuis}${filtreDep}&select=id,created_at,besoin,departement,ville,disponibilites,nb_reponses,` +
+    "budget,heures,quand,boite,precisions" +
     `&order=created_at.desc&limit=200`);
   return reply(200, { demandes: data ?? [], max: MAX_REPONSES }, { "Cache-Control": "public, max-age=60" });
 }
@@ -266,9 +414,14 @@ async function repondre(body: Record<string, unknown>, req: Request) {
   const type = String(body.pro_type ?? "");
   const contact = clean(body.contact, 200);
   const message = cleanText(body.message, 600);
+  const accepte = body.accepte === true;
+  const prixPro = accepte ? null : Math.round(Number(body.prix));
   if (!Number.isInteger(id) || id <= 0) return reply(400, { erreur: "Demande introuvable." });
   if (!["auto-ecole", "moniteur", "loueur"].includes(type)) return reply(400, { erreur: "Dis-nous qui tu es." });
-  if (!contact || contact.length < 4) return reply(400, { erreur: "Indique ton e-mail ou ton téléphone : c'est ce que l'élève recevra." });
+  if (contact && contact.length < 4) return reply(400, { erreur: "Ton e-mail ou ton téléphone est trop court." });
+  if (!accepte && (!Number.isFinite(prixPro) || (prixPro as number) < 1 || (prixPro as number) > 5000)) {
+    return reply(400, { erreur: "Accepte le prix de l'élève, ou indique le tien (en euros)." });
+  }
   if (body.engagement !== true) return reply(400, { erreur: "Coche la case d'engagement pour répondre." });
 
   // Qui répond : vérifié dans la liste officielle ou dans les loueurs référencés
@@ -293,7 +446,7 @@ async function repondre(body: Record<string, unknown>, req: Request) {
     }
   }
 
-  const { data: ds } = await db(`demandes_pros?id=eq.${id}&select=id,created_at,besoin,departement,ville,email,telephone,partage_tel,statut,nb_reponses,token`);
+  const { data: ds } = await db(`demandes_pros?id=eq.${id}&select=id,created_at,besoin,departement,ville,email,telephone,partage_tel,statut,nb_reponses,token,user_id,budget`);
   const d = ds?.[0];
   const depuis = Date.now() - JOURS_OUVERTE * 86400000;
   if (!d || !d.email || d.statut !== "ouverte" || new Date(d.created_at).getTime() < depuis) {
@@ -303,6 +456,7 @@ async function repondre(body: Record<string, unknown>, req: Request) {
   if (await compte(`reponses_demandes?demande_id=eq.${id}&pro_ref=eq.${proRef}&select=id`) > 0) {
     return reply(409, { erreur: "Tu as déjà répondu à cette demande." });
   }
+  if (d.user_id && d.user_id === u.id) return reply(400, { erreur: "C'est ta propre demande." });
   // Payer au contact (éteint tant que site.json « paiement_au_contact » vaut false) : un moniteur utilise 1 crédit par réponse.
   let credit = false;
   if (type === "moniteur") {
@@ -322,17 +476,34 @@ async function repondre(body: Record<string, unknown>, req: Request) {
 
   const fermer = `${SITE_URL}/pro/demandes/fermer/?t=${d.token}`;
   const quoi = type === "loueur" ? "Un loueur de voitures à double commande" : type === "moniteur" ? "Un moniteur" : "Une auto-école";
+  const verifie = await proVerifie(u.id, proRef);
+  const offreTxt = accepte ? (d.budget ? `accepte ton prix de ${d.budget} €` : "accepte ta demande") : `te propose ${prixPro} €`;
+  // La conversation dans la messagerie Créno (demandes récentes : rattachées à un compte élève)
+  let conv: number | null = null;
+  if (d.user_id) {
+    conv = await ouvrirConversation({
+      eleve: d.user_id, pro: u.id, proNom, proType: type, verifie, sujet: BESOINS[d.besoin] ?? d.besoin, demande: id,
+    });
+    if (conv === -1) return reply(403, { erreur: "Cet élève ne souhaite plus recevoir de messages de ta part." });
+    await ecrireMessage(conv, "pro",
+      (message || `Bonjour, j'ai vu ta demande sur Créno. ${accepte ? "Ton prix me convient." : `Je te propose ${prixPro} €.`}`) +
+      (contact ? `\n\nMon contact : ${contact}` : ""),
+      `Réponse à ta demande : ${proNom} ${offreTxt}`);
+  }
+  const lienConv = conv ? `${SITE_URL}/messages/?c=${conv}` : `${SITE_URL}/compte/#demandes`;
   const envoye = await sendEmail({
     to: [d.email],
-    reply_to: EMAIL.test(contact) ? contact : undefined,
-    subject: `${quoi} te répond sur Créno`,
-    html: layout(`${quoi} te répond`, `<p>Pour ta demande (${esc(BESOINS[d.besoin] ?? d.besoin)}, ${esc(d.departement)}${d.ville ? `, ${esc(d.ville)}` : ""}) :</p>
-      <p style="font-size:17px"><strong>${esc(proNom)}</strong></p>
+    reply_to: contact && EMAIL.test(contact) ? contact : undefined,
+    subject: `${quoi} ${offreTxt} sur Créno`,
+    html: layout(`${quoi} ${offreTxt}`, `<p>Pour ta demande (${esc(BESOINS[d.besoin] ?? d.besoin)}, ${esc(d.departement)}${d.ville ? `, ${esc(d.ville)}` : ""}) :</p>
+      <p style="font-size:17px"><strong>${esc(proNom)}</strong>${verifie ? " · établissement vérifié par Créno" : ""}</p>
+      <p style="font-size:17px">${accepte ? `✔ Accepte ton prix${d.budget ? ` : <strong>${d.budget} €</strong>` : ""}` : `Te propose <strong>${prixPro} €</strong>`}</p>
       ${message ? `<p style="white-space:pre-line;border-left:4px solid ${BLEU};padding-left:12px">${esc(message)}</p>` : ""}
-      <p><strong>Pour lui répondre :</strong> ${esc(contact)}</p>
+      ${bouton(lienConv, "Lui répondre sur Créno")}
+      ${contact ? `<p><strong>Son contact :</strong> ${esc(contact)}</p>` : ""}
       <p style="color:#55606B;font-size:13px">Tu n'es pas obligé de donner suite. Créno vérifie que les auto-écoles sont dans la liste officielle et que les loueurs sont référencés, mais ne garantit ni leurs prix ni leurs disponibilités. Dis-leur que tu viens de Créno !</p>
       <p style="color:#55606B;font-size:13px">Tu as trouvé ? <a href="${fermer}">Fermer ma demande</a> : tu ne recevras plus de réponses.</p>`),
-    text: `${quoi} te répond sur Créno : ${proNom}. ${message ?? ""} Pour lui répondre : ${contact}. Fermer ta demande : ${fermer}`,
+    text: `${quoi} ${offreTxt} sur Créno : ${proNom}. ${message ?? ""} Lui répondre : ${lienConv}${contact ? ` (son contact : ${contact})` : ""}. Fermer ta demande : ${fermer}`,
   });
   // Même si l'e-mail ne part pas (e-mails pas encore branchés), la réponse est gardée :
   // l'élève la voit dans son compte, rubrique « Mes demandes ».
@@ -340,14 +511,16 @@ async function repondre(body: Record<string, unknown>, req: Request) {
 
   await db("reponses_demandes", {
     method: "POST", headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({ demande_id: id, pro_type: type, pro_ref: proRef, pro_nom: proNom, departement_pro: depPro, contact, message, empreinte: emp, user_id: u.id, credit }),
+    body: JSON.stringify({ demande_id: id, pro_type: type, pro_ref: proRef, pro_nom: proNom, departement_pro: depPro, contact, message,
+      empreinte: emp, user_id: u.id, credit, accepte, prix: prixPro, conversation_id: conv }),
   });
   await db(`demandes_pros?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ nb_reponses: d.nb_reponses + 1 }) });
   await prevenirAdmin(`${proNom} a répondu à un élève`, [
-    ["Pro", proNom], ["Type", type], ["Contact du pro", contact], ["Demande", `${BESOINS[d.besoin] ?? d.besoin}, ${d.departement}${d.ville ? `, ${d.ville}` : ""}`],
+    ["Pro", proNom], ["Type", type], ["Établissement vérifié", verifie ? "oui" : "non"], ["Réponse", offreTxt], ["Contact du pro", contact],
+    ["Demande", `${BESOINS[d.besoin] ?? d.besoin}, ${d.departement}${d.ville ? `, ${d.ville}` : ""}`],
     ["Réponses reçues", `${d.nb_reponses + 1} sur ${MAX_REPONSES}`], ["Message", message],
   ]);
-  return reply(200, { ok: true, telephone: d.partage_tel ? d.telephone : null });
+  return reply(200, { ok: true, telephone: d.partage_tel ? d.telephone : null, conversation: conv });
 }
 
 async function fermer(body: Record<string, unknown>) {
@@ -425,6 +598,10 @@ Deno.serve(async (req) => {
   try {
     switch (body.action) {
       case "demande": return await demande(body, req);
+      case "offres": return await offres(body);
+      case "offre_publier": return await offrePublier(body, req);
+      case "offre_retirer": return await offreRetirer(body);
+      case "mes_offres": return await mesOffres(body);
       case "liste": return await liste(body);
       case "repondre": return await repondre(body, req);
       case "fermer": return await fermer(body);

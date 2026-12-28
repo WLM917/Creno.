@@ -143,12 +143,16 @@ PARCOURS_ALIAS = [{"id": c["meme_que"], "dep": dep, "ville": c["ville"]}
 PARCOURS_GRATUITS = CFG.get("parcours_gratuits", False) is True
 ONGLETS_CODE = [("code/cours/", "Le cours complet", "cours"), ("code/fiches/", "Fiches de révision", "fiches"), ("code/examens-blancs/", "Examens blancs", "examens"),
                 ("code/inscription/", "S'inscrire à l'examen", "inscription")]
+# les sous-onglets des annonces (28 décembre 2026, demande de William : « l'endroit des demandes des élèves est caché »)
+ONGLETS_ANNONCES = [("annonces/", "Offres des pros", "offres"), ("annonces/demandes/", "Demandes des élèves", "demandes"),
+                    ("messages/", "Mes messages", "messages")]
 # les deux sous-onglets du pack (28 décembre 2026, demande de William : la page était trop longue)
 ONGLETS_PACK = [("pack-candidat-libre/", "Le pack", "formules"), ("pack-candidat-libre/parcours/", "Parcours d'examen", "parcours")]
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
     ("code/", "Le code", "code"),
     ("candidat-libre/", "Candidat libre", "candidat-libre"),
+    ("annonces/", "Annonces", "annonces"),
     ("alertes/", "Alertes places", "alertes"),
     ("pack-candidat-libre/", "Le pack", "pack"),
     ("pro/", "Espace pros", "pro"),
@@ -1168,6 +1172,10 @@ def page(L, path, kind, title, description, body, jsonld=None, section=None, dep
       </svg>
       <span class="logo-word">créno</span>
     </a>
+    <a class="compte-btn msg-btn" href="{L("messages/")}"{current if path == "messages/" else ""} data-messages-btn hidden aria-label="Mes messages" title="Mes messages">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="msg-pastille" data-messages-nb hidden></span>
+    </a>
     <a class="compte-btn" href="{L("compte/")}"{current if kind == "compte" else ""} data-compte-btn aria-label="Se connecter ou créer un compte" title="Se connecter">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span class="compte-btn-txt">Compte</span>
@@ -1596,7 +1604,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         ("alertes/confirmer/", "Confirmation de ton alerte", "confirmer", "Confirmation en cours…", "alertes/", "Revenir aux alertes"),
         ("alertes/merci/", "Merci pour ton paiement", "paiement", "Vérification du paiement…", "alertes/", "Revenir aux alertes"),
         ("alertes/desabonner/", "Arrêter les alertes", "desabonner", "Désabonnement en cours…", "alertes/", "Revenir aux alertes"),
-        ("pro/demandes/fermer/", "Fermer ma demande", "fermer", "Fermeture de ta demande…", "moniteurs/", "Revenir à la page Moniteurs"),
+        ("pro/demandes/fermer/", "Fermer ma demande", "fermer", "Fermeture de ta demande…", "annonces/", "Revenir aux annonces"),
         ("pack-candidat-libre/acces/", "Ton Pack candidat libre", "pack", "Vérification de ton achat…", "candidat-libre/", "Revenir au guide candidat libre"),
     ]
     contact_txt = (f'Écris à <a href="mailto:{esc(CONTACT)}">{esc(CONTACT)}</a>.' if CONTACT
@@ -2355,17 +2363,56 @@ def build(out_dir=ROOT, explicit=False, only=None):
                      "Comment passer l'examen du code : numéro NEPH, 40 questions et 35 bonnes réponses, les 5 centres agréés et leurs liens officiels, 30 € partout.",
                      fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("S'inscrire à l'examen", path)])], "code"), 0.7)
 
-    # --- demandes d'élèves, vues par les pros
+    # --- annonces (28 décembre 2026) : les offres des pros, les demandes des élèves (avec leur prix), la messagerie
+    def onglets_annonces(L, actif):
+        cur = ' aria-current="page"'
+        liens = "".join(f'<a href="{L(p)}"{cur if k == actif else ""}>{esc(lbl)}</a>' for p, lbl, k in ONGLETS_ANNONCES)
+        return f'<nav class="code-onglets annonces-onglets" aria-label="Annonces">{liens}</nav>'
+    ecoles_prix = _json("data/tarifs.json", {}).get("ecoles", {})
+    heures_connues = [float(e["prix_heure"]) for e in ecoles_prix.values() if isinstance(e, dict) and e.get("prix_heure")]
+    for path, tpl, actif, titre, desc, crumb, prio in [
+        ("annonces/", "annonces.html", "offres", "Annonces : offres des auto-écoles, moniteurs et loueurs | Créno",
+         "Présentation à l'examen, heures de conduite, examen blanc, location de voiture à double commande : les prix publiés par les pros. "
+         "Écris-leur sur Créno, sans commission.", "Annonces", 0.7),
+        ("annonces/demandes/", "annonces-demandes.html", "demandes", "Annonces : demandes des élèves, à leur prix | Créno",
+         "Les élèves proposent leur prix pour être présentés à l'examen, des heures de conduite ou une voiture à double commande. "
+         "Auto-écoles, moniteurs et loueurs : acceptez ou proposez le vôtre.", "Demandes des élèves", 0.6),
+    ]:
+        L = Links(depuis(path), explicit)
+        ariane = [("Accueil", ""), ("Annonces", None)] if path == "annonces/" else [("Accueil", ""), ("Annonces", "annonces/"), (crumb, None)]
+        body = fill((TPL / tpl).read_text(encoding="utf-8"), {
+            **common, "root": L.root, "options_departements": options_deps, "annonces_onglets": onglets_annonces(L, actif),
+            "fil_ariane_clair": fil_ariane(L, ariane, "crumbs-dark"),
+            "note_contact_demandes": (f'<p class="small field-wide">Moniteurs indépendants : chaque réponse coûte 1 crédit de contact ({esc(PRIX_CONTACT)}).</p>'
+                                      if PAIEMENT_AU_CONTACT else ""),
+        })
+        if heures_connues and len(heures_connues) >= 5:
+            body = body.replace("une heure de conduite coûte souvent entre 50 et 70 €.",
+                                f"une heure de conduite coûte en moyenne {round(sum(heures_connues) / len(heures_connues))} €, d'après les prix "
+                                f"affichés par {len(heures_connues)} auto-écoles relevés par Créno.")
+        else:
+            body = body.replace(" Pour t'aider : une heure de conduite coûte souvent entre 50 et 70 €.", "")
+        body = fix_explicit(body) if explicit else body
+        write(path, page(L, path, "annonces", titre, desc, body,
+                         [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane])], "annonces"), prio)
+
+    # messagerie (privée, pas dans Google)
+    path = "messages/"
+    L = Links(depuis(path), explicit)
+    body = fill((TPL / "messages.html").read_text(encoding="utf-8"), {
+        **common, "root": L.root, "annonces_onglets": onglets_annonces(L, "messages"),
+        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Annonces", "annonces/"), ("Mes messages", None)])})
+    write(path, page(L, path, "annonces", "Mes messages | Créno", "Tes échanges avec les pros (ou les élèves) sur Créno.",
+                     fix_explicit(body) if explicit else body, noindex=True), sitemap=False)
+
+    # ancienne adresse des demandes (pro/demandes/) : vers l'onglet des annonces (les liens des anciens e-mails y mènent)
     path = "pro/demandes/"
     L = Links(depuis(path), explicit)
-    body = fill((TPL / "pro-demandes.html").read_text(encoding="utf-8"), {
-        **common, "root": L.root, "options_departements": options_deps,
-        "fil_ariane": fil_ariane(L, [("Accueil", ""), ("Espace pros", "pro/"), ("Demandes d'élèves", None)])})
-    if explicit:
-        body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
-    write(path, page(L, path, "pro", "Demandes d'élèves : examens blancs, heures, voitures double commande | Créno",
-                     "Les élèves de ton département cherchent un examen blanc, des heures avec un moniteur ou une voiture à double commande. Réponds-leur via Créno.",
-                     body, [jsonld_ariane([("Accueil", ""), ("Espace pros", "pro/"), ("Demandes d'élèves", path)])], "pro"), 0.4)
+    cible = L("annonces/demandes/")
+    write(path, page(L, path, "annonces", "Demandes d'élèves | Créno", "Les demandes des élèves sont maintenant dans les annonces.",
+                     f'<div class="wrap page-pad"><p>Les demandes des élèves sont maintenant dans les annonces : '
+                     f'<a href="{cible}">les voir</a>.</p></div><script>location.replace("{cible}"+location.hash)</script>',
+                     noindex=True), sitemap=False)
 
     # --- demander une place en candidat libre. Les démarches de chaque département sont réservées au pack :
     # elles sont dans Supabase (table ddt_demarches), plus dans le dépôt public.

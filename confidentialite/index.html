@@ -43,11 +43,15 @@
       </svg>
       <span class="logo-word">créno</span>
     </a>
+    <a class="compte-btn msg-btn" href="../messages/" data-messages-btn hidden aria-label="Mes messages" title="Mes messages">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      <span class="msg-pastille" data-messages-nb hidden></span>
+    </a>
     <a class="compte-btn" href="../compte/" data-compte-btn aria-label="Se connecter ou créer un compte" title="Se connecter">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
       <span class="compte-btn-txt">Compte</span>
     </a>
-    <nav class="site-nav" id="site-nav" aria-label="Sections"><a href="../auto-ecoles/">Auto-écoles</a><a href="../code/">Le code</a><a href="../candidat-libre/">Candidat libre</a><a href="../alertes/">Alertes places</a><a href="../pack-candidat-libre/">Le pack</a><a href="../pro/">Espace pros</a><a href="../contact/">Nous contacter</a></nav>
+    <nav class="site-nav" id="site-nav" aria-label="Sections"><a href="../auto-ecoles/">Auto-écoles</a><a href="../code/">Le code</a><a href="../candidat-libre/">Candidat libre</a><a href="../annonces/">Annonces</a><a href="../alertes/">Alertes places</a><a href="../pack-candidat-libre/">Le pack</a><a href="../pro/">Espace pros</a><a href="../contact/">Nous contacter</a></nav>
   </div>
 </header>
 <main id="main" tabindex="-1">
@@ -86,8 +90,15 @@
 
   <section class="block" aria-labelledby="c-pro">
     <h2 id="c-pro">Quand tu publies une demande (moniteur, examen blanc, voiture)</h2>
-    <p>Ton besoin, ton département, ta ville et tes disponibilités sont visibles par les pros sur Créno, sans ton nom ni ton contact. Ton e-mail sert à t'envoyer les réponses des pros. Ton téléphone n'est donné qu'aux pros qui te répondent, et seulement si tu l'as accepté. Tu peux fermer ta demande à tout moment depuis ton compte ou avec le lien reçu par e-mail ; sinon elle se ferme au bout de 30 jours.</p>
-    <p>Quand un pro te répond, on garde son nom, son contact et son message : tu les retrouves dans ton compte, et on te les envoie par e-mail.</p>
+    <p>Ton besoin, le prix que tu proposes, ton département, ta ville, tes disponibilités et ce que tu précises (heures, quand tu veux passer, boîte de vitesses) sont visibles par les pros sur Créno, sans ton nom ni ton contact. Ton e-mail sert à t'envoyer les réponses des pros. Ton téléphone n'est donné qu'aux pros qui te répondent, et seulement si tu l'as accepté. Tu peux fermer ta demande à tout moment depuis ton compte ou avec le lien reçu par e-mail ; sinon elle se ferme au bout de 30 jours.</p>
+    <p>Quand un pro te répond, on garde son nom, sa réponse à ton prix, son contact s'il l'a donné et son message : tu les retrouves dans ton compte et dans tes messages, et on te les envoie par e-mail.</p>
+  </section>
+
+  <section class="block" aria-labelledby="c-messages" id="messages">
+    <h2 id="c-messages">La messagerie et les annonces</h2>
+    <p>Quand un pro répond à ta demande, ou quand tu écris au pro d'une offre, une conversation s'ouvre entre vos deux comptes. On garde vos messages, leur date et ce qui les a ouverts (la demande ou l'offre). Seuls vous deux les lisez. Le pro voit ton prénom si tu l'as mis dans ton compte (sinon « Un élève »), jamais ton e-mail : c'est toi qui choisis de donner ton contact. Tu reçois un e-mail quand un message t'attend, un seul tant que tu ne l'as pas lu.</p>
+    <p>Tu peux bloquer une conversation (l'autre ne peut plus t'écrire) ou la signaler : Créno lit alors ses derniers messages pour vérifier, et peut la bloquer. Les conversations sont supprimées 12 mois après le dernier message, et tout de suite si l'un des deux comptes est supprimé.</p>
+    <p>Les offres des pros (établissement, prix, description, département) sont publiques. Elles sont supprimées 6 mois après leur fin.</p>
   </section>
 
   <section class="block" aria-labelledby="c-ecrire">

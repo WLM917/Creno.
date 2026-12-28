@@ -17,6 +17,8 @@
 //                                                       Pack + parcours d'examen, sans paiement), « pack », « ddt »
 //                                                      ou « examens » (examens blancs du code)
 //                                                   sans paiement : ligne « offert-... » dans achats_pack
+//   annonce_admin   { code, offre?, conversation?, motif?, bloquer? } -> retire une offre d'un pro (motif), ou bloque /
+//                                                      débloque une conversation signalée
 //   avis            { code, id, decision: "publier" | "refuser" | "retirer" | "sans_reponse", motif? }
 //                                                -> contrôle des avis des élèves sur les moniteurs : publier, refuser avec
 //                                                   un motif (envoyé à l'auteur par e-mail, article D. 111-19 du code de la
@@ -297,13 +299,18 @@ async function admin(body: Record<string, unknown>) {
   }));
 
   const now = new Date().toISOString();
-  const [essais, abonnes, enAttente, signalements, signalements7, ventes, abosParcours] = await Promise.all([
+  const [essais, abonnes, enAttente, signalements, signalements7, ventes, offresEnLigne, convSignalees, abosParcours] = await Promise.all([
     compte(`abonnes_alertes?statut=eq.actif&plan=eq.essai&expire_le=gt.${now}&select=id`),
     compte(`abonnes_alertes?statut=eq.actif&plan=eq.abonne&select=id`),
     compte(`abonnes_alertes?statut=eq.en_attente&select=id`),
     compte(`signalements?created_at=gte.${il30}&select=id`),
     compte(`signalements?created_at=gte.${il7}&select=id`),
     ventesStripe().catch(() => ({ ok: false, raison: "Stripe ne répond pas." })),
+    // Annonces : les offres des pros encore en ligne et les conversations signalées
+    db(`offres_pros?statut=eq.publiee&select=id,created_at,pro_nom,pro_type,departement,type,titre,prix,unite,fin&order=created_at.desc&limit=50`)
+      .then((r) => r.data ?? []).catch(() => []),
+    db(`conversations?signalee=eq.true&select=id,maj_le,pro_nom,sujet,bloquee_par&order=maj_le.desc&limit=30`)
+      .then((r) => r.data ?? []).catch(() => []),
     // Abonnés au Pack + parcours d'examen (vus par la fonction compte, revérifiés chez Stripe toutes les 6 heures)
     db("abonnements?produit=eq.parcours&statut=in.(active,trialing,past_due)&select=id,montant,resilie,fin_periode")
       .then((r) => (r.data ?? []) as { id: string; montant: number | null; resilie: boolean; fin_periode: string | null }[])
@@ -314,6 +321,7 @@ async function admin(body: Record<string, unknown>) {
   return reply(200, {
     ok: true, pros, periodes, jours: (jours ?? []).map((j: Record<string, unknown>) => ({ jour: j.jour, fiches: n(j.fiches), eleves: n(j.eleves) })),
     ventes,
+    annonces: { offres: offresEnLigne, signalees: convSignalees },
     parcours: {
       abonnes: payants.length, resilies: payants.filter((a) => a.resilie).length,
       offerts: abosParcours.filter((a) => a.id.startsWith("offert-")).length,
@@ -498,6 +506,21 @@ async function prixPack() {
   return Number(env("PACK_MONTANT_CENTIMES", "999")) || 999;
 }
 
+async function annonceAdmin(body: Record<string, unknown>) {
+  if (!await codeOk(body)) return reply(403, { erreur: "Code incorrect." });
+  const offre = Number(body.offre), conv = Number(body.conversation);
+  if (Number.isInteger(offre) && offre > 0) {
+    const motif = String(body.motif ?? "").trim().slice(0, 300) || "Retirée par Créno";
+    await db(`offres_pros?id=eq.${offre}`, { method: "PATCH", body: JSON.stringify({ statut: "retiree_admin", motif }) });
+    return reply(200, { ok: true });
+  }
+  if (Number.isInteger(conv) && conv > 0) {
+    await db(`conversations?id=eq.${conv}`, { method: "PATCH", body: JSON.stringify({ bloquee_par: body.bloquer === false ? null : "admin" }) });
+    return reply(200, { ok: true });
+  }
+  return reply(400, { erreur: "Demande invalide." });
+}
+
 async function offrir(body: Record<string, unknown>) {
   if (!await codeOk(body)) return reply(403, { erreur: "Code incorrect." });
   const email = String(body.email ?? "").trim().toLowerCase();
@@ -573,6 +596,7 @@ Deno.serve(async (req) => {
       case "ddt_supprimer": return await ddtSupprimer(body);
       case "pack_pdf": return await packPdf(body);
       case "offrir": return await offrir(body);
+      case "annonce_admin": return await annonceAdmin(body);
       case "avis": return await avis(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }

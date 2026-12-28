@@ -508,6 +508,13 @@ async function quotidien(body: Record<string, unknown>) {
   const champs = "select=id,email,token,departement,statut,plan,expire_le,stripe_session,stripe_abonnement";
   const bilan = { rappels: 0, essais_finis: 0, essais_prolonges: 0, renouveles: 0, arretes: 0 };
 
+  // Messagerie et annonces (28 décembre 2026) : conversations supprimées 12 mois après le dernier message, offres des pros
+  // supprimées 6 mois après leur fin (Confidentialité). Une erreur ici n'arrête pas la suite.
+  try {
+    await db(`conversations?maj_le=lt.${addDays(now, -365).toISOString()}`, { method: "DELETE" });
+    await db(`offres_pros?fin=lt.${addDays(now, -180).toISOString().slice(0, 10)}`, { method: "DELETE" });
+  } catch (e) { console.error("Nettoyage messagerie", e); }
+
   if (lienPaye()) {
     // 1. Rappel quelques jours avant la fin de l'essai
     const { data: bientot } = await db(`abonnes_alertes?statut=eq.actif&plan=eq.essai&rappel_envoye=is.null` +

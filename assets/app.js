@@ -837,16 +837,19 @@
         var ouverte = d.statut === "ouverte";
         return '<li class="demande"><div class="demande-head"><span class="dep-code">' + esc(d.departement) + "</span><strong>" +
           esc(BESOINS[d.besoin] || d.besoin) + "</strong></div>" +
+          (d.budget ? '<p class="demande-prix">Ton prix : ' + esc(euro0.format(d.budget)) + "</p>" : "") +
           "<p>" + esc(d.ville || "Ville non précisée") + " · publiée le " + esc(jourTxt(d.created_at)) + " · " + (ouverte ? "ouverte" : "fermée") + "</p>" +
           (d.reponses && d.reponses.length ? '<ul class="compte-reponses">' + d.reponses.map(function (r) {
             return "<li><strong>" + esc(r.pro_nom) + "</strong> <span class=\"small\">(" + esc(PRO_TYPES[r.pro_type] || r.pro_type) + ", le " + esc(jourTxt(r.created_at)) + ")</span>" +
+              "<p><strong>" + (r.accepte ? "✔ Accepte ton prix" : r.prix ? "Te propose " + esc(euro0.format(r.prix)) : "Te répond") + "</strong></p>" +
               (r.message ? "<p>« " + esc(r.message) + " »</p>" : "") +
-              '<p>Pour lui répondre : <strong>' + esc(r.contact) + "</strong></p></li>";
-          }).join("") + "</ul>" : '<p class="small">Pas encore de réponse. Les pros de ton département la voient sur Créno.</p>') +
+              (r.conversation_id ? '<p><a class="btn btn-signal btn-small" href="' + esc(link("messages/") + "?c=" + r.conversation_id) + '">Lui répondre sur Créno</a></p>' : "") +
+              (r.contact ? '<p class="small">Son contact : <strong>' + esc(r.contact) + "</strong></p>" : "") + "</li>";
+          }).join("") + "</ul>" : '<p class="small">Pas encore de réponse. Les pros de ton département la voient dans les annonces.</p>') +
           (ouverte ? '<a class="btn btn-ghost btn-small" href="' + esc(link("pro/demandes/fermer/")) + "?t=" + encodeURIComponent(d.token) + '">J\'ai trouvé : fermer ma demande</a>' : "") +
           "</li>";
       }).join("") + "</ul>" : "<p>Tu n'as publié aucune demande. Besoin d'un examen blanc, d'heures avec un moniteur ou d'une voiture à double commande ?</p>";
-      zd.innerHTML += '<a class="link-strong" href="' + esc(link("moniteurs/")) + '#demande">Publier une demande</a>';
+      zd.innerHTML += '<a class="link-strong" href="' + esc(link("annonces/demandes/")) + '#publier">Publier une demande à mon prix</a>';
     }
     function chargerPlaces() {
       var dep = $("#places-dep").value;
@@ -895,7 +898,37 @@
       });
     }
 
+    // Les offres publiées par le pro dans les annonces (fonction pros, mes_offres / offre_retirer)
+    function afficherMesOffres() {
+      var z = $("#mes-offres-zone");
+      if (!z) return;
+      z.innerHTML = '<p class="small">Chargement…</p>';
+      callFnCompte("pros", { action: "mes_offres" }).then(function (j) {
+        var os = j.offres || [], auj = new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Paris" });
+        var publier = '<a class="link-strong" href="' + esc(link("annonces/")) + '#publier-offre">Publier une offre</a>';
+        if (!(j.liens || []).length) {
+          z.innerHTML = "<p>Pour publier des offres dans les annonces, relie d'abord ton établissement (ci-dessus). Dès que Créno l'a vérifié, c'est ouvert.</p>";
+          return;
+        }
+        z.innerHTML = (os.length ? '<ul class="compte-liste">' + os.map(function (o) {
+          var enLigne = o.statut === "publiee" && o.fin >= auj;
+          var etat = enLigne ? "en ligne jusqu'au " + dateCourte(o.fin) : o.statut === "retiree_admin" ? "retirée par Créno" + (o.motif ? " : " + o.motif : "")
+            : o.statut === "retiree" ? "retirée" : "terminée";
+          return "<li><span>" + esc(o.titre) + " · " + esc(euro0.format(o.prix)) + " · " + esc(etat) + "</span>" +
+            (enLigne ? ' <button class="lien-bouton" type="button" data-retirer-offre="' + o.id + '">Retirer</button>' : "") + "</li>";
+        }).join("") + "</ul>" : "<p>Tu n'as pas encore publié d'offre.</p>") + publier;
+        $all("[data-retirer-offre]", z).forEach(function (b) {
+          b.addEventListener("click", function () {
+            b.disabled = true;
+            callFnCompte("pros", { action: "offre_retirer", id: Number(b.getAttribute("data-retirer-offre")) }).then(afficherMesOffres)
+              .catch(function (e) { b.disabled = false; z.insertAdjacentHTML("beforeend", '<p class="form-status is-error">' + esc(e.message) + "</p>"); });
+          });
+        });
+      }).catch(function (e) { z.innerHTML = '<p class="form-status is-error">' + esc(e.message) + "</p>"; });
+    }
+
     function afficherPro(j) {
+      afficherMesOffres();
       var p = j.profil || {};
       if (p.pro_type === "moniteur") afficherContacts(); else $("#contacts").hidden = true;
       var liens = j.liens || [];
@@ -946,7 +979,7 @@
           (r.message ? '<span class="sub">Ton message : « ' + esc(r.message) + " »</span>" : "") + "</li>";
       }).join("") + "</ul>" : "<p>Tu n'as encore répondu à aucune demande.</p>") +
         '<p class="small">L\'élève reçoit ta réponse par e-mail, avec ton contact : il te répond directement, par e-mail ou par téléphone.</p>' +
-        '<a class="link-strong" href="' + esc(link("pro/demandes/")) + '">Voir les demandes d\'élèves</a>';
+        '<a class="link-strong" href="' + esc(link("annonces/demandes/")) + '">Voir les demandes d\'élèves</a>';
     }
     function detailEtab(zone, l, ae, id, loueur, badges) {
       var mois = (l.mois || []).slice().sort(function (a, b) { return a.mois < b.mois ? 1 : -1; });
@@ -1412,12 +1445,12 @@
     declaration: "declarations", loueur: "loueurs_proposes", alerte: "alertes",
     demande_pro: "demandes_pros", pro: "pros_proposes", contact_pro: "contacts_pros", tarifs: "tarifs_proposes"
   };
-  var NUMBERS = ["forfait", "heures_incluses", "prix_heure", "heures_total", "frais_examen", "heures_forfait", "prix_bilan"];
+  var NUMBERS = ["forfait", "heures_incluses", "prix_heure", "heures_total", "frais_examen", "heures_forfait", "prix_bilan", "budget", "heures"];
   // Ces formulaires passent par la fonction serveur « pros » : elle enregistre et te prévient par e-mail.
   var VIA_PROS = { demande_pro: true, pro: true, contact_pro: true, tarifs: true, loueur: true, creno_pro: true };
   var MERCI = {
     declaration: "Merci, ta réponse est envoyée.",
-    demande_pro: "C'est en ligne ! Les pros qui peuvent t'aider te répondront : leurs réponses s'affichent dans ton compte (Gérer mon compte), et par e-mail.",
+    demande_pro: "C'est en ligne ! Les pros d'accord avec ton prix l'acceptent, les autres te proposent le leur : leurs réponses arrivent dans tes messages (enveloppe en haut de la page) et par e-mail.",
     pro: "Merci ! On vérifie ton autorisation d'enseigner et ton auto-école, puis on publie ta vitrine. On revient vers toi par téléphone ou par e-mail.",
     contact_pro: "Merci, ton message est envoyé. On te répond vite.",
     tarifs: "Merci ! On vérifie tes tarifs (avec ta page de tarifs ou par téléphone) avant de les afficher sur ta fiche.",
@@ -2343,6 +2376,7 @@
           afficher();
           afficherDemandes(j, code);
           afficherAvisAdmin(j, code);
+          afficherAnnoncesAdmin(j, code);
           if (etat.apresChargement) etat.apresChargement();
           $("#adm-maj").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
         });
@@ -2586,6 +2620,39 @@
   var MOTIFS_AVIS = ["Propos injurieux, diffamatoires ou discriminatoires", "Informations personnelles (nom de famille, téléphone, adresse)",
     "Publicité ou lien", "L'avis ne parle pas d'un cours avec ce moniteur", "Avis écrit par le moniteur, un proche ou un concurrent",
     "Doute sérieux sur la réalité du cours"];
+  // Tableau de bord : offres des pros en ligne (Retirer) et conversations signalées (Bloquer / Débloquer)
+  function afficherAnnoncesAdmin(j, code) {
+    var box = $("#admin-annonces"), zone = $("#admin-annonces-zone");
+    if (!box || !j.annonces) return;
+    box.hidden = false;
+    var os = j.annonces.offres || [], cs = j.annonces.signalees || [];
+    zone.innerHTML = "<h3>Offres en ligne (" + os.length + ")</h3>" + (os.length ? '<ul class="a-traiter">' + os.map(function (o) {
+      return "<li><p><strong>" + esc(o.titre) + "</strong> · " + esc(o.pro_nom) + " (" + esc(o.departement) + ") · " + esc(euro0.format(o.prix)) +
+        " · jusqu'au " + esc(dateCourte(o.fin)) + '</p><div class="rank-actions"><button class="btn btn-ghost btn-small" type="button" data-offre-retirer="' + o.id + '">Retirer</button></div></li>';
+    }).join("") + "</ul>" : "<p>Aucune offre en ligne.</p>") +
+      "<h3>Conversations signalées (" + cs.length + ")</h3>" + (cs.length ? '<ul class="a-traiter">' + cs.map(function (c) {
+        return "<li><p>N° " + c.id + " · " + esc(c.pro_nom) + " · " + esc(c.sujet) + (c.bloquee_par ? " · bloquée (" + esc(c.bloquee_par) + ")" : "") + "</p>" +
+          '<div class="rank-actions"><button class="btn btn-ghost btn-small" type="button" data-conv-bloquer="' + c.id + '" data-bloquer="' + (c.bloquee_par === "admin" ? "0" : "1") + '">' +
+          (c.bloquee_par === "admin" ? "Débloquer" : "Bloquer") + "</button></div></li>";
+      }).join("") + "</ul>" : "<p>Aucune conversation signalée.</p>") + '<p class="form-status" role="status" id="adm-annonces-etat"></p>';
+    $all("[data-offre-retirer]", zone).forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        callFn("stats", { action: "annonce_admin", code: code, offre: Number(b.getAttribute("data-offre-retirer")) }).then(function () {
+          b.closest("li").remove();
+        }).catch(function (e) { b.disabled = false; setStatus($("#adm-annonces-etat"), false, e.message); });
+      });
+    });
+    $all("[data-conv-bloquer]", zone).forEach(function (b) {
+      b.addEventListener("click", function () {
+        b.disabled = true;
+        var bloq = b.getAttribute("data-bloquer") === "1";
+        callFn("stats", { action: "annonce_admin", code: code, conversation: Number(b.getAttribute("data-conv-bloquer")), bloquer: bloq }).then(function () {
+          b.disabled = false; b.setAttribute("data-bloquer", bloq ? "0" : "1"); b.textContent = bloq ? "Débloquer" : "Bloquer";
+        }).catch(function (e) { b.disabled = false; setStatus($("#adm-annonces-etat"), false, e.message); });
+      });
+    });
+  }
   function afficherAvisAdmin(j, code) {
     var box = $("#admin-avis"), zone = $("#admin-avis-zone");
     if (!box || !j.avis) return;
@@ -2678,7 +2745,11 @@
       }).catch(function (e) { erreur(e.message); });
   }
 
-  /* ---------- Demandes d'élèves, vues par les pros (/pro/demandes/) ---------- */
+  /* ---------- Demandes d'élèves, vues par les pros (/annonces/demandes/) ---------- */
+  var QUAND = { "vite": "le plus vite possible", "1-mois": "dans moins d'un mois", "1-3-mois": "dans 1 à 3 mois",
+    "3-mois-plus": "dans plus de 3 mois", "date": "a déjà une date d'examen" };
+  var BOITES = { manuelle: "boîte manuelle", automatique: "boîte automatique", "les-deux": "boîte manuelle ou automatique" };
+  var euro0 = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   var BESOINS = {
     "examen-blanc": "Une évaluation ou un examen blanc",
     "presentation-examen": "Être présenté à l'examen par une auto-école",
@@ -2728,10 +2799,15 @@
         : "Aucune demande ouverte" + (dep ? " dans le " + dep : "") + " pour l'instant. Reviens bientôt.";
       liste.innerHTML = vis.map(function (d) {
         var deja = repondues[d.id];
+        var projet = [d.heures ? plural(d.heures, "heure de conduite", "heures de conduite") : "", d.quand ? (d.quand === "date" ? "a déjà une date d'examen" : "examen " + QUAND[d.quand]) : "",
+          d.boite ? BOITES[d.boite] : ""].filter(Boolean).join(" · ");
         return '<li class="demande" data-id="' + d.id + '"><div class="demande-head"><span class="dep-code">' + esc(d.departement) + "</span>" +
           "<strong>" + esc(BESOINS[d.besoin] || d.besoin) + "</strong></div>" +
+          (d.budget ? '<p class="demande-prix">Son prix : ' + esc(euro0.format(d.budget)) + "</p>" : "") +
+          (projet ? "<p>" + esc(projet) + "</p>" : "") +
           "<p>" + esc(d.ville || "Ville non précisée") + " · " + ilYa(d.created_at) + "</p>" +
           (d.disponibilites ? '<p class="small">Disponibilités : ' + esc(d.disponibilites) + "</p>" : "") +
+          (d.precisions ? '<p class="small">« ' + esc(d.precisions) + " »</p>" : "") +
           '<p class="small">' + d.nb_reponses + " réponse" + (d.nb_reponses > 1 ? "s" : "") + " sur 3</p>" +
           (deja ? '<p class="form-status is-ok">Tu as répondu à cette demande.</p>'
                 : '<button class="btn btn-signal btn-small" type="button" data-repondre="' + d.id + '">Répondre à cet élève</button>') +
@@ -2748,7 +2824,9 @@
       if (!b) return;
       var li = b.closest("li");
       var sess = auth.session();
-      if (!sess) { location.href = lienCompte("pro/demandes/", "&type=pro"); return; }
+      if (!sess) { location.href = lienCompte("annonces/demandes/", "&type=pro"); return; }
+      var dd = demandes.filter(function (x) { return String(x.id) === b.getAttribute("data-repondre"); })[0] || {};
+      $("#rep-budget", form).textContent = dd.budget ? euro0.format(dd.budget) : "son prix";
       if (sess.user.type !== "pro") {
         var msgEl = $(".compte-gate", li) || document.createElement("p");
         msgEl.className = "compte-gate";
@@ -2757,7 +2835,6 @@
         li.appendChild(msgEl);
         return;
       }
-      if (!$("#rep-contact", form).value) $("#rep-contact", form).value = sess.user.email;
       if (!typeSel.value && sess.user.pro_type) { typeSel.value = sess.user.pro_type; majType(); }
       if (!$(".compte-qui", form)) {
         var qui = document.createElement("p");
@@ -2769,7 +2846,7 @@
       form.elements.demande.value = d.id;
       if (!form.elements.message.value) {
         form.elements.message.value = "Bonjour, j'ai vu ta demande sur Créno (" + (BESOINS[d.besoin] || "").toLowerCase() +
-          "). Je peux t'aider : appelle-moi ou écris-moi pour en parler.";
+          "). Je peux t'aider : réponds-moi ici pour en parler.";
       }
       if (!$("#rep-dep", form).value && d.departement) {
         $("#rep-dep", form).value = d.departement;
@@ -2782,6 +2859,13 @@
       form.hidden = false;
       typeSel.focus();
     });
+    function majPrix() {
+      var propose = $("#rep-propose", form).checked;
+      $("#rep-prix-champ", form).hidden = !propose;
+      $("#rep-prix", form).required = propose;
+    }
+    $all("input[name=reponse]", form).forEach(function (r) { r.addEventListener("change", majPrix); });
+    majPrix();
     $("#rep-annuler").addEventListener("click", function () {
       form.hidden = true;
       $all("[data-repondre]", liste).forEach(function (x) { x.hidden = false; });
@@ -2792,9 +2876,12 @@
       var button = $("button[type=submit]", form);
       var corps = { action: "repondre" };
       $all("input[name], select[name], textarea[name]", form).forEach(function (f) {
+        if (f.type === "radio") return;
         corps[f.name] = f.type === "checkbox" ? f.checked : f.value.trim();
       });
       corps.demande = Number(corps.demande);
+      corps.accepte = $("#rep-accepte", form).checked;
+      corps.prix = corps.accepte ? null : Number(corps.prix);
       button.disabled = true;
       statusEl.textContent = "Envoi…"; statusEl.className = "form-status";
       callFnCompte("pros", corps).then(function (j) {
@@ -2804,12 +2891,18 @@
         var li = form.closest("li");
         form.hidden = true;
         document.querySelector("main") ? $("main").appendChild(form) : document.body.appendChild(form);
-        var msg = "C'est envoyé : l'élève reçoit ton message avec ton contact, et te répond directement. Tes réponses sont dans ton compte." +
+        var msg = "C'est envoyé : l'élève reçoit ta réponse et peut t'écrire dans ta messagerie Créno." +
           (j.telephone ? " Il accepte aussi d'être appelé : " + j.telephone + "." : "");
         if (li) {
           var ok = document.createElement("p");
           ok.className = "form-status is-ok";
           ok.textContent = msg;
+          if (j.conversation) {
+            var al = document.createElement("a");
+            al.href = link("messages/") + "?c=" + j.conversation;
+            al.textContent = " Ouvrir la conversation";
+            ok.appendChild(al);
+          }
           var btn = $("[data-repondre]", li);
           if (btn) btn.replaceWith(ok); else li.appendChild(ok);
         }
@@ -2817,10 +2910,295 @@
       }).catch(function (e) {
         button.disabled = false;
         setStatus(statusEl, false, e.message);
-        if (e.status === 401) location.href = lienCompte("pro/demandes/", "&type=pro");
+        if (e.status === 401) location.href = lienCompte("annonces/demandes/", "&type=pro");
       });
     });
     charger();
+  }
+
+  /* ---------- Annonces : les offres des pros (/annonces/) ---------- */
+  var TYPES_OFFRE = { "presentation-examen": "Présentation à l'examen", "heures": "Heures de conduite", "examen-blanc": "Examen blanc",
+    "location-voiture": "Location de voiture", "promo-location": "Bon plan location" };
+  var PRO_NOMS = { "auto-ecole": "auto-école", "moniteur": "moniteur", "loueur": "loueur" };
+  var UNITES = { forfait: "", heure: " de l'heure", jour: " par jour" };
+  function dateCourte(iso) { return new Date(iso + (iso.length === 10 ? "T12:00:00" : "")).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); }
+  function initOffres() {
+    var liste = $("#off-liste");
+    if (!liste) return;
+    var etatEl = $("#off-etat"), fDep = $("#off-dep"), fType = $("#off-type"), form = $("#off-ecrire");
+    var offres = [];
+    if (!supabaseReady()) { etatEl.textContent = "Les annonces ouvrent très bientôt."; return; }
+    var s0 = auth.session();
+    function afficher() {
+      var dep = fDep.value, type = fType.value;
+      var vis = offres.filter(function (o) { return (!dep || o.departement === dep) && (!type || o.type === type); });
+      etatEl.textContent = vis.length ? plural(vis.length, "offre en ligne", "offres en ligne") + (dep ? " dans le " + dep : "") + "."
+        : "Pas encore d'offre" + (dep ? " dans le " + dep : "") + (type ? " de ce type" : "") + ". Publie ta demande à ton prix : les pros te répondent.";
+      liste.innerHTML = vis.map(function (o) {
+        var details = [o.unite === "forfait" ? "forfait" : "", o.heures ? plural(o.heures, "heure comprise", "heures comprises") : "", o.boite ? BOITES[o.boite] : ""].filter(Boolean).join(" · ");
+        return '<li class="annonce" id="offre-' + o.id + '"><div class="annonce-tete"><span class="dep-code">' + esc(o.departement) + "</span>" +
+          '<span class="annonce-type' + (o.type === "promo-location" ? " is-promo" : "") + '">' + esc(TYPES_OFFRE[o.type] || o.type) + "</span></div>" +
+          "<h3>" + esc(o.titre) + "</h3>" +
+          '<p class="annonce-prix"><strong>' + esc(euro0.format(o.prix)) + "</strong>" + esc((UNITES[o.unite] || "").trim()) + (details ? " <span>" + esc(details) + "</span>" : "") + "</p>" +
+          '<p class="annonce-pro">' + esc(o.pro_nom) + ' <span class="small">(' + esc(PRO_NOMS[o.pro_type] || o.pro_type) + ')</span> <span class="badge-verif">✔ établissement vérifié par Créno</span></p>' +
+          (o.villes ? '<p class="small">Où : ' + esc(o.villes) + "</p>" : "") +
+          (o.description ? "<p>" + esc(o.description) + "</p>" : "") +
+          '<p class="small">Publiée ' + ilYa(o.created_at) + " · valable jusqu'au " + esc(dateCourte(o.fin)) + "</p>" +
+          '<button class="btn btn-signal btn-small" type="button" data-ecrire="' + o.id + '">Ça m\'intéresse : écrire au pro</button></li>';
+      }).join("");
+    }
+    fDep.addEventListener("change", afficher);
+    fType.addEventListener("change", afficher);
+    callFn("pros", { action: "offres" }).then(function (j) {
+      offres = j.offres || [];
+      if (!fDep.value && s0 && s0.user && s0.user.departement) fDep.value = s0.user.departement;
+      afficher();
+      var cible = /^#offre-\d+$/.test(location.hash) && $(location.hash);
+      if (cible) cible.scrollIntoView({ block: "start" });
+    }).catch(function (e) { etatEl.textContent = e.message; });
+    liste.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-ecrire]");
+      if (!b) return;
+      var li = b.closest("li"), sess = auth.session();
+      if (!sess) { location.href = lienCompte("annonces/#offre-" + b.getAttribute("data-ecrire")); return; }
+      if (sess.user.type === "pro") {
+        var m = $(".compte-gate", li) || document.createElement("p");
+        m.className = "compte-gate";
+        m.textContent = "Pour répondre à une offre, connecte-toi avec un compte élève (tu es connecté avec un compte pro).";
+        li.appendChild(m);
+        return;
+      }
+      var o = offres.filter(function (x) { return String(x.id) === b.getAttribute("data-ecrire"); })[0];
+      form.elements.offre.value = o.id;
+      form.elements.texte.value = "Bonjour, votre offre « " + o.titre + " » (" + euro0.format(o.prix) + ") m'intéresse. ";
+      $(".form-status", form).textContent = "";
+      $all("[data-ecrire]", liste).forEach(function (x) { x.hidden = false; });
+      b.hidden = true;
+      li.appendChild(form);
+      form.hidden = false;
+      form.elements.texte.focus();
+    });
+    $("#off-annuler").addEventListener("click", function () {
+      form.hidden = true;
+      $all("[data-ecrire]", liste).forEach(function (x) { x.hidden = false; });
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $(".form-status", form), btn = $("button[type=submit]", form);
+      btn.disabled = true; st.textContent = "Envoi…"; st.className = "form-status";
+      callFnCompte("compte", { action: "contacter", offre: Number(form.elements.offre.value), texte: form.elements.texte.value.trim() }).then(function (j) {
+        btn.disabled = false;
+        st.className = "form-status is-ok";
+        st.innerHTML = 'C\'est envoyé. Le pro te répond dans tes messages. <a href="' + esc(link("messages/") + "?c=" + j.conversation) + '">Ouvrir la conversation</a>';
+        form.elements.texte.value = "";
+      }).catch(function (e) {
+        btn.disabled = false;
+        if (e.status === 401) { location.href = lienCompte("annonces/"); return; }
+        setStatus(st, false, e.message);
+      });
+    });
+  }
+
+  /* ---------- Annonces : un pro publie son offre ---------- */
+  function initOffreForm() {
+    var form = $("#offre-form");
+    if (!form || !supabaseReady()) return;
+    var s = auth.session();
+    if (!s || s.user.type !== "pro") return;  // sans compte pro, initGates montre « Se connecter »
+    var sel = $("#offre-lien", form), aide = $("#offre-lien-aide", form), typeSel = $("#offre-type", form), fin = $("#offre-fin", form);
+    var liens = [];
+    function iso(d) { return d.toLocaleDateString("en-CA", { timeZone: "Europe/Paris" }); }
+    function proType() {
+      var ref = sel.value || "";
+      return ref.indexOf("ae-") === 0 ? "auto-ecole" : ref.indexOf("moniteur-") === 0 ? "moniteur" : ref.indexOf("loueur-") === 0 ? "loueur" : "";
+    }
+    function maj() {
+      var t = proType();
+      $all("option[data-pour]", typeSel).forEach(function (o) {
+        var ok = !t || o.getAttribute("data-pour").split(" ").indexOf(t) !== -1;
+        o.hidden = !ok; o.disabled = !ok;
+        if (!ok && o.selected) typeSel.value = "";
+      });
+      var l = liens.filter(function (x) { return x.pro_ref === sel.value; })[0];
+      if (l && l.departement && !form.elements.departement.value) form.elements.departement.value = l.departement;
+      var jours = typeSel.value === "promo-location" ? 31 : 90;
+      fin.min = iso(new Date());
+      fin.max = iso(new Date(Date.now() + jours * 86400000));
+      if (!fin.value || fin.value > fin.max) fin.value = iso(new Date(Date.now() + (typeSel.value === "promo-location" ? 7 : 30) * 86400000));
+    }
+    sel.addEventListener("change", maj);
+    typeSel.addEventListener("change", maj);
+    callFnCompte("pros", { action: "mes_offres" }).then(function (j) {
+      liens = j.liens || [];
+      if (!liens.length) {
+        sel.innerHTML = '<option value="">Aucun établissement vérifié</option>';
+        aide.innerHTML = 'Relie d\'abord ton établissement dans <a href="' + esc(link("compte/")) + '#etablissement">ton compte</a>. Dès que Créno l\'a vérifié (on appelle l\'établissement), tu peux publier.';
+        $all("input, select, textarea, button", form).forEach(function (f) { if (f !== sel) f.disabled = true; });
+        return;
+      }
+      sel.innerHTML = (liens.length > 1 ? '<option value="">Choisis</option>' : "") + liens.map(function (l) {
+        return '<option value="' + esc(l.pro_ref) + '">' + esc(l.nom) + "</option>";
+      }).join("");
+      aide.textContent = "Ton offre est publiée sous ce nom, avec la mention « établissement vérifié par Créno ».";
+      maj();
+    }).catch(function (e) { aide.textContent = e.message; });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $(".form-status", form), btn = $("button[type=submit]", form);
+      var corps = { action: "offre_publier" };
+      $all("input[name], select[name], textarea[name]", form).forEach(function (f) { corps[f.name] = f.type === "checkbox" ? f.checked : f.value.trim(); });
+      corps.prix = Number(corps.prix);
+      corps.heures = corps.heures === "" ? null : Number(corps.heures);
+      antiRobot(form, corps);
+      btn.disabled = true; st.textContent = "Publication…"; st.className = "form-status";
+      callFnCompte("pros", corps).then(function () {
+        btn.disabled = false;
+        setStatus(st, true, "C'est en ligne. Tu la retrouves (et tu la retires) dans ton compte, rubrique « Mes offres ».");
+        form.elements.titre.value = ""; form.elements.description.value = ""; form.elements.prix.value = "";
+        form.elements.engagement.checked = false;
+      }).catch(function (e) { btn.disabled = false; setStatus(st, false, e.message); });
+    });
+  }
+
+  /* ---------- Messagerie (/messages/) et pastille des messages non lus ---------- */
+  function majPastilleMessages(nb) {
+    $all("[data-messages-nb]").forEach(function (el) { el.hidden = !nb; el.textContent = nb > 9 ? "9+" : String(nb || ""); });
+    $all("[data-messages-btn]").forEach(function (a) { a.setAttribute("aria-label", nb ? "Mes messages, " + nb + " non lu" + (nb > 1 ? "s" : "") : "Mes messages"); });
+  }
+  function initMessagesBtn() {
+    var s = auth.session();
+    var btns = $all("[data-messages-btn]");
+    if (!btns.length || !s || !supabaseReady()) return;
+    btns.forEach(function (b) { b.hidden = false; });
+    var cache = null;
+    try { cache = JSON.parse(sessionStorage.getItem("creno-non-lus") || "null"); } catch (e) { cache = null; }
+    if (cache && Date.now() - cache.t < 60000 && cache.u === s.user.id) { majPastilleMessages(cache.n); return; }
+    callFnCompte("compte", { action: "non_lus" }).then(function (j) {
+      majPastilleMessages(j.non_lus || 0);
+      try { sessionStorage.setItem("creno-non-lus", JSON.stringify({ t: Date.now(), n: j.non_lus || 0, u: s.user.id })); } catch (e) { /* rien */ }
+    }).catch(function () { /* sans importance */ });
+  }
+  function initMessagerie() {
+    var box = $("#messagerie");
+    if (!box) return;
+    var etatEl = $("#msg-etat"), grille = $("#msg-grille"), ul = $("#msg-convs"), fil = $("#msg-fil"), ol = $("#msg-messages");
+    var form = $("#msg-form"), texte = $("#msg-texte");
+    var s = auth.session();
+    if (!supabaseReady()) { etatEl.textContent = "La messagerie ouvre très bientôt."; return; }
+    if (!s) {
+      etatEl.innerHTML = 'Connecte-toi pour voir tes messages. <a href="' + esc(lienCompte("messages/")) + '">Se connecter</a>';
+      return;
+    }
+    var convs = [], ouverte = null, dernierId = 0, minuteurFil = null, minuteurListe = null;
+    function heure(iso) {
+      var d = new Date(iso), auj = new Date();
+      return d.toDateString() === auj.toDateString() ? d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })
+        : d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" }) + " " + d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    }
+    function liste() {
+      etatEl.textContent = convs.length ? "" : "Pas encore de message. Les réponses des pros à tes demandes, et tes échanges sur les offres, arrivent ici.";
+      grille.hidden = !convs.length;
+      ul.innerHTML = convs.map(function (c) {
+        return '<li><button type="button" class="msg-conv" data-conv="' + c.id + '"' + (ouverte && ouverte.id === c.id ? ' aria-current="true"' : "") + ">" +
+          "<strong><span>" + esc(c.autre) + "</span>" + (c.non_lu ? '<span class="msg-nb">' + c.non_lu + "</span>" : "") + "</strong>" +
+          "<span>" + esc(c.sujet) + "</span>" +
+          (c.dernier ? "<span>" + (c.dernier.de_moi ? "Toi : " : "") + esc(c.dernier.texte) + "</span>" : "") + "</button></li>";
+      }).join("");
+      majPastilleMessages(convs.reduce(function (t, c) { return t + (c.non_lu || 0); }, 0));
+      try { sessionStorage.removeItem("creno-non-lus"); } catch (e) { /* rien */ }
+    }
+    function chargerListe() {
+      return callFnCompte("compte", { action: "conversations" }).then(function (j) { convs = j.conversations || []; liste(); })
+        .catch(function (e) { etatEl.textContent = e.message; if (e.status === 401) location.href = lienCompte("messages/"); });
+    }
+    function bulle(m) {
+      return '<li class="msg' + (m.de_moi ? " de-moi" : "") + '">' + (m.contexte ? '<span class="msg-ctx">' + esc(m.contexte) + "</span>" : "") +
+        esc(m.texte) + '<span class="msg-heure">' + esc(heure(m.created_at)) + "</span></li>";
+    }
+    function majActions() {
+      $("#msg-bloquer").textContent = ouverte.bloquee_par_moi ? "Débloquer" : "Bloquer";
+      $("#msg-bloquer").hidden = ouverte.bloquee && !ouverte.bloquee_par_moi;
+      var bloq = ouverte.bloquee;
+      texte.disabled = $("button[type=submit]", form).disabled = bloq;
+      texte.placeholder = bloq ? (ouverte.bloquee_par_moi ? "Tu as bloqué cette conversation." : "Cette personne ne reçoit plus de messages.") : "Écris ton message";
+    }
+    function ouvrir(id, focus) {
+      clearInterval(minuteurFil);
+      callFnCompte("compte", { action: "conversation", id: id }).then(function (j) {
+        ouverte = j.conversation;
+        var ms = j.messages || [];
+        dernierId = ms.length ? ms[ms.length - 1].id : 0;
+        $("#msg-titre").textContent = ouverte.autre + (ouverte.moi === "eleve" && ouverte.pro_verifie ? " ✔" : "");
+        $("#msg-sujet").textContent = ouverte.sujet + (ouverte.moi === "eleve" && ouverte.pro_verifie ? " · établissement vérifié par Créno" : "");
+        ol.innerHTML = ms.map(bulle).join("");
+        fil.hidden = false;
+        grille.classList.add("fil-ouvert");
+        ol.scrollTop = ol.scrollHeight;
+        majActions();
+        convs.forEach(function (c) { if (c.id === id) c.non_lu = 0; });
+        liste();
+        if (history.replaceState) history.replaceState(null, "", location.pathname + "?c=" + id);
+        if (focus) texte.focus();
+        minuteurFil = setInterval(nouveaux, 10000);
+      }).catch(function (e) { etatEl.textContent = e.message; });
+    }
+    function nouveaux() {
+      if (!ouverte || document.hidden) return;
+      callFnCompte("compte", { action: "conversation", id: ouverte.id, apres: dernierId }).then(function (j) {
+        var ms = j.messages || [];
+        if (!ms.length) return;
+        dernierId = ms[ms.length - 1].id;
+        ol.insertAdjacentHTML("beforeend", ms.map(bulle).join(""));
+        ol.scrollTop = ol.scrollHeight;
+      }).catch(function () { /* on réessaie au prochain tour */ });
+    }
+    ul.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-conv]");
+      if (b) ouvrir(Number(b.getAttribute("data-conv")), true);
+    });
+    $("#msg-retour").addEventListener("click", function () {
+      grille.classList.remove("fil-ouvert"); fil.hidden = true; ouverte = null; clearInterval(minuteurFil);
+      if (history.replaceState) history.replaceState(null, "", location.pathname);
+      var b = $("[data-conv]", ul); if (b) b.focus();
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!ouverte) return;
+      var st = $(".form-status", form), btn = $("button[type=submit]", form), t = texte.value.trim();
+      if (!t) return;
+      btn.disabled = true; st.textContent = "Envoi…"; st.className = "form-status";
+      callFnCompte("compte", { action: "ecrire", id: ouverte.id, texte: t }).then(function () {
+        btn.disabled = false; st.textContent = ""; texte.value = "";
+        nouveaux();
+        chargerListe();
+      }).catch(function (e) { btn.disabled = false; setStatus(st, false, e.message); });
+    });
+    texte.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event("submit")); }
+    });
+    $("#msg-bloquer").addEventListener("click", function () {
+      if (!ouverte) return;
+      var deb = ouverte.bloquee_par_moi;
+      callFnCompte("compte", { action: "bloquer", id: ouverte.id, debloquer: deb }).then(function () {
+        ouverte.bloquee = !deb; ouverte.bloquee_par_moi = !deb; majActions();
+        setStatus($(".form-status", form), true, deb ? "Conversation débloquée." : "C'est bloqué : cette personne ne peut plus t'écrire ici.");
+      }).catch(function (e) { setStatus($(".form-status", form), false, e.message); });
+    });
+    var signal = $("#msg-signaler"), attente = false;
+    signal.addEventListener("click", function () {
+      if (!ouverte) return;
+      if (!attente) { attente = true; signal.textContent = "Confirmer le signalement"; return; }
+      attente = false; signal.textContent = "Signaler à Créno";
+      callFnCompte("compte", { action: "signaler", id: ouverte.id }).then(function () {
+        setStatus($(".form-status", form), true, "Merci : Créno va regarder cette conversation. Tu peux aussi la bloquer.");
+      }).catch(function (e) { setStatus($(".form-status", form), false, e.message); });
+    });
+    chargerListe().then(function () {
+      var c = Number((location.search.match(/[?&]c=(\d+)/) || [])[1]);
+      if (c) ouvrir(c, false);
+      else if (convs.length && window.matchMedia("(min-width: 721px)").matches) ouvrir(convs[0].id, false);
+    });
+    minuteurListe = setInterval(function () { if (!document.hidden) chargerListe(); }, 30000);
   }
 
   /* ---------- Compteur public (espace pros) ---------- */
@@ -5421,6 +5799,10 @@
     initRapport();
     initTotal();
     initDemandesPros();
+    initOffres();
+    initOffreForm();
+    initMessagerie();
+    initMessagesBtn();
     initProTabs();
     initQuiz();
     initCours();

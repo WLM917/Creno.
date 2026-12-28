@@ -92,6 +92,13 @@ def _forme(type_, coul):
         return ('<rect x="-13" y="-2.5" width="26" height="5" rx="2.5" fill="#1A1F25"/>'
                 f'<ellipse cx="-1" cy="0" rx="5" ry="7" fill="{c}" stroke="#1A1F25" stroke-width="1"/>'
                 '<circle cx="2" cy="0" r="3.6" fill="#2A2F35" stroke="#fff" stroke-width="0.8"/>')
+    if type_ == "trottinette":  # vue de dessus : plateau, guidon, conducteur debout
+        return ('<rect x="-9" y="-2" width="18" height="4" rx="2" fill="#1A1F25"/><rect x="7" y="-6" width="2.4" height="12" rx="1.2" fill="#1A1F25"/>'
+                f'<ellipse cx="-1" cy="0" rx="4" ry="6" fill="{c}" stroke="#1A1F25" stroke-width="1"/>'
+                '<circle cx="1.5" cy="0" r="3.2" fill="#F1C9A5" stroke="#1A1F25" stroke-width="0.8"/>')
+    if type_ == "train":
+        return (f'<rect x="-80" y="-12" width="160" height="24" rx="5" fill="{c}" stroke="#1A1F25" stroke-width="1.2"/>'
+                '<path d="M-28-12v24M24-12v24" stroke="#1A1F25" stroke-width="1"/><rect x="70" y="-9" width="6" height="18" rx="1.5" fill="#CFE6FF"/>')
     if type_ == "pieton":
         return (f'<ellipse cx="0" cy="0" rx="4" ry="8" fill="{c}" stroke="#1A1F25" stroke-width="1"/>'
                 '<circle cx="1" cy="0" r="3.6" fill="#F1C9A5" stroke="#1A1F25" stroke-width="0.8"/>')
@@ -399,6 +406,24 @@ def scene_route(s, L):
             out.append(f'<path d="M{e["x"]} {e.get("y", 140) - 9}l8 14h-16z" fill="none" stroke="#E53935" stroke-width="3" stroke-linejoin="round"/>')
         elif t == "brouillard":
             out.append(f'<rect class="sc-brouillard" x="{e["x"]}" y="0" width="{larg - e["x"]}" height="{haut}"/>')
+        elif t == "rails":  # voie ferrée qui coupe la route (verticale, à x)
+            x0 = e["x"]
+            out.append(f'<rect class="sc-ballast" x="{_r(x0 - 20)}" y="0" width="40" height="{haut}"/>'
+                       + "".join(f'<rect class="sc-traverse" x="{_r(x0 - 17)}" y="{y}" width="34" height="5" rx="1"/>' for y in range(4, haut, 14))
+                       + f'<line class="sc-rail" x1="{_r(x0 - 9)}" y1="0" x2="{_r(x0 - 9)}" y2="{haut}"/>'
+                       + f'<line class="sc-rail" x1="{_r(x0 + 9)}" y1="0" x2="{_r(x0 + 9)}" y2="{haut}"/>')
+        elif t == "barriere":  # demi-barrière rouge et blanche avant la voie ferrée, du côté de la voie du bas
+            x0, ferme = e["x"], e.get("ferme", True)
+            if ferme:
+                out.append(f'<g class="sc-barriere"><rect x="{_r(x0 - 3)}" y="110" width="6" height="40" rx="2" fill="#fff" stroke="#1A1F25"/>'
+                           + "".join(f'<rect x="{_r(x0 - 3)}" y="{116 + k * 12}" width="6" height="6" fill="#D32F2F"/>' for k in range(3))
+                           + f'<circle cx="{_r(x0)}" cy="156" r="5" fill="#1A1F25"/></g>')
+            else:
+                out.append(f'<circle cx="{_r(x0)}" cy="156" r="5" fill="#1A1F25"/>')
+        elif t == "feu_pn":  # feu rouge clignotant de passage à niveau
+            x0, y0 = e["x"], e.get("y", 172)
+            out.append(f'<g class="sc-feu-pn"><rect x="{_r(x0 - 9)}" y="{y0 - 9}" width="18" height="18" rx="4" fill="#1A1F25"/>'
+                       f'<circle class="sc-clign" cx="{_r(x0)}" cy="{y0}" r="5.5" fill="#E53935"/></g>')
         elif t == "rabattement":  # flèche peinte, légèrement courbée, vers la voie de droite (du bas)
             x0 = e["x"]
             out.append(f'<path class="sc-fleche-sol" d="M{_r(x0)} 92c14 0 22 3 30 9" fill="none"/>'
@@ -560,6 +585,47 @@ def _compare(v, L):
     return f'<div class="vis-compare">{col(v["oui"], True)}{col(v["non"], False)}</div>'
 
 
+def balise(code, h=78):
+    """Dessin simple d'une balise (instruction interministérielle sur la signalisation routière, 1re partie, art. 9-2)."""
+    n = "#1A1F25"
+    if code in ("J1", "J1bis", "J3"):
+        haut = '<path d="M18 8a12 4 0 0 1 24 0v8H18z" fill="#D32F2F"/>' if code == "J1bis" else ""
+        bande = "#D32F2F" if code == "J3" else "#DCE3E8"
+        dessin = (f'<rect x="18" y="4" width="24" height="70" rx="6" fill="#fff" stroke="{n}" stroke-width="1.5"/>{haut}'
+                  f'<rect x="18" y="17" width="24" height="9" fill="{bande}" stroke="{n}" stroke-width="1"/>')
+    elif code == "J4":
+        chev = "".join(f'<path d="M{10 + k * 15} 22l9 10-9 10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="miter"/>' for k in range(3))
+        dessin = f'<rect x="28" y="54" width="4" height="22" fill="{n}"/><rect x="4" y="18" width="52" height="38" rx="2" fill="#1B4FA0" stroke="{n}"/>{chev}'
+    elif code == "J5":
+        dessin = (f'<rect x="28" y="56" width="4" height="20" fill="{n}"/><rect x="10" y="12" width="40" height="44" rx="2" fill="#1B4FA0" stroke="{n}"/>'
+                  '<path d="M24 20v12l10 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square"/><path d="M38 34v12H26z" fill="#fff"/>')
+    elif code == "J6":
+        dessin = (f'<path d="M22 6h16l4 70H18z" fill="#fff" stroke="{n}" stroke-width="1.5"/>'
+                  f'<path d="M21 14l18-10v16l-18 10z" fill="{n}"/><rect x="26" y="11" width="8" height="10" fill="#EDEFF1" transform="rotate(-30 30 16)"/>')
+    elif code.startswith("J10"):
+        nb = int(code[-1]) if code[-1].isdigit() and code != "J10" else 3
+        bandes = "".join(f'<path d="M20 {30 + k * 13}l20 -9v7l-20 9z" fill="#D32F2F"/>' for k in range(nb))
+        dessin = f'<rect x="20" y="4" width="20" height="72" fill="#fff" stroke="{n}" stroke-width="1.5"/>{bandes}'
+    elif code == "J11":
+        dessin = (f'<rect x="22" y="14" width="16" height="62" rx="3" fill="#fff" stroke="{n}" stroke-width="1.5"/>'
+                  f'<rect x="22" y="22" width="16" height="6" fill="#DCE3E8" stroke="{n}" stroke-width="0.8"/>'
+                  f'<rect x="22" y="34" width="16" height="6" fill="#DCE3E8" stroke="{n}" stroke-width="0.8"/>')
+    elif code == "J13":
+        i = _id("j13")
+        dessin = (f'<defs><clipPath id="{i}"><path d="M20 4h20l6 72H14z"/></clipPath></defs><g clip-path="url(#{i})"><rect x="0" y="0" width="60" height="80" fill="#fff"/>'
+                  + "".join(f'<path d="M0 {y}l60 -35v12L0 {y + 12}z" fill="#1B4FA0"/>' for y in range(10, 110, 24))
+                  + f'</g><path d="M20 4h20l6 72H14z" fill="none" stroke="{n}" stroke-width="1.5"/>')
+    else:
+        dessin = f'<rect x="18" y="4" width="24" height="70" fill="#fff" stroke="{n}"/>'
+    return f'<svg class="vis-balise" viewBox="0 0 60 80" width="{round(h * 0.75)}" height="{h}" aria-hidden="true">{dessin}</svg>'
+
+
+def _balises(v, L):
+    return '<ul class="vis-balises">' + "".join(
+        f'<li>{balise(b["code"])}<div><strong>{esc(b["titre"])}</strong><span>{esc(b["texte"])}</span>'
+        f'<span class="vb-code">{esc(b["code"].replace("J10-", "J10 · "))}</span></div></li>' for b in v["items"]) + "</ul>"
+
+
 def _icones(v, L):
     return f'<ul class="vis-icones{" vis-icones-" + esc(v["style"]) if v.get("style") else ""}">' + "".join(
         f'<li{(" style=--teinte:" + esc(i["teinte"])) if i.get("teinte") else ""}>'
@@ -690,7 +756,7 @@ def _agents(v, L):
         + (f'<span>{esc(i["texte"])}</span>' if i.get("texte") else "") + "</div></li>" for i in v["items"]) + "</ul>"
 
 
-RENDUS = {"marquages": _marquages, "agents": _agents, "chiffres": _chiffres, "vitesses": _vitesses, "bareme": _bareme, "etapes": _etapes, "compare": _compare,
+RENDUS = {"balises": _balises, "marquages": _marquages, "agents": _agents, "chiffres": _chiffres, "vitesses": _vitesses, "bareme": _bareme, "etapes": _etapes, "compare": _compare,
           "icones": _icones, "jauge": _jauge, "points": _points, "feux_tri": _feux_tri, "barres": _barres}
 
 

@@ -4187,5 +4187,1083 @@
     "explication": "2 000 + 1 800 = 3 800 kg : c'est entre 3 500 et 4 250 kg. Il faut ajouter la mention 96 au permis B, après une formation de 7 heures."
    }
   ]
+ },
+ "balises-travaux": {
+  "sections": {
+   "Les balises": [
+    {
+     "type": "balises",
+     "items": [
+      {
+       "code": "J1",
+       "titre": "Virage",
+       "texte": "à l'extérieur du virage"
+      },
+      {
+       "code": "J1bis",
+       "titre": "Virage, route enneigée",
+       "texte": "sommet rouge"
+      },
+      {
+       "code": "J3",
+       "titre": "Intersection",
+       "texte": "bande rouge, à chaque angle"
+      },
+      {
+       "code": "J4",
+       "titre": "Virage serré",
+       "texte": "les chevrons montrent le sens"
+      },
+      {
+       "code": "J5",
+       "titre": "Début d'îlot",
+       "texte": "contourne-le par la droite"
+      },
+      {
+       "code": "J6",
+       "titre": "Bord de la route",
+       "texte": "des deux côtés, pour la nuit"
+      },
+      {
+       "code": "J10-3",
+       "titre": "Passage à niveau",
+       "texte": "3 bandes, sous le panneau"
+      },
+      {
+       "code": "J10-1",
+       "titre": "Passage à niveau tout près",
+       "texte": "1 bande : il arrive"
+      },
+      {
+       "code": "J13",
+       "titre": "Obstacle",
+       "texte": "pile de pont, mur, tout près"
+      }
+     ]
+    }
+   ],
+   "Les panonceaux": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "pastille": "150",
+       "teinte": "#1B66B3",
+       "titre": "Distance (« 150 m »)",
+       "texte": "le danger commence à 150 m"
+      },
+      {
+       "pastille": "↔",
+       "teinte": "#1B66B3",
+       "titre": "Étendue (« sur 2 km »)",
+       "texte": "la règle dure sur 2 km"
+      },
+      {
+       "pastille": "↗",
+       "teinte": "#1B66B3",
+       "titre": "Flèche",
+       "texte": "le panneau vaut dans ce sens"
+      },
+      {
+       "pastille": "Aa",
+       "teinte": "#1B66B3",
+       "titre": "Inscription",
+       "texte": "« sauf riverains », pour qui ou quand"
+      }
+     ]
+    }
+   ],
+   "Les travaux et la signalisation temporaire": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Ce que tu fais",
+      "points": [
+       "Suivre le panneau jaune, même s'il contredit le blanc",
+       "Suivre les lignes jaunes au sol",
+       "Ralentir, respecter le feu de chantier"
+      ]
+     },
+     "non": {
+      "titre": "Ce que tu ne fais pas",
+      "points": [
+       "Suivre l'ancien panneau blanc",
+       "Contourner les cônes",
+       "Passer au rouge du chantier s'il n'y a personne"
+      ]
+     }
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Avant un chantier, un panneau jaune limite à 50 km/h. Un ancien panneau blanc, dans le chantier, indique 70 km/h. Tu roules à combien au plus ?",
+    "choix": [
+     "50 km/h",
+     "70 km/h",
+     "60 km/h, entre les deux"
+    ],
+    "explication": "La signalisation temporaire (jaune) décrit la route pendant les travaux : elle passe avant la signalisation habituelle. Tu restes à 50 km/h au plus jusqu'à la fin du chantier."
+   },
+   {
+    "question": "Au bord de la route, une balise rouge et blanche porte deux bandes rouges. Qu'est-ce qu'elle t'annonce ?",
+    "choix": [
+     "Un passage à niveau qui approche",
+     "Un virage dangereux",
+     "Une sortie d'autoroute"
+    ],
+    "explication": "Les balises J10 annoncent un passage à niveau : trois bandes sous le panneau, puis deux, puis une. Moins il y a de bandes, plus il est près."
+   }
+  ]
+ },
+ "passages-niveau-tram": {
+  "sections": {
+   "Le train a toujours la priorité": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "panneau": "A7",
+       "titre": "Passage à niveau avec barrières",
+       "texte": "arrête-toi dès que le feu clignote"
+      },
+      {
+       "panneau": "A8",
+       "titre": "Passage à niveau sans barrière",
+       "texte": "regarde des deux côtés avant de passer"
+      },
+      {
+       "panneau": "A9b",
+       "titre": "Traversée de tramway",
+       "texte": "il a la priorité, sauf feu contraire"
+      }
+     ]
+    },
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "800 m",
+       "t": "pour arrêter un train lancé à 90 km/h",
+       "ton": "stop",
+       "icone": "frein"
+      }
+     ]
+    }
+   ],
+   "Quand t'arrêter": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Le feu du passage à niveau clignote : tu t'arrêtes avant, puis le train passe.",
+      "elements": [
+       {
+        "type": "rails",
+        "x": 470
+       },
+       {
+        "type": "feu_pn",
+        "x": 410,
+        "y": 172
+       },
+       {
+        "type": "barriere",
+        "x": 430,
+        "ferme": false
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          60,
+          "bas"
+         ],
+         [
+          330,
+          "bas"
+         ]
+        ],
+        "duree": 2.6
+       },
+       {
+        "type": "train",
+        "couleur": "jaune",
+        "trajet": [
+         [
+          470,
+          -90
+         ],
+         [
+          470,
+          330
+         ]
+        ],
+        "duree": 2.6,
+        "t0": 1.8
+       }
+      ]
+     },
+     "legende": "Feu rouge clignotant : tu t'arrêtes avant le feu, même si la barrière n'est pas encore baissée."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Le feu rouge du passage à niveau se met à clignoter, mais la barrière est encore levée. Que fais-tu ?",
+    "choix": [
+     "Je m'arrête avant le feu",
+     "Je passe vite avant que la barrière descende",
+     "Je ralentis et je passe si je ne vois pas de train"
+    ],
+    "explication": "Dès que le feu rouge clignote, l'arrêt est obligatoire, même barrière levée : le train arrive. Lancé à 90 km/h, il lui faut environ 800 m pour s'arrêter.",
+    "scene": {
+     "type": "route",
+     "alt": "Le feu du passage à niveau clignote, la barrière est encore levée.",
+     "elements": [
+      {
+       "type": "rails",
+       "x": 470
+      },
+      {
+       "type": "feu_pn",
+       "x": 410,
+       "y": 172
+      },
+      {
+       "type": "barriere",
+       "x": 430,
+       "ferme": false
+      }
+     ],
+     "vehicules": [
+      {
+       "toi": true,
+       "trajet": [
+        [
+         120,
+         "bas"
+        ],
+        [
+         330,
+         "bas"
+        ]
+       ],
+       "duree": 2.2
+      },
+      {
+       "type": "train",
+       "couleur": "jaune",
+       "trajet": [
+        [
+         470,
+         -90
+        ],
+        [
+         470,
+         330
+        ]
+       ],
+       "duree": 2.6,
+       "t0": 1.6
+      }
+     ]
+    }
+   },
+   {
+    "question": "Aucun feu ni panneau : un tramway arrive sur les rails qui coupent ta route. Qui passe en premier ?",
+    "choix": [
+     "Le tramway",
+     "Moi, il vient de ma gauche",
+     "Celui qui arrive le premier"
+    ],
+    "explication": "Sans feu ni panneau contraire, le tramway a la priorité : il ne peut ni s'écarter ni s'arrêter court. Tu le laisses passer, puis tu traverses sans t'arrêter sur les rails.",
+    "scene": {
+     "type": "route",
+     "alt": "Un tramway arrive sur les rails qui coupent ta route.",
+     "axe": "aucun",
+     "elements": [
+      {
+       "type": "rails",
+       "x": 420
+      }
+     ],
+     "vehicules": [
+      {
+       "type": "tram",
+       "couleur": "blanc",
+       "lettre": "",
+       "trajet": [
+        [
+         420,
+         -120
+        ],
+        [
+         420,
+         340
+        ]
+       ],
+       "duree": 2.8
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         300,
+         "bas"
+        ],
+        [
+         620,
+         "bas"
+        ]
+       ],
+       "duree": 2.2,
+       "t0": 2.7
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "vehicules-prioritaires": {
+  "sections": {
+   "Les véhicules prioritaires": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Les pompiers arrivent derrière toi : tu ralentis et tu serres à droite pour les laisser passer.",
+      "vehicules": [
+       {
+        "toi": true,
+        "trajet": [
+         [
+          160,
+          "bas"
+         ],
+         [
+          300,
+          140
+         ],
+         [
+          360,
+          141
+         ]
+        ],
+        "duree": 3.0
+       },
+       {
+        "type": "pompiers",
+        "lettre": "",
+        "trajet": [
+         [
+          30,
+          "bas"
+         ],
+         [
+          200,
+          "bas"
+         ],
+         [
+          300,
+          104
+         ],
+         [
+          470,
+          104
+         ],
+         [
+          640,
+          "bas"
+         ]
+        ],
+        "duree": 3.4,
+        "t0": 0.4
+       }
+      ]
+     },
+     "legende": "Feux bleus et sirène deux tons : ralentis, serre à droite, et laisse-les passer."
+    }
+   ],
+   "Le corridor de sécurité": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "autoroute",
+      "alt": "Une dépanneuse est arrêtée sur la bande d'arrêt d'urgence : tu ralentis et tu passes sur la voie de gauche.",
+      "vehicules": [
+       {
+        "type": "camion",
+        "couleur": "jaune",
+        "lettre": "",
+        "voie": "bau",
+        "x": 440,
+        "clignotant": "detresse"
+       },
+       {
+        "toi": true,
+        "trajet": [
+         [
+          60,
+          "droite"
+         ],
+         [
+          230,
+          "droite"
+         ],
+         [
+          360,
+          "milieu"
+         ],
+         [
+          620,
+          "milieu"
+         ]
+        ],
+        "duree": 3.4
+       }
+      ]
+     },
+     "legende": "Véhicule arrêté sur le bord, feux allumés : ralentis, change de voie si tu peux, sinon écarte-toi au maximum."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Sur l'autoroute, une dépanneuse est arrêtée sur la bande d'arrêt d'urgence, feux allumés. Tu roules sur la voie de droite. Que fais-tu ?",
+    "choix": [
+     "Je ralentis et je change de voie si c'est libre",
+     "Je garde ma voie et ma vitesse",
+     "Je klaxonne pour la prévenir"
+    ],
+    "explication": "C'est le corridor de sécurité : tu ralentis, et tu changes de voie si tu peux, sinon tu t'écartes au maximum. Ne pas le faire coûte 135 €.",
+    "scene": {
+     "type": "autoroute",
+     "alt": "Dépanneuse arrêtée sur la bande d'arrêt d'urgence, toi sur la voie de droite.",
+     "vehicules": [
+      {
+       "type": "camion",
+       "couleur": "jaune",
+       "lettre": "",
+       "voie": "bau",
+       "x": 440,
+       "clignotant": "detresse"
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         60,
+         "droite"
+        ],
+        [
+         230,
+         "droite"
+        ],
+        [
+         360,
+         "milieu"
+        ],
+        [
+         620,
+         "milieu"
+        ]
+       ],
+       "duree": 3.4
+      }
+     ]
+    }
+   },
+   {
+    "question": "Une ambulance arrive derrière toi avec une sirène à trois tons. Au carrefour suivant, comment ça se passe ?",
+    "choix": [
+     "Je lui facilite le passage, mais les priorités du carrefour restent les mêmes",
+     "Elle passe partout en priorité, comme les pompiers",
+     "Je m'arrête sur place, au milieu de ma voie"
+    ],
+    "explication": "La sirène à trois tons, c'est un véhicule qui a des facilités de passage (ambulance de transport, par exemple) : tu l'aides à passer, mais il n'est pas prioritaire aux intersections. Les vrais prioritaires ont la sirène à deux tons."
+   }
+  ]
+ },
+ "observer-anticiper": {
+  "sections": {
+   "Plus tu vas vite, moins tu vois sur les côtés": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "100°",
+       "t": "à 40 km/h",
+       "limite": 40
+      },
+      {
+       "n": "75°",
+       "t": "à 70 km/h",
+       "limite": 70
+      },
+      {
+       "n": "45°",
+       "t": "à 100 km/h",
+       "limite": 100
+      },
+      {
+       "n": "30°",
+       "t": "à 130 km/h",
+       "limite": 130,
+       "ton": "stop"
+      }
+     ]
+    }
+   ],
+   "Deviner ce que vont faire les autres": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "anticiper",
+       "titre": "Un ballon roule",
+       "texte": "un enfant peut courir derrière"
+      },
+      {
+       "icone": "portiere",
+       "titre": "Une voiture garée",
+       "texte": "sa portière peut s'ouvrir"
+      },
+      {
+       "icone": "velo",
+       "titre": "Un vélo",
+       "texte": "il peut s'écarter d'un obstacle"
+      },
+      {
+       "icone": "oeil",
+       "titre": "Un clignotant",
+       "texte": "attends de voir la voiture tourner"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "En ville, un ballon roule sur la chaussée entre deux voitures garées. Que fais-tu ?",
+    "choix": [
+     "Je ralentis et je me prépare à m'arrêter : un enfant peut suivre",
+     "Je klaxonne et je continue",
+     "Je contourne le ballon sans ralentir"
+    ],
+    "explication": "Un ballon annonce souvent un enfant qui court derrière, sans regarder. Ralentis et prépare-toi à t'arrêter.",
+    "scene": {
+     "type": "route",
+     "trottoirs": true,
+     "axe": "aucun",
+     "alt": "Un enfant sort entre deux voitures garées ; tu t'arrêtes avant.",
+     "vehicules": [
+      {
+       "couleur": "gris",
+       "lettre": "",
+       "x": 300,
+       "voie": 139
+      },
+      {
+       "couleur": "vert",
+       "lettre": "",
+       "x": 400,
+       "voie": 139
+      },
+      {
+       "type": "pieton",
+       "couleur": "orange",
+       "lettre": "",
+       "trajet": [
+        [
+         350,
+         168
+        ],
+        [
+         350,
+         146
+        ],
+        [
+         350,
+         118
+        ]
+       ],
+       "duree": 2.0,
+       "t0": 1.0
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         40,
+         112
+        ],
+        [
+         230,
+         112
+        ]
+       ],
+       "duree": 2.6
+      }
+     ]
+    }
+   },
+   {
+    "question": "Tu roules à 130 km/h sur autoroute. Par rapport à 50 km/h, que vois-tu moins bien ?",
+    "choix": [
+     "Ce qui se passe sur les côtés",
+     "Les panneaux droit devant toi",
+     "Ton tableau de bord"
+    ],
+    "explication": "Plus la vitesse augmente, plus le champ de vision se rétrécit : à 130 km/h, il ne fait plus qu'environ 30°. Tu vois mal ce qui arrive sur les côtés."
+   }
+  ]
+ },
+ "voies-reservees": {
+  "sections": {
+   "Bus et tramway": [
+    {
+     "type": "icones",
+     "place": "avant",
+     "items": [
+      {
+       "panneau": "B27a",
+       "titre": "Voie réservée aux bus",
+       "texte": "interdite, sauf panonceau"
+      },
+      {
+       "panneau": "B27b",
+       "titre": "Voie réservée au tramway",
+       "texte": "interdite"
+      }
+     ]
+    }
+   ],
+   "Les vélos": [
+    {
+     "type": "icones",
+     "place": "avant",
+     "items": [
+      {
+       "panneau": "B22a",
+       "titre": "Piste ou bande obligatoire",
+       "texte": "ni rouler, ni s'arrêter dessus"
+      },
+      {
+       "panneau": "C113",
+       "titre": "Piste ou bande conseillée",
+       "texte": "le vélo peut aussi être sur la route"
+      },
+      {
+       "panneau": "C115",
+       "titre": "Voie verte",
+       "texte": "piétons, vélos, rollers"
+      }
+     ]
+    }
+   ],
+   "Le covoiturage": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Losange blanc",
+      "points": [
+       "Voie réservée (covoiturage, bus, taxis…)",
+       "Le panneau dit qui peut y rouler",
+       "Losange allumé : réservée en ce moment"
+      ]
+     },
+     "non": {
+      "titre": "À ne pas confondre",
+      "points": [
+       "Losange jaune bordé de blanc : route prioritaire",
+       "Seul à bord : pas sur la voie de covoiturage"
+      ]
+     }
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu es seul dans ta voiture. La voie de gauche porte un losange blanc, et le losange du panneau lumineux est allumé. Peux-tu y rouler ?",
+    "choix": [
+     "Non, elle est réservée en ce moment",
+     "Oui, si je roule plus vite que les autres",
+     "Oui, le losange veut dire route prioritaire"
+    ],
+    "explication": "Le losange blanc signale une voie réservée, souvent au covoiturage (au moins 2 personnes à bord). Allumé, il veut dire qu'elle est réservée en ce moment. Le losange jaune, lui, c'est la route prioritaire."
+   },
+   {
+    "question": "Tu veux t'arrêter une minute sur une bande cyclable pour déposer un ami. Est-ce permis ?",
+    "choix": [
+     "Non, même une minute",
+     "Oui, avec les feux de détresse",
+     "Oui, s'il n'y a pas de vélo"
+    ],
+    "explication": "S'arrêter ou stationner sur une piste ou une bande cyclable est interdit, même très peu de temps : les cyclistes devraient s'écarter dans la circulation. C'est un arrêt très gênant : 135 €."
+   }
+  ]
+ },
+ "trottinettes": {
+  "sections": {
+   "Les règles des trottinettes électriques": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "14 ans",
+       "t": "âge minimum",
+       "icone": "document"
+      },
+      {
+       "n": "25 km/h",
+       "t": "vitesse maximale de l'engin",
+       "icone": "vitesse"
+      },
+      {
+       "n": "1",
+       "t": "une seule personne à bord",
+       "icone": "attention"
+      },
+      {
+       "n": "135 €",
+       "t": "passager, ou rouler hors des endroits permis",
+       "ton": "stop",
+       "icone": "attention"
+      }
+     ]
+    }
+   ],
+   "En voiture, partager la route avec eux": [
+    {
+     "type": "scene",
+     "scene": {
+      "type": "route",
+      "alt": "Tu dépasses une trottinette en laissant au moins 1 m d'écart en ville.",
+      "elements": [
+       {
+        "type": "cote",
+        "x1": 330,
+        "y1": 110,
+        "y2": 130,
+        "sens": "v",
+        "texte": "1 m"
+       }
+      ],
+      "vehicules": [
+       {
+        "toi": true,
+        "x": 296,
+        "voie": 96
+       },
+       {
+        "type": "trottinette",
+        "couleur": "violet",
+        "x": 300,
+        "voie": 140,
+        "lettre": ""
+       }
+      ]
+     },
+     "legende": "Pour dépasser une trottinette : au moins <strong>1 m</strong> en ville, <strong>1,50 m</strong> hors agglomération, comme pour un vélo."
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "En ville, une trottinette électrique roule devant toi sur une route sans piste cyclable. Tu veux la dépasser. Quel écart minimum lui laisses-tu ?",
+    "choix": [
+     "1 m",
+     "50 cm",
+     "Aucun, elle doit se pousser"
+    ],
+    "explication": "Comme pour un vélo : au moins 1 m d'écart en agglomération, et 1,50 m hors agglomération. Si tu ne peux pas, attends derrière.",
+    "scene": {
+     "type": "route",
+     "alt": "Une trottinette roule devant toi, tu la dépasses largement.",
+     "vehicules": [
+      {
+       "type": "trottinette",
+       "couleur": "violet",
+       "lettre": "",
+       "trajet": [
+        [
+         260,
+         140
+        ],
+        [
+         420,
+         140
+        ]
+       ],
+       "duree": 3.4
+      },
+      {
+       "toi": true,
+       "trajet": [
+        [
+         60,
+         "bas"
+        ],
+        [
+         190,
+         "bas"
+        ],
+        [
+         300,
+         96
+        ],
+        [
+         460,
+         96
+        ],
+        [
+         600,
+         "bas"
+        ]
+       ],
+       "duree": 3.4
+      }
+     ]
+    }
+   },
+   {
+    "question": "Un ado de 13 ans file sur une trottinette électrique, sur une piste cyclable. Est-ce permis ?",
+    "choix": [
+     "Non, il faut avoir 14 ans au moins",
+     "Oui, dès 12 ans",
+     "Oui, s'il porte un casque"
+    ],
+    "explication": "Depuis septembre 2023, il faut avoir au moins 14 ans pour conduire une trottinette électrique, personnelle ou en libre-service."
+   }
+  ]
+ },
+ "aides-conduite": {
+  "sections": {
+   "Freiner et garder le contrôle": [
+    {
+     "type": "etapes",
+     "titre": "Freinage d'urgence avec l'ABS",
+     "items": [
+      {
+       "icone": "frein",
+       "titre": "Appuie fort",
+       "texte": "et garde le pied appuyé, sans pomper"
+      },
+      {
+       "icone": "volant",
+       "titre": "Tourne pour éviter",
+       "texte": "les roues ne se bloquent pas"
+      },
+      {
+       "icone": "oeil",
+       "titre": "Regarde où tu veux aller",
+       "texte": "pas l'obstacle"
+      }
+     ]
+    }
+   ],
+   "Vitesse et trajectoire": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "vitesse",
+       "titre": "Limiteur",
+       "texte": "une vitesse que tu ne dépasses pas"
+      },
+      {
+       "icone": "jauge",
+       "titre": "Régulateur",
+       "texte": "garde ta vitesse, coupé au frein"
+      },
+      {
+       "icone": "voiture",
+       "titre": "Régulateur adaptatif",
+       "texte": "garde la distance avec celle de devant"
+      },
+      {
+       "icone": "volant",
+       "titre": "Maintien dans la voie",
+       "texte": "te prévient si tu sors de ta voie"
+      }
+     ]
+    }
+   ],
+   "Ce que la voiture surveille aussi": [
+    {
+     "type": "icones",
+     "items": [
+      {
+       "icone": "baille",
+       "titre": "Alerte de somnolence",
+       "texte": "arrête-toi et fais une pause"
+      },
+      {
+       "icone": "retro",
+       "titre": "Aide en marche arrière",
+       "texte": "regarde quand même derrière toi"
+      }
+     ]
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Un obstacle surgit : tu freines à fond, la pédale vibre et fait du bruit. Que fais-tu ?",
+    "choix": [
+     "Je garde le pied appuyé fort et je tourne pour éviter",
+     "Je relâche le frein : c'est une panne",
+     "Je pompe sur la pédale"
+    ],
+    "explication": "Les vibrations, c'est l'ABS qui empêche les roues de se bloquer. Garde le pied appuyé fort : tu peux encore tourner pour éviter l'obstacle."
+   },
+   {
+    "question": "Il pleut fort sur une route de campagne et ton régulateur de vitesse est en marche. Que fais-tu ?",
+    "choix": [
+     "Je le coupe et je règle moi-même ma vitesse",
+     "Je le garde, il est plus précis que moi",
+     "Je l'augmente pour sortir vite de la pluie"
+    ],
+    "explication": "Sur route glissante, coupe le régulateur : tu dois pouvoir lever le pied et adapter ta vitesse toi-même."
+   }
+  ]
+ },
+ "voiture-electrique": {
+  "sections": {
+   "Ce qui change au volant": [
+    {
+     "type": "chiffres",
+     "items": [
+      {
+       "n": "20 km/h",
+       "t": "en dessous, la voiture émet un son pour les piétons",
+       "icone": "attention"
+      },
+      {
+       "n": "Vert",
+       "t": "vignette Crit'Air des voitures 100 % électriques",
+       "icone": "document"
+      }
+     ]
+    }
+   ],
+   "Recharger": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Ce que tu fais",
+      "points": [
+       "Te garer sur la place de la borne pour recharger",
+       "Utiliser une borne ou une prise prévue",
+       "Prévoir tes recharges avant de partir"
+      ]
+     },
+     "non": {
+      "titre": "Ce que tu ne fais pas",
+      "points": [
+       "Stationner sur la place sans recharger (35 €)",
+       "Recharger avec une rallonge ou une multiprise"
+      ]
+     }
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Ta voiture électrique est chargée à 100 %. Tu te gares sur une place avec borne pour faire tes courses, sans brancher. Est-ce permis ?",
+    "choix": [
+     "Non : la place est seulement pour recharger",
+     "Oui, ma voiture est électrique",
+     "Oui, si je reste moins d'une heure"
+    ],
+    "explication": "Une place avec borne est réservée aux voitures en train de se recharger. Sans brancher, même une électrique est en stationnement gênant : 35 € et la fourrière possible."
+   },
+   {
+    "question": "Tu roules au pas en voiture électrique sur un parking, des piétons marchent autour. Pourquoi redoubler d'attention ?",
+    "choix": [
+     "Ils peuvent ne pas m'entendre arriver",
+     "Ma voiture freine moins bien",
+     "Je n'ai pas le droit de rouler sur un parking"
+    ],
+    "explication": "À basse vitesse, une voiture électrique fait très peu de bruit, même avec le son obligatoire. Les piétons peuvent ne pas t'entendre : roule doucement et regarde partout."
+   }
+  ]
+ },
+ "chargement": {
+  "sections": {
+   "Ce qui peut dépasser": [
+    {
+     "type": "chiffres",
+     "place": "avant",
+     "items": [
+      {
+       "n": "0",
+       "t": "rien ne dépasse à l'avant",
+       "ton": "stop",
+       "icone": "attention"
+      },
+      {
+       "n": "3 m",
+       "t": "au plus à l'arrière",
+       "icone": "galerie"
+      },
+      {
+       "n": "1 m",
+       "t": "au-delà, signale le bout du chargement",
+       "icone": "attention"
+      },
+      {
+       "n": "2,55 m",
+       "t": "de large au plus",
+       "icone": "galerie"
+      }
+     ]
+    }
+   ],
+   "Bien charger": [
+    {
+     "type": "compare",
+     "oui": {
+      "titre": "Bien chargé",
+      "points": [
+       "Objets lourds en bas et au fond",
+       "Chargement arrimé",
+       "Plaque et feux visibles"
+      ]
+     },
+     "non": {
+      "titre": "Dangereux",
+      "points": [
+       "Objets libres sur la plage arrière",
+       "Vue gênée par le chargement",
+       "Dépasser le poids autorisé (PTAC)"
+      ]
+     }
+    }
+   ]
+  },
+  "situations": [
+   {
+    "question": "Tu transportes une échelle sur le toit. Elle dépasse de 1,50 m à l'arrière. Que dois-tu faire ?",
+    "choix": [
+     "Signaler le bout de l'échelle",
+     "Rien, elle dépasse de moins de 3 m",
+     "Rien : rien ne doit dépasser"
+    ],
+    "explication": "À l'arrière, le chargement peut dépasser de 3 m au plus, mais au-delà de 1 m, son extrémité doit être signalée (la nuit, avec une lumière rouge visible de derrière)."
+   },
+   {
+    "question": "Ton porte-vélos cache ta plaque d'immatriculation. Que faut-il ?",
+    "choix": [
+     "Une plaque en plus, bien visible, sur le porte-vélos",
+     "Rien, c'est toléré pour les vélos",
+     "Rouler seulement de jour"
+    ],
+    "explication": "La plaque et les feux doivent toujours rester visibles. Si le porte-vélos les cache, il faut une plaque (et des feux) en plus sur le porte-vélos."
+   }
+  ]
  }
 }

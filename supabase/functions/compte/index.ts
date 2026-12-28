@@ -313,6 +313,12 @@ async function examens(body: Record<string, unknown>) {
     if (!data?.[0]) throw new Refus("Cet examen n'existe pas (encore).", 404);
     res.examen = data[0];
   }
+  // toutes les questions des examens payants, pour l'entraînement par thème et l'examen tiré au hasard
+  if (body.tout === true) {
+    if (!achete) throw new Refus("Débloque les examens blancs pour t'entraîner sur toutes les questions.", 402);
+    const { data } = await db("examens_code?select=numero,titre,questions&order=numero");
+    res.tous = data ?? [];
+  }
   return reply(200, res);
 }
 

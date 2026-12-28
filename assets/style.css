@@ -2809,3 +2809,87 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .cours-lecon-num { font-size: var(--step--1); font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .cours-lu { font-size: var(--step--1); font-weight: 700; color: var(--ok); }
 .cours-carte { border-color: var(--signal); box-shadow: inset 0 0 0 1px var(--signal); }
+
+/* ---------- Examens blancs : examen en vraies conditions, entraînement par thème ---------- */
+.exb-menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; max-width: 56rem; }
+.exb-menu a { display: grid; gap: 0.15rem; padding: 0.8rem 0.9rem; border: 2px solid var(--ink); border-radius: var(--radius-sign);
+  background: var(--surface); color: var(--ink); text-decoration: none; }
+.exb-menu a:hover strong { text-decoration: underline; text-underline-offset: 0.18em; }
+.exb-menu strong { font-family: var(--font-display); line-height: 1.2; }
+.exb-menu span { color: var(--muted); font-size: var(--step--1); }
+@media (max-width: 620px) { .exb-menu { grid-template-columns: 1fr; } }
+.exb-regles { margin: 0 0 1rem; padding-left: 1.2rem; display: grid; gap: 0.3rem; }
+.exb-cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.7rem; }
+.exb-carte { display: flex; flex-direction: column; gap: 0.35rem; padding: 0.9rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-sign); background: var(--surface); }
+.exb-carte h3 { margin: 0; font-size: 1.1rem; }
+.exb-carte p { margin: 0; color: var(--muted); }
+.exb-carte .btn { align-self: flex-start; margin-top: auto; }
+.exb-carte .examen-etat { align-self: flex-start; }
+.exb-hasard { border-color: var(--signal); }
+.exb-themes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.6rem; }
+.exb-theme { width: 100%; display: flex; align-items: center; gap: 0.75rem; text-align: left; padding: 0.7rem 0.85rem; cursor: pointer;
+  border: 2px solid var(--ink); border-radius: var(--radius-sign); background: var(--surface); color: var(--ink); font: inherit; }
+.exb-theme:hover strong { text-decoration: underline; text-underline-offset: 0.18em; }
+.exb-theme:disabled { opacity: 0.6; cursor: default; }
+.exb-theme-num { flex: none; width: 2rem; height: 2rem; border-radius: 6px; display: grid; place-items: center; background: var(--signal);
+  color: var(--signal-ink); font-family: var(--font-display); font-weight: 800; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
+.exb-theme-txt { display: grid; gap: 0.1rem; min-width: 0; }
+.exb-theme-txt strong { font-family: var(--font-display); line-height: 1.2; }
+.exb-theme-txt span { color: var(--muted); font-size: var(--step--1); }
+.exb-debloque { font-weight: 700; color: var(--ok); }
+.exb-jeu { border: 2px solid var(--signal); border-radius: var(--radius-sign); background: var(--surface); padding: 1rem; scroll-margin-top: 0.5rem; }
+.exb-jeu-tete { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.6rem; }
+.exb-jeu-tete h2 { margin: 0; font-size: 1.25rem; }
+.exb-jeu-tete h2:focus { outline: none; }
+.exb-jeu-tete h2:focus-visible { outline: 3px solid var(--focus, var(--signal)); outline-offset: 3px; }
+.exb-quitter { background: transparent; color: var(--ink); border-color: var(--ink); }
+.exb-haut { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.exb-num, .exb-score { margin: 0; font-weight: 700; }
+.exb-score { color: var(--muted); font-size: var(--step--1); }
+.exb-barre { height: 0.4rem; background: var(--line); border-radius: 999px; overflow: hidden; margin: 0.5rem 0 0.8rem; }
+.exb-barre span { display: block; height: 100%; background: var(--signal); }
+.exb-chrono { display: flex; align-items: center; gap: 0.5rem; min-width: 9rem; flex: 1; max-width: 16rem; }
+.exb-chrono-barre { flex: 1; height: 0.6rem; border-radius: 999px; background: var(--line); overflow: hidden; }
+.exb-chrono-barre span { display: block; height: 100%; width: 100%; background: var(--ok); }
+.exb-chrono-s { font-family: var(--font-display); font-weight: 800; min-width: 2.6rem; text-align: right; font-variant-numeric: tabular-nums; }
+.exb-chrono.exb-presse .exb-chrono-barre span { background: var(--stop); }
+.exb-chrono.exb-presse .exb-chrono-s { color: var(--stop); }
+.exb-q { display: grid; gap: 0.7rem; }
+.exb-texte { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1.35; }
+.exb-img { justify-self: start; }
+.exb-scene { margin: 0; }
+.exb-choix { display: grid; gap: 0.5rem; }
+.exb-choix .quiz-choix.exb-bon { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)); }
+.exb-choix .quiz-choix.exb-manque { border-color: var(--ok); border-style: dashed; }
+.exb-choix .quiz-choix.exb-faux { border-color: var(--stop); background: color-mix(in srgb, var(--stop) 12%, var(--surface)); }
+.exb-choix .quiz-choix.exb-bon::after { content: "✓ bonne"; margin-left: auto; color: var(--ok); font-weight: 700; font-size: var(--step--1); }
+.exb-choix .quiz-choix.exb-manque::after { content: "bonne, pas cochée"; margin-left: auto; color: var(--ok); font-weight: 700; font-size: var(--step--1); }
+.exb-choix .quiz-choix.exb-faux::after { content: "✗"; margin-left: auto; color: var(--stop); font-weight: 700; }
+.exb-correction { border-left: 4px solid var(--signal); padding: 0.2rem 0 0.2rem 0.8rem; }
+.exb-correction p { margin: 0.3rem 0; }
+.exb-correction .bonne { color: var(--ok); font-weight: 700; }
+.exb-verdict { font-weight: 800; font-family: var(--font-display); }
+.exb-verdict.is-ok { color: var(--ok); }
+.exb-verdict.is-error { color: var(--stop); }
+.exb-actions { display: flex; justify-content: flex-end; }
+.exb-actions .btn { min-width: 10rem; }
+.exb-accueil { display: grid; gap: 0.6rem; justify-items: start; }
+.exb-accueil p { margin: 0; }
+.exb-revoir { margin: 0.8rem 0; }
+.exb-revoir ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
+.exb-lien { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--ink); text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+.exb-nums { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: auto; }
+.exb-nums .btn { min-width: 4.6rem; padding-inline: 0.7rem; }
+.exb-carte .exb-nums .btn { align-self: auto; margin-top: 0; }
+.exb-prix-note { margin-top: 0.6rem; }
+
+/* voie ferrée, barrière, feu de passage à niveau, balises */
+.sc-ballast { fill: #8C8276; }
+.sc-traverse { fill: #5D4A36; }
+.sc-rail { stroke: #C9CED3; stroke-width: 3; }
+.vis-balises { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.6rem; }
+.vis-balises li { display: flex; gap: 0.75rem; align-items: center; padding: 0.6rem 0.75rem; border: 1px solid var(--line); border-radius: var(--radius-sign); background: var(--surface); }
+.vis-balises .vis-balise { flex: none; background: var(--sc-sol); border-radius: 6px; padding: 4px; }
+.vis-balises div { display: grid; gap: 0.15rem; }
+.vis-balises span { color: var(--muted); font-size: var(--step--1); }
+.vis-balises .vb-code { font-weight: 700; color: var(--ink); font-size: 0.75rem; letter-spacing: 0.04em; }

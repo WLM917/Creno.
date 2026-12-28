@@ -2812,19 +2812,18 @@
   // chargés depuis la fonction compte, puis lancés de la même façon (initExamensPayants).
   // ---- Schémas animés et mises en situation des fiches du code (scripts/visuels_code.py)
   // Chaque véhicule .sc-v porte son trajet (data-p), son départ (data-t0) et sa durée (data-d), en secondes.
-  function initScenes() {
-    var figures = $all("[data-scene]");
-    if (!figures.length) return;
-    var reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Prépare l'animation d'un schéma (figure [data-scene]) et renvoie { jouer, debut }, ou null s'il n'a rien à animer.
+  var SCENE_REDUIT = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function preparerScene(fig) {
+    var reduit = SCENE_REDUIT;
     function douce(u) { return u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; }
-    figures.forEach(function (fig) {
       var vehs = $all(".sc-v[data-p]", fig).map(function (g) {
         var pts = g.getAttribute("data-p").split(" ").map(function (p) { return p.split(",").map(Number); }), cumul = [0];
         for (var i = 1; i < pts.length; i++) cumul.push(cumul[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
         return { g: g, corps: $(".sc-corps", g), pts: pts, cumul: cumul, t0: +g.getAttribute("data-t0") || 0, d: +g.getAttribute("data-d") || 2.5 };
       });
       var situation = fig.hasAttribute("data-situation");
-      if (!vehs.length && !situation) return;
+      if (!vehs.length && !situation) return null;
       var fin = Math.max.apply(null, [0].concat(vehs.map(function (v) { return v.t0 + v.d; }))), anim = null, joue = false;
       function poser(v, u) {
         var L = v.cumul[v.cumul.length - 1] * u, i = 1;
@@ -2854,6 +2853,9 @@
         }
         anim = requestAnimationFrame(image);
       }
+      var ctrl = { jouer: function () { jouer(); }, debut: function () { a(0); } };
+      // schéma d'une question d'entraînement : il s'anime seulement quand le lecteur le demande, après la réponse
+      if (fig.hasAttribute("data-apres")) return ctrl;
       var bouton = $("[data-jouer]", fig);
       if (bouton) {
         bouton.addEventListener("click", function () { a(0); jouer(); bouton.textContent = "↺ Rejouer"; });
@@ -2879,7 +2881,7 @@
         }
         $all(".sit-choix", fig).forEach(function (b) { b.addEventListener("click", function () { reveler(b); }); });
         rep.addEventListener("toggle", function () { if (rep.open && !repondu) reveler(null); });
-        return;
+        return ctrl;
       }
       if (bouton) bouton.hidden = false;
       // un schéma simple se joue tout seul la première fois qu'on le voit
@@ -2891,7 +2893,11 @@
         }, { threshold: 0.6 });
         obs.observe(fig);
       }
-    });
+      return ctrl;
+  }
+  function initScenes() {
+    $all("[data-scene]").forEach(function (fig) { if (!fig.hasAttribute("data-apres")) preparerScene(fig); });
+
     // distance d'arrêt : route sèche ou mouillée
     $all("[data-barres]").forEach(function (bloc) {
       bloc.addEventListener("click", function (ev) {
@@ -3081,92 +3087,416 @@
       montrer(0, false);
   }
 
-  /* ---------- Examens blancs payants (4 € une seule fois, reliés au compte) ---------- */
-  // Paiement Stripe : lienExamensCode (config.js) avec client_reference_id=examens-<compte>. Retour de Stripe :
-  // /code/examens-blancs/?examens=<session>. La fonction compte (action examens) vérifie le paiement, donne la liste
-  // des examens et, pour un compte qui a payé, les questions d'un examen.
-  function quizHTML(ex) {
-    var total = ex.questions.length;
-    return ex.questions.map(function (q, k) {
-      var n = k + 1;
-      var img = q.img ? '<img class="pan-img" src="' + esc(link("assets/panneaux/" + q.img + ".svg")) +
-        '" alt="Panneau de la question" width="110" height="110" decoding="async">' : "";
-      var choix = (q.choix || []).map(function (c, j) {
-        return '<label class="quiz-choix"><input type="checkbox" name="q' + n + '" value="' + j + '"><span class="quiz-lettre">' +
-          "ABCD".charAt(j) + "</span><span>" + esc(c) + "</span></label>";
-      }).join("");
-      return '<fieldset class="quiz-q" data-n="' + n + '"><legend><span class="quiz-num">Question ' + n + " sur " + total +
-        '</span><span class="quiz-texte">' + esc(q.q) + "</span></legend>" + img + '<div class="quiz-choix-liste">' + choix + "</div></fieldset>";
-    }).join("") + '<div class="quiz-actions"><button type="submit" class="btn btn-signal">Voir mon résultat</button></div>';
+  /* ---------- Examens blancs : examen en vraies conditions, entraînement par thème, mes erreurs ---------- */
+  // Questions gratuites : data/code/entrainement.json (généré par build_site.py) et l'examen n° 1 (#exb-reglages).
+  // Examens payants (4 € une seule fois) : la fonction compte (action examens) vérifie le paiement et renvoie les questions
+  // d'un examen (numero) ou de tous (tout: true) au compte qui a payé. Tout se corrige dans le navigateur : rien n'est envoyé.
+  // Les questions ratées sont gardées sur l'appareil (localStorage « creno-erreurs ») ; réussie, une question sort de la liste.
+  var ERREURS_CLE = "creno-erreurs";
+  var EXB_SECONDES = 20, EXB_NB_EXAMEN = 40, EXB_NB_SERIE = 20, EXB_SEUIL = 35;
+  function erreursLire() {
+    try { var o = JSON.parse(localStorage.getItem(ERREURS_CLE) || "{}"); return o && typeof o === "object" ? o : {}; }
+    catch (e) { return {}; }
   }
-  function initExamensPayants() {
-    var zone = $("#examens-payants");
-    if (!zone) return;
-    var form = $("#examens-achat"), offre = $("#examens-offre"), mes = $("#mes-examens"), listeEl = $("#mes-examens-liste");
-    var etatEl = $("#examens-etat"), sec = $("#examen-paye");
-    var titres = {};
-    try { titres = JSON.parse($("#fiches-titres").textContent); } catch (e) { /* liens vers les fiches sans titre */ }
-    var sid = queryParam("examens");
+  function erreursNoter(id, juste) {
+    if (!id) return;
+    try {
+      var o = erreursLire();
+      if (juste) delete o[id]; else o[id] = Date.now();
+      localStorage.setItem(ERREURS_CLE, JSON.stringify(o));
+    } catch (e) { /* stockage indisponible (navigation privée) : la liste n'est pas gardée */ }
+  }
+  function melanger(t) {
+    t = t.slice();
+    for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; }
+    return t;
+  }
+  // 40 questions sur tous les thèmes, à proportion du nombre de questions de chaque thème (au moins une par thème)
+  function tirageExamen(pool, themes, nb) {
+    var groupes = {}, total = 0;
+    pool.forEach(function (q) { (groupes[q.theme] = groupes[q.theme] || []).push(q); });
+    themes.forEach(function (t) { total += (groupes[t] || []).length; });
+    if (!total) return melanger(pool).slice(0, nb);
+    var parts = themes.map(function (t) {
+      var n = (groupes[t] || []).length;
+      return { t: t, n: n, k: n ? Math.max(1, Math.floor(nb * n / total)) : 0, reste: nb * n / total % 1 };
+    });
+    var somme = parts.reduce(function (s, p) { return s + p.k; }, 0);
+    parts.slice().sort(function (a, b) { return b.reste - a.reste; }).forEach(function (p) {
+      if (somme < nb && p.k < p.n) { p.k++; somme++; }
+    });
+    while (somme > nb) {
+      var plus = parts.filter(function (p) { return p.k > 1; }).sort(function (a, b) { return b.k - a.k; })[0];
+      if (!plus) break;
+      plus.k--; somme--;
+    }
+    var choix = [];
+    parts.forEach(function (p) { choix = choix.concat(melanger(groupes[p.t] || []).slice(0, p.k)); });
+    return melanger(choix);
+  }
+
+  function initExamensBlancs() {
+    var racine = $("#exb");
+    if (!racine) return;
+    var R = {}, titres = {};
+    try { R = JSON.parse($("#exb-reglages").textContent); } catch (e) { return; }
+    try { titres = JSON.parse($("#fiches-titres").textContent); } catch (e) { /* liens vers les leçons sans titre */ }
+    var themes = R.themes || [];
+    var jeu = $("#exb-jeu"), corps = $(".exb-jeu-corps", jeu), titreJeu = $("#exb-jeu-t");
+    var etatEl = $("#examens-etat"), form = $("#examens-achat");
+    var publiques = null, payantes = null, achete = false, chargement = null;
+    var partie = null;  // la série en cours
     var suite = "code/examens-blancs/#examens-payants";
+
     function etat(ok, html) {
       etatEl.hidden = !html;
       etatEl.className = "form-status " + (ok ? "is-ok" : "is-error");
       etatEl.innerHTML = html || "";
     }
-    function afficher(j) {
-      if (!j.achete) return;
-      offre.hidden = true;
-      mes.hidden = false;
-      var ex = j.examens || [];
-      listeEl.innerHTML = ex.length ? ex.map(function (e) {
-        return '<button type="button" class="btn btn-ghost" data-examen="' + (+e.numero) + '">' + esc(e.titre) +
-          ' <span class="sub">' + (+e.nb) + " questions</span></button>";
-      }).join("") : "<p>Les examens arrivent : reviens dans quelques heures.</p>";
+    function lienLecon(q) { return q.fiche ? link("code/fiches/" + q.fiche + "/") : ""; }
+    function chargerPubliques() {
+      if (publiques) return Promise.resolve(publiques);
+      return fetch(R.entrainement).then(function (r) {
+        if (!r.ok) throw new Error("Les questions n'ont pas pu être chargées. Vérifie ta connexion et réessaie.");
+        return r.json();
+      }).then(function (j) { publiques = j.questions || []; return publiques; });
     }
+    function versQuestions(ex) {
+      return (ex.questions || []).map(function (q, k) {
+        return { id: "p" + ex.numero + "-" + (k + 1), src: ex.titre, q: q.q, choix: q.choix || [], bonnes: q.bonnes || [],
+          explication: q.explication || "", fiche: q.fiche || "", img: q.img || "", theme: (R.theme_de || {})[q.fiche] || "" };
+      });
+    }
+    function chargerPayantes() {
+      if (!achete) return Promise.resolve([]);
+      if (payantes) return Promise.resolve(payantes);
+      return callFnCompte("compte", { action: "examens", tout: true }).then(function (j) {
+        payantes = [];
+        (j.tous || []).forEach(function (ex) { payantes = payantes.concat(versQuestions(ex)); });
+        return payantes;
+      });
+    }
+    function toutes() {
+      if (!chargement) chargement = Promise.all([chargerPubliques(), chargerPayantes()]).then(function (r) {
+        return r[0].concat(r[1]);
+      });
+      chargement.catch(function () { chargement = null; });
+      return chargement;
+    }
+    function majComptes() {
+      return toutes().then(function (pool) {
+        themes.forEach(function (t) {
+          var n = pool.filter(function (q) { return q.theme === t; }).length;
+          $all("[data-exb-compte]").forEach(function (el) {
+            if (el.getAttribute("data-exb-compte") === t) el.textContent = n + " question" + (n > 1 ? "s" : "");
+          });
+        });
+        var note = $("#exb-themes-note");
+        if (note && achete) note.textContent = pool.length + " questions en tout, avec celles de tes examens.";
+      }).catch(function () { /* les compteurs gardent les questions gratuites */ });
+    }
+    function majErreurs() {
+      var n = Object.keys(erreursLire()).length;
+      var b = $("[data-exb-erreurs]");
+      if (b) {
+        b.disabled = !n;
+        b.textContent = n ? "Refaire mes " + n + " erreur" + (n > 1 ? "s" : "") : "Pas encore d'erreur";
+      }
+      var m = $("[data-exb-nb-erreurs]");
+      if (m) m.textContent = n ? n + " question" + (n > 1 ? "s" : "") + " à refaire" : "Refais ce que tu as raté";
+    }
+    function debloquer() {
+      achete = true;
+      chargement = null;
+      $all(".exb-payant").forEach(function (li) {
+        var e = $(".examen-etat", li);
+        if (e) { e.textContent = "Débloqué"; e.classList.add("gratuit"); }
+      });
+      $all(".exb-payant [data-exb-examen]").forEach(function (b) {
+        if (b.classList.contains("exb-num-btn")) b.textContent = "n° " + b.getAttribute("data-exb-examen");
+        else { b.className = "btn btn-signal"; b.textContent = "Commencer"; }
+      });
+      var note = $("#exb-prix-note");
+      if (note) note.hidden = true;
+      $("#examens-offre").hidden = true;
+      $("#exb-debloque").hidden = false;
+      majComptes();
+    }
+
+    /* --- le lecteur : une question à la fois --- */
+    function arreterChrono() { if (partie && partie.chrono) { clearInterval(partie.chrono); partie.chrono = null; } }
+    function fermer() {
+      arreterChrono();
+      partie = null;
+      jeu.hidden = true;
+      corps.innerHTML = "";
+    }
+    function demarrer(questions, mode, titre, retour) {
+      if (!questions.length) { etat(false, "Aucune question à proposer ici pour l'instant."); return; }
+      etat(true, "");
+      arreterChrono();
+      partie = { qs: questions, mode: mode, i: 0, reponses: [], titre: titre, retour: retour || "#examen", chrono: null, valide: false };
+      titreJeu.textContent = titre;
+      jeu.hidden = false;
+      if (mode === "examen") accueilExamen();
+      else montrer();
+      jeu.scrollIntoView({ block: "start" });
+      titreJeu.focus({ preventScroll: true });
+    }
+    function accueilExamen() {
+      corps.innerHTML = '<div class="exb-accueil"><p><strong>' + partie.qs.length + " questions</strong>, " + EXB_SECONDES +
+        " secondes par question. Tu ne pourras pas revenir en arrière, et la correction s'affiche à la fin.</p>" +
+        "<p>Mets-toi au calme, comme le jour de l'examen. Il faut au moins " + Math.ceil(partie.qs.length * EXB_SEUIL / 40) + " bonnes réponses.</p>" +
+        '<button type="button" class="btn btn-signal" data-exb-go>Je suis prêt, on commence</button></div>';
+      $("[data-exb-go]", corps).addEventListener("click", function () { montrer(); });
+    }
+    function htmlQuestion(q) {
+      var media = "";
+      if (q.scene) media = '<figure class="vis vis-scene exb-scene" data-scene data-apres><div class="sc-cadre">' + q.scene + "</div></figure>";
+      else if (q.img) media = '<img class="pan-img exb-img" src="' + esc(link("assets/panneaux/" + q.img + ".svg")) +
+        '" alt="Panneau de la question" width="120" height="120" decoding="async">';
+      var choix = (q.choix || []).map(function (c, j) {
+        return '<label class="quiz-choix" data-k="' + j + '"><input type="checkbox" value="' + j + '"><span class="quiz-lettre">' +
+          "ABCD".charAt(j) + "</span><span>" + esc(c) + "</span></label>";
+      }).join("");
+      return media + '<p class="exb-texte" id="exb-q-texte">' + esc(q.q) + "</p>" +
+        '<div class="exb-choix" role="group" aria-labelledby="exb-q-texte">' + choix + "</div>";
+    }
+    function montrer() {
+      var p = partie, q = p.qs[p.i], examen = p.mode === "examen";
+      p.valide = false;
+      var bonnesSoFar = p.reponses.filter(function (r) { return r.juste; }).length;
+      corps.innerHTML = '<div class="exb-haut"><p class="exb-num">Question ' + (p.i + 1) + " sur " + p.qs.length + "</p>" +
+        (examen ? '<div class="exb-chrono" role="timer" aria-label="Temps restant"><span class="exb-chrono-barre"><span></span></span>' +
+          '<span class="exb-chrono-s">' + EXB_SECONDES + " s</span></div>"
+          : '<p class="exb-score">' + (p.i ? bonnesSoFar + " bonne" + (bonnesSoFar > 1 ? "s" : "") + " sur " + p.i : "") + "</p>") +
+        '</div><div class="exb-barre" aria-hidden="true"><span style="width:' + Math.round(p.i / p.qs.length * 100) + '%"></span></div>' +
+        '<div class="exb-q">' + htmlQuestion(q) + '<p class="quiz-alerte" role="alert" hidden></p><div class="exb-correction" hidden aria-live="polite"></div>' +
+        '<div class="exb-actions"><button type="button" class="btn btn-signal" data-exb-valider>Valider</button></div></div>' +
+        '<p class="visually-hidden" aria-live="assertive" data-exb-annonce></p>';
+      var fig = $(".exb-scene", corps);
+      p.scene = fig ? preparerScene(fig) : null;
+      $("[data-exb-valider]", corps).addEventListener("click", function () { valider(false); });
+      if (examen) lancerChrono();
+      var premier = $(".exb-choix input", corps);
+      if (premier && p.i > 0) premier.focus({ preventScroll: true });
+    }
+    function lancerChrono() {
+      var p = partie, debut = Date.now(), annonce = false;
+      var barre = $(".exb-chrono-barre span", corps), sec = $(".exb-chrono-s", corps), boite = $(".exb-chrono", corps);
+      function tic() {
+        var reste = Math.max(0, EXB_SECONDES - (Date.now() - debut) / 1000);
+        barre.style.width = (reste / EXB_SECONDES * 100) + "%";
+        sec.textContent = Math.ceil(reste) + " s";
+        boite.classList.toggle("exb-presse", reste <= 5);
+        if (reste <= 5 && !annonce) { annonce = true; var a = $("[data-exb-annonce]", corps); if (a) a.textContent = "Plus que 5 secondes."; }
+        if (reste <= 0) valider(true);
+      }
+      tic();
+      p.chrono = setInterval(tic, 200);
+    }
+    function choisies() {
+      return $all(".exb-choix input", corps).filter(function (x) { return x.checked; }).map(function (x) { return +x.value; });
+    }
+    function estJuste(q, donne) {
+      var attendu = q.bonnes || [];
+      return attendu.length === donne.length && attendu.every(function (a) { return donne.indexOf(a) >= 0; });
+    }
+    function valider(tempsEcoule) {
+      var p = partie;
+      if (!p || p.valide) return;
+      var q = p.qs[p.i], donne = choisies();
+      if (!donne.length && !tempsEcoule) {
+        var al = $(".quiz-alerte", corps);
+        al.textContent = "Coche au moins une réponse.";
+        al.hidden = false;
+        return;
+      }
+      p.valide = true;
+      arreterChrono();
+      $(".quiz-alerte", corps).hidden = true;
+      var juste = estJuste(q, donne);
+      p.reponses.push({ q: q, donne: donne, juste: juste });
+      erreursNoter(q.id, juste);
+      majErreurs();
+      if (p.mode === "examen") { suivante(); return; }
+      // entraînement : la correction tout de suite
+      $all(".exb-choix input", corps).forEach(function (x) { x.disabled = true; });
+      $all(".exb-choix .quiz-choix", corps).forEach(function (lab) {
+        var k = +lab.getAttribute("data-k"), bon = q.bonnes.indexOf(k) >= 0, pris = donne.indexOf(k) >= 0;
+        if (bon) lab.classList.add(pris ? "exb-bon" : "exb-manque");
+        else if (pris) lab.classList.add("exb-faux");
+      });
+      var c = $(".exb-correction", corps), lien = lienLecon(q);
+      c.innerHTML = '<p class="exb-verdict ' + (juste ? "is-ok" : "is-error") + '">' + (juste ? "✓ Bonne réponse !" : "✗ Pas tout à fait.") + "</p>" +
+        (juste ? "" : '<p class="bonne">Bonne réponse : ' + q.bonnes.map(function (k) { return esc(q.choix[k]); }).join(" ; ") + "</p>") +
+        "<p>" + esc(q.explication) + "</p>" +
+        (lien ? '<p><a href="' + esc(lien) + '" target="_blank" rel="noopener">Revoir la leçon « ' + esc(titres[q.fiche] || "") + " »</a></p>" : "");
+      c.hidden = false;
+      var fig = $(".exb-scene", corps);
+      if (fig) fig.classList.add("sc-montre-ordre");
+      if (p.scene) { p.scene.debut(); setTimeout(p.scene.jouer, SCENE_REDUIT ? 0 : 300); }
+      var b = $("[data-exb-valider]", corps);
+      b.textContent = p.i < p.qs.length - 1 ? "Question suivante" : "Voir mon résultat";
+      b.removeAttribute("data-exb-valider");
+      b.addEventListener("click", suivante);
+      b.focus({ preventScroll: true });
+    }
+    function suivante() {
+      var p = partie;
+      if (!p) return;
+      if (p.i < p.qs.length - 1) { p.i++; montrer(); if (p.mode !== "examen") jeu.scrollIntoView({ block: "start" }); }
+      else resultat();
+    }
+    function resultat() {
+      var p = partie, examen = p.mode === "examen", total = p.qs.length;
+      var bonnes = p.reponses.filter(function (r) { return r.juste; }).length;
+      var seuil = Math.ceil(total * EXB_SEUIL / 40), reussi = bonnes >= seuil;
+      var erreurs = p.reponses.filter(function (r) { return !r.juste; });
+      var html = '<div class="quiz-score ' + (reussi ? "reussi" : "rate") + '"><strong>' + bonnes + " / " + total + "</strong><p>" +
+        (examen ? (reussi ? "Réussi : le jour de l'examen, avec ce score, tu aurais ton code."
+          : "Pas encore : il faut au moins " + seuil + " bonnes réponses. Entraîne-toi sur tes erreurs et recommence.")
+          : (reussi ? "Très bien : ce thème est solide." : "Continue : refais tes erreurs, puis une nouvelle série.")) + "</p></div>";
+      if (erreurs.length) {
+        var parTheme = {};
+        erreurs.forEach(function (r) { if (r.q.theme) parTheme[r.q.theme] = (parTheme[r.q.theme] || 0) + 1; });
+        var aRevoir = Object.keys(parTheme).sort(function (a, b) { return parTheme[b] - parTheme[a]; });
+        if (examen && aRevoir.length) {
+          html += '<div class="exb-revoir"><p><strong>Les thèmes à revoir :</strong></p><ul>' + aRevoir.map(function (t) {
+            return '<li><button type="button" class="exb-lien" data-exb-theme="' + esc(t) + '">' + esc(t) + "</button> · " +
+              parTheme[t] + " erreur" + (parTheme[t] > 1 ? "s" : "") + "</li>";
+          }).join("") + "</ul></div>";
+        }
+        html += "<h3>Tes " + erreurs.length + " erreur" + (erreurs.length > 1 ? "s" : "") + ", expliquées</h3><ul class=\"quiz-erreurs\">";
+        erreurs.forEach(function (r) {
+          var q = r.q, lien = lienLecon(q);
+          html += "<li><strong>Question " + (p.qs.indexOf(q) + 1) + " : " + esc(q.q) + "</strong>" +
+            "<p>Ta réponse : " + (r.donne.length ? r.donne.map(function (k) { return esc(q.choix[k]); }).join(" ; ") : "aucune (temps écoulé)") + "</p>" +
+            '<p class="bonne">Bonne réponse : ' + q.bonnes.map(function (k) { return esc(q.choix[k]); }).join(" ; ") + "</p>" +
+            "<p>" + esc(q.explication) + "</p>" +
+            (lien ? '<p><a href="' + esc(lien) + '">Revoir la leçon « ' + esc(titres[q.fiche] || "") + " »</a></p>" : "") + "</li>";
+        });
+        html += "</ul>";
+      }
+      html += '<div class="quiz-nav">' + (erreurs.length ? '<button type="button" class="btn btn-signal" data-exb-refaire>Refaire ces ' + erreurs.length +
+        " erreur" + (erreurs.length > 1 ? "s" : "") + "</button>" : "") +
+        '<a class="btn btn-ghost" href="' + esc(p.retour) + '" data-exb-retour>' + (examen ? "Passer un autre examen" : "Choisir un autre thème") + "</a></div>";
+      corps.innerHTML = html;
+      var refaire = $("[data-exb-refaire]", corps);
+      if (refaire) refaire.addEventListener("click", function () {
+        demarrer(melanger(erreurs.map(function (r) { return r.q; })), "entrainement", "Mes erreurs", "#erreurs");
+      });
+      $("[data-exb-retour]", corps).addEventListener("click", function () { fermer(); });
+      titreJeu.textContent = p.titre + " · résultat";
+      jeu.scrollIntoView({ block: "start" });
+      titreJeu.focus({ preventScroll: true });
+      partie = null;
+    }
+
+    /* --- les boutons de la page --- */
+    function attente(b, txt) { b.disabled = true; var avant = b.textContent; b.textContent = txt; return function () { b.disabled = false; b.textContent = avant; }; }
+    racine.addEventListener("click", function (ev) {
+      var t = ev.target.closest ? ev.target.closest("[data-exb-examen],[data-exb-theme],[data-exb-erreurs],[data-exb-quitter]") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-exb-quitter")) {
+        if (partie && partie.mode === "examen" && partie.reponses.length && !confirmerQuitter()) return;
+        var ret = partie ? partie.retour : "#examen";
+        fermer();
+        var cible = $(ret);
+        if (cible) cible.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (t.hasAttribute("data-exb-examen")) {
+        var num = t.getAttribute("data-exb-examen");
+        if (num === "1") { demarrer((R.examen1 || []).map(function (q) { return Object.assign({ theme: (R.theme_de || {})[q.fiche] || "" }, q); }), "examen", "Examen blanc n° 1", "#examen"); return; }
+        if (!achete) { $("#examens-payants").scrollIntoView({ block: "start" }); return; }
+        var fin = attente(t, "Ouverture…");
+        if (num === "hasard") {
+          toutes().then(function (pool) { fin(); demarrer(tirageExamen(pool, themes, EXB_NB_EXAMEN), "examen", "Examen au hasard", "#examen"); })
+            .catch(function (e) { fin(); etat(false, esc(e.message)); });
+          return;
+        }
+        callFnCompte("compte", { action: "examens", numero: +num }).then(function (j) {
+          fin();
+          var ex = j.examen || {};
+          ex.numero = ex.numero || +num;
+          demarrer(versQuestions(ex), "examen", ex.titre || "Examen blanc", "#examen");
+        }).catch(function (e) {
+          fin();
+          if (e.status === 401) { location.href = lienCompte(suite); return; }
+          etat(false, esc(e.message));
+        });
+        return;
+      }
+      if (t.hasAttribute("data-exb-theme")) {
+        var theme = t.getAttribute("data-exb-theme");
+        var fin2 = attente(t, "Chargement…");
+        toutes().then(function (pool) {
+          fin2();
+          var qs = pool.filter(function (q) { return q.theme === theme; });
+          demarrer(melanger(qs).slice(0, EXB_NB_SERIE), "entrainement", theme, "#themes");
+        }).catch(function (e) { fin2(); etat(false, esc(e.message)); });
+        return;
+      }
+      if (t.hasAttribute("data-exb-erreurs")) {
+        var ids = erreursLire();
+        var fin3 = attente(t, "Chargement…");
+        toutes().then(function (pool) {
+          fin3();
+          var qs = pool.filter(function (q) { return ids[q.id]; });
+          if (!qs.length) { etat(false, achete ? "Tes erreurs ne sont plus dans les questions actuelles." : "Tes erreurs viennent des examens payants : connecte-toi avec ton compte pour les refaire."); majErreurs(); return; }
+          demarrer(melanger(qs).slice(0, EXB_NB_EXAMEN), "entrainement", "Mes erreurs", "#erreurs");
+        }).catch(function (e) { fin3(); etat(false, esc(e.message)); });
+      }
+    });
+    function confirmerQuitter() {
+      // pas de boîte de dialogue du navigateur : le bouton demande une 2e touche pour confirmer
+      var b = $("[data-exb-quitter]", jeu);
+      if (b.getAttribute("data-confirmer") === "1") { b.removeAttribute("data-confirmer"); b.textContent = "Quitter"; return true; }
+      b.setAttribute("data-confirmer", "1");
+      b.textContent = "Quitter l'examen ? Touche encore";
+      setTimeout(function () { b.removeAttribute("data-confirmer"); b.textContent = "Quitter"; }, 4000);
+      return false;
+    }
+    // clavier, comme sur la tablette de l'examen : A B C D cochent, Entrée valide
+    document.addEventListener("keydown", function (ev) {
+      if (!partie || jeu.hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      var cible = ev.target, tag = (cible.tagName || "").toLowerCase();
+      if (tag === "textarea" || (tag === "input" && cible.type !== "checkbox")) return;
+      var k = "abcd".indexOf((ev.key || "").toLowerCase());
+      if (k >= 0 && !partie.valide) {
+        var inp = $all(".exb-choix input", corps)[k];
+        if (inp && !inp.disabled) { inp.checked = !inp.checked; ev.preventDefault(); }
+        return;
+      }
+      if (ev.key === "Enter" && tag !== "button" && tag !== "a") {
+        var b = $(".exb-actions .btn", corps);
+        if (b) { ev.preventDefault(); b.click(); }
+      }
+    });
+
+    /* --- l'achat (4 € une seule fois, relié au compte) --- */
+    majErreurs();
+    var sid = queryParam("examens");
     if (auth.session() || sid) {
-      var corps = { action: "examens" };
-      if (sid) corps.session_id = sid;
-      callFnCompte("compte", corps).then(function (j) {
+      var corpsAppel = { action: "examens" };
+      if (sid) corpsAppel.session_id = sid;
+      callFnCompte("compte", corpsAppel).then(function (j) {
         if (sid) {
           if (history.replaceState) history.replaceState(null, "", location.pathname + "#examens-payants");
           $("#mes-examens-merci").hidden = !j.achete;
-          zone.scrollIntoView({ block: "start" });
+          $("#examens-payants").scrollIntoView({ block: "start" });
         }
-        afficher(j);
+        if (j.achete) debloquer();
       }).catch(function (e) {
         if (!sid) return;
-        zone.scrollIntoView({ block: "start" });
+        $("#examens-payants").scrollIntoView({ block: "start" });
         if (e.status === 401) {
           etat(false, 'Connecte-toi avec le compte qui a payé : tes examens se débloqueront tout seuls. <a href="' +
             esc(lienCompte(suite)) + '">Me connecter</a>');
         } else etat(false, esc(e.message));
       });
     }
-    listeEl.addEventListener("click", function (ev) {
-      var b = ev.target.closest ? ev.target.closest("[data-examen]") : null;
-      if (!b) return;
-      b.disabled = true;
-      etat(true, "Ouverture de l'examen…");
-      callFnCompte("compte", { action: "examens", numero: +b.getAttribute("data-examen") }).then(function (j) {
-        b.disabled = false;
-        etat(true, "");
-        var ex = j.examen || {};
-        if (!ex.questions || !ex.questions.length) { etat(false, "Cet examen est vide pour l'instant."); return; }
-        $(".quiz-form", sec).innerHTML = quizHTML(ex);
-        $("#examen-paye-t").textContent = ex.titre || "Examen blanc";
-        sec.hidden = false;
-        lancerQuiz(sec, { questions: ex.questions.map(function (q) {
-          return { bonnes: q.bonnes || [], explication: q.explication || "",
-            fiche: q.fiche ? link("code/fiches/" + q.fiche + "/") : "", fiche_titre: titres[q.fiche] || "" };
-        }) });
-        sec.scrollIntoView({ block: "start" });
-        $("#examen-paye-t").focus({ preventScroll: true });
-      }).catch(function (e) {
-        b.disabled = false;
-        if (e.status === 401) { location.href = lienCompte(suite); return; }
-        etat(false, esc(e.message));
-      });
-    });
     if (!form) return;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
@@ -3182,7 +3512,7 @@
       st.className = "form-status";
       callFnCompte("compte", { action: "examens" }).then(function (j) {
         btn.disabled = false;
-        if (j.achete) { st.textContent = ""; afficher(j); return; }
+        if (j.achete) { st.textContent = ""; debloquer(); return; }
         location.href = lien + (lien.indexOf("?") === -1 ? "?" : "&") + "client_reference_id=examens-" + s.user.id +
           "&prefilled_email=" + encodeURIComponent(s.user.email);
       }).catch(function (e) {
@@ -5000,7 +5330,7 @@
     initQuiz();
     initCours();
     initScenes();
-    initExamensPayants();
+    initExamensBlancs();
     initParcours();
     // lien vers un volet replié (#credits de la page des panneaux) : on l'ouvre
     var volet = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));

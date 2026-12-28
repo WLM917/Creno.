@@ -245,6 +245,12 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   vérifiés sur service-public.fr, Légifrance (R412-30 à 32, R414-3), Bison Futé, l'instruction interministérielle
                                   (7e partie) ; nouveaux visuels de visuels_code.py : marquages (bandes de marquage), agents (gestes),
                                   axe « annonce » / « mixte-bas » / « mixte-haut », flèches de rabattement.
+                                  Même jour, 9 leçons de plus (36 en tout) : balises-travaux, passages-niveau-tram, vehicules-prioritaires,
+                                  observer-anticiper, voies-reservees, trottinettes, aides-conduite, voiture-electrique, chargement (sources :
+                                  IISR 1re et 8e parties, R422-3, R412-11-1, R311-1, R412-7, R417-10, R312-19 à 22, service-public.fr trottinettes,
+                                  règlements UE 2019/2144 et 540/2014, dépliant vitesse de la Sécurité routière). Visuels ajoutés : balises
+                                  (dessins J1, J1bis, J3, J4, J5, J6, J10, J11, J13), éléments rails / barriere / feu_pn, véhicules train et
+                                  trottinette. Tests de chapitre de 10 à 19 questions (seuil 35/40 arrondi au-dessus).
                                   code/fiches/ + code/fiches/<slug>/ : fiches ÉCRITES PAR CRÉNO (data/code/fiches.json, 26 fiches depuis le 28 décembre 2026, 17 avant, sur les
                                   10 thèmes officiels, chiffres vérifiés sur service-public.fr, sources citées) ; jamais recopier ExamenCode.
                                   SCHÉMAS ET MISES EN SITUATION (27 décembre 2026, demande de William : « le code est trop nu, plus personne
@@ -270,9 +276,18 @@ code/                             onglet « Le code » (25 décembre 2026, choix
                                   domaine public, CC0, CC BY ou CC BY-SA SEULEMENT, SVG nettoyé (pas de script), auteur + licence + lien
                                   dans data/panneaux_credits.json et affichés en bas de la page (obligatoire pour CC BY-SA). Retirés à la
                                   main car dessin faux : B56, C65a, C65b. Vérifier chaque nouveau dessin sur une planche avant de publier.
-                                  code/examens-blancs/ : examen n° 1 gratuit (data/code/examen-1.json, 40 questions écrites par Créno,
-                                  plusieurs réponses possibles, 35/40 pour réussir, correction expliquée avec lien vers la fiche ;
-                                  initQuiz / lancerQuiz d'app.js, tout se passe dans le navigateur, rien n'est envoyé).
+                                  code/examens-blancs/ (refait le 28 décembre 2026, demande de William : « comme l'appli Stych ») : lecteur
+                                  initExamensBlancs d'app.js, trois façons de réviser. 1. EXAMEN EN VRAIES CONDITIONS : 40 questions, 20 s par
+                                  question (chrono, validé tout seul à zéro), sans retour en arrière, correction et « thèmes à revoir » à la fin ;
+                                  n° 1 gratuit (data/code/examen-1.json), n° 2 et suivants et « Examen au hasard » (40 questions tirées de toute la
+                                  banque, au prorata des thèmes : tirageExamen) pour les acheteurs ; touches A B C D et Entrée. 2. ENTRAÎNEMENT PAR
+                                  THÈME : les 10 thèmes officiels, 20 questions au hasard, correction après chaque question (mises en situation
+                                  animées après la réponse : preparerScene). Questions gratuites = data/code/entrainement.json, GÉNÉRÉ par
+                                  build_site.py (examen n° 1 + tests du cours + mises en situation des fiches, thème = thème de la fiche,
+                                  « panneaux » = circulation routière) ; un acheteur y ajoute toutes les questions payantes (fonction compte,
+                                  action examens { tout: true }). 3. MES ERREURS : questions ratées gardées sur l'appareil (localStorage
+                                  « creno-erreurs », Confidentialité), une question réussie sort de la liste. Pas de photos du vrai examen
+                                  (choix de William : pas d'images IA payantes ni volées), nos schémas animés à la place.
                                   Examens suivants : PAYANTS, 4 € UNE SEULE FOIS pour tous, présents et à venir (site.json
                                   prix_examens_code, choix de William). 25 décembre 2026 : n° 2 à 5 (160 questions, écrites par Créno,
                                   position des bonnes réponses équilibrée). Voir « Examens blancs payants » plus bas.

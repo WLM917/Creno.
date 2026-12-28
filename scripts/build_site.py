@@ -19,6 +19,7 @@ Lit :
 Chaque département et chaque ville (à partir de 2 auto-écoles) a sa propre page,
 lisible par Google sans JavaScript. Le JavaScript ajoute ensuite les filtres.
 """
+import hashlib
 import html
 import json
 import sys
@@ -1865,7 +1866,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             droite = f'<a class="suiv" href="{L("code/fiches/" + nl + "/")}"><span>Leçon suivante →</span>{esc(titres_lecons[nl])}</a>'
         else:
             droite = (f'<a class="suiv" href="{L(chemin_chap(CHAPS[ci]))}#test"><span>Fin du chapitre {ci + 1} →</span>'
-                      f'Le test : 10 questions</a>')
+                      f'Le test : {len(CHAPS[ci].get("test", []))} questions</a>')
         return f'<nav class="fiche-nav" aria-label="Leçons du cours">{gauche}{droite}</nav>'
 
     def bloc_questions(L, questions, qid, titre, consigne, extra=None):
@@ -2022,7 +2023,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         ariane_f = ariane_cours(f["slug"], f["titre"]) or [("Accueil", ""), ("Le code", "code/"), ("Fiches de révision", "code/fiches/"), (f["titre"], None)]
         if f["slug"] in place_cours:
             chap = CHAPS[place_cours[f["slug"]][0]]
-            cta = (f'<div class="fiche-cta"><p><strong>Teste-toi sur ce chapitre</strong> : 10 questions corrigées, gratuites.</p>'
+            cta = (f'<div class="fiche-cta"><p><strong>Teste-toi sur ce chapitre</strong> : {len(chap.get("test", []))} questions corrigées, gratuites.</p>'
                    f'<a class="btn btn-signal" href="{L(chemin_chap(chap))}#test">Le test du chapitre {place_cours[f["slug"]][0] + 1}</a></div>')
         else:
             cta = ('<div class="fiche-cta"><p><strong>Teste-toi</strong> avec l\'examen blanc gratuit : 40 questions corrigées.</p>'
@@ -2124,7 +2125,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <header class="view-head code-tete">
     <p class="eyebrow">Le cours complet</p>
     <h1>Le cours complet du code de la route</h1>
-    <p class="lede">Tout le code, dans l'ordre, comme un manuel : {len(CHAPS)} chapitres, {nb_lecons} leçons avec des schémas animés et des mises en situation, et un test de 10 questions corrigées à la fin de chaque chapitre. Gratuit.</p>
+    <p class="lede">Tout le code, dans l'ordre, comme un manuel : {len(CHAPS)} chapitres, {nb_lecons} leçons avec des schémas animés et des mises en situation, et un test corrigé à la fin de chaque chapitre ({nb_q_cours} questions en tout). Gratuit.</p>
   </header>
   {onglets_code(L, "cours")}
   <div class="cours-progres" id="cours-progres" hidden><p><strong data-progres-txt></strong></p><div class="cours-barre" aria-hidden="true"><span></span></div>
@@ -2135,7 +2136,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
   <p class="small">Cours écrit par Créno à partir du code de la route et des fiches officielles (service-public.fr, Sécurité routière). Les schémas sont dessinés par Créno. En cas de doute, c'est le code de la route qui fait foi.</p>
 </div>"""
         write(path, page(L, path, "code", "Cours complet du code de la route gratuit : 8 chapitres et tests corrigés | Créno",
-                         f"Le code de la route complet et gratuit : {len(CHAPS)} chapitres, {nb_lecons} leçons avec schémas animés, et un test de 10 questions corrigées par chapitre.",
+                         f"Le code de la route complet et gratuit : {len(CHAPS)} chapitres, {nb_lecons} leçons avec schémas animés, et un test corrigé à la fin de chaque chapitre.",
                          fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Le cours complet", path)])], "code"), 0.8)
         for ci, c in enumerate(CHAPS):
             path = chemin_chap(c)
@@ -2178,44 +2179,126 @@ def build(out_dir=ROOT, explicit=False, only=None):
                              f'{c["resume"]} {len(c["lecons"])} leçons et un test de {nb_t} questions corrigées, gratuit.',
                              fix_explicit(body), [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_c])], "code"), 0.7)
 
-    # examens blancs
+    # examens blancs : examen en vraies conditions (40 questions, 20 s chacune, sans retour), entraînement par thème
+    # (correction après chaque réponse) et « Mes erreurs » (gardées sur l'appareil). Lecteur : initExamensBlancs d'app.js.
     path = "code/examens-blancs/"
     L = Links(depuis(path), explicit)
-    noms_fiches = {f["slug"]: f["titre"] for f in fiches}
-    qs_html = ""
-    for n, qu in enumerate(CODE_EXAMEN_1["questions"], 1):
-        img = img_panneau(L, qu["img"], "Panneau de la question", 110) if qu.get("img") else ""
-        choix = "".join(f'<label class="quiz-choix"><input type="checkbox" name="q{n}" value="{k}"><span class="quiz-lettre">{"ABCD"[k]}</span>'
-                        f'<span>{esc(c)}</span></label>' for k, c in enumerate(qu["choix"]))
-        qs_html += (f'<fieldset class="quiz-q" data-n="{n}"><legend><span class="quiz-num">Question {n} sur {nb_q1}</span>'
-                    f'<span class="quiz-texte">{esc(qu["q"])}</span></legend>{img}<div class="quiz-choix-liste">{choix}</div></fieldset>')
-    donnees = json.dumps({"questions": [{"bonnes": qu["bonnes"], "explication": qu["explication"],
-                                          "fiche": L("code/fiches/" + qu["fiche"] + "/") if qu.get("fiche") else "",
-                                          "fiche_titre": noms_fiches.get(qu.get("fiche"), "")} for qu in CODE_EXAMEN_1["questions"]]},
-                         ensure_ascii=False).replace("</", "<\\\\/")
+    themes = CODE_FICHES.get("themes", [])
+    theme_de = {f["slug"]: f["theme"] for f in fiches}
+    theme_de["panneaux"] = "La circulation routière"  # la signalisation fait partie du thème « circulation routière »
+
+    def sans_balises(t):
+        return re.sub(r"<[^>]+>", "", str(t or "")).strip()
+
+    # questions gratuites, pour l'entraînement : l'examen n° 1, les tests du cours et les mises en situation des fiches
+    publiques = []
+    for k, qu in enumerate(CODE_EXAMEN_1["questions"], 1):
+        publiques.append({"id": f"e1-{k}", "src": "Examen blanc n° 1", **{c: qu[c] for c in ("q", "choix", "bonnes", "explication")},
+                          **({"fiche": qu["fiche"]} if qu.get("fiche") else {}), **({"img": qu["img"]} if qu.get("img") else {})})
+    for c in CHAPS:
+        for k, qu in enumerate(c.get("test", []), 1):
+            publiques.append({"id": f"c-{c['slug']}-{k}", "src": "Test du cours", **{x: qu[x] for x in ("q", "choix", "bonnes", "explication")},
+                              **({"fiche": qu["fiche"]} if qu.get("fiche") else {}), **({"img": qu["img"]} if qu.get("img") else {})})
+    for f in fiches:
+        for k, sit in enumerate(CODE_VISUELS.get(f["slug"], {}).get("situations", []), 1):
+            ordre = sorted(range(len(sit["choix"])), key=lambda j: hashlib.md5((sit["question"] + "|" + str(j)).encode()).hexdigest())
+            qu = {"id": f"s-{f['slug']}-{k}", "src": "Mise en situation", "q": sit["question"], "choix": [sit["choix"][j] for j in ordre],
+                  "bonnes": [ordre.index(sit.get("bonne", 0))], "explication": sans_balises(sit["explication"]), "fiche": f["slug"]}
+            if sit.get("scene"):
+                qu["scene"] = visuels_code.rendre_scene(sit["scene"], L)
+            publiques.append(qu)
+    for qu in publiques:
+        qu["theme"] = theme_de.get(qu.get("fiche"), "")
+    sans_theme = [qu["id"] for qu in publiques if qu["theme"] not in themes]
+    if sans_theme:
+        raise SystemExit(f"Questions sans thème officiel (fiche inconnue) : {sans_theme[:5]}")
+    (ROOT / "data" / "code" / "entrainement.json").write_text(json.dumps(
+        {"explication": "Généré par build_site.py : les questions GRATUITES de l'entraînement par thème (examen n° 1, tests du cours, "
+                        "mises en situation des fiches). Ne pas modifier à la main.", "questions": publiques},
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    par_theme = {t: sum(1 for qu in publiques if qu["theme"] == t) for t in themes}
+
     nb_payants = len(CODE_EXAMENS)
     q_payants = sum(int(e.get("nb", 0)) for e in CODE_EXAMENS)
     if nb_payants:
-        texte_payants = (f"{nb_payants} examen{'s' if nb_payants > 1 else ''} de plus ({q_payants} questions), et ceux qui "
-                         f"viendront ensuite, avec un seul paiement de {esc(PRIX_EXAMENS)}.")
+        texte_payants = (f"{nb_payants} examen{'s' if nb_payants > 1 else ''} de plus ({q_payants} questions), l'examen tiré au hasard, "
+                         f"l'entraînement sur toutes les questions, et les examens qui viendront ensuite, avec un seul paiement de {esc(PRIX_EXAMENS)}.")
     else:
         texte_payants = f"Bientôt : de nouveaux examens de 40 questions, débloqués avec un seul paiement de {esc(PRIX_EXAMENS)}."
-    liste_payants = "".join(f'<li>{esc(e["titre"])} · {int(e.get("nb", 0))} questions</li>' for e in CODE_EXAMENS)
+    cartes_examens = (f'<li class="exb-carte"><span class="examen-etat gratuit">Gratuit</span><h3>Examen blanc n° 1</h3>'
+                      f'<p>{nb_q1} questions sur tous les thèmes.</p>'
+                      f'<button type="button" class="btn btn-signal" data-exb-examen="1">Commencer</button></li>')
+    if CODE_EXAMENS:
+        cartes_examens += (f'<li class="exb-carte exb-payant exb-hasard"><span class="examen-etat">🔒 Payant</span><h3>Examen au hasard</h3>'
+                           f'<p>40 questions tirées de toutes les questions ({len(publiques) + q_payants}), sur les 10 thèmes : jamais le même deux fois.</p>'
+                           f'<button type="button" class="btn btn-ghost" data-exb-examen="hasard">🔒 Débloquer</button></li>')
+        nums = "".join(f'<button type="button" class="btn btn-ghost exb-num-btn" data-exb-examen="{int(e["numero"])}" '
+                       f'aria-label="{esc(e["titre"])}">🔒 n° {int(e["numero"])}</button>' for e in CODE_EXAMENS)
+        premier, dernier = int(CODE_EXAMENS[0]["numero"]), int(CODE_EXAMENS[-1]["numero"])
+        cartes_examens += (f'<li class="exb-carte exb-payant exb-serie"><span class="examen-etat">🔒 Payant</span>'
+                           f'<h3>Examens blancs n° {premier} à {dernier}</h3><p>{nb_payants} examens de 40 questions, toujours les mêmes : '
+                           f'refais-les pour voir tes progrès.</p><div class="exb-nums">{nums}</div></li>')
+    cartes_themes = "".join(
+        f'<li><button type="button" class="exb-theme" data-exb-theme="{esc(t)}"><span class="exb-theme-num" aria-hidden="true">{k + 1}</span>'
+        f'<span class="exb-theme-txt"><strong>{esc(t)}</strong><span data-exb-compte="{esc(t)}">{par_theme[t]} question{"s" if par_theme[t] > 1 else ""}</span></span></button></li>'
+        for k, t in enumerate(themes))
     titres_fiches = json.dumps({**{f["slug"]: f["titre"] for f in fiches}, "panneaux": "Les panneaux"}, ensure_ascii=False).replace("</", "<\\/")
-    section_payants = f"""<section class="block examens-payants" id="examens-payants" aria-labelledby="examens-payants-t">
-    <h2 id="examens-payants-t">Les examens blancs payants</h2>
-    <div class="examens-mes" id="mes-examens" hidden>
-      <p class="form-status is-ok" id="mes-examens-merci" hidden>Merci ! Ton paiement est bien arrivé : tes examens sont débloqués.</p>
-      <p>Tes examens sont débloqués sur ton compte. Choisis celui que tu veux passer :</p>
-      <div class="examens-boutons" id="mes-examens-liste"></div>
-    </div>
+    reglages = json.dumps({"entrainement": L("data/code/entrainement.json"), "themes": themes, "theme_de": theme_de,
+                           "examen1": [{"id": f"e1-{k}", **qu} for k, qu in enumerate(CODE_EXAMEN_1["questions"], 1)],
+                           "payants": [{"numero": int(e["numero"]), "titre": e["titre"], "nb": int(e.get("nb", 0))} for e in CODE_EXAMENS]},
+                          ensure_ascii=False).replace("</", "<\\/")
+    body = f"""<div class="wrap stack-lg page-pad" id="exb">
+  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Examens blancs", None)])}
+  <header class="view-head code-tete">
+    <p class="eyebrow">Examens blancs</p>
+    <h1>Examens blancs et entraînement au code</h1>
+    <p class="lede">Entraîne-toi thème par thème avec la correction tout de suite, refais tes erreurs, puis passe l'examen en vraies conditions : 40 questions, 20 secondes chacune, sans retour en arrière. Il faut 35 bonnes réponses pour réussir.</p>
+  </header>
+  {onglets_code(L, "examens")}
+  <noscript><p class="note">Active JavaScript pour t'entraîner et passer les examens : tout se passe dans ton navigateur.</p></noscript>
+  <nav class="exb-menu" aria-label="Choisir comment réviser">
+    <a href="#examen"><strong>Examen en vraies conditions</strong><span>40 questions · 20 s chacune</span></a>
+    <a href="#themes"><strong>Entraînement par thème</strong><span>Correction après chaque question</span></a>
+    <a href="#erreurs"><strong>Mes erreurs</strong><span data-exb-nb-erreurs>Refais ce que tu as raté</span></a>
+  </nav>
+  <section class="block exb-jeu" id="exb-jeu" aria-labelledby="exb-jeu-t" hidden>
+    <div class="exb-jeu-tete"><h2 id="exb-jeu-t" tabindex="-1">Examen</h2><button type="button" class="btn btn-ghost exb-quitter" data-exb-quitter>Quitter</button></div>
+    <div class="exb-jeu-corps" aria-live="off"></div>
+  </section>
+  <section class="block" id="examen" aria-labelledby="examen-t">
+    <h2 id="examen-t">Examen en vraies conditions</h2>
+    <ul class="exb-regles">
+      <li><strong>40 questions</strong> sur les 10 thèmes officiels, une ou plusieurs bonnes réponses.</li>
+      <li><strong>20 secondes</strong> par question : à zéro, ta réponse est validée telle quelle.</li>
+      <li><strong>Pas de retour en arrière</strong>, et la correction seulement à la fin.</li>
+      <li><strong>35 bonnes réponses</strong> pour réussir, comme le jour J.</li>
+    </ul>
+    <ul class="exb-cartes">{cartes_examens}</ul>
+    {f'<p class="small exb-prix-note" id="exb-prix-note">Les examens payants se débloquent tous ensemble : {esc(PRIX_EXAMENS)} une seule fois, sans abonnement. <a href="#examens-payants">Voir l\'offre</a></p>' if CODE_EXAMENS else ''}
+    <p class="small">Astuce : sur un ordinateur, les touches A, B, C, D cochent les réponses et Entrée valide.</p>
+  </section>
+  <section class="block" id="themes" aria-labelledby="themes-t">
+    <h2 id="themes-t">Entraînement par thème</h2>
+    <p>Choisis un thème : 20 questions au hasard, sans chrono. Après chaque réponse, tu vois tout de suite si c'est juste, avec l'explication et le lien vers la leçon. Les mises en situation s'animent après ta réponse.</p>
+    <ul class="exb-themes">{cartes_themes}</ul>
+    <p class="small" id="exb-themes-note">{len(publiques)} questions gratuites. Avec les examens payants, toutes leurs questions s'ajoutent à l'entraînement.</p>
+  </section>
+  <section class="block" id="erreurs" aria-labelledby="erreurs-t">
+    <h2 id="erreurs-t">Mes erreurs</h2>
+    <p>Chaque question ratée, à l'entraînement comme à l'examen, est gardée ici. Refais-les jusqu'à les avoir justes : une question réussie sort de la liste.</p>
+    <p><button type="button" class="btn btn-signal" data-exb-erreurs disabled>Pas encore d'erreur</button></p>
+    <p class="small">Ta liste d'erreurs est gardée seulement sur cet appareil : rien n'est envoyé à Créno.</p>
+  </section>
+  <section class="block examens-payants" id="examens-payants" aria-labelledby="examens-payants-t">
+    <h2 id="examens-payants-t">Débloquer tous les examens</h2>
+    <p class="form-status is-ok" id="mes-examens-merci" hidden>Merci ! Ton paiement est bien arrivé : tes examens sont débloqués.</p>
+    <p class="exb-debloque" id="exb-debloque" hidden>✓ Tes examens sont débloqués sur ton compte : choisis-en un plus haut, ou entraîne-toi sur toutes les questions.</p>
     <div id="examens-offre">
       <p>{texte_payants}</p>
-      {('<ul class="examens-contenu">' + liste_payants + '</ul>') if liste_payants else ''}
       <ul class="examens-points">
-        <li>Les mêmes règles que l'examen gratuit : 40 questions, plusieurs réponses possibles, 35 bonnes réponses pour réussir.</li>
-        <li>Chaque erreur est expliquée, avec un lien vers la bonne fiche de révision.</li>
-        <li>Un seul paiement, pas d'abonnement : les examens restent sur ton compte Créno, et les nouveaux examens sont compris.</li>
+        <li>Les mêmes règles que l'examen gratuit, en vraies conditions.</li>
+        <li>Chaque erreur est expliquée, avec un lien vers la bonne leçon.</li>
+        <li>Un seul paiement, pas d'abonnement : tout reste sur ton compte Créno, et les nouveaux examens sont compris.</li>
       </ul>
       <p class="notice" data-sans-config="lienExamensCode">Le paiement ouvre très bientôt.</p>
       <form class="form-grid examens-achat" id="examens-achat" data-si-config="lienExamensCode" hidden novalidate>
@@ -2228,50 +2311,13 @@ def build(out_dir=ROOT, explicit=False, only=None):
       </form>
     </div>
     <p class="form-status" id="examens-etat" aria-live="polite" hidden></p>
-    <script type="application/json" id="fiches-titres">{titres_fiches}</script>
   </section>
-  <section class="block quiz" id="examen-paye" aria-labelledby="examen-paye-t" hidden>
-    <h2 id="examen-paye-t" tabindex="-1">Examen blanc</h2>
-    <p class="small">Coche toutes les bonnes réponses : il peut y en avoir une ou plusieurs.</p>
-    <form class="quiz-form" novalidate></form>
-    <div class="quiz-resultat" hidden aria-live="polite"></div>
-  </section>"""
-    body = f"""<div class="wrap stack-lg page-pad">
-  {fil_ariane(L, [("Accueil", ""), ("Le code", "code/"), ("Examens blancs", None)])}
-  <header class="view-head code-tete">
-    <p class="eyebrow">Examens blancs</p>
-    <h1>Examens blancs du code de la route</h1>
-    <p class="lede">40 questions comme le jour de l'examen, plusieurs réponses possibles. Il faut au moins 35 bonnes réponses pour réussir. À la fin, chaque erreur est expliquée.</p>
-  </header>
-  {onglets_code(L, "examens")}
-  <div class="offer-grid examens-liste">
-    <a class="option option-link examen-carte" href="#examen">
-      <span class="examen-etat gratuit">Gratuit</span>
-      <h2>Examen blanc n° 1</h2>
-      <p>{nb_q1} questions sur tous les thèmes, avec la correction expliquée.</p>
-    </a>
-    <a class="option option-link examen-carte verrou" href="#examens-payants">
-      <span class="examen-etat">{esc(PRIX_EXAMENS)} une seule fois</span>
-      <h2>Les autres examens blancs</h2>
-      <p>{texte_payants}</p>
-    </a>
-  </div>
-  <section class="block quiz" id="examen" aria-labelledby="examen-t" data-quiz="quiz-1">
-    <h2 id="examen-t">Examen blanc n° 1</h2>
-    <p class="small">Coche toutes les bonnes réponses : il peut y en avoir une ou plusieurs. Une question n'est juste que si toutes ses bonnes réponses sont cochées, et aucune mauvaise.</p>
-    <noscript><p class="note">Active JavaScript pour passer l'examen et voir ta correction.</p></noscript>
-    <form class="quiz-form" novalidate>
-      {qs_html}
-      <div class="quiz-actions"><button type="submit" class="btn btn-signal">Voir mon résultat</button></div>
-    </form>
-    <div class="quiz-resultat" hidden aria-live="polite"></div>
-    <script type="application/json" id="quiz-1">{donnees}</script>
-  </section>
-  {section_payants}
-  <p class="small">Questions écrites par Créno à partir du code de la route et des fiches officielles. Ce ne sont pas les questions de l'examen officiel, qui ne sont pas publiques, et elles n'ont pas les photos et vidéos du vrai examen.</p>
+  <script type="application/json" id="fiches-titres">{titres_fiches}</script>
+  <script type="application/json" id="exb-reglages">{reglages}</script>
+  <p class="small">Questions écrites par Créno à partir du code de la route et des fiches officielles. Ce ne sont pas les questions de l'examen officiel, qui ne sont pas publiques, et elles n'ont pas les photos et vidéos du vrai examen : nos mises en situation sont des schémas animés.</p>
 </div>"""
-    write(path, page(L, path, "code", "Examen blanc du code de la route gratuit : 40 questions corrigées | Créno",
-                     "Passe un examen blanc du code de la route gratuit : 40 questions, 35 bonnes réponses pour réussir, chaque erreur expliquée.",
+    write(path, page(L, path, "code", "Examens blancs du code de la route : entraînement par thème et examen chronométré | Créno",
+                     "Entraîne-toi au code par thème avec la correction après chaque question, refais tes erreurs, et passe un examen blanc gratuit en vraies conditions : 40 questions, 20 secondes chacune.",
                      fix_explicit(body), [jsonld_ariane([("Accueil", ""), ("Le code", "code/"), ("Examens blancs", path)])], "code"), 0.8)
 
     # s'inscrire à l'examen (ancienne page « Passer le code »)

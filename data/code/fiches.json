@@ -1193,6 +1193,445 @@
     "service-public.fr : faut-il immatriculer une caravane ou une remorque ?"
    ],
    "panneaux": []
+  },
+  {
+   "slug": "balises-travaux",
+   "titre": "Balises, panonceaux et travaux",
+   "theme": "La circulation routière",
+   "resume": "Les poteaux et les plaques au bord de la route, les petits panneaux sous les grands, et les panneaux jaunes des chantiers.",
+   "sections": [
+    {
+     "titre": "Les balises",
+     "points": [
+      "Les balises sont des poteaux ou des plaques au bord de la route. Elles te guident et t'annoncent un danger, surtout la nuit : elles renvoient la lumière de tes phares.",
+      "<strong>Balise blanche à bande blanche (J1)</strong> : elle marque l'extérieur d'un virage. Si son sommet est rouge (J1bis), la route est souvent enneigée.",
+      "<strong>Balise blanche à bande rouge (J3)</strong> : elle signale une intersection. Il y en a une à chaque angle du carrefour.",
+      "<strong>Chevrons blancs sur fond bleu (J4)</strong> : un virage, souvent serré. Les chevrons montrent de quel côté il tourne.",
+      "<strong>Flèche blanche coudée sur fond bleu (J5)</strong> : le début d'un îlot. Tu le contournes par la droite.",
+      "<strong>Délinéateurs (J6)</strong> : placés des deux côtés de la route, ils dessinent le bord de la chaussée la nuit.",
+      "<strong>Balises rouges et blanches à bandes (J10)</strong> : un passage à niveau approche. Trois bandes sous le panneau, puis deux, puis une : moins il y a de bandes, plus tu es près.",
+      "<strong>Bandes bleues et blanches (J13)</strong> : un obstacle tout près de la route, comme une pile de pont."
+     ]
+    },
+    {
+     "titre": "Les panonceaux",
+     "points": [
+      "Un panonceau est le petit panneau placé sous un grand. Il précise ou limite ce que dit le panneau du dessus.",
+      "<strong>Une distance</strong> (« 150 m ») : le danger ou la règle commence à cette distance.",
+      "<strong>Une étendue</strong> (« sur 2 km ») : le danger ou la règle dure sur cette longueur.",
+      "<strong>Un dessin de véhicule</strong> (camion, bus…) : le panneau vise seulement ces véhicules.",
+      "<strong>Une flèche</strong> : le panneau vaut pour la direction ou la voie montrée.",
+      "<strong>Une inscription</strong> (« sauf riverains »…) : elle précise pour qui ou quand la règle s'applique.",
+      "<strong>Un vélo avec des flèches, sous un feu</strong> : les cyclistes peuvent passer au rouge dans la direction des flèches, en laissant passer les piétons et les véhicules qui ont le vert."
+     ]
+    },
+    {
+     "titre": "Les travaux et la signalisation temporaire",
+     "points": [
+      "Les panneaux à fond <strong>jaune</strong> sont temporaires : travaux, accident, route abîmée. Ils décrivent la route telle qu'elle est aujourd'hui.",
+      "Quand un panneau jaune dit autre chose qu'un panneau habituel, c'est le <strong>jaune</strong> que tu suis. Au sol aussi, les lignes jaunes remplacent les blanches.",
+      "Les cônes, les barrières rouges et blanches et les feux de chantier guident la circulation : ne les contourne pas.",
+      "Ralentis et sois prêt à t'arrêter : des ouvriers travaillent tout près. Respecte la vitesse imposée dans le chantier.",
+      "Un feu tricolore de chantier se respecte comme un feu normal : au rouge, tu t'arrêtes, même si personne n'arrive en face."
+     ]
+    }
+   ],
+   "retenir": [
+    "Bande rouge : intersection. Chevrons bleus : virage. Flèche sur fond bleu : contourne par la droite.",
+    "Bandes rouges qui diminuent : le passage à niveau approche.",
+    "Le panonceau précise le panneau du dessus : distance, étendue, véhicules visés.",
+    "Jaune = temporaire, et le jaune passe avant le blanc."
+   ],
+   "sources": [
+    "Instruction interministérielle sur la signalisation routière : 1re partie (balises, panonceaux) et 8e partie (signalisation temporaire)",
+    "Arrêté du 24 novembre 1967 relatif à la signalisation des routes et des autoroutes"
+   ],
+   "panneaux": [
+    "A14",
+    "A8"
+   ]
+  },
+  {
+   "slug": "passages-niveau-tram",
+   "titre": "Passages à niveau et tramway",
+   "theme": "La route",
+   "resume": "Le train et le tramway ne peuvent ni freiner court ni t'éviter : quand t'arrêter, comment traverser, que faire si tu es bloqué.",
+   "sections": [
+    {
+     "titre": "Le train a toujours la priorité",
+     "points": [
+      "Au croisement d'une route et d'une voie ferrée, le train a la <strong>priorité absolue</strong>.",
+      "Lancé à 90 km/h, un train met environ <strong>800 m</strong> pour s'arrêter, dix fois plus qu'une voiture. Il ne peut pas t'éviter.",
+      "Le triangle avec une barrière (A7) annonce un passage à niveau avec barrières ; avec une locomotive (A8), un passage à niveau sans barrière."
+     ]
+    },
+    {
+     "titre": "Quand t'arrêter",
+     "points": [
+      "Dès que le <strong>feu rouge clignote</strong> ou que la sonnerie retentit, tu t'arrêtes avant le feu, même si la barrière est encore levée.",
+      "Barrière fermée, en train de descendre <strong>ou de remonter</strong> : tu ne t'engages pas. Attends qu'elle soit complètement levée et que le feu soit éteint.",
+      "Sans barrière ni feu : ralentis, regarde des deux côtés, et ne passe que si aucun train n'approche. Un panneau STOP peut t'obliger à t'arrêter avant.",
+      "Un train peut en cacher un autre : après le passage d'un train, attends que le feu s'éteigne et que la barrière soit levée.",
+      "Franchir un passage à niveau fermé ou qui se ferme : <strong>135 €</strong> d'amende et <strong>4 points</strong> en moins."
+     ]
+    },
+    {
+     "titre": "Ne jamais rester sur les voies",
+     "points": [
+      "Ne t'engage que si tu es sûr de pouvoir sortir de l'autre côté : si la circulation est bloquée après les voies, attends avant le passage à niveau.",
+      "Ne t'arrête jamais sur les voies, même dans un bouchon.",
+      "Bloqué sur les voies : fais sortir tout le monde tout de suite et éloignez-vous des rails. Préviens ensuite avec le téléphone du passage à niveau ou le numéro affiché, et appelle le 112."
+     ]
+    },
+    {
+     "titre": "Le tramway",
+     "points": [
+      "Le tramway roule sur des rails : il ne peut pas se déporter pour t'éviter, et il lui faut beaucoup plus de distance qu'une voiture pour s'arrêter.",
+      "Sans feu ni panneau contraire, le tramway a la <strong>priorité</strong> : tu le laisses passer, même si tu es sur une route prioritaire.",
+      "Le panneau A9b annonce une traversée de voies de tramway. Ne t'arrête jamais sur les rails.",
+      "La voie réservée au tramway (panneau B27b) t'est interdite.",
+      "Le tramway est silencieux : regarde bien des deux côtés avant de traverser ses voies."
+     ]
+    }
+   ],
+   "retenir": [
+    "Feu rouge qui clignote : arrêt, même barrière levée.",
+    "Barrière qui descend ou remonte : tu ne passes pas.",
+    "Ne t'engage que si tu peux sortir de l'autre côté.",
+    "Le tramway a la priorité, sauf feu ou panneau contraire."
+   ],
+   "sources": [
+    "Code de la route (article R422-3)",
+    "Sécurité routière, dépliant « Passages à niveau » (novembre 2021)",
+    "Prévention routière, dépliant passages à niveau (2021)"
+   ],
+   "panneaux": [
+    "A7",
+    "A8",
+    "A9b",
+    "B27b"
+   ]
+  },
+  {
+   "slug": "vehicules-prioritaires",
+   "titre": "Véhicules prioritaires et corridor de sécurité",
+   "theme": "Les autres usagers",
+   "resume": "Pompiers, police, SAMU : comment les laisser passer. Et comment t'écarter d'un véhicule arrêté au bord de la route.",
+   "sections": [
+    {
+     "titre": "Les véhicules prioritaires",
+     "points": [
+      "Police, gendarmerie, douanes, pompiers, SAMU en intervention : quand ils utilisent leurs <strong>feux bleus et leur sirène à deux tons</strong>, ils sont prioritaires.",
+      "Tu dois leur céder le passage en toutes circonstances. Eux peuvent ne pas respecter les feux, les panneaux ou les priorités.",
+      "Facilite leur passage : ralentis, serre à droite, et arrête-toi si besoin, sans freiner brutalement.",
+      "Ne t'arrête pas n'importe où pour les laisser passer (au milieu d'un carrefour, sur un passage piéton), et ne les suis pas pour profiter de leur passage.",
+      "Dans un bouchon, écarte-toi pour leur ouvrir un passage, sans rouler sur la bande d'arrêt d'urgence."
+     ]
+    },
+    {
+     "titre": "Les véhicules qui ont des facilités de passage",
+     "points": [
+      "Les ambulances de transport et quelques autres véhicules utilisent une sirène à <strong>trois tons</strong>. Ils ne sont pas prioritaires : facilite leur passage, mais les règles de priorité aux intersections restent les mêmes.",
+      "Un gyrophare <strong>orange</strong> signale un véhicule lent ou qui travaille sur la route (dépanneuse, chantier, déneigement) : ralentis et dépasse-le prudemment."
+     ]
+    },
+    {
+     "titre": "Le corridor de sécurité",
+     "points": [
+      "Un véhicule est arrêté ou roule au pas sur l'accotement ou la bande d'arrêt d'urgence, avec ses feux spéciaux ou ses feux de détresse ? <strong>Ralentis</strong>, et <strong>change de voie</strong> si tu peux. Sinon, écarte-toi au maximum.",
+      "S'il est sur ta voie, ralentis et arrête-toi si besoin avant de le dépasser.",
+      "C'est le <strong>corridor de sécurité</strong>, une règle du code de la route depuis 2018. Ne pas la respecter : <strong>135 €</strong> d'amende.",
+      "Ces règles protègent les dépanneurs, les pompiers et les agents des routes, souvent percutés au bord des voies rapides."
+     ]
+    }
+   ],
+   "retenir": [
+    "Feux bleus et sirène deux tons : tu cèdes le passage, partout.",
+    "Sirène trois tons : tu facilites le passage, sans changer les priorités.",
+    "Véhicule arrêté au bord : ralentis, change de voie si tu peux, sinon écarte-toi."
+   ],
+   "sources": [
+    "Code de la route (articles R311-1 et R412-11-1)",
+    "Ministère de la Transition écologique : sécurité des agents des routes et corridor de sécurité"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "observer-anticiper",
+   "titre": "Observer et anticiper",
+   "theme": "Le conducteur",
+   "resume": "Regarder loin, tout autour, et deviner ce que vont faire les autres. Plus tu vas vite, moins tu vois sur les côtés.",
+   "sections": [
+    {
+     "titre": "Plus tu vas vite, moins tu vois sur les côtés",
+     "points": [
+      "Ton <strong>champ de vision</strong> se rétrécit quand ta vitesse augmente : environ 100° à 40 km/h, 75° à 70 km/h, 45° à 100 km/h, et seulement <strong>30° à 130 km/h</strong>.",
+      "À grande vitesse, tu ne vois presque plus ce qui arrive sur les côtés : un piéton ou un vélo qui traverse est vu trop tard.",
+      "En ville, roule doucement : il se passe beaucoup de choses sur les côtés."
+     ]
+    },
+    {
+     "titre": "Regarder loin et partout",
+     "points": [
+      "Regarde <strong>loin devant</strong> : tu vois les dangers plus tôt et tu as le temps de réagir.",
+      "Balaye du regard : devant, sur les côtés, et régulièrement dans tes <strong>rétroviseurs</strong>.",
+      "Avant de changer de direction ou de voie : rétroviseur, clignotant, puis un coup d'œil dans l'<strong>angle mort</strong>.",
+      "La nuit, sous la pluie ou dans le brouillard, tu vois moins : ralentis et garde plus de distance."
+     ]
+    },
+    {
+     "titre": "Deviner ce que vont faire les autres",
+     "points": [
+      "Un ballon qui roule sur la route : un enfant peut courir derrière.",
+      "Un bus à l'arrêt : des piétons peuvent traverser devant ou derrière lui.",
+      "Une portière qui s'ouvre, une voiture qui sort d'une place, un vélo qui s'écarte d'un obstacle : garde de la marge.",
+      "Un clignotant ne suffit pas : attends de voir l'autre voiture tourner vraiment avant de t'engager.",
+      "<strong>Voir et être vu</strong> : allume tes feux dès que la lumière baisse, et ne reste pas dans l'angle mort des autres, surtout des camions."
+     ]
+    }
+   ],
+   "retenir": [
+    "Plus tu vas vite, plus ta vision se rétrécit : 30° à 130 km/h.",
+    "Regarde loin, balaye, contrôle tes rétroviseurs.",
+    "Ballon, bus arrêté, portière : prévois ce qui peut arriver."
+   ],
+   "sources": [
+    "Délégation à la sécurité routière, dépliant « La vitesse » (champ de vision selon la vitesse)",
+    "Code de la route (articles R412-6 et R413-17)"
+   ],
+   "panneaux": [
+    "A13b"
+   ]
+  },
+  {
+   "slug": "voies-reservees",
+   "titre": "Voies réservées : bus, vélos, covoiturage",
+   "theme": "La circulation routière",
+   "resume": "Les voies où tu n'as pas le droit de rouler, et celles que tu partages avec les vélos.",
+   "sections": [
+    {
+     "titre": "Bus et tramway",
+     "points": [
+      "Le panneau rond bleu avec un bus (B27a) et le marquage « BUS » au sol réservent une voie aux transports en commun : tu n'as pas le droit d'y rouler.",
+      "Un panonceau peut y autoriser aussi les taxis ou les vélos : lis-le.",
+      "La voie reste réservée jusqu'au panneau de fin.",
+      "Si tu dois traverser la voie de bus pour tourner à droite, fais-le là où sa ligne est discontinue, et laisse passer le bus.",
+      "En agglomération, un bus qui quitte son arrêt avec son clignotant : ralentis, et arrête-toi si besoin pour le laisser repartir.",
+      "La voie du tramway (panneau B27b) t'est interdite, elle aussi."
+     ]
+    },
+    {
+     "titre": "Les vélos",
+     "points": [
+      "<strong>Rond bleu avec un vélo (B22a)</strong> : piste ou bande cyclable obligatoire, pour les vélos (et les trottinettes électriques). Tu ne roules pas dessus, et tu ne t'y arrêtes pas, même une minute.",
+      "<strong>Carré bleu avec un vélo (C113)</strong> : piste ou bande conseillée. Le cycliste peut aussi rouler sur la chaussée.",
+      "<strong>Voie verte (C115)</strong> : pour les piétons, les vélos et les rollers. Interdite aux voitures et aux motos.",
+      "Dans les <strong>zones 30</strong> et les <strong>zones de rencontre</strong>, les rues à sens unique sont en général à double sens pour les vélos : attends-toi à en croiser.",
+      "<strong>Chaussée à voie centrale</strong> : une seule voie au milieu pour les voitures des deux sens, et des bandes pour les vélos sur les côtés. Tu roules au centre ; pour croiser une voiture, tu te décales sur la bande de droite, après avoir laissé passer les vélos."
+     ]
+    },
+    {
+     "titre": "Le covoiturage",
+     "points": [
+      "Un <strong>losange blanc</strong> (sur un panneau bleu ou peint au sol) signale une voie réservée : covoiturage (au moins 2 personnes à bord, parfois 3), bus, taxis, et parfois voitures très peu polluantes. Le panneau dit qui peut y rouler.",
+      "Sur certaines routes, la voie n'est réservée que pendant les bouchons : quand le losange du panneau lumineux est allumé, elle est réservée.",
+      "Ne confonds pas avec le <strong>losange jaune</strong> bordé de blanc : lui veut dire route prioritaire.",
+      "Rouler sur une voie réservée sans en avoir le droit : <strong>135 €</strong> d'amende."
+     ]
+    }
+   ],
+   "retenir": [
+    "Voie de bus ou de tramway : interdite, sauf panonceau qui t'y autorise.",
+    "Piste ou bande cyclable : ni rouler, ni s'arrêter dessus.",
+    "Losange blanc : voie réservée. Losange jaune : route prioritaire."
+   ],
+   "sources": [
+    "Code de la route (articles R110-2, R412-7, R412-28-1, R414-3-1, R417-11)",
+    "Ministère de la Transition écologique : voies réservées",
+    "DiRIF : voies réservées en Île-de-France (2025)"
+   ],
+   "panneaux": [
+    "B27a",
+    "B22a",
+    "C113",
+    "C115",
+    "AB6"
+   ]
+  },
+  {
+   "slug": "trottinettes",
+   "titre": "Trottinettes électriques et nouveaux engins",
+   "theme": "Les autres usagers",
+   "resume": "Trottinettes, gyroroues, hoverboards : leurs règles, et comment partager la route avec eux.",
+   "sections": [
+    {
+     "titre": "Les règles des trottinettes électriques",
+     "points": [
+      "Il faut avoir au moins <strong>14 ans</strong>, et l'engin ne doit pas dépasser <strong>25 km/h</strong>.",
+      "<strong>Une seule personne</strong> à bord : transporter un passager coûte 135 €.",
+      "Écouteurs et casque audio sont interdits.",
+      "<strong>En ville</strong> : sur la piste cyclable quand il y en a une ; sinon, sur les routes limitées à 50 km/h. Le trottoir est interdit, sauf si le maire l'autorise (alors au pas, 6 km/h au plus).",
+      "<strong>Hors agglomération</strong> : seulement sur les pistes cyclables et les voies vertes. Les routes à 80 km/h seulement si une autorisation locale le permet, avec casque, gilet et feux allumés.",
+      "La nuit, ou quand on voit mal : un vêtement ou un équipement rétroréfléchissant. À Paris et dans plusieurs départements (Hauts-de-Seine, Seine-Saint-Denis, Val-de-Marne…), casque et équipement rétroréfléchissant sont obligatoires.",
+      "L'engin doit avoir des freins, un avertisseur sonore, des feux avant et arrière et des catadioptres. L'assurance responsabilité civile est obligatoire."
+     ]
+    },
+    {
+     "titre": "En voiture, partager la route avec eux",
+     "points": [
+      "Une trottinette est petite, rapide et peu visible : regarde bien avant de tourner ou d'ouvrir ta portière.",
+      "Pour la dépasser, laisse au moins <strong>1 m</strong> d'écart en ville et <strong>1,50 m</strong> hors agglomération, comme pour un vélo.",
+      "Avant de tourner à droite, vérifie ton rétroviseur et ton angle mort : une trottinette peut arriver sur la piste cyclable à ta droite."
+     ]
+    }
+   ],
+   "retenir": [
+    "Trottinette : 14 ans, 25 km/h, une seule personne, pas d'écouteurs.",
+    "En ville : piste cyclable, sinon route à 50 ; pas le trottoir, sauf autorisation.",
+    "Pour la dépasser : 1 m en ville, 1,50 m hors agglomération."
+   ],
+   "sources": [
+    "Service-public.fr : circulation à trottinette électrique (vérifié le 11 août 2026)",
+    "Décret n° 2023-848 du 31 août 2023 (âge minimum de 14 ans)",
+    "Code de la route (article R414-4)"
+   ],
+   "panneaux": [
+    "B22a",
+    "C115"
+   ]
+  },
+  {
+   "slug": "aides-conduite",
+   "titre": "Les aides à la conduite",
+   "theme": "La mécanique et les équipements",
+   "resume": "ABS, freinage d'urgence, régulateur, alerte de somnolence : ce qu'elles font, et pourquoi tu restes le conducteur.",
+   "sections": [
+    {
+     "titre": "Freiner et garder le contrôle",
+     "points": [
+      "<strong>ABS</strong> : il empêche les roues de se bloquer quand tu freines fort. Tu peux donc encore tourner le volant pour éviter un obstacle.",
+      "En urgence, appuie fort sur le frein et garde le pied appuyé : ne pompe pas. Les vibrations dans la pédale sont normales.",
+      "L'ABS ne raccourcit pas toujours la distance de freinage : il t'aide surtout à garder la direction.",
+      "<strong>ESP</strong> (contrôle de trajectoire) : il freine une roue ou réduit la puissance pour éviter un dérapage. Il ne fait pas de miracle si tu vas trop vite.",
+      "<strong>Freinage d'urgence automatique</strong> : la voiture freine seule si elle détecte un obstacle et que tu ne réagis pas."
+     ]
+    },
+    {
+     "titre": "Vitesse et trajectoire",
+     "points": [
+      "<strong>Limiteur</strong> : tu choisis une vitesse que la voiture ne dépassera pas, même si tu accélères. Sur la plupart des voitures, appuyer à fond permet de le dépasser en cas d'urgence.",
+      "<strong>Régulateur</strong> : il garde la vitesse choisie sans que tu appuies sur l'accélérateur. Il se coupe dès que tu freines. Ne l'utilise pas sur route glissante ni en ville.",
+      "<strong>Régulateur adaptatif</strong> : il ralentit tout seul pour garder la distance avec la voiture de devant.",
+      "<strong>Adaptation intelligente de la vitesse</strong> : la voiture lit la limitation et te prévient si tu la dépasses. Tu peux la couper, mais elle se remet en marche à chaque démarrage.",
+      "<strong>Aide au maintien dans la voie</strong> : elle te prévient, ou corrige un peu le volant, si tu sors de ta voie sans clignotant."
+     ]
+    },
+    {
+     "titre": "Ce que la voiture surveille aussi",
+     "points": [
+      "Depuis le 7 juillet 2024, toutes les voitures neuves ont notamment le freinage d'urgence automatique, l'aide au maintien dans la voie, l'adaptation intelligente de la vitesse, l'alerte de somnolence, un signal de freinage d'urgence et un enregistreur de données d'accident.",
+      "<strong>Alerte de somnolence</strong> : quand elle s'allume, arrête-toi dès que possible et fais une pause.",
+      "<strong>Aide en marche arrière</strong> (bips, caméra) : regarde quand même derrière toi, un enfant ou un vélo peut échapper aux capteurs.",
+      "Un voyant d'aide allumé en orange : le système a un défaut, fais vérifier la voiture.",
+      "Ces aides ne remplacent pas ta vigilance : <strong>c'est toi le conducteur</strong>, et tu restes responsable."
+     ]
+    }
+   ],
+   "retenir": [
+    "ABS : freine fort, garde le pied appuyé, tu peux encore tourner.",
+    "Limiteur = plafond. Régulateur = vitesse tenue, coupé au frein.",
+    "Les aides t'aident : c'est toi qui conduis."
+   ],
+   "sources": [
+    "Règlement (UE) 2019/2144 : équipements obligatoires sur toutes les voitures neuves depuis le 7 juillet 2024",
+    "Service-public.fr : nouveaux équipements d'assistance à la conduite (juillet 2026)",
+    "Code de la route (article R412-6)"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "voiture-electrique",
+   "titre": "Voiture électrique et hybride",
+   "theme": "La mécanique et les équipements",
+   "resume": "Silencieuse, qui accélère tout de suite, à recharger : ce qui change quand tu conduis une voiture électrique.",
+   "sections": [
+    {
+     "titre": "Ce qui change au volant",
+     "points": [
+      "Le moteur électrique pousse dès que tu appuies : accélère en douceur, surtout sur route mouillée.",
+      "En levant le pied, beaucoup de voitures électriques ralentissent nettement et rechargent leur batterie : c'est le <strong>freinage régénératif</strong>. Anticipe pour en profiter.",
+      "À basse vitesse, elles sont presque silencieuses. Depuis le 1er juillet 2021, toutes les neuves émettent un son jusqu'à environ <strong>20 km/h</strong> et en marche arrière, pour que les piétons les entendent.",
+      "Reste très attentif aux piétons et aux vélos : ils peuvent ne pas t'entendre arriver."
+     ]
+    },
+    {
+     "titre": "Recharger",
+     "points": [
+      "Une place équipée d'une borne est réservée aux voitures <strong>en train de se recharger</strong>. Y stationner sans recharger, même en électrique : 35 € d'amende, et la fourrière possible.",
+      "Recharge sur une borne ou une prise prévue pour ça, avec le câble adapté ; jamais avec une rallonge ou une multiprise.",
+      "Avant un long trajet, prévois tes recharges : le froid et la vitesse sur autoroute font baisser l'autonomie."
+     ]
+    },
+    {
+     "titre": "En cas d'accident ou de panne",
+     "points": [
+      "Dis aux secours que la voiture est électrique ou hybride : la batterie demande des précautions.",
+      "Ne touche pas aux câbles <strong>orange</strong> : ce sont des câbles à haute tension.",
+      "De la fumée ou une odeur de brûlé : fais sortir tout le monde, éloignez-vous, et appelle le 18 ou le 112.",
+      "Une voiture 100 % électrique a la vignette Crit'Air verte."
+     ]
+    }
+   ],
+   "retenir": [
+    "Silencieuse à basse vitesse : pense aux piétons.",
+    "Place avec borne : seulement pour recharger.",
+    "Câbles orange : haute tension, on n'y touche pas."
+   ],
+   "sources": [
+    "Règlement (UE) n° 540/2014 : son obligatoire sur toutes les voitures électriques et hybrides neuves depuis le 1er juillet 2021",
+    "Code de la route (article R417-10)",
+    "Service-public.fr : vignette Crit'Air"
+   ],
+   "panneaux": []
+  },
+  {
+   "slug": "chargement",
+   "titre": "Charger sa voiture",
+   "theme": "La sécurité du passager et du véhicule",
+   "resume": "Bagages, vélos, objets longs : ce qui peut dépasser, comment le signaler, et comment ne pas transformer ton coffre en danger.",
+   "sections": [
+    {
+     "titre": "Bien charger",
+     "points": [
+      "Le chargement doit être <strong>bien arrimé</strong> : il ne doit ni tomber, ni bouger, ni gêner ta vue ou tes gestes.",
+      "Mets les objets lourds en bas et au fond du coffre. Dans l'habitacle, un objet libre devient un projectile en cas de choc.",
+      "Ne dépasse pas le <strong>poids total autorisé en charge</strong> (PTAC), écrit sur la carte grise.",
+      "Voiture très chargée : gonfle les pneus comme le dit la notice pour cette charge, et baisse la hauteur de tes phares pour ne pas éblouir.",
+      "Un animal ne doit pas te gêner : installe-le à l'arrière, attaché ou dans une caisse.",
+      "Un coffre de toit fait consommer plus : enlève-le quand tu ne t'en sers plus."
+     ]
+    },
+    {
+     "titre": "Ce qui peut dépasser",
+     "points": [
+      "<strong>À l'avant</strong> : rien ne doit dépasser.",
+      "<strong>À l'arrière</strong> : 3 m au plus.",
+      "Au-delà de <strong>1 m</strong> à l'arrière, signale le bout du chargement (la nuit, avec une lumière rouge visible de derrière).",
+      "<strong>En largeur</strong> : jamais plus de 2,55 m.",
+      "Un porte-vélos ne doit cacher ni ta plaque ni tes feux. S'il les cache, il faut une plaque et des feux en plus sur le porte-vélos."
+     ]
+    }
+   ],
+   "retenir": [
+    "Avant : rien ne dépasse. Arrière : 3 m au plus, signalé au-delà de 1 m.",
+    "Largeur : 2,55 m au plus.",
+    "Plaque et feux toujours visibles."
+   ],
+   "sources": [
+    "Code de la route (articles R312-19 à R312-22)",
+    "Code de la route (article R412-6)"
+   ],
+   "panneaux": []
   }
  ]
 }

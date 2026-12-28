@@ -1,13 +1,14 @@
 {
- "explication": "Le cours complet du code (/code/cours/) : 8 chapitres dans l'ordre d'un manuel. lecons = slugs de data/code/fiches.json (« panneaux » = la page des panneaux) ; test = 10 questions corrigées, gratuites (même format que examen-1.json). Textes Créno.",
+ "explication": "Le cours complet du code (/code/cours/) : 8 chapitres dans l'ordre d'un manuel. lecons = slugs de data/code/fiches.json (« panneaux » = la page des panneaux) ; test = les questions de fin de chapitre (10 à 19) corrigées, gratuites (même format que examen-1.json). Textes Créno.",
  "chapitres": [
   {
    "slug": "signalisation",
    "titre": "La signalisation",
-   "resume": "Les panneaux et tout ce qui est peint sur la route : lignes, flèches et couleurs.",
+   "resume": "Les panneaux, tout ce qui est peint sur la route, les balises et la signalisation des chantiers.",
    "lecons": [
     "panneaux",
-    "marquage-au-sol"
+    "marquage-au-sol",
+    "balises-travaux"
    ],
    "test": [
     {
@@ -143,16 +144,57 @@
      ],
      "explication": "Le damier guide dans un carrefour compliqué. Il ne change rien aux règles de priorité.",
      "fiche": "marquage-au-sol"
+    },
+    {
+     "q": "Une balise blanche avec une bande rouge, au bord de la route, signale :",
+     "choix": [
+      "Une intersection",
+      "Un passage à niveau",
+      "Un virage"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "La balise J3, blanche à bande rouge, marque une intersection : il y en a une à chaque angle du carrefour.",
+     "fiche": "balises-travaux"
+    },
+    {
+     "q": "Sous un panneau de danger, le panonceau indique « sur 2 km ». Cela veut dire :",
+     "choix": [
+      "La vitesse est limitée pendant 2 km seulement la nuit",
+      "Le danger dure sur 2 km",
+      "Le danger commence dans 2 km"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Un panonceau d'étendue (« sur 2 km ») dit sur quelle longueur le danger ou la règle s'applique. Une distance seule (« 150 m ») dit où il commence.",
+     "fiche": "balises-travaux"
+    },
+    {
+     "q": "Dans un chantier, les panneaux jaunes contredisent les panneaux habituels. Lesquels suis-tu ?",
+     "choix": [
+      "Ceux qui me paraissent les plus logiques",
+      "Les panneaux habituels",
+      "Les panneaux jaunes"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "La signalisation temporaire (jaune) décrit la route pendant les travaux : elle passe avant la signalisation habituelle, au sol comme sur les panneaux.",
+     "fiche": "balises-travaux"
     }
    ]
   },
   {
    "slug": "intersections",
    "titre": "Intersections et priorités",
-   "resume": "Qui passe en premier : priorité à droite, panneaux, giratoires, feux et agents.",
+   "resume": "Qui passe en premier : priorité à droite, panneaux, giratoires, feux et agents, passages à niveau, tramway et véhicules prioritaires.",
    "lecons": [
     "priorites",
-    "feux-agents"
+    "feux-agents",
+    "passages-niveau-tram",
+    "vehicules-prioritaires"
    ],
    "test": [
     {
@@ -286,20 +328,103 @@
      ],
      "explication": "La flèche orange clignotante te permet de tourner dans sa direction malgré le rouge, en cédant le passage à tous.",
      "fiche": "feux-agents"
+    },
+    {
+     "q": "À un passage à niveau, la barrière remonte après le passage d'un train, mais le feu clignote encore. Que fais-tu ?",
+     "choix": [
+      "J'attends que le feu s'éteigne et que la barrière soit levée",
+      "Je passe dès que la barrière commence à remonter",
+      "Je passe si je ne vois pas d'autre train"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Un train peut en cacher un autre. Tu ne t'engages pas tant que la barrière bouge ou que le feu clignote.",
+     "fiche": "passages-niveau-tram"
+    },
+    {
+     "q": "Ta voiture cale et reste bloquée sur les voies d'un passage à niveau. Que fais-tu d'abord ?",
+     "choix": [
+      "J'essaie de redémarrer jusqu'à ce que ça marche",
+      "Je fais sortir tout le monde et on s'éloigne des voies",
+      "Je reste dans la voiture et je mets les feux de détresse"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "La vie d'abord : tout le monde sort et s'éloigne des rails. Ensuite, tu préviens avec le téléphone du passage à niveau ou le numéro affiché, et tu appelles le 112.",
+     "fiche": "passages-niveau-tram"
+    },
+    {
+     "q": "Sans feu ni panneau contraire, qui a la priorité entre un tramway et toi ?",
+     "choix": [
+      "Moi, si j'arrive par sa droite",
+      "Celui qui roule le plus vite",
+      "Le tramway"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Sans signalisation contraire, le tramway a la priorité : il ne peut ni s'écarter ni freiner court.",
+     "fiche": "passages-niveau-tram"
+    },
+    {
+     "q": "Une voiture de police arrive avec ses feux bleus et sa sirène à deux tons. Que fais-tu ?",
+     "choix": [
+      "Je lui cède le passage, même si j'ai la priorité",
+      "J'accélère pour la précéder",
+      "Je garde ma priorité au carrefour",
+      "Je facilite son passage : je ralentis et je serre à droite"
+     ],
+     "bonnes": [
+      0,
+      3
+     ],
+     "explication": "Feux bleus et sirène à deux tons : c'est un véhicule prioritaire. Tu lui cèdes le passage en toutes circonstances, en ralentissant et en serrant à droite.",
+     "fiche": "vehicules-prioritaires"
+    },
+    {
+     "q": "Le corridor de sécurité, c'est :",
+     "choix": [
+      "Ralentir et s'écarter d'un véhicule arrêté au bord, feux allumés",
+      "La distance à garder derrière une ambulance",
+      "Une voie réservée aux secours"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "À l'approche d'un véhicule arrêté ou très lent sur l'accotement ou la bande d'arrêt d'urgence, feux spéciaux ou feux de détresse allumés : tu ralentis et tu changes de voie si tu peux, sinon tu t'écartes au maximum.",
+     "fiche": "vehicules-prioritaires"
+    },
+    {
+     "q": "Une sirène à trois tons signale :",
+     "choix": [
+      "Une alarme de passage à niveau",
+      "Un véhicule à qui tu facilites le passage, sans qu'il soit prioritaire",
+      "Un véhicule prioritaire, comme les pompiers"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "La sirène à trois tons équipe par exemple les ambulances de transport : elles ont des facilités de passage, mais pas la priorité. Les prioritaires utilisent la sirène à deux tons.",
+     "fiche": "vehicules-prioritaires"
     }
    ]
   },
   {
    "slug": "circuler",
    "titre": "Circuler",
-   "resume": "Ta place sur la route, les vitesses, les distances, l'autoroute, les tunnels et les autres usagers.",
+   "resume": "Observer, ta place sur la route, les voies réservées, les vitesses, les distances, l'autoroute, les tunnels, et les autres usagers : piétons, vélos, trottinettes.",
    "lecons": [
+    "observer-anticiper",
     "placement-direction",
+    "voies-reservees",
     "vitesses",
     "distances",
     "autoroute",
     "tunnels",
-    "usagers-vulnerables"
+    "usagers-vulnerables",
+    "trottinettes"
    ],
    "test": [
     {
@@ -432,6 +557,126 @@
      ],
      "explication": "Au moins 1 m en ville et 1,5 m hors agglomération entre toi et le cycliste.",
      "fiche": "usagers-vulnerables"
+    },
+    {
+     "q": "À 130 km/h, ton champ de vision est d'environ :",
+     "choix": [
+      "100°",
+      "75°",
+      "30°"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Plus la vitesse augmente, plus le champ de vision se rétrécit : environ 100° à 40 km/h, 75° à 70 km/h, 45° à 100 km/h et 30° à 130 km/h.",
+     "fiche": "observer-anticiper"
+    },
+    {
+     "q": "Un bus est arrêté à son arrêt, de l'autre côté de la rue. Que prévois-tu ?",
+     "choix": [
+      "Des piétons peuvent traverser devant ou derrière lui",
+      "Rien, il est de l'autre côté",
+      "Le bus va reculer"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Un bus à l'arrêt cache souvent des piétons qui traversent pour l'attraper ou en descendent : ralentis et prépare-toi à t'arrêter.",
+     "fiche": "observer-anticiper"
+    },
+    {
+     "q": "Avant de changer de voie, dans quel ordre fais-tu les contrôles ?",
+     "choix": [
+      "Angle mort, puis rétroviseur après avoir changé",
+      "Rétroviseur, clignotant, angle mort, puis je change de voie",
+      "Clignotant, puis je change de voie"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Rétroviseur pour voir ce qui arrive, clignotant pour prévenir, coup d'œil dans l'angle mort, puis tu changes de voie progressivement.",
+     "fiche": "observer-anticiper"
+    },
+    {
+     "q": "Ce panneau rond bleu avec un vélo t'indique :",
+     "choix": [
+      "Une piste conseillée que tu peux emprunter",
+      "Une rue où les vélos sont interdits",
+      "Une piste ou bande cyclable obligatoire, interdite aux voitures"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Le panneau B22a (rond bleu) rend la piste ou la bande obligatoire pour les cyclistes : tu ne dois ni y rouler ni t'y arrêter.",
+     "fiche": "voies-reservees",
+     "img": "B22a"
+    },
+    {
+     "q": "Un losange jaune bordé de blanc et un losange blanc sur fond bleu veulent dire :",
+     "choix": [
+      "Route prioritaire pour le jaune, voie réservée pour le blanc",
+      "La même chose : route prioritaire",
+      "Voie réservée pour le jaune, route prioritaire pour le blanc"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Le losange jaune bordé de blanc annonce une route prioritaire. Le losange blanc signale une voie réservée, souvent au covoiturage.",
+     "fiche": "voies-reservees"
+    },
+    {
+     "q": "Dans une zone 30, une rue à sens unique :",
+     "choix": [
+      "Est à double sens pour tous",
+      "Est en général à double sens pour les vélos",
+      "Est interdite aux vélos"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Dans les zones 30 et les zones de rencontre, les rues à sens unique sont à double sens pour les cyclistes, sauf décision contraire : attends-toi à en croiser.",
+     "fiche": "voies-reservees"
+    },
+    {
+     "q": "Une trottinette électrique peut rouler :",
+     "choix": [
+      "Sur le trottoir, sans autorisation",
+      "Sur une route à 80 km/h sans autorisation",
+      "En ville, sur une route limitée à 50 km/h s'il n'y a pas de piste",
+      "Sur une piste cyclable"
+     ],
+     "bonnes": [
+      2,
+      3
+     ],
+     "explication": "En ville, la trottinette prend la piste cyclable s'il y en a une, sinon les routes limitées à 50 km/h. Le trottoir est interdit, sauf autorisation du maire.",
+     "fiche": "trottinettes"
+    },
+    {
+     "q": "La vitesse maximale d'une trottinette électrique est de :",
+     "choix": [
+      "30 km/h",
+      "45 km/h",
+      "25 km/h"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Une trottinette électrique ne doit pas dépasser 25 km/h. La débrider est interdit.",
+     "fiche": "trottinettes"
+    },
+    {
+     "q": "Hors agglomération, pour dépasser une trottinette, tu laisses au moins :",
+     "choix": [
+      "1,50 m",
+      "50 cm",
+      "1 m"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Comme pour un vélo : 1,50 m hors agglomération, 1 m en agglomération.",
+     "fiche": "trottinettes"
     }
    ]
   },
@@ -1010,10 +1255,13 @@
   {
    "slug": "vehicule",
    "titre": "Le véhicule",
-   "resume": "Entretien et équipements, passagers et enfants, éco-conduite, remorque et caravane.",
+   "resume": "Entretien et équipements, aides à la conduite, voiture électrique, passagers et enfants, chargement, remorque et éco-conduite.",
    "lecons": [
     "entretien-equipements",
+    "aides-conduite",
+    "voiture-electrique",
     "passagers-enfants",
+    "chargement",
     "eco-conduite",
     "remorque"
    ],
@@ -1147,6 +1395,127 @@
      ],
      "explication": "500 kg ou moins : pas de carte grise, mais le même numéro que la voiture qui la tracte.",
      "fiche": "remorque"
+    },
+    {
+     "q": "Avec l'ABS, quand tu freines à fond en urgence :",
+     "choix": [
+      "Tu gardes le pied appuyé fort",
+      "Tu peux encore tourner pour éviter l'obstacle",
+      "La distance de freinage est toujours divisée par deux",
+      "Tu dois pomper sur la pédale"
+     ],
+     "bonnes": [
+      0,
+      1
+     ],
+     "explication": "L'ABS empêche les roues de se bloquer : tu gardes la direction. Appuie fort et garde le pied appuyé, sans pomper.",
+     "fiche": "aides-conduite"
+    },
+    {
+     "q": "Le régulateur de vitesse :",
+     "choix": [
+      "Empêche de dépasser une vitesse même en accélérant",
+      "Garde la vitesse choisie et se coupe quand tu freines",
+      "Freine tout seul devant un piéton"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Le régulateur tient la vitesse choisie sans que tu appuies, et se coupe dès que tu freines. C'est le limiteur qui fixe une vitesse à ne pas dépasser.",
+     "fiche": "aides-conduite"
+    },
+    {
+     "q": "Ta voiture a toutes les aides à la conduite. Qui est responsable de la conduite ?",
+     "choix": [
+      "Le constructeur",
+      "Les aides, si elles sont en marche",
+      "Moi, le conducteur"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "Les aides t'assistent mais ne te remplacent pas : tu dois toujours rester attentif et maître de ton véhicule.",
+     "fiche": "aides-conduite"
+    },
+    {
+     "q": "Pourquoi les voitures électriques neuves émettent-elles un son à basse vitesse ?",
+     "choix": [
+      "Pour que les piétons les entendent arriver",
+      "Pour prévenir le conducteur que la batterie est vide",
+      "Pour imiter un moteur à essence"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "Presque silencieuses à basse vitesse, elles émettent un son jusqu'à environ 20 km/h et en marche arrière, pour la sécurité des piétons. C'est obligatoire sur toutes les neuves depuis juillet 2021.",
+     "fiche": "voiture-electrique"
+    },
+    {
+     "q": "Après un accident avec une voiture électrique, tu vois des câbles orange abîmés. Que fais-tu ?",
+     "choix": [
+      "Je les recouvre avec de l'eau",
+      "Je n'y touche pas et je préviens les secours que la voiture est électrique",
+      "Je les débranche pour couper le courant"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Les câbles orange sont à haute tension : n'y touche jamais. Dis aux secours que la voiture est électrique ou hybride.",
+     "fiche": "voiture-electrique"
+    },
+    {
+     "q": "Stationner sur une place de recharge sans recharger, c'est :",
+     "choix": [
+      "Permis la nuit seulement",
+      "Permis pour les voitures électriques",
+      "Interdit, même avec une voiture électrique"
+     ],
+     "bonnes": [
+      2
+     ],
+     "explication": "La place avec borne est réservée aux voitures en train de se recharger : sinon, stationnement gênant, 35 €.",
+     "fiche": "voiture-electrique"
+    },
+    {
+     "q": "À l'arrière de ta voiture, ton chargement peut dépasser de :",
+     "choix": [
+      "3 m au plus",
+      "5 m au plus",
+      "1 m au plus"
+     ],
+     "bonnes": [
+      0
+     ],
+     "explication": "À l'arrière, 3 m au plus. Au-delà de 1 m, le bout du chargement doit être signalé. À l'avant, rien ne doit dépasser.",
+     "fiche": "chargement"
+    },
+    {
+     "q": "Ta voiture est très chargée pour les vacances. Que fais-tu ?",
+     "choix": [
+      "Je règle la hauteur de mes phares",
+      "J'adapte la pression des pneus à la charge",
+      "Je dépasse le PTAC si tout rentre dans le coffre",
+      "Je roule plus vite pour arriver avant les bouchons"
+     ],
+     "bonnes": [
+      0,
+      1
+     ],
+     "explication": "Une voiture chargée penche vers l'arrière : baisse tes phares pour ne pas éblouir, et gonfle tes pneus comme le dit la notice pour cette charge. Ne dépasse jamais le PTAC.",
+     "fiche": "chargement"
+    },
+    {
+     "q": "Un sac lourd est posé sur la plage arrière, non attaché. Quel est le danger ?",
+     "choix": [
+      "Aucun, il est derrière moi",
+      "En cas de choc, il est projeté vers l'avant",
+      "Il fait seulement consommer plus"
+     ],
+     "bonnes": [
+      1
+     ],
+     "explication": "Un objet libre dans l'habitacle devient un projectile en cas de choc ou de freinage brutal. Range les objets lourds au fond du coffre.",
+     "fiche": "chargement"
     }
    ]
   }

@@ -99,7 +99,7 @@ assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
                                   lienCrenoProMoniteur (rempli le 28 décembre 2026 : offre visible ; vide = offre cachée), lienContactsMoniteur (crédits de contact),
-                                  lienExamensCode (examens blancs du code, 4 € ; vide = « Le paiement ouvre très bientôt »),
+                                  lienExamensCode (examens blancs du code, 4 € ; rempli le 28 décembre 2026 ; vide = « Le paiement ouvre très bientôt »),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
 assets/og.png                     image de partage (réseaux sociaux), avec le logo

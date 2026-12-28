@@ -49,7 +49,7 @@ window.CRENO_CONFIG = {
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
   lienCrenoProMoniteur: "https://buy.stripe.com/14AbJ0bCJ07Zfge4TwdZ605",
   lienContactsMoniteur: "",
-  lienExamensCode: "",
+  lienExamensCode: "https://buy.stripe.com/cNi6oGcGN07Zd86fyadZ606",
   lienGererAbonnement: "",
   formEndpoint: ""
 };

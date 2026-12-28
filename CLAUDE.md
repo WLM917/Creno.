@@ -98,7 +98,7 @@ assets/app.js                     comptes (connexion Supabase Auth en REST, sans
 assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique), lienPaiementPack (Stripe),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
-                                  lienCrenoProMoniteur (vide = offre cachée), lienContactsMoniteur (crédits de contact),
+                                  lienCrenoProMoniteur (rempli le 28 décembre 2026 : offre visible ; vide = offre cachée), lienContactsMoniteur (crédits de contact),
                                   lienExamensCode (examens blancs du code, 4 € ; vide = « Le paiement ouvre très bientôt »),
                                   lienGererAbonnement (portail client Stripe ; vidé le 2 décembre 2026 : l'ancien était une
                                   copie du lien de paiement loueur, en attente du lien du compte Créno), formEndpoint de secours
@@ -714,7 +714,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 - **Moniteurs indépendants payants** (11 décembre 2026, choix de William : pas de commission déclarée par le moniteur,
   invérifiable) :
   - **Créno Pro moniteur** (`prix_creno_pro_moniteur`, 9,99 €/mois, prix proposé par Claude et accepté) : CACHÉ tant que
-    `lienCrenoProMoniteur` (config.js) est vide (attribut data-si-config, initSiConfig d'app.js). Encadré « Gratuit, ou Créno Pro
+    `lienCrenoProMoniteur` (config.js) est vide (attribut data-si-config, initSiConfig d'app.js) ; lien rempli le 28 décembre 2026 (buy.stripe.com/14AbJ0…, compte
+    Stripe « Créno »), donc visible. Encadré « Gratuit, ou Créno Pro
     pour passer devant » + choix de formule dans « Créer ma vitrine » (pros_proposes.formule) -> paiement Stripe
     client_reference_id=pro-moniteur-<id>. Après paiement et vérification, William met "formule": "partenaire" (et "deps" :
     3 départements au plus) dans data/pros.json : vitrine en premier, bord jaune, « Partenaire », MENTION_MONITEURS sous la liste.

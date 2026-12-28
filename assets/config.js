@@ -47,7 +47,7 @@ window.CRENO_CONFIG = {
   lienPaiementPackDdt: "https://buy.stripe.com/cNi9ASbCJdYP0lkdq2dZ604",
   lienCrenoPro: "https://buy.stripe.com/bJe00idKR07Z6JI3PsdZ600",
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",
-  lienCrenoProMoniteur: "",
+  lienCrenoProMoniteur: "https://buy.stripe.com/14AbJ0bCJ07Zfge4TwdZ605",
   lienContactsMoniteur: "",
   lienExamensCode: "",
   lienGererAbonnement: "",

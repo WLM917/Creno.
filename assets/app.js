@@ -4025,6 +4025,77 @@
     pn: "Ralentis et regarde. Ne t'engage jamais si les feux rouges clignotent ou si les barrières bougent, et ne t'arrête jamais sur les voies.",
     tram: "Laisse passer le tramway. Regarde des deux côtés avant de traverser les voies, et ne t'arrête jamais dessus."
   };
+  // ---- Voix du guidage (synthèse vocale du navigateur, sans bibliothèque), partagée par l'aperçu et les parcours.
+  // iPhone / iPad : la 1re phrase doit partir pendant le toucher (sinon Safari la bloque sans rien dire) ; certaines voix
+  // « fantaisie » d'Apple (Eddy, Flo, Grand-mère…) sont proposées mais restent parfois muettes : on prend la voix française
+  // par défaut de l'appareil. « playback » fait passer la voix malgré le mode silencieux (Safari 17 et plus).
+  var VOIX_FANTAISIE = /^(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grand|reed|rocko|sandy|shelley|jacques)\b/i;
+  var voixEtat = { debloque: 0, gardees: [] };
+  function voixDispo() { return "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function"; }
+  function voixFr() {
+    var vs = [];
+    try { vs = window.speechSynthesis.getVoices() || []; } catch (err) { return null; }
+    var fr = vs.filter(function (v) { return /^fr([-_]|$)/i.test(v.lang || "") && !VOIX_FANTAISIE.test(v.name || ""); });
+    var france = fr.filter(function (v) { return /^fr[-_]FR$/i.test(v.lang); });
+    return fr.filter(function (v) { return v.default; })[0] || france.filter(function (v) { return v.localService; })[0] ||
+      france[0] || null;  // aucune : la langue fr-FR suffit, l'appareil choisit
+  }
+  // à appeler au début de chaque toucher qui peut faire parler (Écouter, Voix, Lancer, Suivant, Suivre ma position)
+  function voixDebloquer() {
+    if (!voixDispo()) return;
+    var sy = window.speechSynthesis;
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+    } catch (err) { /* pas d'audioSession : tant pis */ }
+    try { if (sy.paused) sy.resume(); } catch (err) { /* rien */ }
+    if (voixEtat.debloque) return;
+    voixEtat.debloque = Date.now();
+    try { var u = new SpeechSynthesisUtterance(" "); u.volume = 0; u.lang = "fr-FR"; sy.speak(u); voixEtat.gardees.push(u); } catch (err) { /* rien */ }
+  }
+  // dit txt ; attendre = après la phrase en cours (sinon on la coupe) ; souci(code) si la voix ne part pas
+  function voixDire(txt, attendre, souci) {
+    if (!txt || !voixDispo()) return;
+    var sy = window.speechSynthesis, u;
+    try {
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+    } catch (err) { /* rien */ }
+    try { u = new SpeechSynthesisUtterance(txt); } catch (err) { if (souci) souci("aucune"); return; }
+    u.lang = "fr-FR";
+    u.volume = 1;
+    var v = voixFr();
+    if (v) u.voice = v;
+    var parti = false;
+    u.onstart = u.onend = function () { parti = true; };
+    u.onerror = function (ev) {
+      var e = (ev && ev.error) || "";
+      parti = true;  // coupée par la phrase suivante (« interrupted ») : pas un souci
+      if (souci && e !== "interrupted" && e !== "canceled") souci(e || "erreur");
+    };
+    voixEtat.gardees.push(u);  // gardée en mémoire : certains navigateurs coupent une phrase « oubliée »
+    if (voixEtat.gardees.length > 4) voixEtat.gardees.shift();
+    try { if (sy.paused) sy.resume(); } catch (err) { /* rien */ }
+    // juste après le déblocage (même toucher) : on met la phrase à la suite, sans rien couper
+    var memeToucher = Date.now() - voixEtat.debloque < 600;
+    try {
+      if (!attendre && !memeToucher && (sy.speaking || sy.pending)) {
+        sy.cancel();  // pas de cancel() collé à speak() : Safari perdait la phrase
+        setTimeout(function () { try { sy.speak(u); } catch (err) { /* rien */ } }, 150);
+      } else sy.speak(u);
+    } catch (err) { if (souci) souci("erreur"); return; }
+    if (souci) setTimeout(function () {
+      if (!parti && !sy.speaking && !sy.pending) souci("silence");
+    }, 3000);
+  }
+  var VOIX_AIDE = "La voix ne démarre pas. Sur iPhone ou iPad : coupe le mode silencieux (la cloche du centre de contrôle), " +
+    "monte le son avec les boutons sur le côté, puis réessaie. Toujours rien : Réglages > Accessibilité > " +
+    "Contenu énoncé > Voix > Français, et choisis une voix.";
+  function etiquetteVoix(b, on) {
+    if (!b) return;
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.textContent = on ? "Voix activée" : "Écouter";
+  }
+  if (voixDispo()) { try { window.speechSynthesis.getVoices(); } catch (err) { /* charge la liste des voix */ } }
+
   var PARCOURS_DIRE = { stop: "Stop. Arrêt complet.", priorite: "Priorité à droite probable. Regarde à droite.", cedez: "Cédez-le-passage.",
     feux: "Feux tricolores.", pn: "Passage à niveau.", tram: "Voies de tramway. Laisse passer le tram." };
   var PIEGES_POIDS = { pn: 6, tram: 5, insertion: 5, stop: 4, priorite: 3, sortie: 3, cedez: 2, giratoire: 2, feux: 1 };
@@ -4817,7 +4888,7 @@
         '<div class="parcours-carte"><div class="guidage apercu-guidage" role="region" aria-label="Essai du guidage rue par rue">' +
         '<div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span><span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-a="prec">← Précédent</button><button type="button" data-a="suiv">Suivant →</button>' +
-        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div></div>' +
+        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div><p class="gd-info" aria-live="polite"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Aperçu du parcours 1 autour du centre"></div></div>' +
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le début du parcours 1</span>' +
         '<span class="pl-item">' + cadenasParcours(16) + "la suite, avec l'abonnement</span>" +
@@ -4835,15 +4906,8 @@
       var k = 0, voix = false;
       function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
       function dire(txt) {
-        if (!voix || !txt || !("speechSynthesis" in window)) return;
-        try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (err) { /* rien */ }
-        try {
-          var sy = window.speechSynthesis, u = new SpeechSynthesisUtterance(txt);
-          u.lang = "fr-FR";
-          var v = sy.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
-          if (v) u.voice = v;
-          if (sy.speaking || sy.pending) { sy.cancel(); setTimeout(function () { sy.speak(u); }, 150); } else sy.speak(u);
-        } catch (err) { /* pas de voix sur cet appareil : le texte reste affiché */ }
+        if (!voix) return;
+        voixDire(txt, false, function () { $(".gd-info", bandeau).textContent = VOIX_AIDE; });
       }
       function montrer(bouger) {
         var fini = k >= items.length, e = items[k] || {}, avant = items[k - 1];
@@ -4871,12 +4935,14 @@
         var b = ev.target.closest("button[data-a]");
         if (!b) return;
         var a = b.getAttribute("data-a");
+        if (voix || a === "voix") voixDebloquer();
         if (a === "prec") k = Math.max(0, k - 1);
         if (a === "suiv") k = Math.min(items.length, k + 1);
         if (a === "voix") {
-          voix = !voix;
-          b.setAttribute("aria-pressed", voix ? "true" : "false");
-          if (!voix && "speechSynthesis" in window) window.speechSynthesis.cancel();
+          voix = !voix && voixDispo();
+          etiquetteVoix(b, voix);
+          $(".gd-info", bandeau).textContent = !voixDispo() ? "Pas de voix sur cet appareil : lis les étapes à l'écran." : "";
+          if (!voix && voixDispo()) window.speechSynthesis.cancel();
         }
         montrer(a !== "voix");
       });
@@ -4990,7 +5056,7 @@
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-g="prec">← Précédent</button><button type="button" data-g="suiv">Suivant →</button>' +
-        '<button type="button" data-g="voix" aria-pressed="true">Voix</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
+        '<button type="button" data-g="voix" aria-pressed="true">Voix activée</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
         '<button type="button" data-g="stop">Arrêter</button></div><p class="gd-info"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
         // tracé rue par rue (plan des rues du robot), SOUS la carte : ce qui change ici ne fait jamais bouger la carte
@@ -5056,22 +5122,8 @@
       // iPhone / iPad : la voix du navigateur se tait en mode silencieux ; « playback » la fait passer comme une vidéo
       // (Safari 17 et plus), et on ne coupe une phrase en cours qu'avec une petite pause (sinon Safari perd la suivante).
       function parler(txt, attendre) {
-        if (!gd || !gd.voix || !txt || !("speechSynthesis" in window)) return;
-        try {
-          if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
-        } catch (err) { /* pas d'audioSession : tant pis */ }
-        try {
-          var sy = window.speechSynthesis;
-          var u = new SpeechSynthesisUtterance(txt);
-          u.lang = "fr-FR";
-          var v = sy.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
-          if (v) u.voice = v;
-          gd.phrase = u;  // gardée en mémoire : certains navigateurs coupent une phrase « oubliée »
-          if (!attendre && (sy.speaking || sy.pending)) {
-            sy.cancel();
-            setTimeout(function () { if (gd && gd.voix) sy.speak(u); }, 150);
-          } else sy.speak(u);
-        } catch (err) { /* pas de voix sur cet appareil : le texte reste affiché */ }
+        if (!gd || !gd.voix) return;
+        voixDire(txt, attendre, function () { if (gd && gd.voix) info(VOIX_AIDE); });
       }
       function info(txt) { $(".gd-info", bandeau).textContent = txt || ""; }
       function montrer(dist) {
@@ -5179,9 +5231,10 @@
       }
       function lancerGuidage() {
         if (arreterGuidage) arreterGuidage();
-        gd = { items: itemsActifs.slice(), i: 0, voix: "speechSynthesis" in window, gps: false, watch: null, annonce: -1 };
+        gd = { items: itemsActifs.slice(), i: 0, voix: voixDispo(), gps: false, watch: null, annonce: -1 };
+        voixDebloquer();  // pendant le toucher sur « Lancer le guidage » : sinon iPhone et iPad gardent la voix muette
         bandeau.hidden = false;
-        $('[data-g="voix"]', bandeau).setAttribute("aria-pressed", String(gd.voix));
+        etiquetteVoix($('[data-g="voix"]', bandeau), gd.voix);
         if (!gd.voix) info("Pas de voix sur cet appareil : lis les étapes à l'écran.");
         else info("Tu n'entends rien ? Coupe le mode silencieux (la cloche dans le centre de contrôle) et monte le volume.");
         if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (gd) gd.veille = w; else w.release(); }).catch(function () {});
@@ -5205,13 +5258,14 @@
         var b = ev.target.closest("[data-g]");
         if (!b || !gd) return;
         var g = b.getAttribute("data-g");
+        if (g !== "stop" && (gd.voix || g === "voix")) voixDebloquer();
         if (g === "prec") aller(gd.i - 1);
         else if (g === "suiv") aller(gd.i + 1);
         else if (g === "stop") arreterGuidage();
         else if (g === "voix") {
-          gd.voix = !gd.voix && "speechSynthesis" in window;
-          b.setAttribute("aria-pressed", String(gd.voix));
-          if (!gd.voix && "speechSynthesis" in window) speechSynthesis.cancel();
+          gd.voix = !gd.voix && voixDispo();
+          etiquetteVoix(b, gd.voix);
+          if (!gd.voix) { if (voixDispo()) speechSynthesis.cancel(); info(""); }
           else parler(phrase(gd.items[gd.i], 0));
         } else if (g === "gps") {
           if (gd.gps) { arreterGps(); info(""); } else suivreGps();

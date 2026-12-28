@@ -709,7 +709,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     la carte suit le point bleu ; annonces : virages à 260 m puis à 45 m, panneaux à 120 m (phrases groupées, sans couper) ;
     hors du parcours (> 60 m) : « Tu es sorti du parcours », sans recalcul d'itinéraire ; signal perdu = message, le suivi
     continue (seul un refus l'arrête, avec le chemin des réglages iPhone/iPad). Voix : navigator.audioSession.type = « playback »
-    (Safari 17+, sinon le mode silencieux coupe la voix) et pas de cancel() juste avant speak() (Safari perdait la phrase). data.zone n'existe que pour les centres
+    (Safari 17+, sinon le mode silencieux coupe la voix) et pas de cancel() juste avant speak() (Safari perdait la phrase). 28 décembre 2026 (William : « la voix ne sort pas » sur
+    iPad) : voixDire / voixDebloquer d'app.js, communs à l'aperçu et aux parcours : 1re phrase dite PENDANT le toucher (phrase vide
+    de déblocage, sinon Safari bloque sans rien dire), voix française par défaut de l'appareil (jamais les voix fantaisie Eddy, Flo,
+    Grand-mère…, VOIX_FANTAISIE), bouton « Voix activée » / « Écouter » (avant : « Voix », allumé par défaut, qu'on éteignait sans le
+    savoir), et message VOIX_AIDE si la voix renvoie une erreur ou ne démarre pas en 3 s (mode silencieux, volume, Réglages >
+    Accessibilité > Contenu énoncé > Voix). data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026.
     « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création
     les panneaux ne captent plus le toucher), calculerPerso d'app.js demande l'itinéraire à la Géoplateforme (IGN, gratuit, sans clé,

@@ -3805,10 +3805,27 @@
     };
   }
 
+  // Flèches du guidage, partagées par le guidage complet et par l'aperçu gratuit
+  var PARCOURS_FLECHES = {
+    droite: "M9 21V12a4 4 0 0 1 4-4h6M16 4.5 19.5 8 16 11.5", gauche: "M15 21V12a4 4 0 0 0-4-4H5M8 4.5 4.5 8 8 11.5",
+    droit: "M12 21V4M7.5 8.5 12 4l4.5 4.5", depart: "M12 21V4M7.5 8.5 12 4l4.5 4.5",
+    arrivee: "M12 21v-7M12 14c-3 0-5-2.5-5-5.5a5 5 0 0 1 10 0c0 3-2 5.5-5 5.5Z"
+  };
+  function iconeEtapeParcours(e) {
+    if (PARCOURS_PANNEAUX[e.t]) return panneauParcours(e.t, 40);
+    return '<svg viewBox="0 0 24 24" width="40" height="40"><path d="' + (PARCOURS_FLECHES[e.t] || PARCOURS_FLECHES.droit) +
+      '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+  function cadenasParcours(taille, ouvert) {
+    return '<svg class="cadenas" viewBox="0 0 24 24" width="' + taille + '" height="' + taille + '" aria-hidden="true">' +
+      '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2.2" fill="currentColor"/>' +
+      '<path d="' + (ouvert ? "M8 10.5V7.5a4 4 0 0 1 7.6-1.7" : "M8 10.5V7.5a4 4 0 0 1 8 0v3") + '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  }
+
   function initParcours() {
     var sec = $("[data-parcours]");
     if (!sec) return;
-    var app = $("#parcours-app"), verrou = $("#parcours-verrou"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
+    var app = $("#parcours-app"), zone = $("#parcours-zone"), etatEl = $("#parcours-etat");
     // data-gratuit="1" (site.json parcours_gratuits) : ouverts à tous, sans compte. Sinon : compte qui a acheté le pack.
     var gratuit = sec.getAttribute("data-gratuit") === "1";
     var appel = function (corps) { return gratuit ? callFn("compte", corps) : callFnCompte("compte", corps); };
@@ -3817,6 +3834,7 @@
     var recherche = rechercheCentres(sec, function (c) {
       if (history.replaceState) history.replaceState(null, "", "#centre-" + c.i);
       if (c.n) { charger(c.i); return; }
+      atoutsGeneraux(true);
       if (arreterGuidage) arreterGuidage();
       if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
       etatEl.textContent = "";
@@ -3833,21 +3851,172 @@
     window.addEventListener("hashchange", function () {   // lien #centre-… suivi sans recharger la page
       if (/^#centre-/.test(location.hash) && !app.hidden) depart();
     });
-    if (gratuit) { depart(); }
-    else if (auth.session()) {
-      $("#parcours-connexion").hidden = true;
+    // Sans le pack, chaque centre montre un aperçu gratuit (fonction compte, action parcours + apercu) : le début du
+    // parcours 1 sur la vraie carte, les panneaux autour du départ, la liste des 5 parcours. Le reste s'ouvre avec le pack.
+    // déclarées avant le premier depart() : sans compte, il est appelé tout de suite (pas après une réponse du serveur)
+    var vueActuelle = null, detailsOuverts = false, arreterGuidage = null, demandeApercu = 0;
+    var mode = gratuit ? "complet" : "apercu";
+    var vente = $("#parcours-vente"), statut = $("#parcours-statut");
+    var prixPack = sec.getAttribute("data-prix-pack") || "";
+    if (gratuit || !auth.session()) depart();
+    else {
       appel({ action: "parcours" }).then(function () {
-        verrou.hidden = true;
-        app.hidden = false;
+        mode = "complet";
+        if (vente) vente.hidden = true;  // il a déjà le pack : plus besoin de le lui vendre
         depart();
       }).catch(function (e) {
-        if (e.status === 402) { $("#parcours-verrou-txt").textContent = e.message + " Ils sont compris dans les deux formules du pack."; return; }
-        if (e.status === 401) { $("#parcours-connexion").hidden = false; return; }
-        $("#parcours-verrou-txt").textContent = e.message;
+        if (e.status === 402 && statut) {
+          statut.hidden = false;
+          statut.textContent = "Ton compte n'a pas encore le pack : voici un aperçu gratuit. Les parcours en entier sont compris dans les deux formules.";
+        }
+        depart();
       });
     }
-    var vueActuelle = null, detailsOuverts = false, arreterGuidage = null;
+    function chargerApercu(id) {
+      var n = ++demandeApercu;
+      etatEl.textContent = "Chargement de l'aperçu…";
+      etatEl.className = "form-status";
+      if (arreterGuidage) arreterGuidage();
+      if (vueActuelle) { vueActuelle.detruire(); vueActuelle = null; }
+      zone.innerHTML = "";
+      callFn("compte", { action: "parcours", id: id, apercu: true }).then(function (j) {
+        if (n !== demandeApercu) return;  // un autre centre a été choisi entre-temps
+        etatEl.textContent = "";
+        dessinerApercu((j.centre || {}).donnees || {}, id);
+        atoutsGeneraux(false);
+      }).catch(function (e) { if (n === demandeApercu) { setStatus(etatEl, false, e.message); atoutsGeneraux(true); } });
+    }
+    function pluriel(nb, un, plusieurs) { return nb + " " + (nb > 1 ? plusieurs : un); }
+    // « de Évry » -> « d'Évry », « de Le Havre » -> « du Havre », « à Le Havre » -> « au Havre »
+    function deVille(v) {
+      if (/^Les /.test(v)) return "des " + v.slice(4);
+      if (/^Le /.test(v)) return "du " + v.slice(3);
+      return (/^[aeiouyàâäéèêëîïôöûùüh]/i.test(v) ? "d'" : "de ") + v;
+    }
+    function aVille(v) {
+      if (/^Les /.test(v)) return "aux " + v.slice(4);
+      if (/^Le /.test(v)) return "au " + v.slice(3);
+      return "à " + v;
+    }
+    // la liste générale « Avec le pack » est remplacée par les vrais chiffres du centre quand l'aperçu est là
+    function atoutsGeneraux(montrer) {
+      $all(".parcours-atouts-titre, .parcours-section > .parcours-atouts", sec).forEach(function (el) { el.hidden = !montrer; });
+    }
+    function dessinerApercu(d, cid) {
+      var c = d.centre || {}, p0 = (d.parcours || [])[0] || {}, liste = d.liste || [];
+      var items = (p0.points || []).concat(p0.etapes || []).sort(function (a, b) { return a.d - b.d; });
+      var n = liste.length, mins = liste.map(function (p) { return +p.min || 0; });
+      var tot = {};
+      liste.forEach(function (p) { var r = p.resume || {}; Object.keys(r).forEach(function (k) { tot[k] = (tot[k] || 0) + (+r[k] || 0); }); });
+      var ville = c.ville || "", reste = Math.max(0, (+p0.km || 0) - (+d.metres || 0) / 1000);
+      var boutons = '<a class="btn btn-signal" href="#formules">Débloquer les ' + n + " parcours · " + esc(prixPack) + "</a>" +
+        (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/#centre-" + cid)) + '">J\'ai déjà le pack</a>');
+      var cartes = [[n > 1 ? n + " parcours guidés" : "1 parcours guidé",
+        (mins.length ? "de " + Math.min.apply(null, mins) + " à " + Math.max.apply(null, mins) + " min, " : "") + "à la voix, du départ jusqu'au retour au centre", "voix"]];
+      if (tot.giratoire) cartes.push([pluriel(tot.giratoire, "giratoire", "giratoires"), "avec le numéro de la sortie à prendre", "giratoire"]);
+      if ((tot.stop || 0) + (tot.cedez || 0)) cartes.push([pluriel((tot.stop || 0) + (tot.cedez || 0), "stop ou cédez-le-passage", "stops et cédez-le-passage"), "avec ce qu'il faut faire à chaque fois", "stop"]);
+      if (tot.priorite) cartes.push([pluriel(tot.priorite, "priorité à droite", "priorités à droite"), "là où aucun panneau n'est connu : à vérifier sur place", "priorite"]);
+      if (tot.feux) cartes.push([pluriel(tot.feux, "feu", "feux"), "sur l'ensemble des parcours", "feux"]);
+      if (tot.insertion) cartes.push([pluriel(tot.insertion, "insertion sur voie rapide", "insertions sur voie rapide"), "pour t'entraîner à prendre de la vitesse", "insertion"]);
+      cartes.push(["Les pièges du secteur", "numérotés sur la carte, à revoir avant en Street View", "piege"]);
+      var VOIX = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h7l9-7v24l-9-7H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M28 14a8 8 0 0 1 0 12M32 10a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+      var cartesHtml = cartes.map(function (x) {
+        var ico = x[2] === "voix" ? VOIX : x[2] === "piege" ? '<img src="' + esc(ROOT + "assets/panneaux/A14.svg") + '" alt="" width="40" height="40">' : panneauParcours(x[2], 40);
+        return "<li>" + ico + "<div><strong>" + esc(x[0]) + "</strong><span>" + esc(x[1]) + "</span></div></li>";
+      }).join("");
+      var lis = liste.map(function (p, i) {
+        var r = p.resume || {};
+        var puces = PARCOURS_RESUME.filter(function (x) { return r[x[0]]; }).map(function (x) {
+          return "<li>" + panneauParcours(x[0], 18) + r[x[0]] + " " + (r[x[0]] > 1 ? x[2] : x[1]) + "</li>";
+        }).join("");
+        return '<li class="' + (i === 0 ? "ap-ouvert" : "ap-ferme") + '"><span class="ap-ico">' + cadenasParcours(20, i === 0) + "</span><div><strong>" + esc(p.nom || "Parcours " + (i + 1)) +
+          '</strong><span class="small"> · ' + km.format(+p.km || 0) + " km · environ " + (+p.min || 0) + " min" + (i === 0 ? " · le début en aperçu" : "") + "</span>" +
+          (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") + "</div></li>";
+      }).join("");
+      zone.innerHTML = '<div class="parcours-tete"><p><strong>' + esc(c.ville || "") + "</strong>" + (c.lieu ? " · " + esc(c.lieu) : "") + "</p>" +
+        (c.precision && c.precision !== "housenumber" ? '<p class="small">Point de départ approximatif : la rue du centre, sans numéro. Le vrai départ peut être un peu plus loin.</p>' : "") +
+        "</div>" +
+        '<div class="apercu"><p class="apercu-titre"><span class="apercu-pastille">Aperçu gratuit</span> Le début du parcours 1, sur la vraie carte : ' +
+        distance(+d.metres || 0) + " sur " + km.format(+p0.km || 0) + " km.</p>" +
+        '<div class="parcours-carte"><div class="guidage apercu-guidage" role="region" aria-label="Essai du guidage rue par rue">' +
+        '<div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span><span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
+        '<div class="gd-boutons"><button type="button" data-a="prec">← Précédent</button><button type="button" data-a="suiv">Suivant →</button>' +
+        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div></div>' +
+        '<div class="parcours-map" role="region" aria-label="Aperçu du parcours 1 autour du centre"></div></div>' +
+        '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le début du parcours 1</span>' +
+        '<span class="pl-item">' + cadenasParcours(16) + "la suite, avec le pack</span>" +
+        ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : les panneaux autour du départ</span>" : "") +
+        '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
+        '<div class="apercu-verrou"><span class="av-ico">' + cadenasParcours(34) + "</span><div><h3>" + esc(ville ? (n > 1 ? "Les " + n + " parcours " : "Le parcours ") + deVille(ville) : (n > 1 ? "Les " + n + " parcours de ton centre" : "Le parcours de ton centre")) +
+        (n > 1 ? " sont prêts" : " est prêt") + "</h3><p>Tu viens de voir le début du parcours 1. Avec le pack : " + (n > 1 ? "les " + n + " parcours en entier" : "le parcours en entier") +
+        ", le guidage à la voix du départ jusqu'au retour, les pièges du secteur numérotés et ton propre parcours, tracé rue par rue.</p>" +
+        '<div class="rank-actions">' + boutons + "</div></div></div>" +
+        '<h3 class="apercu-h">Ce que tu débloques ' + esc(ville ? aVille(ville) : "pour ce centre") + '</h3><ul class="parcours-atouts apercu-chiffres">' + cartesHtml + "</ul>" +
+        (n ? '<h3 class="apercu-h">' + (n > 1 ? "Les " + n + " parcours de ce centre" : "Le parcours de ce centre") + '</h3><ol class="apercu-liste">' + lis + "</ol>" : "") +
+        "</div>";
+      var conteneur = $(".parcours-map", zone), bandeau = $(".apercu-guidage", zone);
+      var bPrec = $('[data-a="prec"]', bandeau), bSuiv = $('[data-a="suiv"]', bandeau), bVoix = $('[data-a="voix"]', bandeau);
+      var k = 0, voix = false;
+      function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
+      function dire(txt) {
+        if (!voix || !txt || !("speechSynthesis" in window)) return;
+        try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch (err) { /* rien */ }
+        try {
+          var sy = window.speechSynthesis, u = new SpeechSynthesisUtterance(txt);
+          u.lang = "fr-FR";
+          var v = sy.getVoices().filter(function (x) { return /^fr/i.test(x.lang); })[0];
+          if (v) u.voice = v;
+          if (sy.speaking || sy.pending) { sy.cancel(); setTimeout(function () { sy.speak(u); }, 150); } else sy.speak(u);
+        } catch (err) { /* pas de voix sur cet appareil : le texte reste affiché */ }
+      }
+      function montrer(bouger) {
+        var fini = k >= items.length, e = items[k] || {}, avant = items[k - 1];
+        if (fini) {
+          $(".gd-ico", bandeau).innerHTML = cadenasParcours(40);
+          $(".gd-dist", bandeau).textContent = "La suite est dans le pack";
+          $(".gd-txt", bandeau).textContent = "Le parcours 1 continue sur " + km.format(reste) + " km" + (n > 1 ? ", puis " + pluriel(n - 1, "autre parcours", "autres parcours") : "") + ".";
+          $(".gd-num", bandeau).textContent = "";
+          if (bouger && vueActuelle && d.fin) { vueActuelle.curseur(d.fin[0], d.fin[1]); vueActuelle.centrer(d.fin[0], d.fin[1], 16); }
+          dire("La suite du parcours est dans le pack.");
+        } else {
+          var dist = avant ? e.d - avant.d : 0;
+          $(".gd-ico", bandeau).innerHTML = iconeEtapeParcours(e);
+          $(".gd-dist", bandeau).textContent = e.t === "depart" ? "Départ" : dist >= 30 ? arrondi(dist) + " m" : "Maintenant";
+          $(".gd-txt", bandeau).textContent = e.txt || "";
+          $(".gd-num", bandeau).textContent = (k + 1) + " / " + items.length + " de l'aperçu";
+          if (bouger && vueActuelle) { vueActuelle.curseur(e.x, e.y); vueActuelle.centrer(e.x, e.y, 17); }
+          var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
+          dire(e.t === "depart" ? e.txt : dist >= 30 ? "Dans " + arrondi(dist) + " mètres. " + quoi : quoi);
+        }
+        bPrec.disabled = k === 0;
+        bSuiv.disabled = fini;
+      }
+      bandeau.addEventListener("click", function (ev) {
+        var b = ev.target.closest("button[data-a]");
+        if (!b) return;
+        var a = b.getAttribute("data-a");
+        if (a === "prec") k = Math.max(0, k - 1);
+        if (a === "suiv") k = Math.min(items.length, k + 1);
+        if (a === "voix") {
+          voix = !voix;
+          b.setAttribute("aria-pressed", voix ? "true" : "false");
+          if (!voix && "speechSynthesis" in window) window.speechSynthesis.cancel();
+        }
+        montrer(a !== "voix");
+      });
+      montrer(false);
+      chargerLeaflet().then(function (L) {
+        if (!zone.contains(conteneur)) return;  // un autre centre a été choisi pendant le chargement de la carte
+        vueActuelle = vueLeaflet(L, conteneur, d, []);
+        vueActuelle.choisir(0);
+      }).catch(function () {
+        conteneur.classList.add("parcours-map-vide");
+        conteneur.innerHTML = '<p class="note">La carte ne s\'affiche pas sur cet appareil. Les étapes du début du parcours restent dans le bandeau ci-dessus.</p>';
+      });
+    }
     function charger(id) {
+      if (mode === "apercu") { chargerApercu(id); return; }
       etatEl.textContent = "Chargement des parcours…";
       etatEl.className = "form-status";
       if (arreterGuidage) arreterGuidage();
@@ -4002,16 +4171,7 @@
 
       // ---- guidage rue par rue, avec la voix (synthèse vocale du navigateur) et, si on veut, la position GPS
       var bandeau = $(".guidage", zone), gd = null;
-      var FLECHES = {
-        droite: "M9 21V12a4 4 0 0 1 4-4h6M16 4.5 19.5 8 16 11.5", gauche: "M15 21V12a4 4 0 0 0-4-4H5M8 4.5 4.5 8 8 11.5",
-        droit: "M12 21V4M7.5 8.5 12 4l4.5 4.5", depart: "M12 21V4M7.5 8.5 12 4l4.5 4.5",
-        arrivee: "M12 21v-7M12 14c-3 0-5-2.5-5-5.5a5 5 0 0 1 10 0c0 3-2 5.5-5 5.5Z"
-      };
-      function iconeEtape(e) {
-        if (PARCOURS_PANNEAUX[e.t]) return panneauParcours(e.t, 40);
-        return '<svg viewBox="0 0 24 24" width="40" height="40"><path d="' + (FLECHES[e.t] || FLECHES.droit) +
-          '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      }
+      var iconeEtape = iconeEtapeParcours;
       function arrondi(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
       function phrase(e, dist) {
         var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
@@ -4560,6 +4720,9 @@
     });
     var curseur = null, moi = null;
     L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
+    if (d.fin) L.marker(ll(d.fin[0], d.fin[1]), { zIndexOffset: 1100, keyboard: false, title: "La suite du parcours est dans le pack",
+      icon: L.divIcon({ className: "pc-fin", html: "<span>" + cadenasParcours(18) + "</span>", iconSize: [34, 34], iconAnchor: [17, 17] }) })
+      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="#formules">Voir les formules</a></p>').addTo(map);
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {

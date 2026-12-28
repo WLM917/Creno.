@@ -26,7 +26,9 @@
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
 //                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
-//   avis       { moniteur, note, prestation, experience, texte?, auteur?, atteste } -> compte élève : note (1 à 5 étoiles)
+//                                                   Avec apercu: true (sans compte) : la vitrine, seulement le début du
+//                                                   parcours 1, les panneaux autour du départ et la liste des parcours.
+//   avis      { moniteur, note, prestation, experience, texte?, auteur?, atteste } -> compte élève : note (1 à 5 étoiles)
 //                                                   d'un moniteur de data/moniteurs-index.json. Un avis par compte et par
 //                                                   moniteur : le renvoyer le remplace et le remet en contrôle (William le
 //                                                   publie ou le refuse avec un motif depuis le tableau de bord).
@@ -318,6 +320,8 @@ async function examens(body: Record<string, unknown>) {
 // Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés au pack (les deux formules).
 // site.json parcours_gratuits = true (publié dans data/pros-reglages.json) : ouverts à tous, sans compte (période de test).
 async function parcours(body: Record<string, unknown>) {
+  // vitrine de la page du pack : un aperçu public, sans compte (début du parcours 1 et panneaux autour du départ)
+  if (body.apercu === true) return await apercuParcours(String(body.id ?? ""));
   if (!(await reglagesPros()).parcoursGratuits) {
     const u = await utilisateur(body.jeton);
     const achat = await packAchete(u);
@@ -338,6 +342,56 @@ async function parcours(body: Record<string, unknown>) {
   }
   const { data } = await db("parcours_centres?select=id,departement,ville,lieu,nb,updated_at&nb=gt.0&order=departement,ville");
   return reply(200, { ok: true, centres: data ?? [] });
+}
+
+// Aperçu pour ceux qui n'ont pas le pack : le début du parcours 1 (APERCU_METRES), ses étapes et ses panneaux sur ce bout,
+// les panneaux du secteur à moins de APERCU_RAYON du départ, et la liste des parcours (nom, durée, ce qu'ils contiennent).
+// Jamais le reste du tracé, ni les liens Google Maps, ni le plan des rues : ils restent réservés au pack.
+const APERCU_METRES = 1300, APERCU_RAYON = 1000;
+type Etape = { d?: number; x?: number; y?: number; t?: string; txt?: string };
+async function apercuParcours(id: string) {
+  if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);
+  const { data } = await db(`parcours_centres?id=eq.${encodeURIComponent(id)}&select=id,donnees`);
+  const d = (data?.[0]?.donnees ?? {}) as Record<string, any>;
+  const ps = (Array.isArray(d.parcours) ? d.parcours : []) as Record<string, any>[];
+  if (!ps.length) throw new Refus("Pas encore de parcours pour ce centre.", 404);
+  const carte = (d.carte ?? {}) as Record<string, any>;
+  const dep = (Array.isArray(carte.depart) ? carte.depart : [0, 0]).map(Number);
+  let origine = carte.origine;
+  if (!Array.isArray(origine)) {  // anciens calculs : origine retrouvée par le départ du lien Google Maps (comme le site)
+    const m = /origin=(-?[\d.]+),(-?[\d.]+)/.exec(String(ps[0].gmaps ?? ""));
+    if (!m) throw new Refus("Aperçu indisponible pour ce centre.", 404);
+    const lat0 = +m[1] + dep[1] / 110540;
+    origine = [lat0, +m[2] - dep[0] / (Math.cos(lat0 * Math.PI / 180) * 111320)];
+  }
+  // tracé « M x y l dx dy … » en mètres : on le coupe à APERCU_METRES
+  const p0 = ps[0];
+  const re = /([Ml])(-?\d+) (-?\d+)/g;
+  let m: RegExpExecArray | null, x = 0, y = 0, fait = 0, chemin = "";
+  while ((m = re.exec(String(p0.d ?? "")))) {
+    if (m[1] === "M") { x = +m[2]; y = +m[3]; chemin = `M${x} ${y}`; continue; }
+    const dx = +m[2], dy = +m[3], l = Math.hypot(dx, dy);
+    if (fait + l >= APERCU_METRES) {
+      const k = l ? (APERCU_METRES - fait) / l : 0;
+      const cx = Math.round(dx * k), cy = Math.round(dy * k);
+      chemin += `l${cx} ${cy}`; x += cx; y += cy; fait = APERCU_METRES;
+      break;
+    }
+    chemin += `l${dx} ${dy}`; x += dx; y += dy; fait += l;
+  }
+  const garde = (e: Etape) => ({ d: Number(e.d) || 0, x: Number(e.x) || 0, y: Number(e.y) || 0, t: String(e.t ?? ""), txt: String(e.txt ?? "") });
+  const sur = (l: unknown) => (Array.isArray(l) ? l : []).filter((e: Etape) => (Number(e.d) || 0) <= fait).map(garde);
+  const zone = (Array.isArray(d.zone) ? d.zone : []).filter((z: unknown[]) =>
+    Array.isArray(z) && Math.hypot(Number(z[0]) - dep[0], Number(z[1]) - dep[1]) <= APERCU_RAYON);
+  const c = (d.centre ?? {}) as Record<string, unknown>;
+  return reply(200, { ok: true, apercu: true, centre: { id, donnees: {
+    centre: { id: c.id, dep: c.dep, ville: c.ville, lieu: c.lieu, precision: c.precision },
+    carte: { origine, depart: dep },
+    zone,
+    parcours: [{ nom: p0.nom, km: p0.km, min: p0.min, d: chemin, etapes: sur(p0.etapes), points: sur(p0.points) }],
+    fin: [x, y], metres: Math.round(fait),
+    liste: ps.map((p) => ({ nom: p.nom, km: p.km, min: p.min, resume: p.resume ?? {} })),
+  } } });
 }
 
 async function lienPack(secondes: number) {

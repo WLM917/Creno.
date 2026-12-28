@@ -118,6 +118,21 @@ jobs:
                       res += f"\n- ✅ Parcours ouverts à tous : {idx[0]['ville']} répond avec {len(d.get('parcours', []))} parcours."
               except urllib.error.HTTPError as e:
                   res += f"\n- Parcours : réponse {e.code} sans compte ({'réservés au pack' if e.code in (401, 402) else 'erreur'})."
+              # aperçu gratuit de la page du pack (début du parcours 1, sans compte) : il doit répondre, et rester court
+              cible = next((c for c in idx if c.get("dep") == "91"), idx[0])
+              req = urllib.request.Request(f"{url}/functions/v1/compte", method="POST", headers=h,
+                                           data=json.dumps({"action": "parcours", "id": cible["id"], "apercu": True}).encode())
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      brut = r.read()
+                      d = json.loads(brut.decode()).get("centre", {}).get("donnees", {})
+                      p0 = (d.get("parcours") or [{}])[0]
+                      res += (f"\n- ✅ Aperçu gratuit de {cible['ville']} : {d.get('metres')} m du parcours 1 sur {p0.get('km')} km, "
+                              f"{len(p0.get('etapes', []))} étapes, {len(p0.get('points', []))} panneaux sur le tracé, "
+                              f"{len(d.get('zone', []))} autour du départ, {len(d.get('liste', []))} parcours listés, {len(brut) // 1024} Ko"
+                              + ("" if "gmaps" not in json.dumps(d) else " ⚠️ le lien Google Maps ne devrait pas y être") + ".")
+              except urllib.error.HTTPError as e:
+                  res += f"\n- ❌ Aperçu gratuit : réponse {e.code} ({e.read().decode()[:200]}). Relance « Brancher Supabase »."
           print(res)
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               f.write(res + "\n")

@@ -1692,13 +1692,77 @@ def build(out_dir=ROOT, explicit=False, only=None):
                                     ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
         tries = sorted(PARCOURS_CENTRES, key=lambda c: c["id"])
         defaut = next((c["id"] for c in tries if c["dep"] == DEP_DEFAUT), tries[0]["id"] if tries else "")
+        nb_prets = fr_int(len(PARCOURS_CENTRES))
         return fill((TPL / "parcours-section.html").read_text(encoding="utf-8"), {
             "root": L.root, "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
-            "nb_centres_parcours": fr_int(len(PARCOURS_CENTRES)),
+            "nb_centres_parcours": nb_prets, "prix_pack": esc(PRIX_PACK),
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
             "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack",
-            "parcours_verrou_cache": " hidden" if PARCOURS_GRATUITS else "",
-            "parcours_app_cache": "" if PARCOURS_GRATUITS else " hidden"})
+            "parcours_atouts_titre": "Ce que tu as avec les parcours" if PARCOURS_GRATUITS else "Avec le pack, pour chaque centre",
+            "parcours_garanties": "" if PARCOURS_GRATUITS else (
+                '<ul class="parcours-garanties"><li>' + nb_prets + " centres prêts</li><li>Paiement unique, sans abonnement</li>"
+                "<li>Accès dès le paiement</li></ul>"),
+            "parcours_vente": "" if PARCOURS_GRATUITS else vente_parcours(L, nb_prets, fr_int(len(tous)))})
+
+    def vente_parcours(L, nb_prets, nb_tous):
+        """Ce qui donne envie de prendre le pack (masqué pour un compte qui l'a déjà) : le coût d'un échec avec les VRAIS prix
+        relevés par Créno (data/tarifs.json, data/loueurs.json), les 3 étapes, l'appel à acheter et les questions."""
+        ecoles = _json("data/tarifs.json", {}).get("ecoles", {})
+        def moyenne(champ):
+            v = [(a, float(e[champ])) for a, e in ecoles.items() if isinstance(e, dict) and e.get(champ)]
+            return (round(sum(x for _, x in v) / len(v)), len(v), {a[3:6] for a, _ in v}) if len(v) >= 5 else None
+        def ou(deps3):  # agrément E + année + département sur 3 chiffres (078, 091…)
+            return " d'Île-de-France" if deps3 and deps3 <= {"075", "077", "078", "091", "092", "093", "094", "095"} else ""
+        cartes = []
+        h = moyenne("prix_heure")
+        if h:
+            cartes.append(("Une heure de conduite en plus", f"{h[0]} €", f"en moyenne, d'après les prix affichés par {h[1]} auto-écoles{ou(h[2])}"))
+        f = moyenne("frais_examen")
+        if f:
+            cartes.append(("Repasser l'examen avec une auto-école", f"{f[0]} €", f"de frais d'examen en moyenne, d'après {f[1]} auto-écoles{ou(f[2])}, sans compter les heures en plus"))
+        for lo in loueurs:
+            m = re.search(r"Jour de l'examen : dès (\d+) €", lo.get("prix", ""))
+            if m:
+                cartes.append(("Repasser en candidat libre", f"dès {m.group(1)} €", f"pour louer la voiture double commande le jour J, chez {esc(lo['nom'])} ({esc(lo.get('ville', ''))})"))
+                break
+        calcul = "".join(f'<li><span class="vc-quoi">{q}</span><strong>{v}</strong><span class="vc-src">{src}</span></li>' for q, v, src in cartes)
+        calcul += (f'<li class="vc-pack"><span class="vc-quoi">Le pack, parcours compris</span><strong>{esc(PRIX_PACK)}</strong>'
+                   '<span class="vc-src">une seule fois, sans abonnement</span></li>')
+        suite = L.root + "compte/?suite=" + "pack-candidat-libre/%23parcours"
+        faq = [
+            ("Ce sont les parcours de l'inspecteur ?",
+             "Non. L'inspecteur choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Les parcours de Créno passent "
+             "par les rues autour de ton centre, pour que tu y aies déjà roulé : ses giratoires, ses stops, ses priorités à droite."),
+            ("C'est un abonnement ?",
+             f"Non. Tu paies une seule fois : {esc(PRIX_PACK)}, ou {esc(PRIX_PACK_DDT)} avec la formule + DDT. Rien n'est prélevé chaque mois "
+             "et il n'y a rien à résilier."),
+            ("Mon centre a déjà ses parcours ?",
+             f"Cherche-le plus haut : {nb_prets} centres sur {nb_tous} sont prêts. S'il est marqué « pas encore prêt », ne prends pas le pack "
+             f"pour ça : <a href=\"{L.root}contact/\">écris-nous</a> le lieu exact du départ, on l'ajoute après vérification."),
+            ("Je suis en auto-école : ça me sert aussi ?",
+             "Oui. Revois les parcours avant tes leçons et montre-les à ton moniteur pour travailler autour du centre. En conduite "
+             "accompagnée ou supervisée, fais-les avec ton accompagnateur."),
+            ("Comment on s'en sert dans la voiture ?",
+             "Le passager tient le téléphone et lance le guidage : la voix annonce chaque virage, chaque stop et chaque giratoire. "
+             "Le conducteur ne touche jamais le téléphone."),
+        ]
+        return (
+            '<div class="parcours-vente" id="parcours-vente">'
+            '<h3>Un examen raté, ça coûte combien ?</h3>'
+            f'<ul class="vente-calcul">{calcul}</ul>'
+            '<p class="small">Un échec, c\'est aussi une nouvelle place d\'examen à retrouver. Le pack ne garantit pas la réussite : '
+            'il t\'aide à arriver prêt, sur des rues que tu as déjà roulées.</p>'
+            '<h3>Comment ça marche</h3><ol class="vente-etapes">'
+            '<li><strong>Cherche ton centre</strong><span>et regarde gratuitement le début d\'un de ses parcours.</span></li>'
+            f'<li><strong>Prends le pack</strong><span>{esc(PRIX_PACK)}, une seule fois : les parcours de tous les centres s\'ouvrent tout de suite.</span></li>'
+            '<li><strong>Entraîne-toi sur place</strong><span>avec ton accompagnateur, guidé rue par rue par la voix.</span></li></ol>'
+            '<div class="vente-appel"><h3>Le jour J, les rues ne te surprendront plus</h3>'
+            f'<p>Les parcours de {nb_prets} centres, le guide du candidat libre et les alertes places : tout est dans le pack.</p>'
+            f'<div class="rank-actions"><a class="btn btn-signal" href="#formules">Prendre le pack · {esc(PRIX_PACK)}</a>'
+            '<a class="btn btn-ghost" href="#formules">Voir les deux formules</a></div>'
+            f'<p class="small">Paiement unique, sans abonnement. Déjà le pack ? <a href="{suite}">Connecte-toi</a>.</p></div>'
+            '<h3>Questions sur les parcours</h3><div class="vente-faq">'
+            + "".join(f"<details><summary>{q}</summary><p>{r}</p></details>" for q, r in faq) + "</div></div>")
 
     for path, tpl, section, title, desc, crumb, prio in fixes:
         L = Links(depuis(path), explicit)

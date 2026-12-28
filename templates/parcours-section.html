@@ -1,26 +1,10 @@
-  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="{{parcours_gratuit}}" data-defaut="{{parcours_defaut}}">
+  <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="{{parcours_gratuit}}" data-defaut="{{parcours_defaut}}" data-prix-pack="{{prix_pack}}" data-nb-centres="{{nb_centres_parcours}}">
     <p class="eyebrow">{{parcours_badge}}</p>
     <h2 id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h2>
-    <p>Pour chaque centre, 5 parcours différents, d'environ 20 à 30 minutes pour la plupart, qui partent du centre et y reviennent : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite à travailler. Tu peux aussi tracer ton propre parcours, rue par rue, avec un bouton « Aide-moi » quand tu ne sais pas où passer.</p>
-    <p class="notice"><strong>Ce ne sont pas les parcours de l'inspecteur :</strong> il choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Ces parcours sont calculés par Créno avec les rues d'OpenStreetMap, pour t'entraîner autour du centre. Les panneaux ont pu changer : vérifie sur place avec ton accompagnateur, ou sur Google Street View avec le lien de chaque parcours.</p>
+    <p class="parcours-accroche">Le jour J, tu roules dans un quartier que tu connais déjà. Les giratoires, les stops et les priorités à droite autour de ton centre, tu les as déjà passés avec ton accompagnateur.</p>
+    <p>Pour chaque centre, 5 parcours qui partent du centre et y reviennent, d'environ 20 à 30 minutes pour la plupart : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite. Tu peux aussi tracer ton propre parcours, rue par rue, avec un bouton « Aide-moi » quand tu ne sais pas où passer.</p>
 
-    <div class="parcours-verrou" id="parcours-verrou"{{parcours_verrou_cache}}>
-      <h3>Réservé au Pack candidat libre</h3>
-      <p id="parcours-verrou-txt">Les parcours sont compris dans le Pack candidat libre, avec ou sans la formule + DDT. Connecte-toi avec le compte qui a acheté le pack.</p>
-      <div class="rank-actions">
-        <a class="btn btn-signal" href="#formules">Choisir ma formule</a>
-        <a class="btn btn-ghost" href="{{root}}compte/?suite=pack-candidat-libre/#parcours" id="parcours-connexion">Me connecter</a>
-      </div>
-    </div>
-
-    <ul class="parcours-atouts">
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32c0-6 6-7 12-7s12-1 12-7-6-7-12-7S8 10 8 6" fill="none" stroke="#B3141B" stroke-width="3.5" stroke-linecap="round"/><circle cx="8" cy="32" r="4" fill="#0A4F8F"/><circle cx="8" cy="6" r="3" fill="#0A4F8F"/></svg><div><strong>Les rues de tes parcours</strong><span>en couleur autour de ton centre, avec les panneaux du secteur</span></div></li>
-      <li><img src="{{root}}assets/panneaux/A14.svg" alt="" width="40" height="40"><div><strong>Les pièges du secteur</strong><span>numérotés, à revoir avant en Street View</span></div></li>
-      <li><img src="{{root}}assets/panneaux/AB4.svg" alt="" width="40" height="40"><div><strong>Chaque stop et priorité à droite</strong><span>avec ce qu'il faut faire à chaque fois</span></div></li>
-      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h7l9-7v24l-9-7H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M28 14a8 8 0 0 1 0 12M32 10a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><div><strong>Des parcours guidés</strong><span>rue par rue, avec la voix</span></div></li>
-    </ul>
-
-    <div class="parcours-app" id="parcours-app"{{parcours_app_cache}}>
+    <div class="parcours-app" id="parcours-app">
       <div class="field centre-finder">
         <label for="parcours-recherche">Trouve ton centre d'examen</label>
         <div class="centre-boite">
@@ -32,12 +16,26 @@
         <p class="centre-msg" id="parcours-recherche-msg" role="status"></p>
         <p class="small" id="parcours-aide">Exemples : « Évry », « Essonne », « 91 » ou « 91000 ». {{nb_centres_parcours}} centres ont déjà leurs parcours.</p>
       </div>
+      {{parcours_garanties}}
+      <p class="small parcours-statut" id="parcours-statut" aria-live="polite" hidden></p>
       <script type="application/json" id="parcours-centres">{{parcours_recherche}}</script>
       <p class="form-status" id="parcours-etat" aria-live="polite"></p>
       <noscript><p class="note">Active JavaScript pour voir le plan et les étapes.</p></noscript>
       <div id="parcours-zone"></div>
       <p class="small parcours-credits">Les panneaux sur la carte montrent la règle à appliquer à cet endroit, pas forcément un panneau vraiment posé : une priorité à droite, par exemple, n'a souvent aucun panneau. Dessins des panneaux : Roulex 45 et Gigillo83, <a href="https://commons.wikimedia.org/wiki/Category:SVG_road_signs_in_France" target="_blank" rel="noopener">Wikimedia Commons</a>, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a> (<a href="{{root}}code/fiches/panneaux/#credits">détail</a>).</p>
     </div>
+
+    <p class="notice"><strong>Ce ne sont pas les parcours de l'inspecteur :</strong> il choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Ces parcours sont calculés par Créno avec les rues d'OpenStreetMap, pour t'entraîner autour du centre. Les panneaux ont pu changer : vérifie sur place avec ton accompagnateur, ou sur Google Street View avec le lien de chaque parcours.</p>
+
+    <h3 class="parcours-atouts-titre">{{parcours_atouts_titre}}</h3>
+    <ul class="parcours-atouts">
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32c0-6 6-7 12-7s12-1 12-7-6-7-12-7S8 10 8 6" fill="none" stroke="#B3141B" stroke-width="3.5" stroke-linecap="round"/><circle cx="8" cy="32" r="4" fill="#0A4F8F"/><circle cx="8" cy="6" r="3" fill="#0A4F8F"/></svg><div><strong>Les rues de tes parcours</strong><span>en couleur autour de ton centre, avec les panneaux du secteur</span></div></li>
+      <li><img src="{{root}}assets/panneaux/A14.svg" alt="" width="40" height="40"><div><strong>Les pièges du secteur</strong><span>numérotés, à revoir avant en Street View</span></div></li>
+      <li><img src="{{root}}assets/panneaux/AB4.svg" alt="" width="40" height="40"><div><strong>Chaque stop et priorité à droite</strong><span>avec ce qu'il faut faire à chaque fois</span></div></li>
+      <li><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h7l9-7v24l-9-7H7z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M28 14a8 8 0 0 1 0 12M32 10a13 13 0 0 1 0 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><div><strong>Des parcours guidés</strong><span>rue par rue, avec la voix</span></div></li>
+    </ul>
+
+    {{parcours_vente}}
 
     <details class="parcours-plus">
       <summary>Les centres déjà prêts et comment t'en servir</summary>

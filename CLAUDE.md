@@ -575,6 +575,20 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Pas d'abonnement pour les parcours ni pour la DDT (besoin de quelques semaines, public au budget serré, et faire payer chaque mois
     pendant l'attente d'une démarche gratuite serait mal vu). Le seul abonnement prévu : les alertes (9,99 €/mois, prêt, éteint).
     Question ouverte : laisser les élèves en auto-école acheter les parcours (le nom « candidat libre » ne leur parle pas).
+    **Vitrine pour ceux qui n'ont pas le pack** (28 décembre 2026, demande de William : « copie la démarche vendeuse d'examencode.fr,
+    tu l'as juste fait disparaître », inspirée SANS recopier : textes, prix et style de Créno). La recherche des centres reste visible
+    sans le pack ; le centre choisi montre un APERÇU GRATUIT sur la vraie carte (fonction compte, action parcours { id, apercu: true },
+    sans compte : apercuParcours coupe le tracé du parcours 1 à APERCU_METRES = 1 300 m, garde ses étapes et panneaux sur ce bout, les
+    panneaux du secteur à moins de APERCU_RAYON = 1 000 m du départ et la liste des parcours (nom, km, min, resume) ; JAMAIS le reste du
+    tracé, les liens Google Maps ni le plan des rues). app.js : dessinerApercu (bandeau de guidage Précédent / Suivant / Écouter sur
+    l'aperçu, cadenas pc-fin au bout du morceau, encadré « Les 5 parcours d'Évry… sont prêts » + Débloquer, « Ce que tu débloques à … »
+    avec les VRAIS totaux du centre, liste des 5 parcours avec cadenas) ; mode « complet » seulement si l'action parcours répond pour le
+    compte connecté. Sous la carte (vente_parcours de build_site.py, masqué pour un acheteur) : « Un examen raté, ça coûte combien ? »
+    avec les prix RÉELS relevés par Créno (moyenne de prix_heure et de frais_examen de data/tarifs.json, 5 auto-écoles au moins ;
+    prix « Jour de l'examen : dès N € » d'un loueur de data/loueurs.json), « Comment ça marche » (3 panneaux bleus), appel à acheter
+    (bloc asphalte, « Paiement unique, sans abonnement » : notre différence avec ExamenCode à 4,99 €/mois), 5 questions. Le robot
+    « Ranger les examens du code » vérifie l'aperçu sur les vraies données (Summary). Idée suivante proposée : une page par centre
+    pour Google (« parcours permis <ville> »), pas faite.
   - Section #parcours en haut de la PAGE DU PACK (templates/parcours-section.html, fonction section_parcours de build_site.py ;
     l'ancienne page /pack-candidat-libre/parcours/ renvoie vers /pack-candidat-libre/#parcours). Recherche des centres écrite dans
     la page (27 décembre 2026, demande de William, à la place du menu déroulant devenu trop long) : champ « Trouve ton centre

@@ -7,7 +7,12 @@
   La clé publique est faite pour être visible : les tables sont protégées
   (le site peut seulement ajouter des réponses, jamais les lire).
 
-  lienPaiementPack : le lien de paiement Stripe du Pack candidat libre à 14,99 € (https://buy.stripe.com/...).
+  lienPaiementPack : le lien de paiement Stripe du Pack candidat libre (prix_pack de site.json, 9,99 € depuis le
+  28 décembre 2026 ; paiement unique) : https://buy.stripe.com/... L'ancien lien à 14,99 € a été retiré le même jour.
+  lienPackParcours : le lien de l'abonnement « Pack + parcours d'examen » (prix_parcours de site.json, par mois, sans
+  engagement). Dans Stripe : un lien de paiement avec un prix RÉCURRENT (mensuel), et « Après le paiement » :
+  https://www.xn--crnopermis-c7a.fr/pack-candidat-libre/parcours/?abonnement={CHECKOUT_SESSION_ID}
+  Vide : le bouton de la formule annonce « bientôt ».
   lienPaiementPackDdt : celui de la formule « Pack candidat libre + DDT » à 24,99 € (même réglage « Après le
   paiement » que le pack, même adresse de retour ci-dessous). Vide : le bouton de cette formule annonce « bientôt ».
   Dans Stripe, règle « Après le paiement » sur « Rediriger vers ton site » avec l'adresse :
@@ -43,7 +48,8 @@
 window.CRENO_CONFIG = {
   supabaseUrl: "https://bfcgtjkzgvpaafyclnmt.supabase.co",
   supabaseAnonKey: "sb_publishable_X-hWXCFGAVrRr4OOpxePKg_TGyyULKd",
-  lienPaiementPack: "https://buy.stripe.com/aFacN436d2g73xwclYdZ602",
+  lienPaiementPack: "",
+  lienPackParcours: "",
   lienPaiementPackDdt: "",
   lienCrenoPro: "https://buy.stripe.com/bJe00idKR07Z6JI3PsdZ600",
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",

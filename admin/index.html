@@ -185,11 +185,19 @@
       <p class="small">Ce que contient chaque formule, et où le client le trouve. Tu n'as rien à payer pour le voir.</p>
       <div class="offer-grid">
         <div class="option">
-          <h3>Pack candidat libre (14,99 €)</h3>
+          <h3>Pack candidat libre (9,99 €)</h3>
           <ul class="tips">
             <li>Le guide en PDF : bouton ci-dessous. Le client le télécharge après le paiement, puis dans « Gérer mon compte ».</li>
             <li>Les alertes de tous les départements qu'il veut (en gratuit : un seul à la fois).</li>
+            <li>Une seule fois. Ceux qui l'ont payé 14,99 € avant le 29 décembre 2026 gardent aussi les parcours d'examen.</li>
+          </ul>
+        </div>
+        <div class="option">
+          <h3>Pack + parcours d'examen (24,99 € par mois)</h3>
+          <ul class="tips">
+            <li>Tout le Pack candidat libre (le PDF et les alertes sans limite).</li>
             <li>Les parcours d'examen autour des centres (et « Crée ton propre parcours ») : onglet « Parcours d'examen » du pack, avec son compte.</li>
+            <li>Abonnement Stripe sans engagement : le client le résilie dans « Gérer mon compte » &gt; « Mon abonnement ». Les abonnés en cours sont dans « Ventes ».</li>
           </ul>
         </div>
         <div class="option">
@@ -208,11 +216,12 @@
 
       <form class="form-grid" id="offrir-form">
         <h3 class="field-wide">Voir le site comme un client (ou offrir une formule)</h3>
-        <p class="small field-wide">Crée un compte <strong>élève</strong> sur le site avec ton e-mail (icône en haut à droite), puis donne-lui une formule ici. Ensuite, dans « Gérer mon compte », tu vois tout ce que voit un acheteur : le PDF, les parcours d'examen dans l'onglet « Parcours d'examen » du pack, la démarche des départements, le formulaire de demande de place, les alertes sans limite. Avec « Examens blancs du code », ce compte voit les examens payants sur la page Le code &gt; Examens blancs. Ça sert aussi à offrir une formule à un testeur ou à un partenaire. Rien n'est payé, rien n'apparaît dans tes ventes. « Retirer l'accès offert » retire la formule cochée.</p>
+        <p class="small field-wide">Crée un compte <strong>élève</strong> sur le site avec ton e-mail (icône en haut à droite), puis donne-lui une formule ici. Ensuite, dans « Gérer mon compte », tu vois tout ce que voit un acheteur : le PDF, les parcours d'examen dans l'onglet « Parcours d'examen » du pack (avec « Pack + parcours d'examen », un abonnement offert, sans paiement ni fin), les alertes sans limite, et avec l'ancienne formule + DDT la démarche des départements et le formulaire de demande de place. Avec « Examens blancs du code », ce compte voit les examens payants sur la page Le code &gt; Examens blancs. Ça sert aussi à offrir une formule à un testeur ou à un partenaire. Rien n'est payé, rien n'apparaît dans tes ventes. « Retirer l'accès offert » retire la formule cochée.</p>
         <div class="field"><label for="offrir-email">E-mail du compte</label><input id="offrir-email" name="email" type="email" required maxlength="200" autocomplete="email"></div>
         <fieldset class="crit"><legend>Formule</legend>
-          <label class="check-inline" for="offrir-ddt"><input id="offrir-ddt" type="radio" name="formule" value="ddt" checked> Pack + DDT</label>
+          <label class="check-inline" for="offrir-parcours"><input id="offrir-parcours" type="radio" name="formule" value="parcours" checked> Pack + parcours d'examen</label>
           <label class="check-inline" for="offrir-pack"><input id="offrir-pack" type="radio" name="formule" value="pack"> Pack seul</label>
+          <label class="check-inline" for="offrir-ddt"><input id="offrir-ddt" type="radio" name="formule" value="ddt"> Pack + DDT (ancienne formule)</label>
           <label class="check-inline" for="offrir-examens"><input id="offrir-examens" type="radio" name="formule" value="examens"> Examens blancs du code</label>
         </fieldset>
         <div class="form-actions field-wide">

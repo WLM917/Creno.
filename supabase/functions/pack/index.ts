@@ -7,7 +7,8 @@
 //
 // Secrets à définir dans Supabase > Edge Functions > Secrets :
 //   STRIPE_SECRET_KEY      clé secrète Stripe
-//   PACK_MONTANT_CENTIMES  prix minimum attendu en centimes (défaut 1499 = 14,99 €)
+//   (prix minimum attendu : pack_centimes de data/pros-reglages.json, publié par le site depuis site.json prix_pack ;
+//    sinon PACK_MONTANT_CENTIMES, sinon 999 = 9,99 €)
 //   PACK_DDT_MONTANT_CENTIMES  prix de la formule Pack + DDT (défaut 2499 = 24,99 €) : au-delà, la réponse dit ddt: true
 //   PACK_FICHIER           nom du PDF dans le stockage « pack » (défaut : pack-candidat-libre.pdf)
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
@@ -16,6 +17,16 @@
 const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
+const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
+
+// Prix du pack : une seule source, site.json, publié par le site dans data/pros-reglages.json.
+async function prixPack() {
+  try {
+    const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
+    if (r.ok) { const j = await r.json(); if (Number(j.pack_centimes) > 0) return Number(j.pack_centimes); }
+  } catch (_) { /* site injoignable */ }
+  return Number(env("PACK_MONTANT_CENTIMES", "999")) || 999;
+}
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -40,7 +51,7 @@ Deno.serve(async (req) => {
     });
     if (!res.ok) return reply(404, { erreur: "Paiement introuvable." });
     const s = await res.json();
-    const min = Number(env("PACK_MONTANT_CENTIMES", "1499")) || 1499;
+    const min = await prixPack();
     if (s.payment_status !== "paid") return reply(402, { erreur: "Le paiement n'est pas encore confirmé." });
     if (!String(s.client_reference_id ?? "").startsWith("pack-") || (s.amount_total ?? 0) < min) {
       return reply(400, { erreur: "Ce paiement ne correspond pas au pack." });

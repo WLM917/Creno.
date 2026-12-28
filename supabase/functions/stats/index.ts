@@ -13,7 +13,8 @@
 //   ddt_enregistrer { code, departement, fiche } -> ajoute ou modifie la démarche d'un département (réservée au pack)
 //   ddt_supprimer   { code, departement }        -> supprime la démarche d'un département
 //   pack_pdf        { code }                     -> lien (1 h) vers le PDF du pack, pour William sans rien payer
-//   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « pack », « ddt »
+//   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « parcours » (l'abonnement
+//                                                       Pack + parcours d'examen, sans paiement), « pack », « ddt »
 //                                                      ou « examens » (examens blancs du code)
 //                                                   sans paiement : ligne « offert-... » dans achats_pack
 //   avis            { code, id, decision: "publier" | "refuser" | "retirer" | "sans_reponse", motif? }
@@ -158,8 +159,9 @@ async function codeOk(body: Record<string, unknown>) {
 }
 
 // Ventes lues chez Stripe (pack, Créno Pro). Le compte Stripe sert aussi à d'autres sites :
-// on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur-, contacts-
-// ou examens- (examens blancs du code).
+// on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur-, contacts-,
+// examens- (examens blancs du code) ou parcours- (1er mois de l'abonnement Pack + parcours d'examen : les mois suivants
+// ne sont pas des paiements Checkout, ils sont comptés à part avec la table abonnements).
 // La clé restreinte « Checkout Sessions : lecture » suffit. Les remboursements ne sont pas déduits.
 type Vente = { n: number; eur: number };
 async function ventesStripe() {
@@ -167,7 +169,7 @@ async function ventesStripe() {
   if (!key) return { ok: false, raison: "La clé Stripe n'est pas réglée." };
   const maintenant = Date.now() / 1000;
   const vide = () => ({ j7: { n: 0, eur: 0 }, j30: { n: 0, eur: 0 }, tout: { n: 0, eur: 0 } } as Record<string, Vente>);
-  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide(), pro_moniteur: vide(), contacts: vide(), examens: vide() };
+  const res: Record<string, Record<string, Vente>> = { pack: vide(), pro_ae: vide(), pro_loueur: vide(), pro_moniteur: vide(), contacts: vide(), examens: vide(), parcours: vide() };
   let apres = "";
   for (let page = 0; page < 10; page++) {
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : ""),
@@ -179,7 +181,7 @@ async function ventesStripe() {
       const ref = String(x.client_reference_id ?? "");
       const type = ref.startsWith("pack-") ? "pack" : ref.startsWith("pro-ae-") ? "pro_ae" : ref.startsWith("pro-loueur-") ? "pro_loueur"
         : ref.startsWith("pro-moniteur-") ? "pro_moniteur" : ref.startsWith("contacts-") ? "contacts"
-        : ref.startsWith("examens-") ? "examens" : "";
+        : ref.startsWith("examens-") ? "examens" : ref.startsWith("parcours-") ? "parcours" : "";
       if (!type || x.status !== "complete" || x.payment_status !== "paid") continue;
       const eur = n(x.amount_total) / 100;
       const age = (maintenant - n(x.created)) / 86400;
@@ -295,18 +297,28 @@ async function admin(body: Record<string, unknown>) {
   }));
 
   const now = new Date().toISOString();
-  const [essais, abonnes, enAttente, signalements, signalements7, ventes] = await Promise.all([
+  const [essais, abonnes, enAttente, signalements, signalements7, ventes, abosParcours] = await Promise.all([
     compte(`abonnes_alertes?statut=eq.actif&plan=eq.essai&expire_le=gt.${now}&select=id`),
     compte(`abonnes_alertes?statut=eq.actif&plan=eq.abonne&select=id`),
     compte(`abonnes_alertes?statut=eq.en_attente&select=id`),
     compte(`signalements?created_at=gte.${il30}&select=id`),
     compte(`signalements?created_at=gte.${il7}&select=id`),
     ventesStripe().catch(() => ({ ok: false, raison: "Stripe ne répond pas." })),
+    // Abonnés au Pack + parcours d'examen (vus par la fonction compte, revérifiés chez Stripe toutes les 6 heures)
+    db("abonnements?produit=eq.parcours&statut=in.(active,trialing,past_due)&select=id,montant,resilie,fin_periode")
+      .then((r) => (r.data ?? []) as { id: string; montant: number | null; resilie: boolean; fin_periode: string | null }[])
+      .catch(() => []),
   ]);
+  const payants = abosParcours.filter((a) => !a.id.startsWith("offert-") && !(a.resilie && a.fin_periode && new Date(a.fin_periode) < new Date()));
   const centimes = Number(env("ALERTES_MONTANT_CENTIMES", "999")) || 999;
   return reply(200, {
     ok: true, pros, periodes, jours: (jours ?? []).map((j: Record<string, unknown>) => ({ jour: j.jour, fiches: n(j.fiches), eleves: n(j.eleves) })),
     ventes,
+    parcours: {
+      abonnes: payants.length, resilies: payants.filter((a) => a.resilie).length,
+      offerts: abosParcours.filter((a) => a.id.startsWith("offert-")).length,
+      revenu_mensuel: payants.filter((a) => !a.resilie).reduce((t, a) => t + n(a.montant), 0) / 100,
+    },
     alertes: {
       payantes: !!env("ALERTES_LIEN_STRIPE"), actifs: essais + abonnes, essais, abonnes, en_attente: enAttente,
       signalements_30j: signalements, signalements_7j: signalements7, revenu_mensuel: abonnes * centimes / 100,
@@ -477,6 +489,15 @@ async function compteParEmail(email: string): Promise<Record<string, any> | null
   return null;
 }
 
+// Prix du pack : site.json prix_pack, publié par le site dans data/pros-reglages.json (une seule source).
+async function prixPack() {
+  try {
+    const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
+    if (r.ok) { const j = await r.json(); if (Number(j.pack_centimes) > 0) return Number(j.pack_centimes); }
+  } catch (_) { /* site injoignable */ }
+  return Number(env("PACK_MONTANT_CENTIMES", "999")) || 999;
+}
+
 async function offrir(body: Record<string, unknown>) {
   if (!await codeOk(body)) return reply(403, { erreur: "Code incorrect." });
   const email = String(body.email ?? "").trim().toLowerCase();
@@ -501,13 +522,26 @@ async function offrir(body: Record<string, unknown>) {
     });
     return reply(200, { ok: true, formule: "examens", type });
   }
+  // Pack + parcours d'examen : une ligne offert-<uuid> dans abonnements, sans fin (rien n'est payé ni prélevé).
+  if (body.formule === "parcours") {
+    if (body.retirer === true) {
+      await db(`abonnements?user_id=eq.${u.id}&id=like.offert-*`, { method: "DELETE" });
+      return reply(200, { ok: true, retire: true, formule: "parcours", type });
+    }
+    const { data } = await db(`abonnements?user_id=eq.${u.id}&id=like.offert-*&statut=eq.active&select=id`);
+    if ((data ?? []).length) return reply(200, { ok: true, deja: true, formule: "parcours", type });
+    await db("abonnements", {
+      method: "POST", headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ id: `offert-${crypto.randomUUID()}`, user_id: u.id, produit: "parcours", statut: "active" }),
+    });
+    return reply(200, { ok: true, formule: "parcours", type });
+  }
   if (body.retirer === true) {
     await db(`achats_pack?ref=eq.${ref}&session_id=like.offert-*`, { method: "DELETE" });
     return reply(200, { ok: true, retire: true, type });
   }
   const formule = body.formule === "pack" ? "pack" : "ddt";
-  const cible = formule === "ddt" ? (Number(env("PACK_DDT_MONTANT_CENTIMES", "2499")) || 2499)
-    : (Number(env("PACK_MONTANT_CENTIMES", "1499")) || 1499);
+  const cible = formule === "ddt" ? (Number(env("PACK_DDT_MONTANT_CENTIMES", "2499")) || 2499) : await prixPack();
   const { data } = await db(`achats_pack?ref=eq.${ref}&select=montant`);
   const total = ((data ?? []) as { montant: number }[]).reduce((t, l) => t + n(l.montant), 0);
   if (total >= cible) return reply(200, { ok: true, deja: true, formule, type });

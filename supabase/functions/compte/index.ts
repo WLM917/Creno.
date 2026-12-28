@@ -22,7 +22,11 @@
 //                                                   (numéro, titre, nombre de questions) ; avec session_id (retour de
 //                                                   Stripe), vérifie le paiement examens-<compte> ; avec numero, renvoie
 //                                                   les questions de cet examen, seulement si le compte a payé.
-//   parcours   { id? }                           -> Pack candidat libre : liste des centres d'examen qui ont des parcours
+//   abonnement { session_id?, resilier?, reprendre? } -> abonnement « Pack + parcours d'examen » (Stripe, chaque mois, sans
+//                                                   engagement) : avec session_id (retour de Stripe), vérifie le paiement
+//                                                   parcours-<compte> ; resilier: true l'arrête à la fin du mois payé (e-mail de
+//                                                   confirmation) ; reprendre: true annule cette résiliation avant la date.
+//   parcours   { id? }                           -> Pack + parcours d'examen : liste des centres d'examen qui ont des parcours
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
 //                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
@@ -42,6 +46,8 @@
 //
 // Secrets utilisés : SITE_URL, RESEND_API_KEY, ALERTES_EXPEDITEUR, ADMIN_EMAIL, STRIPE_SECRET_KEY, PACK_FICHIER,
 // EXAMENS_MONTANT_CENTIMES (facultatif, 400 par défaut).
+// Prix du pack et de l'abonnement : site.json (prix_pack, prix_parcours), publiés par le site dans data/pros-reglages.json
+// (pack_centimes, parcours_centimes) : une seule source pour le site et le serveur.
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
 // .trim() : un secret collé depuis un téléphone garde parfois un espace ou un retour à la ligne.
@@ -147,15 +153,16 @@ async function profil(u: Utilisateur) {
 }
 
 // ---------------------------------------------------------------- pack
-// Deux formules, payées avec la même référence « pack-<compte> » : le Pack candidat libre (PACK_MONTANT_CENTIMES,
-// 1499 par défaut) et le Pack + DDT (PACK_DDT_MONTANT_CENTIMES, 2499 par défaut : démarches des départements et
-// demande de place préparée). La formule dépend du total payé : un passage du Pack au Pack + DDT se fait avec un
-// lien Stripe de la différence, toujours avec client_reference_id=pack-<compte>.
+// Le Pack candidat libre (guide + alertes sans limite) se paie une seule fois, référence « pack-<compte> », au prix de
+// site.json (prix_pack, 9,99 € depuis le 28 décembre 2026 ; 14,99 € avant). Les parcours d'examen sont à part, dans
+// l'abonnement « Pack + parcours d'examen » (plus bas). Un paiement du pack d'au moins ANCIEN_PACK_CENTIMES (1499 : le pack
+// d'avant, qui promettait les parcours) les garde ouverts pour toujours. Le Pack + DDT (PACK_DDT_MONTANT_CENTIMES, 2499)
+// n'est plus vendu depuis le 28 décembre 2026 : ses acheteurs gardent leurs démarches et leur demande de place préparée.
 // Les achats sont notés dans achats_pack (fonction pack) ; sinon, ou pour un passage à la formule + DDT, on cherche
 // dans les derniers paiements Stripe. stripe = false : seulement la table (comptes pros).
-const PACK_MIN = () => Number(env("PACK_MONTANT_CENTIMES", "1499")) || 1499;
 const PACK_DDT_MIN = () => Number(env("PACK_DDT_MONTANT_CENTIMES", "2499")) || 2499;
-type Achat = { session_id: string; created_at: string; total: number; ddt: boolean };
+const ANCIEN_PACK_CENTIMES = 1499;
+type Achat = { session_id: string; created_at: string; total: number; ddt: boolean; ancien: boolean };
 
 async function packAchete(u: Utilisateur, stripe = true): Promise<Achat | null> {
   const ref = `pack-${u.id}`;
@@ -186,23 +193,184 @@ async function packAchete(u: Utilisateur, stripe = true): Promise<Achat | null> 
     }
   }
   const total = somme();
-  if (!lignes.length || total < PACK_MIN()) return null;
+  if (!lignes.length || total < (await reglagesPros()).packCentimes) return null;
   lignes.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)));
-  return { session_id: lignes[0].session_id, created_at: lignes[0].created_at, total, ddt: total >= PACK_DDT_MIN() };
+  return { session_id: lignes[0].session_id, created_at: lignes[0].created_at, total, ddt: total >= PACK_DDT_MIN(),
+    ancien: lignes.some((l) => n(l.montant) >= ANCIEN_PACK_CENTIMES) };
+}
+
+// ---------------------------------------------------------------- abonnement « Pack + parcours d'examen »
+// Payé chaque mois chez Stripe, sans engagement (lien de paiement en mode abonnement, client_reference_id=parcours-<compte>,
+// prix_parcours de site.json). Recopié dans la table abonnements et revérifié chez Stripe toutes les 6 heures (ou dès que la
+// période payée est passée). Accès offert depuis le tableau de bord : ligne « offert-<uuid> », sans fin.
+type Abo = { id: string; statut: string; fin_periode: string | null; resilie: boolean; montant: number | null; verifie_le: string; created_at: string };
+const ABO_STATUTS_OK = new Set(["active", "trialing", "past_due"]);
+const REVERIFIER_MS = 6 * 3600 * 1000;
+
+function aboActif(a: Abo | null, min: number) {
+  if (!a) return false;
+  if (a.id.startsWith("offert-")) return a.statut === "active";
+  if (!ABO_STATUTS_OK.has(a.statut) || n(a.montant) < min) return false;
+  // résilié : ouvert jusqu'à la fin du mois payé
+  return !(a.resilie && a.fin_periode && new Date(a.fin_periode).getTime() < Date.now());
+}
+
+async function stripe(path: string, init: RequestInit = {}) {
+  const key = env("STRIPE_SECRET_KEY");
+  if (!key) throw new Refus("La vérification des paiements n'est pas encore branchée. Écris-nous, on règle ça à la main.", 503);
+  const r = await fetch(`https://api.stripe.com/v1/${path}`, {
+    ...init, headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/x-www-form-urlencoded" },
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    console.error("Stripe", r.status, JSON.stringify(j).slice(0, 300));
+    throw new Refus(r.status === 404 ? "Abonnement introuvable chez Stripe." : "Stripe ne répond pas. Réessaie dans quelques minutes.", r.status === 404 ? 404 : 502);
+  }
+  return j as Record<string, any>;
+}
+
+// Abonnement Stripe -> ligne de la table (la fin de période est dans l'abonnement ou, depuis 2025, dans ses lignes).
+function lireAbo(sub: Record<string, any>) {
+  const items = (sub.items?.data ?? []) as Record<string, any>[];
+  const fin = n(sub.current_period_end) || Math.max(0, ...items.map((i) => n(i.current_period_end)));
+  const montant = items.reduce((t, i) => t + n(i.price?.unit_amount ?? i.plan?.amount) * (n(i.quantity) || 1), 0) || n(sub.plan?.amount);
+  return {
+    statut: String(sub.status ?? "inconnu"),
+    fin_periode: fin ? new Date(fin * 1000).toISOString() : null,
+    resilie: sub.cancel_at_period_end === true || (!!sub.cancel_at && String(sub.status) !== "canceled"),
+    montant,
+  };
+}
+
+async function noterAbo(uid: string, subId: string, sub: Record<string, any>, session_id?: string) {
+  const ligne: Record<string, unknown> = { id: subId, user_id: uid, ...lireAbo(sub), verifie_le: new Date().toISOString() };
+  if (session_id) ligne.session_id = session_id;
+  const { data } = await db("abonnements?on_conflict=id", {
+    method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=representation" }, body: JSON.stringify(ligne),
+  });
+  return (data?.[0] ?? ligne) as Abo;
+}
+
+// Sans ligne (retour de Stripe manqué) : on cherche dans les derniers paiements Stripe de ce compte.
+async function chercherAbos(u: Utilisateur) {
+  if (!env("STRIPE_SECRET_KEY")) return;
+  const ref = `parcours-${u.id}`;
+  let apres = "";
+  for (let page = 0; page < 3; page++) {
+    let j: Record<string, any>;
+    try { j = await stripe("checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : "")); } catch (_) { return; }
+    const liste = (j.data ?? []) as Record<string, any>[];
+    for (const x of liste) {
+      if (x.client_reference_id !== ref || x.mode !== "subscription" || x.status !== "complete" || !x.subscription) continue;
+      const subId = String(typeof x.subscription === "string" ? x.subscription : x.subscription.id);
+      try { await noterAbo(u.id, subId, await stripe(`subscriptions/${subId}`), String(x.id)); } catch (_) { /* suivant */ }
+    }
+    if (!j.has_more || !liste.length) break;
+    apres = String(liste[liste.length - 1].id);
+  }
+}
+
+// L'abonnement du compte (le plus utile : en cours d'abord, sinon le plus récent), revérifié chez Stripe s'il le faut.
+async function abonnementDu(u: Utilisateur, chercher = true): Promise<Abo | null> {
+  const lire = async () => ((await db(`abonnements?user_id=eq.${u.id}&produit=eq.parcours&select=id,statut,fin_periode,resilie,montant,verifie_le,created_at` +
+    "&order=created_at.desc")).data ?? []) as Abo[];
+  let liste = await lire();
+  if (!liste.length && chercher) { await chercherAbos(u); liste = await lire(); }
+  const min = (await reglagesPros()).parcoursCentimes;
+  for (let i = 0; i < liste.length; i++) {
+    const a = liste[i];
+    if (a.id.startsWith("offert-") || a.statut === "canceled" || a.statut === "incomplete_expired") continue;
+    const vieux = Date.now() - new Date(a.verifie_le).getTime() > REVERIFIER_MS;
+    const passe = !!a.fin_periode && new Date(a.fin_periode).getTime() < Date.now();
+    if (vieux || passe) {
+      try { liste[i] = await noterAbo(u.id, a.id, await stripe(`subscriptions/${a.id}`)); } catch (_) { /* on garde la dernière vue */ }
+    }
+  }
+  return liste.find((a) => aboActif(a, min)) ?? liste[0] ?? null;
+}
+
+const vueAbo = (a: Abo | null, min: number) => a ? {
+  actif: aboActif(a, min), statut: a.statut, fin_periode: a.fin_periode, resilie: a.resilie, offert: a.id.startsWith("offert-"),
+  montant: a.montant, depuis: a.created_at,
+} : null;
+
+// Les parcours d'examen : abonnement en cours, ou pack acheté avant le 28 décembre 2026 (au moins 14,99 €).
+async function parcoursOuverts(u: Utilisateur) {
+  const min = (await reglagesPros()).parcoursCentimes;
+  if (aboActif(await abonnementDu(u, false), min)) return true;
+  if ((await packAchete(u))?.ancien) return true;
+  return aboActif(await abonnementDu(u, true), min);
+}
+
+const dateFr = (iso: string | null) => iso
+  ? new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Paris" }) : "";
+
+async function abonnement(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const min = (await reglagesPros()).parcoursCentimes;
+  const sid = String(body.session_id ?? "");
+  if (sid) {
+    if (!/^cs_[A-Za-z0-9_]{10,250}$/.test(sid)) throw new Refus("Paiement introuvable.", 404);
+    const x = await stripe(`checkout/sessions/${sid}`);
+    if (x.client_reference_id !== `parcours-${u.id}`) {
+      throw new Refus("Ce paiement n'a pas été fait avec ce compte. Connecte-toi avec le compte qui a payé.", 403);
+    }
+    if (x.mode !== "subscription" || !x.subscription) throw new Refus("Ce paiement n'est pas l'abonnement Pack + parcours d'examen.", 400);
+    if (x.status !== "complete") throw new Refus("Ce paiement n'est pas encore validé. Réessaie dans quelques minutes.", 409);
+    const subId = String(typeof x.subscription === "string" ? x.subscription : x.subscription.id);
+    const a = await noterAbo(u.id, subId, await stripe(`subscriptions/${subId}`), sid);
+    if (n(a.montant) < min) throw new Refus("Le prix de cet abonnement ne correspond pas au Pack + parcours d'examen. Écris-nous, on regarde ça.", 402);
+  }
+  let a = await abonnementDu(u);
+  if (body.resilier === true || body.reprendre === true) {
+    if (!a || !aboActif(a, min)) throw new Refus("Tu n'as pas d'abonnement en cours.", 404);
+    if (a.id.startsWith("offert-")) throw new Refus("Cet accès t'a été offert : il n'y a rien à payer ni à résilier.", 400);
+    const resilier = body.resilier === true;
+    const sub = await stripe(`subscriptions/${a.id}`, { method: "POST", body: `cancel_at_period_end=${resilier ? "true" : "false"}` });
+    a = await noterAbo(u.id, a.id, sub);
+    await db(`abonnements?id=eq.${encodeURIComponent(a.id)}`, {
+      method: "PATCH", body: JSON.stringify({ resilie_le: resilier ? new Date().toISOString() : null }),
+    });
+    if (resilier) {
+      // La loi demande de confirmer la résiliation et sa date d'effet (code de la consommation, L. 215-1-1).
+      const fin = dateFr(a.fin_periode);
+      await sendEmail({
+        to: [u.email], subject: "Ta résiliation est enregistrée",
+        html: `<div style="font-family:Arial,sans-serif;color:#1A1F25;max-width:540px;line-height:1.5">
+          <p style="font-size:20px;font-weight:bold">Ta résiliation est enregistrée</p>
+          <p>Ton abonnement Pack + parcours d'examen s'arrête ${fin ? `le <strong>${esc(fin)}</strong>, à la fin du mois que tu as déjà payé` : "à la fin du mois que tu as déjà payé"}.
+          Tu gardes les parcours jusque-là, et rien ne sera plus prélevé.</p>
+          <p>Tu peux changer d'avis avant cette date depuis ton compte : ${esc(SITE_URL)}/compte/#abonnement</p>
+          <p style="color:#55606B;font-size:13px">Créno, crénopermis.fr</p></div>`,
+        text: `Ta résiliation est enregistrée. Ton abonnement Pack + parcours d'examen s'arrête ${fin ? `le ${fin}` : "à la fin du mois payé"}. ` +
+          `Tu gardes les parcours jusque-là, et rien ne sera plus prélevé. Ton compte : ${SITE_URL}/compte/#abonnement`,
+      }).catch(() => false);
+    }
+  }
+  const achat = await packAchete(u, false);
+  return reply(200, { ok: true, abonnement: vueAbo(a, min), ancien_pack: !!achat?.ancien, prix_centimes: min });
 }
 
 // ---------------------------------------------------------------- crédits de contact des moniteurs
 // Payer au contact : allumé ou éteint dans site.json (paiement_au_contact), publié par le site dans data/pros-reglages.json.
-async function reglagesPros() {
+type Reglages = { actif: boolean; prix: number; parcoursGratuits: boolean; packCentimes: number; parcoursCentimes: number };
+let reglagesCache: { t: number; r: Reglages } | null = null;
+async function reglagesPros(): Promise<Reglages> {
+  if (reglagesCache && Date.now() - reglagesCache.t < 60000) return reglagesCache.r;
   try {
     const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
     if (r.ok) {
       const j = await r.json();
-      return { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200),
-        parcoursGratuits: j.parcours_gratuits === true };
+      const res = { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200),
+        parcoursGratuits: j.parcours_gratuits === true,
+        packCentimes: n(j.pack_centimes) || Number(env("PACK_MONTANT_CENTIMES", "999")) || 999,
+        parcoursCentimes: n(j.parcours_centimes) || 2499 };
+      reglagesCache = { t: Date.now(), r: res };
+      return res;
     }
   } catch (_) { /* site injoignable : éteint par défaut */ }
-  return { actif: false, prix: 200, parcoursGratuits: false };
+  return { actif: false, prix: 200, parcoursGratuits: false,
+    packCentimes: Number(env("PACK_MONTANT_CENTIMES", "999")) || 999, parcoursCentimes: 2499 };
 }
 
 async function soldeContacts(uid: string) {
@@ -322,16 +490,16 @@ async function examens(body: Record<string, unknown>) {
   return reply(200, res);
 }
 
-// ---------------------------------------------------------------- parcours d'entraînement (Pack candidat libre)
-// Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés au pack (les deux formules).
+// ---------------------------------------------------------------- parcours d'entraînement (Pack + parcours d'examen)
+// Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés à l'abonnement (et aux acheteurs du pack
+// d'avant le 28 décembre 2026 : parcoursOuverts).
 // site.json parcours_gratuits = true (publié dans data/pros-reglages.json) : ouverts à tous, sans compte (période de test).
 async function parcours(body: Record<string, unknown>) {
   // vitrine de la page du pack : un aperçu public, sans compte (début du parcours 1 et panneaux autour du départ)
   if (body.apercu === true) return await apercuParcours(String(body.id ?? ""));
   if (!(await reglagesPros()).parcoursGratuits) {
     const u = await utilisateur(body.jeton);
-    const achat = await packAchete(u);
-    if (!achat) throw new Refus("Les parcours d'examen sont réservés au Pack candidat libre.", 402);
+    if (!await parcoursOuverts(u)) throw new Refus("Les parcours d'examen sont dans la formule Pack + parcours d'examen.", 402);
   }
   const id = String(body.id ?? "");
   if (id && body.rues === true) {  // plan des rues pour tracer son propre parcours (chargé seulement à la demande)
@@ -429,8 +597,9 @@ async function sendEmail(message: Record<string, unknown>) {
 async function moi(body: Record<string, unknown>) {
   const u = await utilisateur(body.jeton);
   const p = await profil(u);
-  const [achat, alertes, demandes, liens, envoyees, dossiers] = await Promise.all([
+  const [achat, abo, alertes, demandes, liens, envoyees, dossiers] = await Promise.all([
     packAchete(u, p.type === "eleve"),
+    p.type === "eleve" ? abonnementDu(u) : Promise.resolve(null),
     // « Arrêter » : le lien de désabonnement de chaque alerte (le même que dans les e-mails), jamais le jeton seul.
     db(`abonnes_alertes?user_id=eq.${u.id}&select=departement,statut,plan,expire_le,created_at,token&order=created_at.desc`)
       .then((r) => ((r.data ?? []) as Array<Record<string, unknown>>).map(({ token, ...a }) => ({
@@ -480,7 +649,8 @@ async function moi(body: Record<string, unknown>) {
     ok: true,
     user: { email: u.email, cree: u.cree },
     profil: { type: p.type, pro_type: p.pro_type, prenom: p.prenom ?? null, telephone: p.telephone ?? null, departement: p.departement ?? null },
-    pack: achat ? { achete: true, date: achat.created_at, ddt: achat.ddt } : { achete: false },
+    pack: achat ? { achete: true, date: achat.created_at, ddt: achat.ddt, ancien: achat.ancien } : { achete: false },
+    abonnement: vueAbo(abo, (await reglagesPros()).parcoursCentimes),
     alertes, demandes, liens, reponses_envoyees: envoyees, dossiers, ddt,
     emails: !!env("RESEND_API_KEY"),
     // Alertes gratuites : pas de date de fin à montrer (la tâche du jour les prolonge toute seule).
@@ -500,15 +670,21 @@ async function majProfil(body: Record<string, unknown>) {
   return reply(200, { ok: true });
 }
 
+// Le guide : acheté avec le pack, ou compris dans l'abonnement en cours.
+async function guideOuvert(u: Utilisateur) {
+  if (await packAchete(u)) return true;
+  return aboActif(await abonnementDu(u), (await reglagesPros()).parcoursCentimes);
+}
+
 async function pack(body: Record<string, unknown>) {
   const u = await utilisateur(body.jeton);
-  if (!await packAchete(u)) throw new Refus("Aucun achat du pack sur ce compte. Si tu l'as acheté avec un autre compte, connecte-toi avec celui-là.", 404);
+  if (!await guideOuvert(u)) throw new Refus("Aucun achat du pack sur ce compte. Si tu l'as acheté avec un autre compte, connecte-toi avec celui-là.", 404);
   return reply(200, { ok: true, url: await lienPack(3600) });
 }
 
 async function packEmail(body: Record<string, unknown>) {
   const u = await utilisateur(body.jeton);
-  if (!await packAchete(u)) throw new Refus("Aucun achat du pack sur ce compte.", 404);
+  if (!await guideOuvert(u)) throw new Refus("Aucun achat du pack sur ce compte.", 404);
   if (!env("RESEND_API_KEY")) {
     throw new Refus("L'envoi par e-mail n'est pas encore disponible. Télécharge ton pack avec le bouton « Télécharger ».", 503);
   }
@@ -628,6 +804,15 @@ async function lier(body: Record<string, unknown>) {
 async function supprimer(body: Record<string, unknown>) {
   const u = await utilisateur(body.jeton);
   if (body.confirmation !== "SUPPRIMER") throw new Refus("Écris SUPPRIMER pour confirmer.");
+  // Abonnement en cours : arrêté tout de suite chez Stripe, sinon il serait encore prélevé après la suppression du compte.
+  const { data: abos } = await db(`abonnements?user_id=eq.${u.id}&select=id,statut`);
+  for (const a of (abos ?? []) as { id: string; statut: string }[]) {
+    if (a.id.startsWith("offert-") || !ABO_STATUTS_OK.has(a.statut)) continue;
+    try { await stripe(`subscriptions/${a.id}`, { method: "DELETE" }); } catch (e) {
+      console.error("Abonnement non arrêté", a.id, e);
+      throw new Refus("Ton abonnement n'a pas pu être arrêté chez Stripe, donc ton compte n'est pas supprimé. Réessaie dans quelques minutes ou écris-nous.", 502);
+    }
+  }
   // Données personnelles rattachées au compte : supprimées. Le reste (profil, liens) part avec le compte.
   await db(`demandes_pros?user_id=eq.${u.id}`, { method: "DELETE" });
   await db(`abonnes_alertes?user_id=eq.${u.id}`, { method: "DELETE" });
@@ -804,6 +989,7 @@ Deno.serve(async (req) => {
       case "contacts": return await contacts(body);
       case "examens": return await examens(body);
       case "parcours": return await parcours(body);
+      case "abonnement": return await abonnement(body);
       case "avis": return await deposerAvis(body);
       case "mes_avis": return await mesAvis(body);
       case "avis_supprimer": return await supprimerAvis(body);

@@ -2906,3 +2906,20 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
   .pack-onglets { flex-wrap: nowrap; }
   .pack-onglets a { font-size: var(--step--1); padding: 0.55rem 0.5rem; flex: 1 1 0; white-space: nowrap; }
 }
+
+/* ---------- Pack : les deux formules (28 décembre 2026) ---------- */
+.option-tag {
+  align-self: flex-start; margin: 0; padding: 0.15rem 0.55rem; border-radius: 4px;
+  background: var(--chantier); color: var(--chantier-ink);
+  font-family: var(--font-display); font-weight: 800; font-size: 0.78rem; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.option .option-rythme { margin: -0.3rem 0 0.1rem; font-size: 0.92rem; }
+.option-abo .option-rythme { color: var(--signal-ink); opacity: 0.88; }
+.option-abo .option-price { margin-top: 0; }
+.btn-sur-bleu { background: var(--signal-ink); color: var(--signal); border-color: var(--signal-ink); }
+.btn-sur-bleu:hover { background: transparent; color: var(--signal-ink); border-color: var(--signal-ink); }
+.option-abo .lien-clair { font-size: 0.92rem; }
+.pack-formules { border: 0; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.pack-formules legend { font-weight: 700; margin-bottom: 0.4rem; }
+.abo-etat { display: grid; gap: 0.6rem; }
+.abo-confirmer { border-left: 4px solid var(--chantier); padding: 0.6rem 0.9rem; background: var(--surface); border-radius: 0 var(--radius-field) var(--radius-field) 0; }

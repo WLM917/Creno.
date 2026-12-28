@@ -58,13 +58,13 @@
     <div class="pack-hero">
       <div class="hero-main">
         <h1 class="hero-title">Le Pack candidat libre</h1>
-        <p class="hero-sub">Tout pour passer ton permis sans auto-école, en boîte manuelle ou automatique : le guide, les parcours d'examen et les alertes.</p>
+        <p class="hero-sub">Tout pour passer ton permis sans auto-école, en boîte manuelle ou automatique. Deux formules : le guide et les alertes, payés une seule fois, ou tout ça plus les parcours d'examen autour de ton centre, chaque mois sans engagement.</p>
         <p class="hero-sub"><a class="lien-clair" href="../pack-candidat-libre/parcours/">Nouveau : les parcours d'examen autour de ton centre, sur la vraie carte →</a></p>
       </div>
       <div class="price-plate" aria-label="Prix">
-        <span class="price-amount">14,99 €</span>
-        <span class="price-note">Paiement unique, sans abonnement.</span>
-        <a class="btn btn-plate" href="#formules">Voir le pack</a>
+        <span class="price-amount">9,99 €</span>
+        <span class="price-note">le pack, une seule fois. Avec les parcours d'examen : 24,99 € par mois, sans engagement.</span>
+        <a class="btn btn-plate" href="#formules">Choisir ma formule</a>
       </div>
     </div>
   </div>
@@ -74,19 +74,33 @@
 <script>(function(){var h=location.hash,s=location.search;if(/^#(parcours|centre-)/.test(h)||/[?&](perso|rues)=/.test(s))location.replace("../pack-candidat-libre/parcours/"+s+(h==="#parcours"?"":h))})()</script>
 <div class="wrap stack-lg page-pad">
   <section class="block" id="formules" aria-labelledby="formules-title">
-    <h2 id="formules-title">Ce que tu as dans le pack</h2>
-    <p class="formules-rappel">Le pack comprend <strong>les parcours d'examen</strong> autour de ton centre. <a href="../pack-candidat-libre/parcours/">Regarde gratuitement le début de ceux de ton centre</a>.</p>
+    <h2 id="formules-title">Choisis ta formule</h2>
+    
     <div class="offer-grid">
       <div class="option">
         <h3>Pack candidat libre</h3>
-        <p class="option-price">14,99 €</p>
+        <p class="option-price">9,99 €</p>
+        <p class="option-rythme">une seule fois</p>
         <ul class="tips">
           <li>Le guide en PDF, du dossier jusqu'au jour J, disponible tout de suite</li>
           <li>Le programme d'entraînement de ton accompagnateur et l'examen blanc noté</li>
           <li>Les alertes de tous les départements que tu veux (en gratuit : un seul)</li>
-          <li><strong>Les parcours d'examen</strong> autour de ton centre : 568 centres déjà prêts (<a href="../pack-candidat-libre/parcours/">voir le tien</a>)</li>
         </ul>
-        <a class="btn btn-signal" href="#acheter">Prendre le pack</a>
+        <a class="btn btn-signal" href="#acheter" data-formule="pack">Prendre le pack</a>
+      </div>
+      <div class="option option-feature option-abo">
+        <p class="option-tag">Le plus complet</p>
+        <h3>Pack + parcours d'examen</h3>
+        <p class="option-price">24,99 €</p>
+        <p class="option-rythme">par mois, sans engagement</p>
+        <ul class="tips">
+          <li>Tout le Pack candidat libre : le guide et les alertes sans limite</li>
+          <li><strong>Les parcours d'examen</strong> de 568 centres : 5 par centre, guidés rue par rue à la voix</li>
+          <li>Ton propre parcours, tracé rue par rue, et les pièges du secteur à revoir en Street View</li>
+          <li>Résiliable en 2 clics depuis ton compte</li>
+        </ul>
+        <a class="btn btn-sur-bleu" href="#acheter" data-formule="parcours">Prendre le pack + parcours</a>
+        <a class="lien-clair" href="../pack-candidat-libre/parcours/">Voir le début des parcours de ton centre, gratuitement →</a>
       </div>
       <div class="option">
         <h3>Pas de date d'examen ?</h3>
@@ -153,25 +167,33 @@
 </section>
 
   <section class="block buy" id="acheter" aria-labelledby="acheter-title">
-    <h2 id="acheter-title">Obtenir le pack</h2>
+    <h2 id="acheter-title">Obtenir ta formule</h2>
     <div class="buy-box">
-      <div class="buy-price"><span class="price-amount" id="pack-prix">14,99 €</span><span class="price-note">Paiement unique et sécurisé par Stripe</span></div>
-      <form class="form-stack" id="pack-form" data-compte="tous" data-suite="pack-candidat-libre/#acheter" data-prix-pack="14,99 €" data-compte-txt="Le pack est relié à ton compte : tu pourras retélécharger le PDF quand tu veux, sur n'importe quel appareil.">
+      <div class="buy-price"><span class="price-amount" id="pack-prix">9,99 €</span><span class="price-note" id="pack-prix-note">Une seule fois. Paiement sécurisé par Stripe.</span></div>
+      <form class="form-stack" id="pack-form" data-compte="tous" data-suite="pack-candidat-libre/#acheter" data-prix-pack="9,99 €" data-prix-parcours="24,99 €" data-compte-txt="Ta formule est reliée à ton compte : tu retrouves le PDF, tes alertes et tes parcours quand tu veux, sur n'importe quel appareil.">
+        <fieldset class="pack-formules">
+          <legend>Ta formule</legend>
+          <label class="check-inline" for="formule-pack"><input id="formule-pack" type="radio" name="formule" value="pack" checked><span><strong>Pack candidat libre</strong> · 9,99 €, une seule fois</span></label>
+          <label class="check-inline" for="formule-parcours"><input id="formule-parcours" type="radio" name="formule" value="parcours"><span><strong>Pack + parcours d'examen</strong> · 24,99 € par mois, sans engagement</span></label>
+        </fieldset>
         <label class="check-inline" for="pack-places"><input id="pack-places" type="checkbox" required> J'ai compris que le pack ne garantit pas de place d'examen : c'est l'administration qui les donne.</label>
-        <label class="check-inline" for="pack-ok"><input id="pack-ok" type="checkbox" required> Je veux le guide et les parcours d'entraînement tout de suite après le paiement et je renonce à mon droit de rétractation pour ces contenus numériques.</label>
+        <label class="check-inline" for="pack-ok"><input id="pack-ok" type="checkbox" required><span><span data-si-formule="pack">Je veux le guide tout de suite après le paiement et je renonce à mon droit de rétractation pour ce contenu numérique.</span><span data-si-formule="parcours" hidden>Je veux le guide et les parcours d'examen tout de suite après le paiement et je renonce à mon droit de rétractation pour ces contenus numériques.</span></span></label>
+        <p class="small" data-si-formule="parcours" hidden>L'abonnement se renouvelle chaque mois à la même date, jusqu'à ce que tu le résilies. Pour l'arrêter : « Mon abonnement » dans ton compte, 2 clics. Tu gardes les parcours jusqu'à la fin du mois déjà payé, puis plus rien n'est prélevé.</p>
         <label class="check-inline" for="pack-cgv"><input id="pack-cgv" type="checkbox" required><span>J'accepte les <a href="../cgv/">conditions de vente</a>.</span></label>
         <div class="form-actions">
-          <button class="btn btn-signal" type="submit" id="pack-payer">Payer 14,99 €</button>
+          <button class="btn btn-signal" type="submit" id="pack-payer">Payer 9,99 €</button>
           <p class="form-status" role="status"></p>
         </div>
       </form>
     </div>
-    <p class="small">Après le paiement, tu arrives sur une page qui te donne le PDF. Tout est ensuite dans ton compte (icône en haut à droite) : le PDF à retélécharger et tes alertes.</p>
+    <p class="small">Après le paiement : le Pack candidat libre t'emmène sur une page qui te donne le PDF ; l'abonnement t'emmène sur les parcours, déjà ouverts. Tout est ensuite dans ton compte (icône en haut à droite) : le PDF à retélécharger, tes alertes et ton abonnement.</p>
   </section>
 
   <section class="block" aria-labelledby="faq-pack">
     <h2 id="faq-pack">Questions fréquentes</h2>
     <div class="faq">
+      <details><summary>Quelle différence entre les deux formules ?</summary><p>Le Pack candidat libre (9,99 €, une seule fois) te donne le guide et les alertes de tous les départements. Le Pack + parcours d'examen (24,99 € par mois) te donne tout ça plus les parcours autour de ton centre, avec le guidage à la voix. Tu le prends quand ta date approche, et tu l'arrêtes après ton examen.</p></details>
+      <details><summary>Comment j'arrête l'abonnement ?</summary><p>Dans ton compte (icône en haut à droite), rubrique « Mon abonnement » : « Résilier », puis « Confirmer ». Tu reçois un e-mail de confirmation avec la date de fin. Tu gardes les parcours jusqu'à la fin du mois déjà payé, et plus rien n'est prélevé. Il n'y a aucun engagement.</p></details>
       <details><summary>Sous quelle forme est le pack ?</summary><p>Le guide est un PDF que tu télécharges juste après le paiement. Il se lit bien sur téléphone, et les fiches s'impriment en A4.</p></details>
       <details><summary>Et si je ne trouve aucune place en candidat libre ?</summary><p>C'est fréquent, et Créno ne peut rien garantir. Tes alertes continuent, et une auto-école peut te <a href="../moniteurs/#demande">présenter à l'examen</a> avec sa voiture et son moniteur, parfois sans tout un forfait. Si tu ne remplis pas les conditions du candidat libre, ne prends pas le pack pour ça.</p></details>
       <details><summary>Les informations sont-elles à jour ?</summary><p>Le pack s'appuie sur les sources officielles (Sécurité routière, préfectures, service-public) au moment de sa rédaction, et indique chaque fois où vérifier. Les règles peuvent changer : en cas de doute, la source officielle a toujours raison.</p></details>

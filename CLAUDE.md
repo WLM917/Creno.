@@ -62,7 +62,9 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit).
                                   Puis examens_code (examens_code, achats_examens, cles_privees : aucun accès public).
                                   Puis parcours_centres (parcours d'entraînement du pack, aucun accès public), parcours_rues.
-                                  Dernière : avis_moniteurs (avis des élèves sur les moniteurs, aucun accès public)
+                                  Puis avis_moniteurs (avis des élèves sur les moniteurs, aucun accès public).
+                                  Dernière : abonnements_parcours (table abonnements : abonnement Stripe « Pack + parcours d'examen »
+                                  ou accès offert offert-<uuid>, aucun accès public)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -95,7 +97,8 @@ assets/app.js                     comptes (connexion Supabase Auth en REST, sans
                                   recherche de ville, filtres des pages département, calculateur,
                                   formulaires (Supabase), checklist, alertes, achat et accès au pack,
                                   outil badge de l'espace pros, comptage des clics vers les partenaires
-assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique), lienPaiementPack (Stripe),
+assets/config.js                  supabaseUrl + supabaseAnonKey (clé publique), lienPaiementPack (Stripe, pack 9,99 € ; VIDÉ le
+                                  28 décembre 2026 : l'ancien lien était à 14,99 €), lienPackParcours (abonnement Pack + parcours, vide = « bientôt »),
                                   lienCrenoPro (abonnement Stripe 19,99 €/mois des auto-écoles),
                                   lienCrenoProLoueur (celui des loueurs ; vide = lienCrenoPro), lienPaiementPackDdt,
                                   lienCrenoProMoniteur (rempli le 28 décembre 2026 : offre visible ; vide = offre cachée), lienContactsMoniteur (crédits de contact),
@@ -533,6 +536,29 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   vide = lancement gratuit (les essais se prolongent tout seuls : 15 jours renouvelés par la tâche du jour, et le site
   n'affiche alors aucune date de fin, ni sur la confirmation ni dans le compte). `alertes_payantes` dans site.json
   doit être d'accord avec lui (textes du site), puis relancer build_site.py et pousser.
+- **LES DEUX FORMULES DU PACK (28 décembre 2026 au soir, choix de William, après discussion avec un ami : « les parcours, c'est
+  complexe et utile longtemps, fais-les payer chaque mois »)** :
+  1. **Pack candidat libre** (`prix_pack`, 9,99 €, une seule fois, lienPaiementPack, référence pack-<compte>) : le guide PDF + les
+     alertes sans limite de départements. PLUS les parcours.
+  2. **Pack + parcours d'examen** (`prix_parcours`, 24,99 € PAR MOIS, sans engagement ; William hésitait avec 29,99 €, Claude conseillait
+     19,99 € : « 2 mois coûtent moins qu'une heure de conduite à 62 € ») : lien Stripe en mode abonnement (lienPackParcours,
+     client_reference_id=parcours-<compte>, retour /pack-candidat-libre/parcours/?abonnement={CHECKOUT_SESSION_ID}) : tout le pack + les
+     parcours. Carte bleue « Le plus complet » sur la page des formules, radios dans « Obtenir ta formule » (?formule=parcours ou
+     #acheter-parcours = l'abonnement choisi ; la formule reste choisie à travers la connexion).
+  Serveur : fonction compte, action abonnement { session_id?, resilier?, reprendre? } -> table abonnements (statut Stripe, fin_periode,
+  resilie, montant ; revérifiée chez Stripe toutes les 6 h ou quand la période est passée ; sans ligne, cherchée dans les paiements
+  Stripe parcours-<compte>). Accès aux parcours = abonnement actif (active, trialing, past_due ; résilié = jusqu'à fin_periode ; montant
+  >= parcours_centimes, sinon un lien moins cher marcherait) OU un paiement du pack d'au moins 14,99 € (ANCIEN_PACK_CENTIMES : le pack
+  d'avant promettait les parcours, ils les gardent) OU accès offert (tableau de bord, formule « Pack + parcours d'examen »). Le guide
+  (pack, pack_email) et les alertes sans limite (fonction alertes) sont aussi ouverts aux abonnés. Prix lus par TOUTES les fonctions
+  dans data/pros-reglages.json (pack_centimes, parcours_centimes, calculés depuis site.json) : le secret PACK_MONTANT_CENTIMES ne sert
+  plus que si le site ne répond pas. Résiliation (loi « résiliation en 3 clics », L. 215-1-1 du code de la consommation) : « Mon
+  abonnement » dans le compte, Résilier puis Confirmer -> cancel_at_period_end chez Stripe, e-mail de confirmation avec la date d'effet,
+  « Garder mon abonnement » avant la date ; supprimer son compte arrête l'abonnement tout de suite (DELETE chez Stripe, sinon le compte
+  n'est pas supprimé). CGV #abonnement + #cgv-abo, Confidentialité (identifiant, état, prix, fin du mois payé). Tableau de bord :
+  nouveaux abonnements (1er mois, ventes parcours-) et abonnés en cours (table abonnements).
+  Reste à faire par William : créer dans le compte Stripe Créno le lien du pack à 9,99 € (retour /pack-candidat-libre/acces/?session_id=
+  {CHECKOUT_SESSION_ID}) et le lien de l'abonnement à 24,99 €/mois (prix récurrent mensuel, retour ci-dessus), puis les envoyer à Claude.
 - **Pack + DDT RETIRÉ DE LA VENTE le 28 décembre 2026** (choix de William : des heures de mails et d'appels pour 10 €, presque aucun
   département ne publie sa démarche). Une seule formule en vente : Pack candidat libre 14,99 €. À la place, on met en avant « repasser
   l'examen avec une auto-école » (/candidat-libre/demander-une-place/#auto-ecole -> /moniteurs/#demande, besoin presentation-examen).
@@ -603,8 +629,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Tableau de bord : ventes examens-, et « Examens blancs du code » dans « Voir le site comme un client » (offert-<uuid>).
 
 - **Parcours d'entraînement autour des centres d'examen** (25 décembre 2026, choix de William) :
-  - **PAYANTS depuis le 28 décembre 2026** (site.json `parcours_gratuits: false`, choix de William) : compris dans les deux formules
-    du pack. Gratuits du 25 au 28 décembre 2026 pour les tests (`true` = ouverts à tous, sans compte). Case d'achat et CGV : guide ET
+  - **PAYANTS depuis le 28 décembre 2026** (site.json `parcours_gratuits: false`, choix de William) : depuis le soir du même jour, dans
+    l'ABONNEMENT « Pack + parcours d'examen » seulement (voir « Les deux formules du pack » plus haut ; ce qui suit sur le paiement
+    unique est l'historique de la journée). Gratuits du 25 au 28 décembre 2026 pour les tests (`true` = ouverts à tous, sans compte). Case d'achat et CGV : guide ET
     parcours = contenus numériques, renonciation à la rétractation (case_contenus, cgv_retract_pack de build_site.py).
     **Les offres (28 décembre 2026, choix de William, tout en paiement unique, pas d'abonnement)** : examens blancs du code 4 € à part
     (on révise le code avant la conduite : petit premier achat) ; Pack candidat libre 14,99 € = guide + parcours d'examen + alertes

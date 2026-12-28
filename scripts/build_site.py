@@ -46,7 +46,15 @@ MIN_DECL = int(CFG.get("min_declarations_prix", 3))
 VILLE_MIN = int(CFG.get("pages_ville_min_auto_ecoles", 2))
 CONTACT = (CFG.get("email_contact") or "").strip()
 GSV = (CFG.get("google_site_verification") or "").strip()
-PRIX_PACK = CFG.get("prix_pack", "14,99 €")
+PRIX_PACK = CFG.get("prix_pack", "9,99 €")
+# Abonnement « Pack + parcours d'examen » (28 décembre 2026, choix de William) : par mois, sans engagement.
+PRIX_PARCOURS = CFG.get("prix_parcours", "24,99 €")
+
+
+def centimes(prix):
+    """« 24,99 € » -> 2499 (pour les fonctions serveur, qui refusent un paiement plus petit)."""
+    m = re.search(r"(\d+)(?:[,.](\d{1,2}))?", str(prix))
+    return int(m.group(1)) * 100 + int((m.group(2) or "0").ljust(2, "0")) if m else 0
 PRIX_PACK_DDT = CFG.get("prix_pack_ddt", "24,99 €")
 PRIX_ALERTES = CFG.get("prix_alertes", "9,99 €")
 ESSAI_ALERTES = int(CFG.get("essai_alertes_jours", 15))
@@ -1704,13 +1712,13 @@ def build(out_dir=ROOT, explicit=False, only=None):
         nb_prets = fr_int(len(PARCOURS_CENTRES))
         return fill((TPL / "parcours-section.html").read_text(encoding="utf-8"), {
             "root": L.root, "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
-            "nb_centres_parcours": nb_prets, "prix_pack": esc(PRIX_PACK),
+            "nb_centres_parcours": nb_prets, "prix_pack": esc(PRIX_PARCOURS + " par mois"),
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
-            "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack",
-            "parcours_atouts_titre": "Ce que tu as avec les parcours" if PARCOURS_GRATUITS else "Avec le pack, pour chaque centre",
+            "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen",
+            "parcours_atouts_titre": "Ce que tu as avec les parcours" if PARCOURS_GRATUITS else "Avec l'abonnement, pour chaque centre",
             "parcours_garanties": "" if PARCOURS_GRATUITS else (
-                '<ul class="parcours-garanties"><li>' + nb_prets + " centres prêts</li><li>Paiement unique, sans abonnement</li>"
-                "<li>Accès dès le paiement</li></ul>"),
+                '<ul class="parcours-garanties"><li>' + nb_prets + " centres prêts</li><li>Sans engagement</li>"
+                "<li>Résiliable en 2 clics</li><li>Accès dès le paiement</li></ul>"),
             "parcours_vente": "" if PARCOURS_GRATUITS else vente_parcours(L, nb_prets, fr_int(len(tous)))})
 
     def vente_parcours(L, nb_prets, nb_tous):
@@ -1735,19 +1743,20 @@ def build(out_dir=ROOT, explicit=False, only=None):
                 cartes.append(("Repasser en candidat libre", f"dès {m.group(1)} €", f"pour louer la voiture double commande le jour J, chez {esc(lo['nom'])} ({esc(lo.get('ville', ''))})"))
                 break
         calcul = "".join(f'<li><span class="vc-quoi">{q}</span><strong>{v}</strong><span class="vc-src">{src}</span></li>' for q, v, src in cartes)
-        calcul += (f'<li class="vc-pack"><span class="vc-quoi">Le pack, parcours compris</span><strong>{esc(PRIX_PACK)}</strong>'
-                   '<span class="vc-src">une seule fois, sans abonnement</span></li>')
+        calcul += (f'<li class="vc-pack"><span class="vc-quoi">Un mois de parcours d\'examen, guide compris</span><strong>{esc(PRIX_PARCOURS)}</strong>'
+                   '<span class="vc-src">par mois, sans engagement : tu arrêtes après ton examen</span></li>')
         suite = L.root + "compte/?suite=" + "pack-candidat-libre/parcours/"
-        formules = L("pack-candidat-libre/") + "#formules"
+        formules = L("pack-candidat-libre/") + "?formule=parcours#acheter"
         faq = [
             ("Ce sont les parcours de l'inspecteur ?",
              "Non. L'inspecteur choisit son trajet le jour de l'examen, et il peut changer à chaque fois. Les parcours de Créno passent "
              "par les rues autour de ton centre, pour que tu y aies déjà roulé : ses giratoires, ses stops, ses priorités à droite."),
             ("C'est un abonnement ?",
-             f"Non. Tu paies une seule fois : {esc(PRIX_PACK)}. Rien n'est prélevé chaque mois "
-             "et il n'y a rien à résilier."),
+             f"Oui : {esc(PRIX_PARCOURS)} par mois, sans engagement. Tu le prends quand ta date approche et tu l'arrêtes après "
+             "ton examen, en 2 clics depuis ton compte. Tu gardes les parcours jusqu'à la fin du mois déjà payé, puis plus rien "
+             f"n'est prélevé. Le guide du candidat libre et les alertes sans limite sont compris."),
             ("Mon centre a déjà ses parcours ?",
-             f"Cherche-le plus haut : {nb_prets} centres sur {nb_tous} sont prêts. S'il est marqué « pas encore prêt », ne prends pas le pack "
+             f"Cherche-le plus haut : {nb_prets} centres sur {nb_tous} sont prêts. S'il est marqué « pas encore prêt », ne t'abonne pas "
              f"pour ça : <a href=\"{L.root}contact/\">écris-nous</a> le lieu exact du départ, on l'ajoute après vérification."),
             ("Je suis en auto-école : ça me sert aussi ?",
              "Oui. Revois les parcours avant tes leçons et montre-les à ton moniteur pour travailler autour du centre. En conduite "
@@ -1760,16 +1769,16 @@ def build(out_dir=ROOT, explicit=False, only=None):
             '<div class="parcours-vente" id="parcours-vente">'
             '<h3>Un examen raté, ça coûte combien ?</h3>'
             f'<ul class="vente-calcul">{calcul}</ul>'
-            '<p class="small">Un échec, c\'est aussi une nouvelle place d\'examen à retrouver. Le pack ne garantit pas la réussite : '
-            'il t\'aide à arriver prêt, sur des rues que tu as déjà roulées.</p>'
+            '<p class="small">Un échec, c\'est aussi une nouvelle place d\'examen à retrouver. Les parcours ne garantissent pas la réussite : '
+            'ils t\'aident à arriver prêt, sur des rues que tu as déjà roulées.</p>'
             '<h3>Comment ça marche</h3><ol class="vente-etapes">'
             '<li><strong>Cherche ton centre</strong><span>et regarde gratuitement le début d\'un de ses parcours.</span></li>'
-            f'<li><strong>Prends le pack</strong><span>{esc(PRIX_PACK)}, une seule fois : les parcours de tous les centres s\'ouvrent tout de suite.</span></li>'
+            f'<li><strong>Abonne-toi</strong><span>{esc(PRIX_PARCOURS)} par mois, sans engagement : les parcours de tous les centres s\'ouvrent tout de suite.</span></li>'
             '<li><strong>Entraîne-toi sur place</strong><span>avec ton accompagnateur, guidé rue par rue par la voix.</span></li></ol>'
             '<div class="vente-appel"><h3>Le jour J, les rues ne te surprendront plus</h3>'
-            f'<p>Les parcours de {nb_prets} centres, le guide du candidat libre et les alertes places : tout est dans le pack.</p>'
-            f'<div class="rank-actions"><a class="btn btn-signal" href="{formules}">Prendre le pack · {esc(PRIX_PACK)}</a></div>'
-            f'<p class="small">Paiement unique, sans abonnement. Déjà le pack ? <a href="{suite}">Connecte-toi</a>.</p></div>'
+            f'<p>Les parcours de {nb_prets} centres, le guide du candidat libre et les alertes places : tout est dans le Pack + parcours d\'examen.</p>'
+            f'<div class="rank-actions"><a class="btn btn-signal" href="{formules}">Débloquer les parcours · {esc(PRIX_PARCOURS)} par mois</a></div>'
+            f'<p class="small">Sans engagement, résiliable en 2 clics. Déjà abonné ? <a href="{suite}">Connecte-toi</a>.</p></div>'
             '<h3>Questions sur les parcours</h3><div class="vente-faq">'
             + "".join(f"<details><summary>{q}</summary><p>{r}</p></details>" for q, r in faq) + "</div></div>")
 
@@ -1785,13 +1794,13 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "offre_alertes": offre_alertes, "bouton_alertes": bouton_alertes,
             "faq_prix": faq_prix, "prix_creno_pro": esc(PRIX_CRENO_PRO), **cgv,
             "test_eligibilite_pack": test_eligibilite(L, "#formules"), "delai_dossier": DELAI_DOSSIER,
-            "prix_pack_ddt": esc(PRIX_PACK_DDT),
+            "prix_pack_ddt": esc(PRIX_PACK_DDT), "prix_parcours": esc(PRIX_PARCOURS),
+            "nb_centres_parcours": fr_int(len(PARCOURS_CENTRES)),
             "li_parcours": (f'<li><strong>Les parcours d\'examen</strong> autour de ton centre : {fr_int(len(PARCOURS_CENTRES))} centres déjà prêts '
                             f'(<a href="{L("pack-candidat-libre/parcours/")}">voir le tien</a>)</li>' if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             "pack_onglets": onglets_pack(L, "formules") if path == "pack-candidat-libre/" else "",
-            "formules_parcours": (f'<p class="formules-rappel">Le pack comprend <strong>les parcours d\'examen</strong> autour de ton centre. '
-                                  f'<a href="{L("pack-candidat-libre/parcours/")}">Regarde gratuitement le début de ceux de ton centre</a>.</p>'
-                                  if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            # les deux formules sont décrites dans leurs cartes (pack.html) : plus de phrase en plus au-dessus
+            "formules_parcours": "",
             "ddt_parcours": " (guide, parcours d'examen et alertes)" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else "",
             "redirection_parcours": (
                 # anciens liens vers les parcours (page du pack + #parcours, #centre-…, ?perso=, ?rues=) : vers leur onglet
@@ -1800,16 +1809,16 @@ def build(out_dir=ROOT, explicit=False, only=None):
                 if PARCOURS_CENTRES and path == "pack-candidat-libre/" else ""),
             "pas_parcours": ("<li>Les parcours d'entraînement ne sont pas ceux de l'inspecteur : il choisit son trajet le jour J. "
                              "Ils servent à t'entraîner sur les rues autour du centre.</li>" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
-            "cgv_parcours": (", et l'accès, avec ton compte, aux parcours d'entraînement calculés par Créno autour des centres "
-                             "d'examen déjà disponibles (onglet « Parcours d'examen » du pack ; ce ne sont pas les parcours de l'inspecteur)"
-                             if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
+            # depuis le 28 décembre 2026, les parcours sont dans l'abonnement (cgv.html) ; le pack acheté avant les garde
+            "cgv_parcours": (". Acheté avant le 29 décembre 2026 (14,99 €), il comprend aussi, sans abonnement, l'accès aux parcours "
+                             "d'entraînement décrits ci-dessous" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else ""),
             # Parcours payants : ils sont, comme le guide, un contenu numérique fourni tout de suite (rétractation, L221-28).
             "case_contenus": ("le guide et les parcours d'entraînement tout de suite après le paiement et je renonce à mon droit de "
                               "rétractation pour ces contenus numériques" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
                               "le guide tout de suite après le paiement et je renonce à mon droit de rétractation pour ce contenu numérique"),
             "cgv_retract_pack": ("<strong>Le guide et les parcours d'entraînement :</strong> ce sont des contenus "
-                                 "numériques fournis tout de suite. Avant de payer, tu demandes à y accéder immédiatement et tu renonces "
-                                 "à ton droit de rétractation pour eux" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
+                                 "numériques fournis tout de suite. Avant de payer le pack ou l'abonnement, tu demandes à y accéder "
+                                 "immédiatement et tu renonces à ton droit de rétractation pour eux" if PARCOURS_CENTRES and not PARCOURS_GRATUITS else
                                  "<strong>Le guide :</strong> c'est un contenu numérique fourni tout de suite. Avant "
                                  "de payer, tu demandes à y accéder immédiatement et tu renonces à ton droit de rétractation pour le guide"),
             "hero_parcours": ('<p class="hero-sub"><a class="lien-clair" href="' + L("pack-candidat-libre/parcours/") + '">Nouveau : les '
@@ -2388,7 +2397,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
         body = fill((TPL / tpl).read_text(encoding="utf-8"), {
             **common, "root": L.root, "prix_alertes": esc(PRIX_ALERTES), "essai_alertes": ESSAI_ALERTES,
             "prix_creno_pro": esc(PRIX_CRENO_PRO), "contact": contact_txt, "options_departements": options_deps,
-            "delai_dossier": DELAI_DOSSIER, "prix_pack": esc(PRIX_PACK), "prix_pack_ddt": esc(PRIX_PACK_DDT)})
+            "delai_dossier": DELAI_DOSSIER, "prix_pack": esc(PRIX_PACK), "prix_pack_ddt": esc(PRIX_PACK_DDT),
+            "prix_parcours": esc(PRIX_PARCOURS)})
         if explicit:
             body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
         write(path, page(L, path, "compte" if path == "compte/" else "prive", f"{titre} | Créno", desc, body, noindex=True), sitemap=False)
@@ -2413,15 +2423,15 @@ def build(out_dir=ROOT, explicit=False, only=None):
         L = Links(depuis(path), explicit)
         ariane_pc = [("Accueil", ""), ("Pack candidat libre", "pack-candidat-libre/"), ("Parcours d'examen", None)]
         rappel = ("" if PARCOURS_GRATUITS else
-                  f'<p class="hero-sub">Compris dans le pack à {esc(PRIX_PACK)}, en paiement unique. '
-                  'Sans le pack : un aperçu gratuit.</p>'
-                  f'<a class="btn btn-plate" href="{L("pack-candidat-libre/")}#formules">Voir le pack</a>')
+                  f'<p class="hero-sub">Dans la formule Pack + parcours d\'examen : {esc(PRIX_PARCOURS)} par mois, sans engagement, '
+                  'guide du candidat libre compris. Sans abonnement : un aperçu gratuit.</p>'
+                  f'<a class="btn btn-plate" href="{L("pack-candidat-libre/")}?formule=parcours#acheter">Débloquer les parcours</a>')
         body = f"""<div class="road road-slim">
   <div class="wrap road-inner">
     {fil_ariane(L, ariane_pc, "crumbs-dark")}
     {onglets_pack(L, "parcours")}
     <div class="hero-main pc-hero">
-      <p class="eyebrow eyebrow-clair">{"Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Compris dans le pack"}</p>
+      <p class="eyebrow eyebrow-clair">{"Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen"}</p>
       <h1 class="hero-title" id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h1>
       {rappel}
     </div>
@@ -2433,7 +2443,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
 </div>"""
         write(path, page(L, path, "pack", "Parcours d'examen du permis autour de ton centre | Créno",
                          f"Entraîne-toi sur les rues autour de ton centre d'examen : {fr_int(len(PARCOURS_CENTRES))} centres, 5 parcours chacun, "
-                         "giratoires, stops et priorités à droite, guidage à la voix. Aperçu gratuit, parcours complets dans le pack.",
+                         "giratoires, stops et priorités à droite, guidage à la voix. Aperçu gratuit, parcours complets avec l'abonnement, sans engagement.",
                          body, [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_pc])], "pack"), 0.8)
 
     # --- pages de confirmation (alertes, accès au pack) : pas dans Google
@@ -2448,7 +2458,8 @@ def build(out_dir=ROOT, explicit=False, only=None):
     # Réglages lus par les fonctions pros et compte (payer au contact) : une seule source, site.json.
     (out_dir / "data" / "pros-reglages.json").write_text(json.dumps(
         {"paiement_au_contact": PAIEMENT_AU_CONTACT, "prix_contact_centimes": PRIX_CONTACT_CENTIMES,
-         "parcours_gratuits": PARCOURS_GRATUITS}), encoding="utf-8")
+         "parcours_gratuits": PARCOURS_GRATUITS,
+         "pack_centimes": centimes(PRIX_PACK), "parcours_centimes": centimes(PRIX_PARCOURS)}), encoding="utf-8")
     (out_dir / "data" / "badges.json").write_text(json.dumps(badges, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # Moniteurs qu'on peut noter : lu par la fonction compte (un avis ne peut viser qu'un moniteur de cette liste).
     # proposition = numéro de sa demande de vitrine (table pros_proposes) : relie la vitrine à son compte pro.

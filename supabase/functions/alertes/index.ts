@@ -202,15 +202,32 @@ async function utilisateur(jeton: unknown): Promise<{ id: string; email: string 
   return u?.id ? { id: u.id, email: String(u.email ?? "").toLowerCase() } : null;
 }
 
-// Le compte a-t-il acheté le Pack candidat libre ? (paiement « pack-<compte> » noté par la fonction pack,
-// ou retrouvé dans les derniers paiements Stripe). Les acheteurs suivent autant de départements qu'ils veulent.
+// Le compte a-t-il acheté le Pack candidat libre (paiement « pack-<compte> » noté par la fonction pack, ou retrouvé dans
+// les derniers paiements Stripe), ou a-t-il l'abonnement Pack + parcours d'examen en cours (table abonnements, tenue à jour
+// par la fonction compte) ? Les deux suivent autant de départements qu'ils veulent.
+async function prixPack() {
+  try {
+    const r = await fetch(`${SITE_URL}/data/pros-reglages.json`, { headers: { "Cache-Control": "no-cache" } });
+    if (r.ok) { const j = await r.json(); if (Number(j.pack_centimes) > 0) return Number(j.pack_centimes); }
+  } catch (_) { /* site injoignable */ }
+  return Number(env("PACK_MONTANT_CENTIMES", "999")) || 999;
+}
+
 async function packAchete(userId: string) {
   const ref = `pack-${userId}`;
   const { data } = await db(`achats_pack?ref=eq.${ref}&select=session_id&limit=1`);
   if (data?.[0]) return true;
+  const { data: abos } = await db(`abonnements?user_id=eq.${userId}&produit=eq.parcours&select=id,statut,fin_periode,resilie`)
+    .catch(() => ({ data: [] }));
+  const maintenant = Date.now();
+  if (((abos ?? []) as { id: string; statut: string; fin_periode: string | null; resilie: boolean }[]).some((a) =>
+    a.id.startsWith("offert-") ? a.statut === "active"
+      : ["active", "trialing", "past_due"].includes(a.statut) && !(a.resilie && a.fin_periode && new Date(a.fin_periode).getTime() < maintenant))) {
+    return true;
+  }
   const key = env("STRIPE_SECRET_KEY");
   if (!key) return false;
-  const min = Number(env("PACK_MONTANT_CENTIMES", "1499")) || 1499;
+  const min = await prixPack();
   let apres = "";
   for (let page = 0; page < 3; page++) {
     const r = await fetch("https://api.stripe.com/v1/checkout/sessions?limit=100" + (apres ? `&starting_after=${apres}` : ""),

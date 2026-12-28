@@ -720,17 +720,72 @@
       });
     }
 
+    // Mon abonnement « Pack + parcours d'examen » : état, prochain prélèvement, résiliation en 2 clics (Résilier, puis Confirmer).
+    function afficherAbonnement(j) {
+      var z = $("#abo-zone");
+      if (!z) return;
+      var a = j.abonnement, p = j.pack || {};
+      var parcours = '<a class="link-strong" href="' + esc(link("pack-candidat-libre/parcours/")) + '">Ouvrir les parcours d\'examen</a>';
+      if (!a || !a.actif) {
+        z.innerHTML = (p.ancien
+          ? "<p>Ton Pack candidat libre, acheté avant le 29 décembre 2026, comprend les parcours d'examen, sans abonnement.</p>" + parcours
+          : "<p>Pas d'abonnement en cours. Le Pack + parcours d'examen t'ouvre les parcours autour de ton centre, avec le guidage à la voix, et comprend le guide et les alertes. Sans engagement.</p>" +
+            '<a class="link-strong" href="' + esc(link("pack-candidat-libre/")) + '?formule=parcours#acheter">Voir l\'abonnement</a>') +
+          (a && !a.actif && a.fin_periode ? '<p class="small">Ton dernier abonnement s\'est arrêté le ' + esc(jourTxt(a.fin_periode)) + ".</p>" : "");
+        return;
+      }
+      var prix = a.montant ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(a.montant / 100) + " par mois" : "";
+      var etat;
+      if (a.offert) etat = "<p><strong>Pack + parcours d'examen</strong> · accès offert par Créno. Rien n'est prélevé.</p>";
+      else if (a.resilie) etat = "<p><strong>Pack + parcours d'examen</strong> · résilié. Tu gardes les parcours jusqu'au <strong>" + esc(jourTxt(a.fin_periode)) +
+        "</strong>, puis plus rien n'est prélevé.</p>";
+      else etat = "<p><strong>Pack + parcours d'examen</strong>" + (prix ? " · " + esc(prix) : "") + ", sans engagement." +
+        (a.fin_periode ? " Prochain prélèvement le <strong>" + esc(jourTxt(a.fin_periode)) + "</strong>." : "") + "</p>" +
+        (a.statut === "past_due" ? '<p class="small">Le dernier paiement n\'est pas passé : Stripe réessaie dans les prochains jours. Vérifie ta carte dans l\'e-mail de Stripe.</p>' : "");
+      z.innerHTML = '<div class="abo-etat">' + etat + parcours +
+        (a.offert ? "" : a.resilie
+          ? '<div class="rank-actions"><button class="btn btn-ghost btn-small" type="button" data-abo="reprendre">Garder mon abonnement</button></div>'
+          : '<div class="rank-actions"><button class="btn btn-ghost btn-small" type="button" data-abo="resilier">Résilier mon abonnement</button></div>') +
+        '<div class="abo-confirmer" hidden><p>Tu gardes les parcours jusqu\'au <strong>' + esc(jourTxt(a.fin_periode)) +
+        "</strong>. Ensuite, plus rien n'est prélevé. Tu reçois un e-mail de confirmation.</p>" +
+        '<div class="rank-actions"><button class="btn btn-signal btn-small" type="button" data-abo="confirmer">Confirmer la résiliation</button>' +
+        '<button class="btn btn-ghost btn-small" type="button" data-abo="annuler">Garder mon abonnement</button></div></div>' +
+        '<p class="form-status" role="status" id="abo-statut"></p></div>';
+      var conf = $(".abo-confirmer", z), st = $("#abo-statut");
+      function envoyer(corps, bouton) {
+        bouton.disabled = true; st.textContent = "Un instant…"; st.className = "form-status";
+        callFnCompte("compte", corps).then(function (r) {
+          j.abonnement = r.abonnement;
+          afficherAbonnement(j);
+          setStatus($("#abo-statut"), true, corps.resilier ? "C'est fait : ta résiliation est enregistrée. Un e-mail de confirmation part à " + j.user.email + "."
+            : "C'est fait : ton abonnement continue.");
+        }).catch(function (e) { bouton.disabled = false; setStatus(st, false, e.message); });
+      }
+      $all("[data-abo]", z).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var quoi = b.getAttribute("data-abo");
+          if (quoi === "resilier") { conf.hidden = false; $("[data-abo=confirmer]", conf).focus(); }
+          else if (quoi === "annuler") { conf.hidden = true; $("[data-abo=resilier]", z).focus(); }
+          else if (quoi === "confirmer") envoyer({ action: "abonnement", resilier: true }, b);
+          else if (quoi === "reprendre") envoyer({ action: "abonnement", reprendre: true }, b);
+        });
+      });
+    }
+
     function afficherEleve(j) {
-      // Mon pack
+      afficherAbonnement(j);
+      // Mon pack (le guide est aussi compris dans l'abonnement en cours)
       var zp = $("#pack-zone");
-      if (j.pack && j.pack.achete) {
-        zp.innerHTML = "<p>Acheté le " + esc(jourTxt(j.pack.date)) + ". Le lien de téléchargement marche pendant une heure : redemande-le ici quand tu veux.</p>" +
+      var abo = !!(j.abonnement && j.abonnement.actif);
+      if ((j.pack && j.pack.achete) || abo) {
+        zp.innerHTML = "<p>" + (j.pack && j.pack.achete ? "Acheté le " + esc(jourTxt(j.pack.date)) + "." : "Compris dans ton abonnement Pack + parcours d'examen.") +
+          " Le lien de téléchargement marche pendant une heure : redemande-le ici quand tu veux.</p>" +
           '<div class="rank-actions"><button class="btn btn-signal btn-small" type="button" id="pack-dl">Télécharger le PDF</button>' +
           '<button class="btn btn-ghost btn-small" type="button" id="pack-mail">Me l\'envoyer par e-mail</button></div>' +
           '<p class="form-status" role="status" id="pack-etat"></p>' +
-          (j.pack.ddt
+          (j.pack && j.pack.ddt
             ? '<p>Formule + DDT : tu as aussi la démarche de ton département, ta demande de place préparée et les alertes de tous les départements que tu veux. <a class="link-strong" href="#demarches">La démarche de mon département</a></p>'
-            : '<p>Ton pack comprend aussi les parcours d\'examen et les alertes de tous les départements que tu veux.</p>');
+            : '<p>Tu as aussi les alertes de tous les départements que tu veux' + (abo || (j.pack && j.pack.ancien) ? " et les parcours d'examen." : ". Les parcours d'examen sont dans l'abonnement Pack + parcours d'examen.") + "</p>");
         $("#pack-dl").addEventListener("click", function () {
           var b = this, st = $("#pack-etat");
           b.disabled = true; st.textContent = "Préparation du lien…"; st.className = "form-status";
@@ -750,7 +805,7 @@
           }).catch(function (e) { b.disabled = false; setStatus(st, false, e.message); });
         });
       } else {
-        zp.innerHTML = "<p>Tu n'as pas encore le pack. Il te guide du dossier jusqu'au jour J, t'ouvre les parcours d'examen et te permet de suivre tous les départements que tu veux.</p>" +
+        zp.innerHTML = "<p>Tu n'as pas encore le pack. Il te guide du dossier jusqu'au jour J et te permet de suivre tous les départements que tu veux.</p>" +
           '<a class="link-strong" href="' + esc(link("pack-candidat-libre/")) + '">Découvrir le pack</a>' +
           '<p class="small">Tu l\'as acheté avant d\'avoir un compte ? Utilise le lien reçu après ton paiement, ou écris-nous : on le relie à ton compte.</p>';
       }
@@ -766,7 +821,7 @@
         return '<li><span class="dep-code">' + esc(a.departement) + "</span><span>" + esc(etat) + "</span>" +
           (a.arreter ? ' <a class="link-strong compte-arreter" href="' + esc(a.arreter) + '">Arrêter</a>' : "") + "</li>";
       }).join("") + "</ul>" : '<p>Tu ne suis aucun département pour l\'instant.</p>';
-      var pack = !!(j.pack && j.pack.achete);
+      var pack = !!(j.pack && j.pack.achete) || !!(j.abonnement && j.abonnement.actif);
       var actives = al.filter(function (a) { return a.statut === "actif" || a.statut === "en_attente"; }).length;
       za.innerHTML += '<a class="link-strong" href="' + esc(link("alertes/")) + '#suivre">' +
         (!actives ? "Suivre mon département" : pack ? "Suivre un autre département" : "Changer de département") + "</a>" +
@@ -1693,58 +1748,79 @@
   }
 
   /* ---------- Achat du pack ---------- */
+  // Deux formules (28 décembre 2026) : le Pack candidat libre (prix_pack, une seule fois, lienPaiementPack, référence
+  // pack-<compte>) et le Pack + parcours d'examen (prix_parcours par mois, sans engagement, lienPackParcours, référence
+  // parcours-<compte>). ?formule=parcours (ou #acheter-parcours, après la connexion) choisit l'abonnement.
   function initPack() {
     var form = $("#pack-form");
     if (!form) return;
-    var prix = { pack: form.getAttribute("data-prix-pack"), ddt: form.getAttribute("data-prix-ddt") };
-    // Une seule formule en vente : le Pack (14,99 €). Le Pack + DDT (24,99 €) n'est plus vendu depuis le 28 décembre 2026.
+    var prix = { pack: form.getAttribute("data-prix-pack"), parcours: form.getAttribute("data-prix-parcours") };
     function formule() { var r = $("input[name=formule]:checked", form); return r ? r.value : "pack"; }
+    function choisir(f) {
+      var r = $("input[name=formule][value=" + f + "]", form);
+      if (r) { r.checked = true; majFormule(); }
+    }
     function majFormule() {
-      var f = formule();
-      $("#pack-prix").textContent = prix[f] || "";
-      $("#pack-payer").textContent = "Payer " + (prix[f] || "");
+      var f = formule(), abo = f === "parcours";
+      $("#pack-prix").textContent = (prix[f] || "") + (abo ? " / mois" : "");
+      var note = $("#pack-prix-note");
+      if (note) note.textContent = abo ? "Chaque mois, sans engagement. Résiliable en 2 clics depuis ton compte." : "Une seule fois. Paiement sécurisé par Stripe.";
+      $("#pack-payer").textContent = abo ? "M'abonner · " + (prix.parcours || "") + " par mois" : "Payer " + (prix.pack || "");
+      $all("[data-si-formule]", form).forEach(function (el) { el.hidden = el.getAttribute("data-si-formule") !== f; });
+      var suite = abo ? "pack-candidat-libre/#acheter-parcours" : "pack-candidat-libre/#acheter";
+      form.setAttribute("data-suite", suite);
+      // Sans compte, le formulaire est remplacé par « Se connecter / Créer un compte » : on y garde la formule choisie.
+      var gate = form.previousElementSibling;
+      if (gate && gate.classList.contains("compte-gate")) {
+        $all("a[href*='suite=']", gate).forEach(function (l) {
+          l.setAttribute("href", l.getAttribute("href").replace(/suite=[^&]*/, "suite=" + encodeURIComponent(suite)));
+        });
+        var qui = $(".pack-gate-formule", gate) || document.createElement("p");
+        qui.className = "small pack-gate-formule";
+        qui.textContent = abo ? "Formule choisie : Pack + parcours d'examen, " + (prix.parcours || "") + " par mois, sans engagement."
+          : "Formule choisie : Pack candidat libre, " + (prix.pack || "") + ", une seule fois.";
+        if (!qui.parentNode) gate.appendChild(qui);
+      }
     }
     $all("input[name=formule]", form).forEach(function (r) { r.addEventListener("change", majFormule); });
     $all("[data-formule]").forEach(function (a) {
-      a.addEventListener("click", function () {
-        var r = $("input[name=formule][value=" + a.getAttribute("data-formule") + "]", form);
-        if (r) { r.checked = true; majFormule(); }
-      });
+      a.addEventListener("click", function () { choisir(a.getAttribute("data-formule")); });
     });
+    if (/[?&]formule=parcours/.test(location.search) || location.hash === "#acheter-parcours") {
+      choisir("parcours");
+      if (location.hash === "#acheter-parcours") { var ach = $("#acheter"); if (ach) ach.scrollIntoView(); }
+    }
     majFormule();
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
       var statusEl = $(".form-status", form);
       var button = $("button[type=submit]", form);
-      var f = formule();
-      var lien = f === "ddt" ? CONFIG.lienPaiementPackDdt : CONFIG.lienPaiementPack;
+      var f = formule(), abo = f === "parcours";
+      var lien = abo ? CONFIG.lienPackParcours : CONFIG.lienPaiementPack;
       if (!lien) { setStatus(statusEl, false, "Le paiement de cette formule ouvre très bientôt. Reviens dans quelques jours."); return; }
       var s = auth.session();
-      if (!s) { location.href = lienCompte("pack-candidat-libre/#acheter"); return; }
+      if (!s) { location.href = lienCompte(abo ? "pack-candidat-libre/#acheter-parcours" : "pack-candidat-libre/#acheter"); return; }
       button.disabled = true;
       statusEl.textContent = "Un instant…"; statusEl.className = "form-status";
-      // Le paiement est relié au compte : le PDF (et la formule + DDT) se retrouvent dans « Gérer mon compte ».
+      // Le paiement est relié au compte : le PDF et l'abonnement se retrouvent dans « Gérer mon compte ».
       callFnCompte("compte", { action: "moi" }).then(function (j) {
-        var p = j.pack || {};
-        if (p.achete && (f === "pack" || p.ddt)) {
+        var p = j.pack || {}, a = j.abonnement || {};
+        var deja = abo ? (a.actif || p.ancien) : (p.achete || a.actif);
+        if (deja) {
           button.disabled = false;
-          statusEl.innerHTML = 'Tu as déjà ' + (p.ddt ? "le Pack candidat libre + DDT" : "le Pack candidat libre") +
-            ' sur ce compte. <a href="' + esc(link("compte/")) + '#pack">Le retrouver dans ton compte</a>';
-          statusEl.className = "form-status is-ok";
-          return;
-        }
-        if (p.achete && f === "ddt") {
-          button.disabled = false;
-          statusEl.innerHTML = 'Tu as déjà le Pack candidat libre : tu ne paies que la différence pour passer à la formule + DDT. <a href="' +
-            esc(link("contact/")) + '">Écris-nous</a>, on t\'envoie le lien.';
+          statusEl.innerHTML = (abo
+            ? (a.actif ? "Tu as déjà l'abonnement Pack + parcours d'examen sur ce compte." : "Ton pack, acheté avant le 29 décembre 2026, comprend déjà les parcours d'examen.") +
+              ' <a href="' + esc(link("pack-candidat-libre/parcours/")) + '">Ouvrir les parcours</a>'
+            : (a.actif ? "Ton abonnement comprend déjà le pack." : "Tu as déjà le Pack candidat libre sur ce compte.") +
+              ' <a href="' + esc(link("compte/")) + '#pack">Le retrouver dans ton compte</a>');
           statusEl.className = "form-status is-ok";
           return;
         }
         location.href = lien + (lien.indexOf("?") === -1 ? "?" : "&") +
-          "client_reference_id=pack-" + s.user.id + "&prefilled_email=" + encodeURIComponent(s.user.email);
+          "client_reference_id=" + (abo ? "parcours-" : "pack-") + s.user.id + "&prefilled_email=" + encodeURIComponent(s.user.email);
       }).catch(function (e) {
         button.disabled = false;
-        if (e.status === 401) { location.href = lienCompte("pack-candidat-libre/#acheter"); return; }
+        if (e.status === 401) { location.href = lienCompte(abo ? "pack-candidat-libre/#acheter-parcours" : "pack-candidat-libre/#acheter"); return; }
         setStatus(statusEl, false, e.message);
       });
     });
@@ -2066,7 +2142,7 @@
 
       // L'essentiel
       var v = j.ventes || {};
-      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur", "pro_moniteur", "contacts", "examens"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
+      var ventesEur = v.ok ? ["pack", "pro_ae", "pro_loueur", "pro_moniteur", "contacts", "examens", "parcours"].reduce(function (s, k) { return s + ((v[k] && v[k][etat.per] && v[k][etat.per].eur) || 0); }, 0) : null;
       var dm = j.demandes || {};
       var demandes = etat.per === "j7" ? dm.recues_7j : etat.per === "j30" ? dm.recues_30j : dm.recues_tout;
       var a = j.alertes || {};
@@ -2090,6 +2166,7 @@
       tableAe(ae);
       tableLoueurs(lou);
       departements(rows);
+      etat.parcours = j.parcours || {};
       ventes(v);
       var sig = etat.per === "j7" ? a.signalements_7j : a.signalements_30j;
       $("#admin-alertes").innerHTML =
@@ -2173,8 +2250,13 @@
           fact(intFmt.format(per("pro_loueur").n), "paiements Créno Pro de loueurs", eur2.format(per("pro_loueur").eur)) +
           (per("pro_moniteur").n ? fact(intFmt.format(per("pro_moniteur").n), "paiements Créno Pro de moniteurs", eur2.format(per("pro_moniteur").eur)) : "") +
           (per("contacts").n ? fact(intFmt.format(per("contacts").n), "packs de crédits de contact (moniteurs)", eur2.format(per("contacts").eur)) : "") +
-          fact(intFmt.format(per("examens").n), "examens blancs du code vendus", eur2.format(per("examens").eur));
+          fact(intFmt.format(per("examens").n), "examens blancs du code vendus", eur2.format(per("examens").eur)) +
+          fact(intFmt.format(per("parcours").n), "nouveaux abonnements Pack + parcours " + PER[etat.per], eur2.format(per("parcours").eur) + " (1er mois)");
       }
+      var pc = etat.parcours || {};
+      html += fact(intFmt.format(pc.abonnes || 0), "abonnés Pack + parcours d'examen en cours",
+        (pc.resilies ? plural(pc.resilies, "résilié", "résiliés") + " à la fin du mois · " : "") + eur2.format(pc.revenu_mensuel || 0) + " par mois" +
+        (pc.offerts ? " · " + plural(pc.offerts, "accès offert", "accès offerts") : ""));
       var monPro = etat.moniteursPro || 0;
       html += fact(intFmt.format(actifs + monPro), "pros Créno Pro affichés sur le site", plural(actifsAe, "auto-école", "auto-écoles") + ", " +
           plural(etat.loueursPro, "loueur", "loueurs") + (monPro ? ", " + plural(monPro, "moniteur", "moniteurs") : "")) +
@@ -4242,16 +4324,32 @@
     var mode = gratuit ? "complet" : "apercu";
     var vente = $("#parcours-vente"), statut = $("#parcours-statut");
     var prixPack = sec.getAttribute("data-prix-pack") || "";
+    var retourAbo = (location.search.match(/[?&]abonnement=(cs_[A-Za-z0-9_]+)/) || [])[1];
+    if (retourAbo && history.replaceState) {  // l'adresse de retour ne doit pas rester dans l'historique ni être partagée
+      history.replaceState(null, "", location.pathname + location.search.replace(/[?&]abonnement=[^&#]*/, "").replace(/^&/, "?") + location.hash);
+    }
+    function verifierAbo() {
+      if (!retourAbo) return Promise.resolve();
+      return callFnCompte("compte", { action: "abonnement", session_id: retourAbo }).then(function () {
+        if (statut) { statut.hidden = false; statut.className = "form-status is-ok"; statut.textContent = "C'est activé : tes parcours d'examen sont ouverts. Ton abonnement est dans ton compte (« Mon abonnement »)."; }
+      }).catch(function (e) {
+        if (statut) { statut.hidden = false; statut.className = "form-status is-error"; statut.textContent = e.message; }
+      });
+    }
+    if (retourAbo && !auth.session() && statut) {
+      statut.hidden = false;
+      statut.innerHTML = 'Paiement reçu. <a href="' + esc(lienCompte("pack-candidat-libre/parcours/")) + '">Connecte-toi avec le compte qui a payé</a> pour ouvrir tes parcours.';
+    }
     if (gratuit || !auth.session()) depart();
     else {
-      appel({ action: "parcours" }).then(function () {
+      verifierAbo().then(function () { return appel({ action: "parcours" }); }).then(function () {
         mode = "complet";
         if (vente) vente.hidden = true;  // il a déjà le pack : plus besoin de le lui vendre
         depart();
       }).catch(function (e) {
         if (e.status === 402 && statut) {
           statut.hidden = false;
-          statut.textContent = "Ton compte n'a pas encore le pack : voici un aperçu gratuit. Les parcours en entier sont compris dans le pack.";
+          statut.textContent = "Ton compte n'a pas encore les parcours : voici un aperçu gratuit. Les parcours en entier sont dans la formule Pack + parcours d'examen, sans engagement.";
         }
         depart();
       });
@@ -4293,8 +4391,8 @@
       var tot = {};
       liste.forEach(function (p) { var r = p.resume || {}; Object.keys(r).forEach(function (k) { tot[k] = (tot[k] || 0) + (+r[k] || 0); }); });
       var ville = c.ville || "", reste = Math.max(0, (+p0.km || 0) - (+d.metres || 0) / 1000);
-      var boutons = '<a class="btn btn-signal" href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Débloquer les ' + n + " parcours · " + esc(prixPack) + "</a>" +
-        (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/parcours/#centre-" + cid)) + '">J\'ai déjà le pack</a>');
+      var boutons = '<a class="btn btn-signal" href="' + esc(link("pack-candidat-libre/") + "?formule=parcours#acheter") + '">Débloquer les ' + n + " parcours · " + esc(prixPack) + "</a>" +
+        (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/parcours/#centre-" + cid)) + '">Je suis déjà abonné</a>');
       var cartes = [[n > 1 ? n + " parcours guidés" : "1 parcours guidé",
         (mins.length ? "de " + Math.min.apply(null, mins) + " à " + Math.max.apply(null, mins) + " min, " : "") + "à la voix, du départ jusqu'au retour au centre", "voix"]];
       if (tot.giratoire) cartes.push([pluriel(tot.giratoire, "giratoire", "giratoires"), "avec le numéro de la sortie à prendre", "giratoire"]);
@@ -4329,11 +4427,11 @@
         '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div></div>' +
         '<div class="parcours-map" role="region" aria-label="Aperçu du parcours 1 autour du centre"></div></div>' +
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le début du parcours 1</span>' +
-        '<span class="pl-item">' + cadenasParcours(16) + "la suite, avec le pack</span>" +
+        '<span class="pl-item">' + cadenasParcours(16) + "la suite, avec l'abonnement</span>" +
         ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : les panneaux autour du départ</span>" : "") +
         '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
         '<div class="apercu-verrou"><span class="av-ico">' + cadenasParcours(34) + "</span><div><h3>" + esc(ville ? (n > 1 ? "Les " + n + " parcours " : "Le parcours ") + deVille(ville) : (n > 1 ? "Les " + n + " parcours de ton centre" : "Le parcours de ton centre")) +
-        (n > 1 ? " sont prêts" : " est prêt") + "</h3><p>Tu viens de voir le début du parcours 1. Avec le pack : " + (n > 1 ? "les " + n + " parcours en entier" : "le parcours en entier") +
+        (n > 1 ? " sont prêts" : " est prêt") + "</h3><p>Tu viens de voir le début du parcours 1. Avec le Pack + parcours d'examen (sans engagement) : " + (n > 1 ? "les " + n + " parcours en entier" : "le parcours en entier") +
         ", le guidage à la voix du départ jusqu'au retour, les pièges du secteur numérotés et ton propre parcours, tracé rue par rue.</p>" +
         '<div class="rank-actions">' + boutons + "</div></div></div>" +
         '<h3 class="apercu-h">Ce que tu débloques ' + esc(ville ? aVille(ville) : "pour ce centre") + '</h3><ul class="parcours-atouts apercu-chiffres">' + cartesHtml + "</ul>" +
@@ -4358,11 +4456,11 @@
         var fini = k >= items.length, e = items[k] || {}, avant = items[k - 1];
         if (fini) {
           $(".gd-ico", bandeau).innerHTML = cadenasParcours(40);
-          $(".gd-dist", bandeau).textContent = "La suite est dans le pack";
+          $(".gd-dist", bandeau).textContent = "La suite est dans l'abonnement";
           $(".gd-txt", bandeau).textContent = "Le parcours 1 continue sur " + km.format(reste) + " km" + (n > 1 ? ", puis " + pluriel(n - 1, "autre parcours", "autres parcours") : "") + ".";
           $(".gd-num", bandeau).textContent = "";
           if (bouger && vueActuelle && d.fin) { vueActuelle.curseur(d.fin[0], d.fin[1]); vueActuelle.centrer(d.fin[0], d.fin[1], 16); }
-          dire("La suite du parcours est dans le pack.");
+          dire("La suite du parcours est dans l'abonnement.");
         } else {
           var dist = avant ? e.d - avant.d : 0;
           $(".gd-ico", bandeau).innerHTML = iconeEtapeParcours(e);
@@ -5104,9 +5202,9 @@
     });
     var curseur = null, moi = null;
     L.marker(ll(dep[0], dep[1]), { icon: icone("depart", "D", "Centre d'examen : départ et arrivée"), zIndexOffset: 1000, keyboard: false }).addTo(map);
-    if (d.fin) L.marker(ll(d.fin[0], d.fin[1]), { zIndexOffset: 1100, keyboard: false, title: "La suite du parcours est dans le pack",
+    if (d.fin) L.marker(ll(d.fin[0], d.fin[1]), { zIndexOffset: 1100, keyboard: false, title: "La suite du parcours est dans l'abonnement",
       icon: L.divIcon({ className: "pc-fin", html: "<span>" + cadenasParcours(18) + "</span>", iconSize: [34, 34], iconAnchor: [17, 17] }) })
-      .bindPopup('<p><strong>La suite est dans le pack</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="' + esc(link("pack-candidat-libre/") + "#formules") + '">Voir le pack</a></p>').addTo(map);
+      .bindPopup('<p><strong>La suite est dans l\'abonnement</strong></p><p>Le parcours continue d\'ici et revient au centre.</p><p><a href="' + esc(link("pack-candidat-libre/") + "?formule=parcours#acheter") + '">Débloquer les parcours</a></p>').addTo(map);
     setTimeout(function () { map.invalidateSize(); }, 0);
     return {
       choisir: function (i) {

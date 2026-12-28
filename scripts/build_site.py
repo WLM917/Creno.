@@ -113,6 +113,7 @@ def _json(chemin, defaut):
 
 
 CODE_FICHES = _json("data/code/fiches.json", {"themes": [], "fiches": []})
+AVIS_MONITEURS = _json("data/avis_moniteurs.json", {"moniteurs": {}})  # avis publiés (scripts/sync_prix.py, chaque jour)
 CODE_VISUELS = _json("data/code/visuels.json", {})  # schémas, mises en situation et visuels des fiches (scripts/visuels_code.py)
 CODE_PANNEAUX = _json("data/code/panneaux.json", {"categories": {}, "panneaux": []})
 CODE_CREDITS = _json("data/panneaux_credits.json", {})
@@ -857,8 +858,13 @@ VITRINE_EXEMPLE = {
 }
 
 
-MENTION_MONITEURS = ('<p class="small">La vitrine des moniteurs sur Créno est gratuite. Celles marquées « Partenaire » '
-                     'ont pris Créno Pro (payant) pour être mises en avant et apparaissent en premier.</p>')
+def mention_moniteurs(L, partenaires):
+    """Sous chaque liste de vitrines : comment elles sont rangées (transparence du classement, article L. 111-7)."""
+    return ('<p class="small">La vitrine des moniteurs sur Créno est gratuite. '
+            + ("Celles marquées « Partenaire » ont pris Créno Pro (payant) pour être mises en avant et apparaissent en premier. "
+               if partenaires else "")
+            + "Les autres sont rangées selon les avis des élèves : une note avec peu d'avis compte moins. Payer ne change jamais "
+            f'la note ni les avis. <a href="{L("methode/")}#avis">Comment marchent les avis</a></p>')
 
 
 def initiales(nom):
@@ -866,9 +872,87 @@ def initiales(nom):
     return "".join(m[0] for m in mots[:2]).upper() or "?"
 
 
+def id_pro(p):
+    """Identifiant d'une vitrine (avis, lien « Noter ce moniteur ») : champ id de data/pros.json, sinon prénom-initiale-département."""
+    return p.get("id") or f'{slug(p["nom"])}-{slug(p.get("dep", ""))}'
+
+
+PRESTATIONS = {"heures": "Heures de conduite", "bilan": "Bilan de niveau", "examen-blanc": "Examen blanc",
+               "parcours": "Repérage des parcours", "presentation": "Présentation à l'examen", "autre": "Autre cours"}
+MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def etoiles(note, taille=""):
+    """Étoiles remplies au dixième près (CSS : --note), lisibles par les lecteurs d'écran."""
+    txt = f"{note:.1f}".replace(".", ",").replace(",0", "")
+    return f'<span class="etoiles{" " + taille if taille else ""}" style="--note:{note:.2f}" role="img" aria-label="{txt} sur 5"></span>'
+
+
+def avis_de(p):
+    return (AVIS_MONITEURS.get("moniteurs") or {}).get(id_pro(p)) or {"nb": 0, "moyenne": 0, "avis": []}
+
+
+def score_avis(p):
+    """Moyenne ajustée pour ranger les vitrines : 3 avis « neutres » à la moyenne de tous les moniteurs s'ajoutent aux vrais,
+    pour qu'un seul avis à 5 étoiles ne passe pas devant 20 avis à 4,8. Sans avis : la moyenne de tous (milieu de liste)."""
+    tous = [(a["nb"], a["moyenne"]) for a in (AVIS_MONITEURS.get("moniteurs") or {}).values() if a.get("nb")]
+    m = sum(n * x for n, x in tous) / sum(n for n, _ in tous) if tous else 4.0
+    a = avis_de(p)
+    return (3 * m + a["nb"] * a["moyenne"]) / (3 + a["nb"])
+
+
+def date_fr(iso):
+    try:
+        a, m, j = (int(x) for x in str(iso)[:10].split("-"))
+        return f"{j}{'er' if j == 1 else ''} {MOIS[m - 1]} {a}"
+    except (ValueError, IndexError):
+        return ""
+
+
+def avis_html(L, p, exemple=False):
+    """(en haut de la vitrine) note et avis publiés, du plus récent au plus ancien, avec leurs dates et le contrôle fait ;
+    (en bas) le lien pour noter ce moniteur."""
+    prenom = p["nom"].split(" ")[0]
+    if exemple:
+        return (f'<p class="vitrine-note">{etoiles(4.8)}<strong>4,8</strong><span>· 12 avis d\'élèves</span></p>',
+                f'<p class="small vitrine-noter">Tu as pris un cours avec {esc(prenom)} ? <span class="lien-faux">Note-le</span></p>')
+    a = avis_de(p)
+    noter = f'{L("moniteurs/noter/")}?m={quote(id_pro(p))}'
+    lien = (f'<p class="small vitrine-noter">Tu as pris un cours avec {esc(prenom)} ? <a href="{esc(noter)}">Donne ton avis'
+            f'<span class="visually-hidden"> sur {esc(p["nom"])}</span></a></p>')
+    if not a["nb"]:
+        return (f'<p class="vitrine-note vitrine-nouveau"><span class="chip">Nouveau sur Créno</span><span>pas encore d\'avis</span></p>', lien)
+    moy = f'{a["moyenne"]:.1f}'.replace(".", ",")
+    items = ""
+    for x in a["avis"]:
+        meta = [f'Publié le {date_fr(x["publie_le"])}']
+        if x.get("modifie_le"):
+            meta.append(f'modifié le {date_fr(x["modifie_le"])}')
+        try:
+            an, mo = x["experience"].split("-")
+            meta.append(f"cours en {MOIS[int(mo) - 1]} {an}")
+        except (KeyError, ValueError, IndexError):
+            pass
+        if x.get("contact_creno"):
+            meta.append("mis en relation par Créno")
+        rep = ""
+        if x.get("reponse"):
+            rep = (f'<div class="avis-reponse"><p class="small"><strong>Réponse de {esc(p["nom"])}</strong>'
+                   f'{(" · " + date_fr(x["reponse_le"])) if x.get("reponse_le") else ""}</p><p>{esc(x["reponse"])}</p></div>')
+        items += (f'<li><p class="avis-tete">{etoiles(x["note"], "etoiles-petites")}<strong>{esc(x.get("auteur") or "Un élève")}</strong>'
+                  f'<span>· {esc(PRESTATIONS.get(x.get("prestation"), ""))}</span></p>'
+                  + (f'<p class="avis-texte">{esc(x["texte"])}</p>' if x.get("texte") else "")
+                  + f'<p class="small">{esc(" · ".join(meta))}</p>{rep}</li>')
+    return (f'<p class="vitrine-note">{etoiles(a["moyenne"])}<strong>{moy}</strong><span>· {a["nb"]} avis d\'élève{"s" if a["nb"] > 1 else ""}</span></p>'
+            f'<details class="vitrine-avis"><summary>Lire les avis</summary>'
+            f'<p class="small">Avis contrôlés par Créno avant publication : compte élève, un avis par moniteur, cours attesté sur '
+            f'l\'honneur. Du plus récent au plus ancien. <a href="{L("methode/")}#avis">Comment ça marche</a></p>'
+            f'<ol class="avis-liste">{items}</ol></details>', lien)
+
+
 def vitrine_html(L, p, exemple=False):
-    """Vitrine d'un moniteur indépendant (ou d'une auto-école) de data/pros.json : prénom et initiale, diplôme, prix,
-    voiture à double commande, secteur, auto-école de rattachement, boutons Appeler / Écrire (clics comptés)."""
+    """Vitrine d'un moniteur indépendant (ou d'une auto-école) de data/pros.json : prénom et initiale, diplôme, note des élèves,
+    prix, voiture à double commande, secteur, auto-école de rattachement, boutons Appeler / Écrire (clics comptés)."""
     nom = p["nom"]
     cible = f'moniteur-{slug(nom)}-{slug(p.get("dep", ""))}'[:69].rstrip("-")
     if p.get("type") == "auto-ecole":
@@ -917,9 +1001,10 @@ def vitrine_html(L, p, exemple=False):
             boutons += (f'<a class="btn btn-ghost btn-small" href="{esc(avec_utm(p["site"], "moniteurs"))}" target="_blank" rel="noopener nofollow" '
                         f'data-clic="{cible}-site">Son site<span class="visually-hidden"> ({esc(nom)})</span></a>')
     classe = "vitrine vitrine-partenaire" if est_partenaire(p) and not exemple else "vitrine"
-    return (f'<article class="{classe}"><div class="vitrine-tete"><span class="vitrine-avatar" aria-hidden="true">{esc(initiales(nom))}</span>'
+    note, noter = avis_html(L, p, exemple) if p.get("type") != "auto-ecole" else ("", "")
+    return (f'<article class="{classe}" id="moniteur-{esc(id_pro(p))}"><div class="vitrine-tete"><span class="vitrine-avatar" aria-hidden="true">{esc(initiales(nom))}</span>'
             f'<div class="vitrine-qui"><h3>{esc(nom)}</h3><p>{esc(sous)}</p></div><div class="vitrine-badges">{badges}</div></div>'
-            f'{pres}{prix_html}{infos_html}<p class="rank-chips">{offres}</p><div class="rank-actions">{boutons}</div></article>')
+            f'{note}{pres}{prix_html}{infos_html}<p class="rank-chips">{offres}</p><div class="rank-actions">{boutons}</div>{noter}</article>')
 
 
 def pros_html(L, pros, dep=None):
@@ -929,8 +1014,9 @@ def pros_html(L, pros, dep=None):
     if not items:
         return "" if dep else ('<p class="empty-state">L\'annuaire démarre : aucun moniteur vérifié pour l\'instant. '
                                'Laisse ta demande ci-dessous, on te met en relation avec un pro de ton département.</p>')
-    items.sort(key=lambda p: (not est_partenaire(p), p.get("type") != "moniteur", p.get("dep", ""), p.get("ville", ""), p.get("nom", "")))
-    mention = MENTION_MONITEURS if any(est_partenaire(p) for p in items) else ""
+    # Partenaires Créno Pro d'abord (signalés), puis les avis des élèves (moyenne ajustée), puis l'ordre alphabétique.
+    items.sort(key=lambda p: (not est_partenaire(p), p.get("type") != "moniteur", -round(score_avis(p), 3), p.get("nom", "")))
+    mention = mention_moniteurs(L, any(est_partenaire(p) for p in items))
     return f'<div class="vitrines">{"".join(vitrine_html(L, p) for p in items)}</div>{mention}'
 
 
@@ -2023,6 +2109,19 @@ def build(out_dir=ROOT, explicit=False, only=None):
             body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
         write(path, page(L, path, "compte" if path == "compte/" else "prive", f"{titre} | Créno", desc, body, noindex=True), sitemap=False)
 
+    # --- noter un moniteur (formulaire réservé aux comptes élèves, pas dans Google)
+    path = "moniteurs/noter/"
+    L = Links(depuis(path), explicit)
+    mons = [p for p in pros if p.get("verifie", True) and p.get("type", "moniteur") == "moniteur"]
+    options_mon = "".join(f'<option value="{esc(id_pro(p))}">{esc(p["nom"])} · {esc(p.get("ville", ""))} ({esc(p.get("dep", ""))})</option>'
+                          for p in sorted(mons, key=lambda p: (p.get("dep", ""), p["nom"])))
+    options_presta = "".join(f'<option value="{k}">{esc(v)}</option>' for k, v in PRESTATIONS.items())
+    body = fill((TPL / "moniteurs-noter.html").read_text(encoding="utf-8"), {
+        **common, "root": L.root, "options_moniteurs": options_mon, "options_prestations": options_presta,
+        "aucun_moniteur": "hidden" if mons else "", "avec_moniteurs": "" if mons else "hidden"})
+    write(path, page(L, path, "prive", "Noter un moniteur | Créno", "Donne ton avis sur un moniteur indépendant présent sur Créno.",
+                     body, noindex=True), sitemap=False)
+
     # --- ancienne adresse des parcours (25 décembre 2026) : ils sont maintenant sur la page du pack
     path = "pack-candidat-libre/parcours/"
     L = Links(depuis(path), explicit)
@@ -2046,6 +2145,12 @@ def build(out_dir=ROOT, explicit=False, only=None):
         {"paiement_au_contact": PAIEMENT_AU_CONTACT, "prix_contact_centimes": PRIX_CONTACT_CENTIMES,
          "parcours_gratuits": PARCOURS_GRATUITS}), encoding="utf-8")
     (out_dir / "data" / "badges.json").write_text(json.dumps(badges, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    # Moniteurs qu'on peut noter : lu par la fonction compte (un avis ne peut viser qu'un moniteur de cette liste).
+    # proposition = numéro de sa demande de vitrine (table pros_proposes) : relie la vitrine à son compte pro.
+    (out_dir / "data" / "moniteurs-index.json").write_text(json.dumps(
+        [{"id": id_pro(p), "nom": p["nom"], "dep": p.get("dep", ""), "ville": p.get("ville", ""), "proposition": p.get("proposition")}
+         for p in pros if p.get("verifie", True) and p.get("type", "moniteur") == "moniteur"],
+        ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # --- page 404 (servie à n'importe quelle profondeur : liens absolus)
     base_path = re.sub(r"^https?://[^/]+", "", SITE_URL) + "/"

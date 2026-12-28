@@ -3,6 +3,8 @@
 Récupère dans Supabase :
 - les déclarations de prix des élèves -> médianes par auto-école -> data/prix.json
 - les prix annoncés par les auto-écoles (table tarifs_proposes, lignes valide = true) -> data/tarifs.json
+- les avis publiés des élèves sur les moniteurs (table avis_moniteurs, statut publie, moins de 3 ans)
+  -> note moyenne et avis par moniteur -> data/avis_moniteurs.json
 puis régénère les données et les pages du site.
 
 Utilisation (la clé service_role est SECRÈTE : ne la mets jamais dans un fichier du dépôt) :
@@ -14,6 +16,7 @@ Seules les déclarations marquées valide = true sont prises en compte. Pour éc
 une réponse douteuse, passe sa colonne « valide » à false dans le tableau de bord Supabase.
 Les tarifs d'une auto-école n'apparaissent qu'après ta vérification : passe leur « valide » à true.
 """
+import datetime
 import json
 import os
 import statistics
@@ -25,6 +28,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PRIX = ROOT / "data" / "prix.json"
 TARIFS = ROOT / "data" / "tarifs.json"
+AVIS = ROOT / "data" / "avis_moniteurs.json"
+AVIS_ANS = 3  # un avis publié reste en ligne 3 ans (règle annoncée sur /methode/#avis)
 
 
 def fetch_all(url, key, table="declarations"):
@@ -42,6 +47,40 @@ def fetch_all(url, key, table="declarations"):
         if len(batch) < step:
             return rows
         start += step
+
+
+def lire(url, key, chemin):
+    """Toutes les lignes d'une requête PostgREST (par pages de 1000)."""
+    rows, start, step = [], 0, 1000
+    headers = {"apikey": key, "Range-Unit": "items"}
+    if not key.startswith("sb_"):
+        headers["Authorization"] = f"Bearer {key}"
+    while True:
+        req = urllib.request.Request(f"{url.rstrip('/')}/rest/v1/{chemin}", headers={**headers, "Range": f"{start}-{start + step - 1}"})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            batch = json.loads(r.read().decode("utf-8"))
+        rows += batch
+        if len(batch) < step:
+            return rows
+        start += step
+
+
+def avis_moniteurs(url, key):
+    """Avis publiés -> data/avis_moniteurs.json : par moniteur, nombre d'avis, moyenne et avis du plus récent au plus ancien."""
+    limite = (datetime.date.today() - datetime.timedelta(days=365 * AVIS_ANS)).isoformat()
+    lignes = lire(url, key, "avis_moniteurs?statut=eq.publie&select=moniteur,note,texte,auteur,prestation,experience,"
+                            f"contact_creno,publie_le,modifie_le,reponse,reponse_le&publie_le=gte.{limite}&order=publie_le.desc")
+    mons = {}
+    for a in lignes:
+        m = mons.setdefault(a["moniteur"], {"nb": 0, "moyenne": 0, "avis": []})
+        m["avis"].append({k: (str(a[k])[:10] if k.endswith("_le") and a.get(k) else a.get(k)) for k in (
+            "note", "texte", "auteur", "prestation", "experience", "contact_creno", "publie_le", "modifie_le", "reponse", "reponse_le")})
+    for m in mons.values():
+        m["nb"] = len(m["avis"])
+        m["moyenne"] = round(sum(a["note"] for a in m["avis"]) / m["nb"], 2)
+    AVIS.write_text(json.dumps({"maj": datetime.date.today().isoformat(), "moniteurs": mons}, ensure_ascii=False, indent=1) + "\n",
+                    encoding="utf-8")
+    print(f"{len(lignes)} avis publiés sur {len(mons)} moniteurs.")
 
 
 def med(values):
@@ -92,6 +131,11 @@ def main():
     old_t["ecoles"] = {**garde, **tarifs}
     TARIFS.write_text(json.dumps(old_t, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"{len(tarifs)} auto-écoles avec des tarifs vérifiés.")
+
+    try:
+        avis_moniteurs(url, key)
+    except Exception as exc:  # table pas encore créée
+        print(f"Avis des moniteurs non lus ({exc}).")
 
     sans_id = sum(1 for r in rows if not r.get("auto_ecole_id"))
     print(f"{len(rows)} déclarations lues, {len(ecoles)} auto-écoles avec des prix."

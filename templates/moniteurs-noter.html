@@ -1,0 +1,60 @@
+<div class="wrap stack-lg page-pad">
+  <header class="view-head">
+    <h1>Noter un moniteur</h1>
+    <p class="lede">Ton avis aide les autres élèves à choisir un bon moniteur. Il est lu par Créno avant d'être publié, qu'il soit positif ou négatif.</p>
+  </header>
+
+  <p class="empty-state" {{aucun_moniteur}}>Aucun moniteur indépendant n'a encore de vitrine sur Créno. Reviens quand le tien y sera.</p>
+
+  <section class="block" aria-labelledby="noter-title" {{avec_moniteurs}}>
+    <h2 id="noter-title" class="visually-hidden">Ton avis</h2>
+    <form class="form-grid panel" id="avis-form" data-compte="eleve" data-suite="moniteurs/noter/" novalidate
+          data-compte-txt="Un compte élève par avis : c'est ce qui limite les faux avis. Tu pourras modifier ou supprimer ton avis depuis ton compte.">
+      <h3 class="field-wide">Ton avis</h3>
+      <div class="field field-wide">
+        <label for="avis-moniteur">Le moniteur</label>
+        <select id="avis-moniteur" name="moniteur" required>
+          <option value="">Choisis le moniteur</option>
+          {{options_moniteurs}}
+        </select>
+      </div>
+      <fieldset class="field-wide avis-etoiles-choix">
+        <legend>Ta note</legend>
+        <div class="etoiles-radios">
+          <input type="radio" id="note-1" name="note" value="1" required><label for="note-1"><span class="visually-hidden">1 étoile sur 5 : très mauvais</span></label>
+          <input type="radio" id="note-2" name="note" value="2"><label for="note-2"><span class="visually-hidden">2 étoiles sur 5 : mauvais</span></label>
+          <input type="radio" id="note-3" name="note" value="3"><label for="note-3"><span class="visually-hidden">3 étoiles sur 5 : moyen</span></label>
+          <input type="radio" id="note-4" name="note" value="4"><label for="note-4"><span class="visually-hidden">4 étoiles sur 5 : bien</span></label>
+          <input type="radio" id="note-5" name="note" value="5"><label for="note-5"><span class="visually-hidden">5 étoiles sur 5 : excellent</span></label>
+        </div>
+        <p class="small etoiles-sens" aria-hidden="true" data-etoiles-sens>Touche les étoiles : 1 = très mauvais, 5 = excellent.</p>
+      </fieldset>
+      <div class="field">
+        <label for="avis-prestation">Ton cours</label>
+        <select id="avis-prestation" name="prestation" required>
+          {{options_prestations}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="avis-mois">Mois du cours</label>
+        <input id="avis-mois" name="experience" type="month" required min="2024-01">
+      </div>
+      <div class="field field-wide">
+        <label for="avis-texte">Ton avis <span class="small">(facultatif)</span></label>
+        <textarea id="avis-texte" name="texte" rows="5" maxlength="800" placeholder="Ponctualité, patience, explications, voiture, prix…"></textarea>
+        <p class="small">Raconte ton cours. Pas de nom de famille, de numéro de téléphone ni d'insulte : l'avis serait refusé.</p>
+      </div>
+      <div class="field">
+        <label for="avis-auteur">Prénom affiché <span class="small">(facultatif)</span></label>
+        <input id="avis-auteur" name="auteur" type="text" maxlength="40" autocomplete="given-name" placeholder="Un élève">
+      </div>
+      <label class="check-inline field-wide" for="avis-atteste"><input id="avis-atteste" name="atteste" type="checkbox" required>
+        <span>J'atteste sur l'honneur avoir pris au moins un cours avec ce moniteur, et je n'ai aucun lien avec lui (famille, ami, collègue, concurrent).</span></label>
+      <div class="form-actions field-wide">
+        <button class="btn btn-signal" type="submit">Envoyer mon avis</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="small field-wide">Ton avis est lu sous 7 jours. S'il est refusé, tu en reçois la raison par e-mail et dans ton compte. Un seul avis par moniteur : en renvoyer un remplace le précédent. Aucune contrepartie n'est offerte pour un avis. <a href="{{root}}methode/#avis">Comment marchent les avis</a></p>
+    </form>
+  </section>
+</div>

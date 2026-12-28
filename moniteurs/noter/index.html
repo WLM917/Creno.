@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Noter un moniteur | Créno</title>
+<meta name="description" content="Donne ton avis sur un moniteur indépendant présent sur Créno.">
+<link rel="canonical" href="https://www.xn--crnopermis-c7a.fr/moniteurs/noter/">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Créno">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Noter un moniteur | Créno">
+<meta property="og:description" content="Donne ton avis sur un moniteur indépendant présent sur Créno.">
+<meta property="og:url" content="https://www.xn--crnopermis-c7a.fr/moniteurs/noter/">
+<meta property="og:image" content="https://www.xn--crnopermis-c7a.fr/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2A2F35">
+<link rel="icon" href="../../assets/icone-creno.svg" type="image/svg+xml">
+<link rel="icon" href="../../assets/icone-creno-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../../assets/icone-creno-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Overpass:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body data-root="../../" data-page="prive">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Ouvrir le menu" hidden>
+      <svg class="menu-ico-ouvrir" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 6.5H20M4 12H20M4 17.5H20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <svg class="menu-ico-fermer" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
+    <a class="logo" href="../../" aria-label="Créno, accueil">
+      <svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" rx="12" fill="var(--signal)"/>
+        <rect x="5.5" y="5.5" width="53" height="53" rx="9" fill="none" stroke="var(--signal-ink)" stroke-width="2"/>
+        <path d="M44.4 19.6A17.5 17.5 0 1 0 44.4 44.4" fill="none" stroke="var(--signal-ink)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M11 32H18M32 11V18M32 46V53M17.2 17.2L22.1 22.1M17.2 46.8L22.1 41.9" fill="none" stroke="var(--signal)" stroke-width="2.2"/>
+        <circle cx="32" cy="32" r="6.5" fill="var(--chantier)"/>
+        <circle cx="32" cy="32" r="2.2" fill="var(--signal)"/>
+      </svg>
+      <span class="logo-word">créno</span>
+    </a>
+    <a class="compte-btn" href="../../compte/" data-compte-btn aria-label="Se connecter ou créer un compte" title="Se connecter">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7.5 8-7.5s8 3.1 8 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span class="compte-btn-txt">Compte</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Sections"><a href="../../auto-ecoles/">Auto-écoles</a><a href="../../code/">Le code</a><a href="../../candidat-libre/">Candidat libre</a><a href="../../alertes/">Alertes places</a><a href="../../pack-candidat-libre/">Le pack</a><a href="../../pro/">Espace pros</a><a href="../../contact/">Nous contacter</a></nav>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<div class="wrap stack-lg page-pad">
+  <header class="view-head">
+    <h1>Noter un moniteur</h1>
+    <p class="lede">Ton avis aide les autres élèves à choisir un bon moniteur. Il est lu par Créno avant d'être publié, qu'il soit positif ou négatif.</p>
+  </header>
+
+  <p class="empty-state" >Aucun moniteur indépendant n'a encore de vitrine sur Créno. Reviens quand le tien y sera.</p>
+
+  <section class="block" aria-labelledby="noter-title" hidden>
+    <h2 id="noter-title" class="visually-hidden">Ton avis</h2>
+    <form class="form-grid panel" id="avis-form" data-compte="eleve" data-suite="moniteurs/noter/" novalidate
+          data-compte-txt="Un compte élève par avis : c'est ce qui limite les faux avis. Tu pourras modifier ou supprimer ton avis depuis ton compte.">
+      <h3 class="field-wide">Ton avis</h3>
+      <div class="field field-wide">
+        <label for="avis-moniteur">Le moniteur</label>
+        <select id="avis-moniteur" name="moniteur" required>
+          <option value="">Choisis le moniteur</option>
+          
+        </select>
+      </div>
+      <fieldset class="field-wide avis-etoiles-choix">
+        <legend>Ta note</legend>
+        <div class="etoiles-radios">
+          <input type="radio" id="note-1" name="note" value="1" required><label for="note-1"><span class="visually-hidden">1 étoile sur 5 : très mauvais</span></label>
+          <input type="radio" id="note-2" name="note" value="2"><label for="note-2"><span class="visually-hidden">2 étoiles sur 5 : mauvais</span></label>
+          <input type="radio" id="note-3" name="note" value="3"><label for="note-3"><span class="visually-hidden">3 étoiles sur 5 : moyen</span></label>
+          <input type="radio" id="note-4" name="note" value="4"><label for="note-4"><span class="visually-hidden">4 étoiles sur 5 : bien</span></label>
+          <input type="radio" id="note-5" name="note" value="5"><label for="note-5"><span class="visually-hidden">5 étoiles sur 5 : excellent</span></label>
+        </div>
+        <p class="small etoiles-sens" aria-hidden="true" data-etoiles-sens>Touche les étoiles : 1 = très mauvais, 5 = excellent.</p>
+      </fieldset>
+      <div class="field">
+        <label for="avis-prestation">Ton cours</label>
+        <select id="avis-prestation" name="prestation" required>
+          <option value="heures">Heures de conduite</option><option value="bilan">Bilan de niveau</option><option value="examen-blanc">Examen blanc</option><option value="parcours">Repérage des parcours</option><option value="presentation">Présentation à l&#x27;examen</option><option value="autre">Autre cours</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="avis-mois">Mois du cours</label>
+        <input id="avis-mois" name="experience" type="month" required min="2024-01">
+      </div>
+      <div class="field field-wide">
+        <label for="avis-texte">Ton avis <span class="small">(facultatif)</span></label>
+        <textarea id="avis-texte" name="texte" rows="5" maxlength="800" placeholder="Ponctualité, patience, explications, voiture, prix…"></textarea>
+        <p class="small">Raconte ton cours. Pas de nom de famille, de numéro de téléphone ni d'insulte : l'avis serait refusé.</p>
+      </div>
+      <div class="field">
+        <label for="avis-auteur">Prénom affiché <span class="small">(facultatif)</span></label>
+        <input id="avis-auteur" name="auteur" type="text" maxlength="40" autocomplete="given-name" placeholder="Un élève">
+      </div>
+      <label class="check-inline field-wide" for="avis-atteste"><input id="avis-atteste" name="atteste" type="checkbox" required>
+        <span>J'atteste sur l'honneur avoir pris au moins un cours avec ce moniteur, et je n'ai aucun lien avec lui (famille, ami, collègue, concurrent).</span></label>
+      <div class="form-actions field-wide">
+        <button class="btn btn-signal" type="submit">Envoyer mon avis</button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </div>
+      <p class="small field-wide">Ton avis est lu sous 7 jours. S'il est refusé, tu en reçois la raison par e-mail et dans ton compte. Un seul avis par moniteur : en renvoyer un remplace le précédent. Aucune contrepartie n'est offerte pour un avis. <a href="../../methode/#avis">Comment marchent les avis</a></p>
+    </form>
+  </section>
+</div>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <p><strong>Créno, le bon créneau pour ton permis.</strong> Projet indépendant, sans lien avec l'administration ni avec RdvPermis. Taux de réussite : Sécurité routière.</p>
+    <nav aria-label="Pied de page"><a href="../../auto-ecoles/">Auto-écoles</a><a href="../../candidat-libre/">Candidat libre</a><a href="../../alertes/">Alertes places</a><a href="../../pack-candidat-libre/">Pack candidat libre</a><a href="../../moniteurs/">Moniteurs</a><a href="../../cout-du-permis/">Coût du permis</a><a href="../../code/">Le code</a><a href="../../examen/">Jour de l&#x27;examen</a><a href="../../pro/">Espace pros</a><a href="../../methode/">Méthode</a><a href="../../contact/">Nous contacter</a><a href="../../confidentialite/">Confidentialité</a><a href="../../mentions-legales/">Mentions légales</a><a href="../../cgv/">Conditions de vente</a></nav>
+  </div>
+</footer>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/app.js"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

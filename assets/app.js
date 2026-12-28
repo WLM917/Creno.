@@ -230,7 +230,7 @@
       var extra = qui === "pro" ? "&type=pro" + (pro ? "&pro=" + pro : "") : "";
       var box = document.createElement("div");
       box.className = "compte-gate";
-      if (!s || (qui === "pro" && s.user.type !== "pro")) {
+      if (!s || (qui === "pro" && s.user.type !== "pro") || (qui === "eleve" && s.user.type === "pro")) {
         if (!s && form.hasAttribute("data-compte-inline")) {
           connexionIntegree(box, form, qui, pro, suite, extra);
         } else if (!s) {
@@ -238,6 +238,9 @@
             "</strong> " + esc(form.getAttribute("data-compte-txt") || "") + "</p>" +
             '<div class="rank-actions"><a class="btn btn-signal btn-small" href="' + esc(lienCompte(suite, extra)) + '">Se connecter</a>' +
             '<a class="btn btn-ghost btn-small" href="' + esc(lienCompte(suite, extra + "&onglet=inscription")) + '">Créer un compte</a></div>';
+        } else if (qui === "eleve") {
+          box.innerHTML = "<p><strong>Les avis sont réservés aux comptes élèves.</strong> Tu es connecté avec un compte pro (" +
+            esc(s.user.email) + ") : un pro ne peut pas noter un moniteur.</p>";
         } else {
           box.innerHTML = "<p><strong>Ce formulaire est réservé aux comptes pros.</strong> Tu es connecté avec un compte élève (" +
             esc(s.user.email) + "). Pour ton établissement, crée un compte pro avec une autre adresse e-mail.</p>" +
@@ -378,6 +381,118 @@
   };
   function jourTxt(iso) { return new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); }
 
+  /* ---------- Avis des élèves sur les moniteurs ---------- */
+  var PRESTATIONS = { heures: "Heures de conduite", bilan: "Bilan de niveau", "examen-blanc": "Examen blanc", parcours: "Repérage des parcours",
+    presentation: "Présentation à l'examen", autre: "Autre cours" };
+  var STATUTS_AVIS = { en_attente: ["En contrôle", ""], publie: ["Publié", "chip-ok"], refuse: ["Refusé", "chip-flag"], retire: ["Retiré", "chip-flag"] };
+  function etoilesHtml(note) {
+    return '<span class="etoiles etoiles-petites" style="--note:' + Number(note) + '" role="img" aria-label="' + Number(note) + ' sur 5"></span>';
+  }
+  function moisTxt(m) {
+    var p = String(m || "").split("-");
+    return p.length === 2 ? new Date(+p[0], +p[1] - 1, 1).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }) : "";
+  }
+  // Compte élève : ses avis (état, motif d'un refus), modifier ou supprimer. Compte moniteur : les avis sur sa vitrine, répondre.
+  function afficherAvisCompte(pro, proType) {
+    var zone = $(pro ? "#avis-recus-zone" : "#avis-zone");
+    if (!zone) return;
+    if (pro && proType !== "moniteur") { $("#avis-recus").hidden = true; return; }
+    if (pro) $("#avis-recus").hidden = false;
+    zone.innerHTML = '<p class="small">Chargement…</p>';
+    callFnCompte("compte", { action: pro ? "avis_recus" : "mes_avis" }).then(function (j) {
+      var avis = j.avis || [];
+      if (!pro) {
+        zone.innerHTML = avis.length ? '<ul class="compte-liste">' + avis.map(function (a) {
+          var st = STATUTS_AVIS[a.statut] || [a.statut, ""];
+          return '<li><p>' + etoilesHtml(a.note) + " <strong>" + esc(a.moniteur_nom) + '</strong> <span class="chip ' + st[1] + '">' + st[0] + "</span></p>" +
+            (a.texte ? '<p class="small">« ' + esc(a.texte) + " »</p>" : "") +
+            '<p class="small">' + esc(PRESTATIONS[a.prestation] || "") + " · cours en " + esc(moisTxt(a.experience)) + " · envoyé le " + esc(jourTxt(a.modifie_le || a.created_at)) + "</p>" +
+            (a.motif && (a.statut === "refuse" || a.statut === "retire") ? '<p class="form-status is-error">Raison : ' + esc(a.motif) + "</p>" : "") +
+            (a.reponse ? '<p class="small"><strong>Réponse du moniteur :</strong> ' + esc(a.reponse) + "</p>" : "") +
+            '<div class="rank-actions">' + (a.moniteur_existe ? '<a class="btn btn-ghost btn-small" href="' + esc(link("moniteurs/noter/") + "?m=" + encodeURIComponent(a.moniteur)) + '">Modifier</a>' : "") +
+            '<button class="btn btn-ghost btn-small" type="button" data-avis-suppr="' + a.id + '">Supprimer</button></div></li>';
+        }).join("") + "</ul>" : '<p class="small">Tu n\'as encore noté aucun moniteur. Tu as pris un cours avec un moniteur indépendant de Créno ? ' +
+          '<a href="' + esc(link("moniteurs/")) + '">Trouve-le et note-le</a>.</p>';
+        return;
+      }
+      if (!(j.vitrines || []).length) {
+        zone.innerHTML = '<p class="small">Ta vitrine n\'est pas encore reliée à ce compte. Elle l\'est quand ta vitrine, envoyée depuis ce compte, est publiée. ' +
+          'Un souci ? <a href="' + esc(link("contact/")) + '">Écris-nous</a>.</p>';
+        return;
+      }
+      zone.innerHTML = '<p class="small">' + (j.en_attente ? plural(j.en_attente, "avis", "avis") + " en cours de contrôle par Créno. " : "") +
+        'Tu peux répondre une fois à chaque avis publié : ta réponse s\'affiche sous l\'avis, sur ta vitrine. Reste courtois. Un avis ne respecte pas les règles ? ' +
+        '<a href="' + esc(link("contact/")) + '">Signale-le</a>.</p>' +
+        (avis.length ? '<ul class="compte-liste">' + avis.map(function (a) {
+          return '<li><p>' + etoilesHtml(a.note) + " <strong>" + esc(a.auteur || "Un élève") + "</strong> · " + esc(PRESTATIONS[a.prestation] || "") +
+            " · publié le " + esc(jourTxt(a.publie_le)) + "</p>" + (a.texte ? '<p class="small">« ' + esc(a.texte) + " »</p>" : "") +
+            '<form class="form-stack avis-repondre" data-avis-rep="' + a.id + '"><div class="field"><label for="rep-' + a.id + '">Ta réponse</label>' +
+            '<textarea id="rep-' + a.id + '" name="reponse" rows="3" maxlength="600">' + esc(a.reponse || "") + "</textarea></div>" +
+            '<div class="form-actions"><button class="btn btn-ghost btn-small" type="submit">' + (a.reponse ? "Modifier ma réponse" : "Répondre") + '</button><p class="form-status" role="status"></p></div></form></li>';
+        }).join("") + "</ul>" : '<p class="small">Aucun avis publié pour l\'instant.</p>');
+    }).catch(function (e) { zone.innerHTML = '<p class="form-status is-error">' + esc(e.message) + "</p>"; });
+    if (zone.getAttribute("data-pret")) return;
+    zone.setAttribute("data-pret", "1");
+    zone.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-avis-suppr]");
+      if (!b) return;
+      if (b.getAttribute("data-confirme") !== "1") { b.setAttribute("data-confirme", "1"); b.textContent = "Supprimer pour de bon ?"; return; }
+      b.disabled = true;
+      callFnCompte("compte", { action: "avis_supprimer", id: Number(b.getAttribute("data-avis-suppr")) })
+        .then(function () { b.closest("li").innerHTML = '<p class="form-status is-ok">Avis supprimé. Il disparaît de la vitrine à la prochaine mise à jour du site.</p>'; })
+        .catch(function (e) { b.disabled = false; alertStatus(b, e.message); });
+    });
+    zone.addEventListener("submit", function (ev) {
+      var f = ev.target.closest && ev.target.closest("[data-avis-rep]");
+      if (!f) return;
+      ev.preventDefault();
+      var st = $(".form-status", f), bouton = $("button", f);
+      bouton.disabled = true;
+      callFnCompte("compte", { action: "avis_reponse", id: Number(f.getAttribute("data-avis-rep")), reponse: f.reponse.value })
+        .then(function () { setStatus(st, true, f.reponse.value.trim() ? "Réponse enregistrée : elle s'affiche sur ta vitrine à la prochaine mise à jour du site." : "Réponse retirée."); })
+        .catch(function (e) { setStatus(st, false, e.message); })
+        .then(function () { bouton.disabled = false; });
+    });
+  }
+
+  // Page « Noter un moniteur » (/moniteurs/noter/?m=<id>)
+  function initNoter() {
+    var form = $("#avis-form");
+    if (!form) return;
+    var m = queryParam("m");
+    if (m) {
+      form.setAttribute("data-suite", "moniteurs/noter/?m=" + encodeURIComponent(m));
+      if ($('option[value="' + m.replace(/["\\]/g, "") + '"]', form.moniteur)) form.moniteur.value = m;
+    }
+    // le mois du cours : pas dans le futur, pas plus de 2 ans
+    var d = new Date(), mm = function (x) { return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0"); };
+    form.experience.max = mm(d);
+    form.experience.min = mm(new Date(d.getFullYear() - 2, d.getMonth(), 1));
+    var SENS = ["", "très mauvais", "mauvais", "moyen", "bien", "excellent"], sens = $("[data-etoiles-sens]", form);
+    form.addEventListener("change", function (ev) {
+      if (ev.target.name === "note" && sens) sens.textContent = ev.target.value + (ev.target.value === "1" ? " étoile : " : " étoiles : ") + SENS[+ev.target.value];
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var st = $(".form-status", form), note = form.querySelector('input[name="note"]:checked');
+      if (!form.moniteur.value) { setStatus(st, false, "Choisis le moniteur."); form.moniteur.focus(); return; }
+      if (!note) { setStatus(st, false, "Choisis ta note, de 1 à 5 étoiles."); $("#note-1").focus(); return; }
+      if (!/^\d{4}-\d{2}$/.test(form.experience.value)) { setStatus(st, false, "Indique le mois de ton cours."); form.experience.focus(); return; }
+      if (!form.atteste.checked) { setStatus(st, false, "Coche l'attestation : il faut avoir pris au moins un cours avec ce moniteur."); form.atteste.focus(); return; }
+      var bouton = $('button[type="submit"]', form);
+      bouton.disabled = true;
+      st.className = "form-status"; st.textContent = "Envoi…";
+      callFnCompte("compte", { action: "avis", moniteur: form.moniteur.value, note: Number(note.value), prestation: form.prestation.value,
+        experience: form.experience.value, texte: form.texte.value, auteur: form.auteur.value, atteste: true })
+        .then(function (j) {
+          setStatus(st, true, (j.modifie ? "Ton avis est modifié." : "Merci, ton avis est envoyé !") +
+            " Créno le lit sous 7 jours avant de le publier. Tu le retrouves dans ton compte.");
+        })
+        .catch(function (e) { setStatus(st, false, e.message); })
+        .then(function () { bouton.disabled = false; });
+    });
+  }
+
   function initCompte() {
     var page = $("#compte-page");
     if (!page) return;
@@ -513,6 +628,7 @@
       $("#profil-email").textContent = j.user.email;
       $("#profil-cree").textContent = j.user.cree ? "Compte créé le " + jourTxt(j.user.cree) + "." : "";
       if (!pro) afficherEleve(j); else afficherPro(j);
+      afficherAvisCompte(pro, p.pro_type);
       // Arrivée sur une partie précise (#pack, #alertes...) une fois le contenu en place
       var cible = location.hash && document.getElementById(location.hash.slice(1));
       if (cible && dedans.contains(cible)) setTimeout(function () { cible.scrollIntoView({ block: "start" }); }, 0);
@@ -2147,6 +2263,7 @@
           courbe(j.jours);
           afficher();
           afficherDemandes(j, code);
+          afficherAvisAdmin(j, code);
           if (etat.apresChargement) etat.apresChargement();
           $("#adm-maj").textContent = "Mis à jour à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + ".";
         });
@@ -2383,6 +2500,52 @@
           li.innerHTML = '<p class="form-status is-ok">' + (decision === "supprimer" ? (b.getAttribute("data-traiter") === "liens" ? "Refusé." : "Supprimé.") :
             b.getAttribute("data-traiter") === "liens" ? "Validé : le pro voit maintenant ses chiffres dans son compte." :
             b.getAttribute("data-traiter") === "tarifs" ? "Validé : les prix s'afficheront sur sa fiche à la prochaine mise à jour du site." : "C'est noté.") + "</p>";
+        }).catch(function (e) { b.disabled = false; alertStatus(b, e.message); });
+    });
+  }
+  // Tableau de bord : contrôle des avis (publier, refuser avec un motif envoyé à l'auteur, retirer, retirer une réponse)
+  var MOTIFS_AVIS = ["Propos injurieux, diffamatoires ou discriminatoires", "Informations personnelles (nom de famille, téléphone, adresse)",
+    "Publicité ou lien", "L'avis ne parle pas d'un cours avec ce moniteur", "Avis écrit par le moniteur, un proche ou un concurrent",
+    "Doute sérieux sur la réalité du cours"];
+  function afficherAvisAdmin(j, code) {
+    var box = $("#admin-avis"), zone = $("#admin-avis-zone");
+    if (!box || !j.avis) return;
+    box.hidden = false;
+    var options = MOTIFS_AVIS.map(function (m) { return "<option>" + esc(m) + "</option>"; }).join("");
+    function motifHtml(id, quoi) {
+      return '<div class="field"><label for="motif-' + quoi + id + '">Motif (envoyé à l\'auteur)</label><select id="motif-' + quoi + id + '" data-motif>' +
+        '<option value="">Choisis le motif</option>' + options + "</select></div>";
+    }
+    var attente = j.avis.attente || [], publies = j.avis.publies || [];
+    zone.innerHTML = "<h3>À contrôler (" + attente.length + ")</h3>" + (attente.length ? '<ul class="a-traiter">' + attente.map(function (a) {
+      return '<li data-avis="' + a.id + '"><p>' + etoilesHtml(a.note) + " <strong>" + esc(a.moniteur) + "</strong> · " + esc(PRESTATIONS[a.prestation] || a.prestation) +
+        " · cours en " + esc(moisTxt(a.experience)) + (a.contact_creno ? ' <span class="chip chip-ok">mis en relation par Créno</span>' : "") +
+        (a.modifie_le ? ' <span class="chip">modifié</span>' : "") + "</p>" +
+        (a.texte ? "<p>« " + esc(a.texte) + " »</p>" : '<p class="small">Sans commentaire.</p>') +
+        '<p class="small">Signé « ' + esc(a.auteur || "Un élève") + " » · reçu le " + esc(jourTxt(a.modifie_le || a.created_at)) + "</p>" +
+        motifHtml(a.id, "r") + '<div class="rap-actions"><button class="btn btn-small" type="button" data-avis-dec="publier">Publier</button>' +
+        '<button class="btn btn-small btn-ghost" type="button" data-avis-dec="refuser">Refuser avec ce motif</button></div></li>';
+    }).join("") + "</ul>" : '<p class="small">Aucun avis à contrôler.</p>') +
+      "<h3>Derniers avis publiés</h3>" + (publies.length ? '<ul class="a-traiter">' + publies.map(function (a) {
+        return '<li data-avis="' + a.id + '"><p>' + etoilesHtml(a.note) + " <strong>" + esc(a.moniteur) + "</strong> · publié le " + esc(jourTxt(a.publie_le)) + "</p>" +
+          (a.texte ? '<p class="small">« ' + esc(a.texte) + " »</p>" : "") +
+          (a.reponse ? '<p class="small"><strong>Réponse du moniteur :</strong> ' + esc(a.reponse) + "</p>" : "") +
+          motifHtml(a.id, "t") + '<div class="rap-actions"><button class="btn btn-small btn-ghost" type="button" data-avis-dec="retirer">Retirer l\'avis avec ce motif</button>' +
+          (a.reponse ? '<button class="btn btn-small btn-ghost" type="button" data-avis-dec="sans_reponse">Retirer la réponse du moniteur</button>' : "") + "</div></li>";
+      }).join("") + "</ul>" : '<p class="small">Aucun avis publié pour l\'instant.</p>');
+    if (zone.getAttribute("data-pret")) return;
+    zone.setAttribute("data-pret", "1");
+    zone.addEventListener("click", function (ev) {
+      var b = ev.target.closest && ev.target.closest("[data-avis-dec]");
+      if (!b) return;
+      var li = b.closest("li"), dec = b.getAttribute("data-avis-dec"), sel = $("[data-motif]", li);
+      if ((dec === "refuser" || dec === "retirer") && !sel.value) { alertStatus(b, "Choisis d'abord le motif."); sel.focus(); return; }
+      b.disabled = true;
+      callFn("stats", { action: "avis", code: code, id: Number(li.getAttribute("data-avis")), decision: dec, motif: sel ? sel.value : "" })
+        .then(function (r) {
+          li.innerHTML = '<p class="form-status is-ok">' + ({ publier: "Publié : il apparaîtra sur la vitrine à la prochaine mise à jour du site.",
+            refuser: "Refusé.", retirer: "Retiré.", sans_reponse: "Réponse retirée." }[dec]) +
+            (dec === "refuser" || dec === "retirer" ? (r && r.auteur_prevenu ? " L'auteur a reçu le motif par e-mail." : " L'e-mail n'est pas parti : l'auteur verra le motif dans son compte.") : "") + "</p>";
         }).catch(function (e) { b.disabled = false; alertStatus(b, e.message); });
     });
   }
@@ -4591,6 +4754,7 @@
     initMenu();
     majIconeCompte();
     initSiConfig();
+    initNoter(); // avant initGates : le retour après connexion garde le moniteur choisi (?m=)
     initGates();
     initMotsDePasse();
     initCompte();

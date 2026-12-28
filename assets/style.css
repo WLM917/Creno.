@@ -577,7 +577,7 @@ a { color: var(--link); text-underline-offset: 0.18em; }
 .field output { font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 input, select, button, textarea { font: inherit; color: inherit; }
-input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], input:not([type]), select {
+input[type="text"], input[type="search"], input[type="number"], input[type="email"], input[type="url"], input[type="tel"], input[type="password"], input[type="month"], input:not([type]), select {
   width: 100%;
   min-height: 44px;
   padding: 0.5rem 0.65rem;
@@ -2649,3 +2649,45 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .vis-vitesses td { min-width: 3.6rem; }
 .vis-limite { max-width: none; flex: none; }
 .vd-choix .btn[aria-pressed="false"] { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+
+/* ================= Avis des élèves sur les moniteurs ================= */
+.etoiles { display: inline-block; font-size: 1.15rem; line-height: 1; letter-spacing: 0.05em; vertical-align: -0.1em; }
+.etoiles::before {
+  content: "★★★★★";
+  background: linear-gradient(90deg, #F2B705 calc(var(--note) / 5 * 100%), color-mix(in srgb, var(--muted) 45%, transparent) 0);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.etoiles-petites { font-size: 0.95rem; }
+.vitrine-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0.4rem 0 0; }
+.vitrine-note strong { font: 900 1.05rem var(--font-display); }
+.vitrine-note span:not(.etoiles):not(.chip) { color: var(--muted); font-size: var(--step--1); }
+.vitrine-noter { margin: 0.4rem 0 0; }
+.vitrine-noter .lien-faux { text-decoration: underline; color: var(--link); }
+.vitrine-avis { margin-top: 0.4rem; }
+.vitrine-avis > summary { cursor: pointer; font-weight: 700; color: var(--link); }
+.avis-liste { list-style: none; padding: 0; margin: 0.5rem 0 0; display: grid; gap: 0.6rem; }
+.avis-liste > li { padding: 0.6rem 0.7rem; border-radius: var(--radius-field); background: var(--paper); border: 1px solid var(--line); }
+.avis-liste p { margin: 0.2rem 0 0; }
+.avis-tete { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; margin: 0 !important; }
+.avis-tete span:not(.etoiles) { color: var(--muted); font-size: var(--step--1); }
+.avis-texte { white-space: pre-line; }
+.avis-reponse { margin-top: 0.45rem; padding: 0.45rem 0.6rem; border-left: 3px solid var(--signal); background: var(--signal-soft); border-radius: 0 6px 6px 0; }
+.avis-repondre { margin-top: 0.4rem; }
+/* note à donner : 5 étoiles qu'on touche (de vrais boutons radio, au clavier : flèches) */
+.avis-etoiles-choix { border: 0; padding: 0; margin: 0; }
+.avis-etoiles-choix legend { font-weight: 700; margin-bottom: 0.3rem; }
+.etoiles-radios { display: flex; gap: 0.25rem; }
+.etoiles-radios input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.etoiles-radios label { cursor: pointer; font-size: 2.4rem; line-height: 1; padding: 0.1rem; color: color-mix(in srgb, var(--muted) 45%, transparent); border-radius: 6px; }
+.etoiles-radios label::before { content: "★"; }
+.etoiles-radios input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+.etoiles-radios:has(input[value="1"]:checked) label:nth-of-type(-n+1),
+.etoiles-radios:has(input[value="2"]:checked) label:nth-of-type(-n+2),
+.etoiles-radios:has(input[value="3"]:checked) label:nth-of-type(-n+3),
+.etoiles-radios:has(input[value="4"]:checked) label:nth-of-type(-n+4),
+.etoiles-radios:has(input[value="5"]:checked) label:nth-of-type(-n+5) { color: #F2B705; }
+@media (hover: hover) {
+  .etoiles-radios:hover label { color: #F2B705; }
+  .etoiles-radios label:hover ~ label { color: color-mix(in srgb, var(--muted) 45%, transparent); }
+}
+.etoiles-sens { margin: 0.2rem 0 0; }

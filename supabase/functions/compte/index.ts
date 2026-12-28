@@ -26,6 +26,14 @@
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
 //                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
+//   avis       { moniteur, note, prestation, experience, texte?, auteur?, atteste } -> compte élève : note (1 à 5 étoiles)
+//                                                   d'un moniteur de data/moniteurs-index.json. Un avis par compte et par
+//                                                   moniteur : le renvoyer le remplace et le remet en contrôle (William le
+//                                                   publie ou le refuse avec un motif depuis le tableau de bord).
+//   mes_avis   {}                                -> les avis du compte, avec leur état et le motif d'un refus
+//   avis_supprimer { id }                        -> supprime un de ses avis
+//   avis_recus {}                                -> moniteur : les avis sur sa vitrine (relié par la proposition de vitrine)
+//   avis_reponse { id, reponse }                 -> moniteur : répond à un avis publié (vide = retire la réponse)
 //
 // Tout est rattaché au compte (user_id), jamais à une simple adresse e-mail : tant que les e-mails ne sont pas
 // confirmés à l'inscription, une adresse ne prouve pas qu'on en est le propriétaire.
@@ -564,10 +572,151 @@ async function supprimer(body: Record<string, unknown>) {
   await db(`demandes_pros?user_id=eq.${u.id}`, { method: "DELETE" });
   await db(`abonnes_alertes?user_id=eq.${u.id}`, { method: "DELETE" });
   await db(`dossiers_ddt?user_id=eq.${u.id}`, { method: "DELETE" }).catch((e) => console.error("Dossiers", e));
+  await db(`avis_moniteurs?user_id=eq.${u.id}`, { method: "DELETE" }).catch((e) => console.error("Avis", e));
   const res = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${u.id}`, { method: "DELETE", headers: authHeaders() });
   if (!res.ok) {
     console.error("Suppression du compte", res.status, await res.text());
     throw new Error("Suppression impossible");
+  }
+  return reply(200, { ok: true });
+}
+
+// ---------------------------------------------------------------- avis des élèves sur les moniteurs
+const PRESTATIONS = ["heures", "bilan", "examen-blanc", "parcours", "presentation", "autre"];
+const MAX_AVIS_JOUR = 5;
+type Moniteur = { id: string; nom: string; dep: string; ville: string; proposition?: number | null };
+
+async function moniteursIndex(): Promise<Moniteur[]> {
+  const res = await fetch(`${SITE_URL}/data/moniteurs-index.json`, { headers: { "Cache-Control": "no-cache" } });
+  if (!res.ok) throw new Error(`Liste des moniteurs : ${res.status}`);
+  return await res.json();
+}
+// Le compte pro d'un moniteur : celui qui a envoyé sa demande de vitrine (champ proposition de data/pros.json).
+async function compteDuMoniteur(m: Moniteur): Promise<string | null> {
+  const id = Number(m.proposition);
+  if (!Number.isInteger(id) || id <= 0) return null;
+  const { data } = await db(`pros_proposes?id=eq.${id}&select=user_id`);
+  return data?.[0]?.user_id ?? null;
+}
+// « Mis en relation par Créno » : ce moniteur a répondu à une demande publiée par cet élève sur Créno.
+async function misEnRelation(eleve: string, moniteurUid: string | null) {
+  if (!moniteurUid) return false;
+  const { data } = await db(`reponses_demandes?user_id=eq.${moniteurUid}&select=demande_id&limit=500`);
+  const ids = ((data ?? []) as Array<{ demande_id: number }>).map((r) => Number(r.demande_id)).filter((x) => x > 0);
+  if (!ids.length) return false;
+  return await compte(`demandes_pros?id=in.(${ids.join(",")})&user_id=eq.${eleve}&select=id`) > 0;
+}
+function moisParis(decalage = 0) {
+  const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Europe/Paris" }));
+  d.setDate(1);
+  d.setMonth(d.getMonth() + decalage);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+async function deposerAvis(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const p = await profil(u);
+  if (p.type === "pro") throw new Refus("Les avis sont réservés aux comptes élèves.", 403);
+  const m = (await moniteursIndex()).find((x) => x.id === String(body.moniteur ?? ""));
+  if (!m) throw new Refus("Choisis un moniteur dans la liste.");
+  const note = Number(body.note);
+  if (!Number.isInteger(note) || note < 1 || note > 5) throw new Refus("Choisis une note, de 1 à 5 étoiles.");
+  const prestation = String(body.prestation ?? "");
+  if (!PRESTATIONS.includes(prestation)) throw new Refus("Choisis le type de cours.");
+  const experience = String(body.experience ?? "");
+  if (!/^20\d{2}-(0[1-9]|1[0-2])$/.test(experience)) throw new Refus("Indique le mois de ton cours.");
+  if (experience > moisParis()) throw new Refus("Le mois du cours ne peut pas être dans le futur.");
+  if (experience < moisParis(-24)) throw new Refus("Les avis portent sur des cours de moins de 2 ans.");
+  if (body.atteste !== true) throw new Refus("Coche l'attestation : il faut avoir pris au moins un cours avec ce moniteur.");
+  const texte = clean(body.texte, 800);
+  const auteur = clean(body.auteur, 40);
+  const uidMoniteur = await compteDuMoniteur(m);
+  if (uidMoniteur && uidMoniteur === u.id) throw new Refus("Tu ne peux pas noter ta propre vitrine.", 403);
+  const hier = new Date(Date.now() - 86400000).toISOString();
+  if (await compte(`avis_moniteurs?user_id=eq.${u.id}&or=(created_at.gte.${hier},modifie_le.gte.${hier})&select=id`) >= MAX_AVIS_JOUR) {
+    throw new Refus("Tu as déjà envoyé plusieurs avis aujourd'hui : réessaie demain.", 429);
+  }
+  const contactCreno = await misEnRelation(u.id, uidMoniteur).catch((e) => { console.error("Mise en relation", e); return false; });
+  const ligne = { note, prestation, experience, texte, auteur, atteste: true, contact_creno: contactCreno,
+                  statut: "en_attente", motif: null, traite_le: null };
+  const { data: ancien } = await db(`avis_moniteurs?user_id=eq.${u.id}&moniteur=eq.${encodeURIComponent(m.id)}&select=id,statut`);
+  if (ancien?.[0]) {
+    await db(`avis_moniteurs?id=eq.${ancien[0].id}`, { method: "PATCH",
+      body: JSON.stringify({ ...ligne, modifie_le: new Date().toISOString() }) });
+  } else {
+    await db("avis_moniteurs", { method: "POST", body: JSON.stringify({ ...ligne, user_id: u.id, moniteur: m.id }) });
+  }
+  const admin = env("ADMIN_EMAIL");
+  if (admin) {
+    await sendEmail({
+      to: admin, subject: `Avis à contrôler : ${m.nom} (${"★".repeat(note)}${"☆".repeat(5 - note)})`,
+      html: `<p>${ancien?.[0] ? "Avis modifié" : "Nouvel avis"} sur <strong>${esc(m.nom)}</strong> (${esc(m.ville)}, ${esc(m.dep)}) : ` +
+        `${note}/5, ${esc(prestation)}, cours en ${esc(experience)}${contactCreno ? ", mis en relation par Créno" : ""}.</p>` +
+        (texte ? `<p>« ${esc(texte)} »</p>` : "") +
+        `<p>Publie-le ou refuse-le (avec le motif) dans le tableau de bord : ${SITE_URL}/admin/</p>`,
+    }).catch((e) => console.error("E-mail avis", e));
+  }
+  return reply(200, { ok: true, modifie: !!ancien?.[0], contact_creno: contactCreno });
+}
+
+async function mesAvis(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const [{ data }, liste] = await Promise.all([
+    db(`avis_moniteurs?user_id=eq.${u.id}&select=id,created_at,modifie_le,moniteur,note,texte,auteur,prestation,experience,` +
+      "statut,motif,publie_le,reponse,reponse_le&order=created_at.desc"),
+    moniteursIndex().catch(() => [] as Moniteur[]),
+  ]);
+  const noms = new Map(liste.map((m) => [m.id, m]));
+  return reply(200, { ok: true, avis: ((data ?? []) as Array<Record<string, unknown>>).map((a) => ({
+    ...a, moniteur_nom: noms.get(String(a.moniteur))?.nom ?? a.moniteur, moniteur_existe: noms.has(String(a.moniteur)),
+  })) });
+}
+
+async function supprimerAvis(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id <= 0) throw new Refus("Avis inconnu.");
+  await db(`avis_moniteurs?id=eq.${id}&user_id=eq.${u.id}`, { method: "DELETE" });
+  return reply(200, { ok: true });
+}
+
+// Les vitrines de ce compte pro : celles dont la proposition de vitrine vient de lui.
+async function mesVitrines(u: Utilisateur) {
+  const liste = (await moniteursIndex()).filter((m) => Number(m.proposition) > 0);
+  if (!liste.length) return [];
+  const { data } = await db(`pros_proposes?id=in.(${liste.map((m) => Number(m.proposition)).join(",")})&user_id=eq.${u.id}&select=id`);
+  const miennes = new Set(((data ?? []) as Array<{ id: number }>).map((r) => Number(r.id)));
+  return liste.filter((m) => miennes.has(Number(m.proposition)));
+}
+
+async function avisRecus(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const vitrines = await mesVitrines(u);
+  if (!vitrines.length) return reply(200, { ok: true, vitrines: [], avis: [] });
+  const ids = vitrines.map((m) => encodeURIComponent(m.id)).join(",");
+  const [{ data }, attente] = await Promise.all([
+    db(`avis_moniteurs?moniteur=in.(${ids})&statut=eq.publie&select=id,moniteur,note,texte,auteur,prestation,experience,` +
+      "publie_le,modifie_le,contact_creno,reponse,reponse_le&order=publie_le.desc"),
+    compte(`avis_moniteurs?moniteur=in.(${ids})&statut=eq.en_attente&select=id`),
+  ]);
+  return reply(200, { ok: true, vitrines, avis: data ?? [], en_attente: attente });
+}
+
+async function repondreAvis(body: Record<string, unknown>) {
+  const u = await utilisateur(body.jeton);
+  const id = Number(body.id);
+  if (!Number.isInteger(id) || id <= 0) throw new Refus("Avis inconnu.");
+  const vitrines = new Set((await mesVitrines(u)).map((m) => m.id));
+  const { data } = await db(`avis_moniteurs?id=eq.${id}&statut=eq.publie&select=id,moniteur`);
+  if (!data?.[0] || !vitrines.has(data[0].moniteur)) throw new Refus("Tu ne peux répondre qu'aux avis publiés sur ta vitrine.", 403);
+  const reponse = clean(body.reponse, 600);
+  await db(`avis_moniteurs?id=eq.${id}`, { method: "PATCH",
+    body: JSON.stringify({ reponse, reponse_le: reponse ? new Date().toISOString() : null }) });
+  const admin = env("ADMIN_EMAIL");
+  if (admin && reponse) {
+    await sendEmail({ to: admin, subject: `Réponse d'un moniteur à un avis (${data[0].moniteur})`,
+      html: `<p>${esc(reponse)}</p><p>Elle sera publiée à la prochaine mise à jour du site. Tu peux la retirer depuis le tableau de bord.</p>` })
+      .catch((e) => console.error("E-mail réponse", e));
   }
   return reply(200, { ok: true });
 }
@@ -595,6 +744,11 @@ Deno.serve(async (req) => {
       case "contacts": return await contacts(body);
       case "examens": return await examens(body);
       case "parcours": return await parcours(body);
+      case "avis": return await deposerAvis(body);
+      case "mes_avis": return await mesAvis(body);
+      case "avis_supprimer": return await supprimerAvis(body);
+      case "avis_recus": return await avisRecus(body);
+      case "avis_reponse": return await repondreAvis(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }
   } catch (e) {

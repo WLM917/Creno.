@@ -61,7 +61,8 @@ supabase/migrations/*.sql         tables + sécurité. Toujours REJOUABLES (if n
                                   Puis vitrine_moniteurs (colonnes de la vitrine des moniteurs dans pros_proposes).
                                   Puis moniteurs_payants (pros_proposes.formule, achats_contacts, reponses_demandes.credit).
                                   Puis examens_code (examens_code, achats_examens, cles_privees : aucun accès public).
-                                  Dernière : parcours_centres (parcours d'entraînement du pack, aucun accès public)
+                                  Puis parcours_centres (parcours d'entraînement du pack, aucun accès public), parcours_rues.
+                                  Dernière : avis_moniteurs (avis des élèves sur les moniteurs, aucun accès public)
 supabase/functions/alertes/       fonction serveur (Deno) : abonnement, paiement Stripe, confirmation,
                                   désabonnement, signalement de places + envoi des e-mails (Resend)
 supabase/functions/pack/          fonction serveur : vérifie le paiement Stripe, renvoie un lien de 1 h vers le PDF
@@ -119,6 +120,9 @@ data/partenaires.json             auto-écoles abonnées à Créno Pro (par num�
                                   reduction), vide pour l'instant ; à remplir à la main après chaque paiement
 data/pros.json                    vitrines des moniteurs indépendants (et auto-écoles) vérifiés : /moniteurs/, pages de leur
                                   département et de ses villes (vide, à remplir à la main après vérification ; champs dans « explication »)
+data/avis_moniteurs.json          avis PUBLIÉS des élèves sur les moniteurs (par id de vitrine : nb, moyenne, avis), recopiés chaque
+                                  jour depuis Supabase par scripts/sync_prix.py (3 ans au plus) ; ne pas modifier à la main
+data/moniteurs-index.json         généré : moniteurs qu'on peut noter (id, nom, dép., ville, proposition), lu par la fonction compte
 data/pros-reglages.json           généré depuis site.json : { paiement_au_contact, prix_contact_centimes }, lu par les fonctions
                                   pros et compte (une seule source pour le site et le serveur)
 data/centres_examen.json          centres d'examen pratique B par département, SEULEMENT depuis une source officielle citée
@@ -724,6 +728,28 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Pour allumer : site.json true, build_site.py, push (data/pros-reglages.json change), et remplir lienContactsMoniteur.
   - Tableau de bord : ventes pro-moniteur- et contacts-, moniteurs dans « Loueurs et moniteurs » (Appeler = colonne
     « Téléphone et itinéraire », data-clic moniteur-<nom>-<dép>-carte), rapport possible pour un moniteur.
+  - **Avis des élèves, de 1 à 5 étoiles** (28 décembre 2026, demande de William : « les élèves notent si c'est un bon ou un
+    mauvais moniteur » ; un moniteur qui débute peut payer Créno Pro pour être mis en avant). Règles des avis en ligne (articles
+    L. 111-7-2 et D. 111-16 à D. 111-19 du code de la consommation) : rubrique /methode/#avis, mentions à côté des avis.
+    - Déposer : /moniteurs/noter/?m=<id> (templates/moniteurs-noter.html, noindex, initNoter d'app.js), formulaire data-compte="eleve"
+      (compte ÉLÈVE obligatoire, les pros ne notent pas) : moniteur, étoiles (vrais boutons radio), type de cours (PRESTATIONS),
+      mois du cours (moins de 2 ans), commentaire facultatif (800), prénom affiché facultatif (« Un élève »), attestation sur
+      l'honneur (cours pris, aucun lien). Fonction compte, action avis : un avis par compte et par moniteur (le renvoyer le remplace
+      et le remet en contrôle, modifie_le), 5 par jour, le moniteur ne peut pas se noter, e-mail à William. contact_creno = ce
+      moniteur a répondu à une demande de cet élève sur Créno (reponses_demandes.user_id du compte du moniteur) -> mention
+      « mis en relation par Créno ». Actions mes_avis, avis_supprimer (compte élève, section #avis), avis_recus et avis_reponse
+      (compte du moniteur, section #avis-recus : il répond aux avis publiés ; réponse publiée telle quelle, William peut la retirer).
+    - Contrôle : tableau de bord « Avis des élèves sur les moniteurs » (fonction stats, action avis) : Publier, Refuser ou Retirer
+      avec un motif (liste MOTIFS_AVIS) envoyé à l'auteur par e-mail (Resend) et visible dans son compte, Retirer la réponse.
+      Les avis négatifs sont publiés comme les autres. Aucune contrepartie pour un avis.
+    - Affichage (vitrine_html / avis_html de build_site.py) : étoiles au dixième (CSS --note), moyenne, nombre d'avis, « Lire les
+      avis » (du plus récent au plus ancien, date de publication, de modification, mois du cours, réponse du moniteur),
+      « Nouveau sur Créno » sans avis, lien « Donne ton avis » en bas. Pas de données structurées de note (règle de toujours).
+    - Ordre des vitrines : partenaires Créno Pro d'abord (« Partenaire »), puis moyenne ajustée score_avis (3 avis à la moyenne de
+      tous les moniteurs ajoutés aux vrais : un débutant est au milieu), puis le nom. Texte sous chaque liste (mention_moniteurs).
+      Créno Pro ne change jamais la note ni les avis.
+    - pros.json : champ id (sinon prénom-initiale-département, à ne plus changer) et proposition (numéro de sa demande de vitrine,
+      pros_proposes) qui relie la vitrine à son compte pro. Avis publiés repris chaque jour (mise-a-jour-prix.yml -> sync_prix.py).
 
 ## Comptes (/compte/, icône en haut à droite)
 

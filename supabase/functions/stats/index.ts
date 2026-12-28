@@ -16,6 +16,10 @@
 //   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « pack », « ddt »
 //                                                      ou « examens » (examens blancs du code)
 //                                                   sans paiement : ligne « offert-... » dans achats_pack
+//   avis            { code, id, decision: "publier" | "refuser" | "retirer" | "sans_reponse", motif? }
+//                                                -> contrôle des avis des élèves sur les moniteurs : publier, refuser avec
+//                                                   un motif (envoyé à l'auteur par e-mail, article D. 111-19 du code de la
+//                                                   consommation), retirer un avis publié, ou retirer la réponse du moniteur
 //
 // Vie privée : on ne garde jamais l'adresse IP. L'empreinte est calculée à partir de l'IP, du navigateur,
 // du jour et d'une phrase secrète : elle change chaque jour et ne permet pas de suivre quelqu'un.
@@ -30,6 +34,7 @@ const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SEL = env("CRENO_SEL") || env("ALERTES_SEL") || SERVICE_KEY.slice(-16);
+const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
 const MAX_CLICS_JOUR = 80; // au-delà, c'est un robot ou un abus : on ne compte plus cet appareil ce jour-là
 
 const CORS = {
@@ -263,6 +268,13 @@ async function admin(body: Record<string, unknown>) {
   const dossiers = await db("dossiers_ddt?traite=eq.false&select=id,created_at,email,departement,ville,code_ok,libre_ok," +
     "accompagnateur_ok,voiture_ok,appris_proches,autres_departements,message&order=created_at&limit=50")
     .then((r) => r.data ?? []).catch(() => []);
+  // Avis des élèves sur les moniteurs : à contrôler (en attente), et les derniers publiés (pour retirer un avis ou une réponse)
+  const [avisAttente, avisPublies] = await Promise.all([
+    db("avis_moniteurs?statut=eq.en_attente&select=id,created_at,modifie_le,moniteur,note,texte,auteur,prestation,experience,contact_creno" +
+      "&order=created_at&limit=50").then((r) => r.data ?? []).catch(() => []),
+    db("avis_moniteurs?statut=eq.publie&select=id,publie_le,moniteur,note,texte,auteur,reponse,reponse_le&order=publie_le.desc&limit=30")
+      .then((r) => r.data ?? []).catch(() => []),
+  ]);
   const [comptesEleves, comptesPros, liens] = await Promise.all([
     compte("profils?type=eq.eleve&select=user_id").catch(() => 0),
     compte("profils?type=eq.pro&select=user_id").catch(() => 0),
@@ -302,6 +314,7 @@ async function admin(body: Record<string, unknown>) {
     demandes: { ouvertes: demandesOuvertes, recues_30j: demandes30, recues_7j: demandes7, recues_tout: demandesTout, liste: demandes, reponses },
     comptes: { eleves: comptesEleves, pros: comptesPros },
     a_traiter: { dossiers, liens, creno_pro: crenoPro, tarifs, pros: prosProposes, loueurs, messages },
+    avis: { attente: avisAttente, publies: avisPublies },
     ddt,
   });
 }
@@ -331,6 +344,56 @@ async function traiter(body: Record<string, unknown>) {
     await db(`${t.table}?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ [t.champ]: t.valeur ?? true }) });
   }
   return reply(200, { ok: true });
+}
+
+// ---------------------------------------------------------------- avis des élèves sur les moniteurs
+async function mailAuteur(userId: string, sujet: string, html: string) {
+  const key = env("RESEND_API_KEY");
+  if (!key) return false;
+  const u = await fetch(`${SUPABASE_URL}/auth/v1/admin/users/${userId}`, { headers: authHeaders() })
+    .then((r) => r.ok ? r.json() : null).catch(() => null);
+  if (!u?.email) return false;
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ from: env("ALERTES_EXPEDITEUR", "Créno <onboarding@resend.dev>"), to: u.email, subject: sujet, html }),
+  });
+  if (!res.ok) console.error("Resend", res.status, await res.text());
+  return res.ok;
+}
+const escHtml = (t: unknown) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+async function avis(body: Record<string, unknown>) {
+  if (!await codeOk(body)) return reply(403, { erreur: "Code incorrect." });
+  const id = Number(body.id);
+  const decision = String(body.decision ?? "");
+  if (!Number.isInteger(id) || id <= 0) return reply(400, { erreur: "Avis inconnu." });
+  const { data } = await db(`avis_moniteurs?id=eq.${id}&select=id,user_id,moniteur,statut`);
+  const a = data?.[0];
+  if (!a) return reply(404, { erreur: "Avis introuvable (supprimé par son auteur ?)." });
+  const now = new Date().toISOString();
+  const lienCompte = `${SITE_URL}/compte/#avis`;
+  if (decision === "publier") {
+    await db(`avis_moniteurs?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ statut: "publie", motif: null, traite_le: now, publie_le: now }) });
+    await mailAuteur(a.user_id, "Ton avis est validé", `<p>Merci ! Ton avis sur le moniteur a été validé. Il apparaîtra sur sa vitrine ` +
+      `à la prochaine mise à jour du site (dans la journée).</p><p>Tu peux le modifier ou le supprimer depuis ton compte : ${lienCompte}</p>`)
+      .catch((e) => console.error("E-mail publication", e));
+    return reply(200, { ok: true });
+  }
+  if (decision === "refuser" || decision === "retirer") {
+    const motif = texte(body.motif, 300);
+    if (!motif) return reply(400, { erreur: "Indique le motif : il est envoyé à l'auteur de l'avis." });
+    await db(`avis_moniteurs?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ statut: decision === "refuser" ? "refuse" : "retire", motif, traite_le: now }) });
+    const envoye = await mailAuteur(a.user_id, decision === "refuser" ? "Ton avis n'a pas été publié" : "Ton avis a été retiré",
+      `<p>${decision === "refuser" ? "Ton avis sur le moniteur n'a pas été publié" : "Ton avis sur le moniteur a été retiré"}, pour cette raison :</p>` +
+      `<p><strong>${escHtml(motif)}</strong></p><p>Tu peux le corriger et le renvoyer depuis ton compte : ${lienCompte}</p>` +
+      `<p>Les règles des avis : ${SITE_URL}/methode/#avis</p>`).catch(() => false);
+    return reply(200, { ok: true, auteur_prevenu: envoye });
+  }
+  if (decision === "sans_reponse") {
+    await db(`avis_moniteurs?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ reponse: null, reponse_le: null }) });
+    return reply(200, { ok: true });
+  }
+  return reply(400, { erreur: "Décision inconnue." });
 }
 
 // ---------------------------------------------------------------- démarches des départements (réservées au pack)
@@ -476,6 +539,7 @@ Deno.serve(async (req) => {
       case "ddt_supprimer": return await ddtSupprimer(body);
       case "pack_pdf": return await packPdf(body);
       case "offrir": return await offrir(body);
+      case "avis": return await avis(body);
       default: return reply(400, { erreur: "Action inconnue." });
     }
   } catch (e) {

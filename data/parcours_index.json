@@ -9029,6 +9029,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "971-basse-terre",
+   "dep": "971",
+   "ville": "Basse-Terre",
+   "nb": 5,
+   "minutes": [
+    40,
+    38,
+    36,
+    31,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "971-grand-bourg",
    "dep": "971",
    "ville": "Grand-Bourg",
@@ -9053,6 +9067,20 @@
     32,
     32,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "972-la-trinite",
+   "dep": "972",
+   "ville": "La Trinité",
+   "nb": 5,
+   "minutes": [
+    35,
+    34,
+    32,
+    42,
+    33
    ],
    "date": "2026-12-29"
   },
@@ -9088,11 +9116,27 @@
    "id": "972-riviere-salee",
    "dep": "972",
    "ville": "Rivière-Salée",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    32,
-    32,
-    32
+    30,
+    44,
+    50,
+    43,
+    36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "972-schoelcher",
+   "dep": "972",
+   "ville": "Schœlcher",
+   "nb": 5,
+   "minutes": [
+    37,
+    34,
+    39,
+    40,
+    39
    ],
    "date": "2026-12-29"
   },
@@ -9114,9 +9158,12 @@
    "id": "973-kourou",
    "dep": "973",
    "ville": "Kourou",
-   "nb": 1,
+   "nb": 4,
    "minutes": [
-    30
+    48,
+    30,
+    31,
+    35
    ],
    "date": "2026-12-29"
   },
@@ -9131,6 +9178,20 @@
     31,
     33,
     32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "974-saint-benoit",
+   "dep": "974",
+   "ville": "Saint-Benoît",
+   "nb": 5,
+   "minutes": [
+    30,
+    33,
+    33,
+    32,
+    31
    ],
    "date": "2026-12-29"
   },
@@ -9180,10 +9241,33 @@
    "id": "976-chirongui",
    "dep": "976",
    "ville": "Chirongui",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    32,
-    30
+    33,
+    42,
+    31,
+    36,
+    36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "976-dembeni",
+   "dep": "976",
+   "ville": "Dembéni",
+   "nb": 1,
+   "minutes": [
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "976-dzaoudzi",
+   "dep": "976",
+   "ville": "Dzaoudzi",
+   "nb": 1,
+   "minutes": [
+    31
    ],
    "date": "2026-12-29"
   }

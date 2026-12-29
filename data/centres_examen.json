@@ -1330,11 +1330,25 @@
         {
           "ville": "Besançon (Mallarmé)",
           "lieu": "Parking Mallarmé",
-          "commune": "Besançon"
+          "commune": "Besançon",
+          "precision": "Annuaire : « Parking Mallarmé ». Arrêté de circulation de la ville de Besançon (publié le 15/11/2024) : « rue Stéphane Mallarmé, parking de la piscine couverte Mallarmé ».",
+          "recherche": [
+            [
+              "address",
+              "rue Stéphane Mallarmé Besançon"
+            ]
+          ]
         },
         {
           "ville": "Baume-les-Dames",
-          "lieu": "Place Jean Ferrat"
+          "lieu": "Place Jean Ferrat",
+          "precision": "Annuaire : « Place Jean Ferrat ». Bulletin municipal (Info Mag n° 18) : esplanade de la zone de loisirs. Montagnes du Jura (randonnée « le chemin de la République ») : parking de la place Jean Ferrat, puis passage piéton de la rue de l'Helvétie. Départ approximatif sur la rue de l'Helvétie.",
+          "recherche": [
+            [
+              "address",
+              "rue de l'Helvétie Baume-les-Dames"
+            ]
+          ]
         },
         {
           "ville": "Maîche",
@@ -2754,11 +2768,25 @@
         {
           "ville": "Decize (Saint-Léger-des-Vignes)",
           "lieu": "Centre social",
-          "commune": "Saint-Léger-des-Vignes"
+          "commune": "Saint-Léger-des-Vignes",
+          "precision": "Annuaire : « Centre social », commune Saint-Léger-des-Vignes. Sud Nivernais Communauté : « Centre social Robert Billoué », place du 11 Novembre, 58300 Saint-Léger-des-Vignes.",
+          "recherche": [
+            [
+              "address",
+              "place du 11 Novembre Saint-Léger-des-Vignes"
+            ]
+          ]
         },
         {
           "ville": "Clamecy",
-          "lieu": "Centre social"
+          "lieu": "Centre social",
+          "precision": "Annuaire : « Centre social ». Site de la ville de Clamecy (structures sociales) : Espace Social des Vaux d'Yonne, 6 rue des Granges (château du parc Vauvert).",
+          "recherche": [
+            [
+              "address",
+              "6 rue des Granges Clamecy"
+            ]
+          ]
         },
         {
           "ville": "Corbigny",
@@ -4159,7 +4187,14 @@
         },
         {
           "ville": "Avallon",
-          "lieu": "Sous-préfecture"
+          "lieu": "Sous-préfecture",
+          "precision": "Annuaire : « Sous-préfecture ». Préfecture de l'Yonne : sous-préfecture d'Avallon, 24 rue de Lyon.",
+          "recherche": [
+            [
+              "address",
+              "24 rue de Lyon Avallon"
+            ]
+          ]
         },
         {
           "ville": "Joigny",

@@ -4992,7 +4992,8 @@
               "238 rue de l'Hôtel de Ville 97650 Bandraboua"
             ]
           ],
-          "precision": "Mairie de Bandraboua (appel d'offres de 2022) : « place publique Pahouéni, dans le village de Bandraboua ». Si la place est absente de la Base Adresse Nationale, départ approximatif : mairie, 238 rue de l'Hôtel-de-Ville (service-public.gouv.fr)."
+          "precision": "Mairie de Bandraboua (appel d'offres de 2022) : « place publique Pahouéni, dans le village de Bandraboua ». Si la place est absente de la Base Adresse Nationale, départ approximatif : mairie, 238 rue de l'Hôtel-de-Ville (service-public.gouv.fr).",
+          "rayon": 8000
         },
         {
           "ville": "Dembéni",
@@ -5008,7 +5009,8 @@
               "address",
               "boulevard de la Mairie 97660 Dembeni"
             ]
-          ]
+          ],
+          "rayon": 8000
         }
       ]
     }

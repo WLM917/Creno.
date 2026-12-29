@@ -726,6 +726,24 @@ def _isolement(g, x, y, ways_du_trajet, pas=30.0):
     return mieux
 
 
+def cout_gps(g, k, s):
+    """Temps pour prendre le tronçon s en arrivant par k, comme le compte un GPS : le temps de la rue, plus un virage
+    (à gauche, on coupe la circulation en face : plus long qu'à droite). Sert à reproduire les choix de Google Maps."""
+    tc = getattr(g, "_tc", None)
+    if tc is None:  # temps et caps calculés une fois (appelé des millions de fois)
+        g._tc = tc = [g.temps(q) for q in range(len(g.de))]
+        g._cc = [g.cap(q) for q in range(len(g.de))]
+    t = tc[s]
+    if k is None:
+        return t
+    d = (g._cc[s] - g._cc[k] + 180) % 360 - 180
+    if -30 < d < 30:
+        return t
+    if d > 150 or d < -150:
+        return t + 25
+    return t + (4 if d > 0 else 10)
+
+
 def _plus_rapide(g, k0, limite):
     """Temps le plus court (s) pour parcourir chaque tronçon en partant du bout du tronçon k0, sans demi-tour."""
     dist, tas = {k0: 0.0}, [(0.0, k0)]
@@ -737,7 +755,7 @@ def _plus_rapide(g, k0, limite):
         for s in g.sortants.get(v, []):
             if g.vers[s] not in g.actifs or g.vers[s] == g.de[k]:
                 continue
-            nc = c + g.temps(s)
+            nc = c + cout_gps(g, k, s)
             if nc < dist.get(s, 1e18):
                 dist[s] = nc
                 heapq.heappush(tas, (nc, s))
@@ -801,8 +819,8 @@ def etapes_google(g, trajet, nb=GM_ETAPES):
         return []
     noeud0 = g.de[trajet[0]]
     temps_route = [0.0]
-    for k in trajet:
-        temps_route.append(temps_route[-1] + g.temps(k))
+    for j, k in enumerate(trajet):
+        temps_route.append(temps_route[-1] + cout_gps(g, trajet[j - 1] if j else None, k))
     choisis, ancre = [], -1   # ancre : index du tronçon de la dernière étape (-1 = le centre)
     while len(choisis) < nb:
         reste = nb - len(choisis)
@@ -817,7 +835,7 @@ def etapes_google(g, trajet, nb=GM_ETAPES):
             for s0 in g.sortants.get(noeud0, []):
                 if g.vers[s0] in g.actifs:
                     for kk, c in _plus_rapide(g, s0, limite).items():
-                        c += g.temps(s0)
+                        c += cout_gps(g, None, s0)
                         if c < dist.get(kk, 1e18):
                             dist[kk] = c
         else:
@@ -843,9 +861,11 @@ def etapes_google(g, trajet, nb=GM_ETAPES):
              "lat": round(g.lat0 + c["y"] / g.ky, 6), "lon": round(g.lon0 + c["x"] / g.kx, 6)} for c in choisis]
 
 
-def _dijkstra(g, departs, limite):
-    """Plus court chemin (temps, sans demi-tour) depuis des tronçons de départ [(k, coût)] : (dist, prec) par tronçon."""
+def _dijkstra(g, departs, limite, cibles=None):
+    """Plus court chemin (temps GPS, sans demi-tour) depuis des tronçons de départ [(k, coût)] : (dist, prec) par tronçon.
+    S'arrête dès que toutes les cibles (tronçons) sont atteintes."""
     dist, prec, tas = {}, {}, []
+    reste = set(cibles) if cibles else None
     for k, c in departs:
         if c < dist.get(k, 1e18):
             dist[k], prec[k] = c, None
@@ -854,10 +874,15 @@ def _dijkstra(g, departs, limite):
         c, k = heapq.heappop(tas)
         if c > dist.get(k, 1e18) or c > limite:
             continue
+        if reste is not None:
+            if k in reste and (prec[k] is not None or c > 0):
+                reste.discard(k)
+            if not reste:
+                break
         for s in g.sortants.get(g.vers[k], []):
             if g.vers[s] not in g.actifs or g.vers[s] == g.de[k]:
                 continue
-            nc = c + g.temps(s)
+            nc = c + cout_gps(g, k, s)
             if nc < dist.get(s, 1e18):
                 dist[s], prec[s] = nc, k
                 heapq.heappush(tas, (nc, s))
@@ -875,17 +900,17 @@ def google_simule(g, depart, etapes_k, limite=4 * 3600):
     """Le trajet qu'un GPS comme Google Maps ferait : du centre au centre en passant par chaque étape (un point au milieu
     d'une rue, tronçon etapes_k[j]), le plus rapide possible, chaque étape pouvant être passée dans un sens ou dans l'autre
     (Google ne connaît pas notre sens). Programmation dynamique sur le sens de passage de chaque étape. None si impossible."""
-    sorties = [(s, g.temps(s)) for s in g.sortants.get(depart, []) if g.vers[s] in g.actifs]
+    sorties = [(s, cout_gps(g, None, s)) for s in g.sortants.get(depart, []) if g.vers[s] in g.actifs]
     couches = []
     for k in etapes_k:
         couches.append([k] + ([g.inverse[k]] if k in g.inverse else []))
     # meilleur[e] = (coût, chemin complet jusqu'au tronçon e)
-    dist, prec = _dijkstra(g, sorties, limite)
+    dist, prec = _dijkstra(g, sorties, limite, couches[0] if couches else None)
     meilleur = {e: (dist[e], _chemin_vers(prec, e)) for e in couches[0] if e in dist} if couches else {}
     for j in range(1, len(couches)):
         nouveau = {}
         for e0, (c0, ch0) in meilleur.items():
-            d, p = _dijkstra(g, [(e0, 0.0)], limite)
+            d, p = _dijkstra(g, [(e0, 0.0)], limite, couches[j])
             for e in couches[j]:
                 if e in d and (e not in nouveau or c0 + d[e] < nouveau[e][0]):
                     nouveau[e] = (c0 + d[e], ch0 + _chemin_vers(p, e)[1:])
@@ -894,7 +919,7 @@ def google_simule(g, depart, etapes_k, limite=4 * 3600):
         meilleur = nouveau
     fin = None
     for e0, (c0, ch0) in (meilleur.items() if couches else [(None, (0.0, []))]):
-        d, p = _dijkstra(g, [(e0, 0.0)] if e0 is not None else sorties, limite)
+        d, p = _dijkstra(g, [(e0, 0.0)] if e0 is not None else sorties, limite, g.entrants.get(depart, []))
         for e in g.entrants.get(depart, []):
             if e in d and (e0 is None or d[e] > 0) and (fin is None or c0 + d[e] < fin[0]):
                 ch = _chemin_vers(p, e)

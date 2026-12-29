@@ -43,6 +43,8 @@ RECOUVREMENT_MAX = 0.6  # un parcours qui reprend plus de 60 % d'un autre n'en e
 CIBLE_MIN, CIBLE_MAX = 34 * 60, 44 * 60  # durée visée de la boucle dessinée (secondes) ; celle que Google reproduit est un peu plus courte
 DUREE_PLANCHER = 30 * 60  # en dessous, la boucle n'est pas gardée (William : « minimum 30 minutes »)
 DUREE_PLAFOND = 55 * 60  # au-dessus non plus (Toulouse Lalande avait une boucle de 59 min)
+RAYON_BASE = 4000  # rayon habituel des rues téléchargées (RAYON de parcours_examen.py)
+ECHELLE = 1.0  # rayon du centre / RAYON_BASE : un centre en montagne (champ « rayon ») cherche ses étapes plus loin
 
 
 # ---------------------------------------------------------------- outils
@@ -435,7 +437,7 @@ def candidats(g, depart):
             return
         x, y = g.xy(n)
         d = math.hypot(x - x0, y - y0)
-        if 450 <= d <= 3600:
+        if 450 <= d <= 3600 * ECHELLE:
             out.append((n, t, d, angle(x - x0, y - y0), cible if cible is not None else n))
 
     vus_rond = set()
@@ -485,7 +487,7 @@ def choisir_etapes(cands, secteur, profil, deja, nb=3):
 
     def note(c):
         d = c[2]
-        f = 1.0 if 1200 <= d <= 3300 else 0.55
+        f = 1.0 if 1200 <= d <= 3300 * ECHELLE else 0.55
         return poids[c[1]] * f + (c[0] % 97) / 1000.0  # départage stable
 
     dans.sort(key=note, reverse=True)
@@ -1143,7 +1145,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                 plus = [c for c in cands if c[0] not in {e[0] for e in etapes} and c[2] > max(e[2] for e in etapes) + 300
                         and dans(c, secteur)]
                 if not plus:
-                    plus = [c + (c[0],) for c in carrefours if c[2] > max(e[2] for e in etapes) + 300 and c[2] <= 3600
+                    plus = [c + (c[0],) for c in carrefours if c[2] > max(e[2] for e in etapes) + 300 and c[2] <= 3600 * ECHELLE
                             and dans(c, secteur)]
                 if plus:
                     plus.sort(key=lambda c: (c[2], c[0]))
@@ -1186,7 +1188,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
 
     # 1er tour : un secteur par profil
     for i, profil in enumerate(PROFILS):
-        garder(choisir_etapes(cands, secteurs[i], profil, deja) or passages(secteurs[i], 1600, 2800), secteurs[i], profil)
+        garder(choisir_etapes(cands, secteurs[i], profil, deja) or passages(secteurs[i], 1600 * ECHELLE, 2800 * ECHELLE), secteurs[i], profil)
     # tours suivants, tant qu'il en manque
     decales = [(s0 + largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
     larges = [(s0 - largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
@@ -1196,9 +1198,12 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                 break
             profil = PROFILS[(j + 2) % n]
             etapes = choisir_etapes(cands, sct, profil, set() if libre else deja)
-            garder(etapes or passages(sct, 1600, 2800), sct, profil)
+            garder(etapes or passages(sct, 1600 * ECHELLE, 2800 * ECHELLE), sct, profil)
     # dernier recours : de simples carrefours à rejoindre, dans 8 directions, à plusieurs distances
-    for d_min, d_max in ((1600, 2800), (2400, 3500), (1000, 1800), (700, 1200)):
+    plages = [(1600, 2800), (2400, 3500), (1000, 1800), (700, 1200)]
+    if ECHELLE != 1.0:  # centre à grand rayon : d'abord les mêmes plages agrandies, puis les plages habituelles
+        plages = [(a * ECHELLE, b * ECHELLE) for a, b in plages] + plages
+    for d_min, d_max in plages:
         for j in range(8):
             if len(gardes) >= nb_min:
                 break
@@ -1355,6 +1360,8 @@ def graphe_rues(g, depart, rayon=RAYON_RUES):
 
 
 def calculer(centre, geo, elements):
+    global ECHELLE
+    ECHELLE = max(1.0, float(centre.get("rayon") or RAYON_BASE) / RAYON_BASE)
     g = Graphe(elements, geo["lat"], geo["lon"])
     premier = g.plus_proche(0.0, 0.0)
     if premier is None:

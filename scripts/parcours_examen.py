@@ -135,7 +135,7 @@ def charger_centres(deps):
             src = sources.get(info.get("source"), {})
             out.append({"id": ident, "dep": dep, "ville": c["ville"], "lieu": c.get("lieu", ""), "note": c.get("note", ""),
                         "commune": c.get("commune", ""), "cp": c.get("cp", ""), "recherche": c.get("recherche", []),
-                        "point": c.get("point"), "eviter": c.get("eviter", []),
+                        "point": c.get("point"), "eviter": c.get("eviter", []), "rayon": c.get("rayon"),
                         "source": {"nom": src.get("nom", ""), "date": src.get("date", ""), "url": src.get("url", "")}})
     return out
 
@@ -305,6 +305,12 @@ def osm(lat, lon, rayon=RAYON):
     raise RuntimeError(f"OpenStreetMap ne répond pas ({derniere})")
 
 
+def rayon_de(c):
+    """Rayon des rues à télécharger : RAYON, ou plus pour un centre en montagne (champ « rayon » de data/centres_examen.json :
+    Propriano, Corte n'avaient aucune boucle de 30 min dans 4 km)."""
+    return max(RAYON, int(c.get("rayon") or RAYON))
+
+
 def osm_cache(dossier, c, geo, jours=120):
     """Rues déjà téléchargées pour ce centre (cache du robot, actions/cache) : gardées 120 jours, et seulement si le départ
     n'a pas bougé de plus de 30 m. Évite de redemander toute la France à OpenStreetMap à chaque réglage du calcul."""
@@ -313,7 +319,7 @@ def osm_cache(dossier, c, geo, jours=120):
         d = json.loads(gzip.decompress(f.read_bytes()).decode("utf-8"))
         age = (date.today() - date.fromisoformat(d["date"])).days
         dist = math.hypot((d["lat"] - geo["lat"]) * 110540, (d["lon"] - geo["lon"]) * 111320 * math.cos(math.radians(geo["lat"])))
-        if age <= jours and dist <= 30 and d.get("elements"):
+        if age <= jours and dist <= 30 and d.get("elements") and d.get("rayon", RAYON) >= rayon_de(c):
             return d["elements"]
     except (OSError, ValueError, KeyError):
         pass
@@ -322,7 +328,8 @@ def osm_cache(dossier, c, geo, jours=120):
 
 def osm_garder(dossier, c, geo, elements):
     Path(dossier).mkdir(parents=True, exist_ok=True)
-    corps = json.dumps({"lat": geo["lat"], "lon": geo["lon"], "date": date.today().isoformat(), "elements": elements},
+    corps = json.dumps({"lat": geo["lat"], "lon": geo["lon"], "date": date.today().isoformat(), "rayon": rayon_de(c),
+                        "elements": elements},
                        separators=(",", ":")).encode("utf-8")
     (Path(dossier) / f"{c['id']}.json.gz").write_bytes(gzip.compress(corps, 6))
 
@@ -512,7 +519,7 @@ def main(argv=None):
             elements = osm_cache(a.cache, c, geo) if a.cache else None
             if elements is None:
                 try:
-                    elements = osm(geo["lat"], geo["lon"])
+                    elements = osm(geo["lat"], geo["lon"], rayon_de(c))
                 except RuntimeError as e:
                     lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : {e}")
                     continue

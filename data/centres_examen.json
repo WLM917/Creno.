@@ -1701,13 +1701,14 @@
         {
           "ville": "Propriano",
           "lieu": "Parking Géant Casino",
-          "precision": "Annuaire : « Parking Géant Casino ». DREAL de Corse (permis 2017) : supermarché Casino et son parking, lieu-dit Vigna Majo ; le magasin est devenu Auchan Supermarché, Vigna Majo (auchan.fr). Départ approximatif.",
+          "precision": "Annuaire : « Parking Géant Casino ». DREAL de Corse (permis 2017) : supermarché Casino et son parking, lieu-dit Vigna Majo ; le magasin est devenu Auchan Supermarché, Vigna Majo (auchan.fr). Départ approximatif. Rayon des rues porté à 8 km (aucune boucle de 30 min dans 4 km, relief).",
           "recherche": [
             [
               "address",
               "Vigna Majo Propriano"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Porto-Vecchio",
@@ -1756,13 +1757,14 @@
         {
           "ville": "Corte",
           "lieu": "Parking Géant Casino",
-          "precision": "Annuaire : « Parking Géant Casino ». Le Géant Casino de Corte est avenue du 9 Septembre (annuaires de magasins et de bornes de recharge, pas de source officielle), près de la gare (place de la Gare, Agence du tourisme de la Corse). Départ approximatif.",
+          "precision": "Annuaire : « Parking Géant Casino ». Le Géant Casino de Corte est avenue du 9 Septembre (annuaires de magasins et de bornes de recharge, pas de source officielle), près de la gare (place de la Gare, Agence du tourisme de la Corse). Départ approximatif. Rayon des rues porté à 8 km (aucune boucle de 30 min dans 4 km, relief).",
           "recherche": [
             [
               "address",
               "avenue du 9 Septembre Corte"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Bastia",

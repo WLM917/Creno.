@@ -726,10 +726,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
     « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la
-    voix », iPad) : bouton « Tester la voix » (voixTester : dit une phrase et écrit si elle a démarré, fini ou renvoyé une erreur,
-    la voix utilisée, le nombre de voix françaises et navigator.audioSession.type, pour savoir si c'est le navigateur ou le son
-    de l'appareil), ligne .gd-voix séparée de la ligne du GPS, et 2e essai automatique avec la voix par défaut (voixEtat.sansVoix)
-    si la voix choisie renvoie une erreur ou ne démarre pas en 3 s. Message « Position refusée » : Safari OU Chrome. 29 décembre 2026, 0 h 30 (William, captures de Google Maps : « on copie
+    voix », iPad) : ligne .gd-voix séparée de la ligne du GPS, et 2e essai automatique avec la voix par défaut (voixEtat.sansVoix)
+    si la voix choisie renvoie une erreur ou ne démarre pas en 3 s. CAUSE TROUVÉE le 29 décembre 2026 au matin : le MODE SILENCIEUX
+    de l'iPad coupe la voix dans Safari (pas dans Chrome) ; la phrase est « dite » sans son ni erreur, impossible à détecter. D'où
+    l'astuce ASTUCE_SON (APPAREIL_APPLE : iPhone, iPad, ou Mac tactile = iPadOS) sous « Démarrer le GPS », dans le bandeau du GPS
+    plein écran, quand on allume la voix (aperçu et guidage), dans VOIX_AIDE, les conseils de la page et la FAQ. Le bouton
+    « Tester la voix » (diagnostic) a été retiré le même jour (choix de William) : il a servi à trouver la cause. Message « Position refusée » : Safari OU Chrome. 29 décembre 2026, 0 h 30 (William, captures de Google Maps : « on copie
     Google Maps ») : « Démarrer le GPS » ouvre un GPS PLEIN ÉCRAN (ouvrirNavigation d'app.js) : carte MapLibre GL JS 5.24.2
     (assets/vendor/maplibre/, copiée par le robot « Bibliothèques du site », 1 Mo, chargée SEULEMENT à ce moment ; exception à la
     règle 5 : une carte inclinée qui tourne avec la route) sur le fond vectoriel Plan IGN (NAV_STYLE, data.geopf.fr, gratuit ;

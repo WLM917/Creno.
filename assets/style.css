@@ -3070,6 +3070,7 @@ html.nav-ouverte, html.nav-ouverte body { overflow: hidden; }
   background: rgba(14, 16, 18, 0.92); border-left: 5px solid #d1232a; font-size: var(--step--1); line-height: 1.35; }
 .nav-avis[hidden] { display: none; }
 .nav-avis p { margin: 0; }
+.nav-avis p + p { margin-top: 0.4rem; }
 .nav-avis button { flex: none; padding: 0.5rem 0.8rem; border: 0; border-radius: 999px; background: #fff; color: #111;
   font: 700 0.95rem var(--font-body); cursor: pointer; }
 .nav-signaler svg { display: block; }

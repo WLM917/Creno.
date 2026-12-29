@@ -4095,42 +4095,13 @@
       if (!parti && !sy.speaking && !sy.pending && !sansVoix() && souci) souci("silence");
     }, 3000);
   }
-  // « Tester la voix » : dit une phrase et écrit ce qui s'est passé (pour savoir si c'est le navigateur ou le son de l'appareil)
-  function voixTester(el) {
-    if (!el) return;
-    if (!voixDispo()) { el.textContent = "Test de la voix : ce navigateur n'a pas de synthèse vocale. Lis les étapes à l'écran."; return; }
-    voixDebloquer();
-    var sy = window.speechSynthesis, vs = [];
-    try { vs = sy.getVoices() || []; } catch (err) { /* rien */ }
-    var nbFr = vs.filter(function (x) { return /^fr/i.test(x.lang || ""); }).length;
-    var v = voixEtat.sansVoix ? null : voixFr();
-    var u = new SpeechSynthesisUtterance("Test de la voix de Créno. Si tu m'entends, tout marche.");
-    u.lang = "fr-FR";
-    u.volume = 1;
-    if (v) u.voice = v;
-    var etat = { debut: false, fin: false, err: "" };
-    u.onstart = function () { etat.debut = true; };
-    u.onend = function () { etat.fin = true; };
-    u.onerror = function (ev) { etat.err = (ev && ev.error) || "erreur"; };
-    voixEtat.gardees.push(u);
-    try { if (sy.paused) sy.resume(); } catch (err) { /* rien */ }
-    if (sy.speaking || sy.pending) { sy.cancel(); setTimeout(function () { sy.speak(u); }, 150); } else sy.speak(u);
-    el.textContent = "Test de la voix en cours…";
-    setTimeout(function () {
-      var res = etat.err ? "erreur « " + etat.err + " »" : etat.fin ? "la phrase a été dite jusqu'au bout" :
-        etat.debut ? "la phrase a commencé" : "la phrase n'a pas démarré";
-      var conseil = etat.err || !etat.debut ?
-        "Le navigateur bloque la voix : ferme cet onglet, rouvre la page et touche « Tester la voix » avant tout le reste." :
-        "Si tu n'as rien entendu, c'est le son de l'appareil : mode silencieux (la cloche du centre de contrôle) ou volume au " +
-        "minimum. Monte le son avec les boutons sur le côté, puis teste encore.";
-      el.textContent = "Test de la voix : " + res + ", avec " + (v ? "la voix « " + v.name + " » (" + v.lang + ")" : "la voix par défaut") +
-        " · " + nbFr + " voix françaises sur " + vs.length + " · son : " +
-        (navigator.audioSession ? navigator.audioSession.type || "?" : "réglage absent") + ". " + conseil;
-    }, 5000);
-  }
-  var VOIX_AIDE = "La voix ne démarre pas. Sur iPhone ou iPad : coupe le mode silencieux (la cloche du centre de contrôle), " +
-    "monte le son avec les boutons sur le côté, puis réessaie. Toujours rien : Réglages > Accessibilité > " +
-    "Contenu énoncé > Voix > Français, et choisis une voix.";
+  // Sur iPhone et iPad, le mode silencieux coupe la voix dans Safari (pas dans Chrome) : trouvé le 29 décembre 2026 avec William.
+  // La phrase est « dite » sans aucun son ni erreur : impossible à détecter, d'où l'astuce affichée avant même qu'on cherche.
+  var APPAREIL_APPLE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var ASTUCE_SON = "Pas de voix ? Enlève le mode silencieux : sur iPhone et iPad, il coupe la voix dans Safari. Sur iPad, touche la " +
+    "cloche barrée dans le centre de contrôle ; sur iPhone, utilise le bouton sur le côté. Puis monte le son.";
+  var VOIX_AIDE = "La voix ne démarre pas. Sur iPhone ou iPad, enlève d'abord le mode silencieux (il coupe la voix dans Safari) et " +
+    "monte le son, puis réessaie. Toujours rien : Réglages > Accessibilité > Contenu énoncé > Voix > Français, et choisis une voix.";
   function etiquetteVoix(b, on) {
     if (!b) return;
     b.setAttribute("aria-pressed", on ? "true" : "false");
@@ -5126,9 +5097,10 @@
       '<span class="nav-dist"></span><span class="nav-txt" aria-live="polite"></span></span></div>' +
       '<div class="nav-puis" hidden><span>Puis</span><span class="nav-puis-ico" aria-hidden="true"></span></div>' +
       '<p class="nav-info" aria-live="polite"></p>' +
-      '<div class="nav-avis" role="note"><p><strong>Les panneaux passent avant le GPS.</strong> Sens interdit, demi-tour interdit, rue fermée : ' +
+      '<div class="nav-avis" role="note"><div><p><strong>Les panneaux passent avant le GPS.</strong> Sens interdit, demi-tour interdit, rue fermée : ' +
       "ne la prends jamais, même si le GPS te la montre. Continue : le trajet se recalcule. Rue interdite sur le trajet ? Touche le panneau rouge.</p>" +
-      '<button type="button" data-nav="compris">Compris</button></div></div>' +
+      (APPAREIL_APPLE ? "<p><strong>Pas de voix ?</strong> Enlève le mode silencieux : sur iPhone et iPad, il coupe la voix dans Safari.</p>" : "") +
+      '</div><button type="button" data-nav="compris">Compris</button></div></div>' +
       '<div class="nav-cotes"><button type="button" class="nav-rond nav-signaler" data-nav="signaler" aria-label="Rue interdite ? Signaler">' + NAV_ICONES.interdit + '</button>' +
       '<button type="button" class="nav-rond" data-nav="voix" aria-pressed="true" aria-label="Voix activée">' + NAV_ICONES.voix + '</button>' +
       '<button type="button" class="nav-rond" data-nav="vue" aria-pressed="true" aria-label="Vue inclinée (3D)">' + NAV_ICONES.vue + "</button></div>" +
@@ -5611,7 +5583,7 @@
         '<div class="parcours-carte"><div class="guidage apercu-guidage" role="region" aria-label="Essai du guidage rue par rue">' +
         '<div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span><span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-a="prec">← Précédent</button><button type="button" data-a="suiv">Suivant →</button>' +
-        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button><button type="button" data-a="test">Tester la voix</button></div>' +
+        '<button type="button" data-a="voix" aria-pressed="false">Écouter</button></div>' +
         '<p class="gd-info gd-voix" aria-live="polite"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Aperçu du parcours 1 autour du centre"></div></div>' +
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le début du parcours 1</span>' +
@@ -5658,14 +5630,14 @@
         var b = ev.target.closest("button[data-a]");
         if (!b) return;
         var a = b.getAttribute("data-a");
-        if (a === "test") { voixTester($(".gd-voix", bandeau)); return; }
         if (voix || a === "voix") voixDebloquer();
         if (a === "prec") k = Math.max(0, k - 1);
         if (a === "suiv") k = Math.min(items.length, k + 1);
         if (a === "voix") {
           voix = !voix && voixDispo();
           etiquetteVoix(b, voix);
-          $(".gd-voix", bandeau).textContent = !voixDispo() ? "Pas de voix sur cet appareil : lis les étapes à l'écran." : "";
+          $(".gd-voix", bandeau).textContent = !voixDispo() ? "Pas de voix sur cet appareil : lis les étapes à l'écran." :
+            voix && APPAREIL_APPLE ? ASTUCE_SON : "";
           if (!voix && voixDispo()) window.speechSynthesis.cancel();
         }
         montrer(a !== "voix");
@@ -5781,13 +5753,14 @@
         '<button type="button" class="btn btn-ghost" data-guidage="etapes">Étape par étape, sans GPS</button>' +
         '<span class="small">La voix t\'annonce chaque virage, puis « Attention, stop dans 100 mètres », les priorités à droite, les feux… ' +
         'Pose le téléphone sur un support, ou le passager le tient : ne le touche pas en conduisant. ' +
-        '<strong>Les panneaux passent toujours avant le GPS</strong> : sens interdit, demi-tour interdit, ne la prends jamais.</span></div>' +
+        '<strong>Les panneaux passent toujours avant le GPS</strong> : sens interdit, demi-tour interdit, ne la prends jamais.' +
+        (APPAREIL_APPLE ? " <strong>Sur iPhone ou iPad, enlève le mode silencieux</strong> : sinon Safari coupe la voix." : "") + '</span></div>' +
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +
         '<div class="gd-boutons"><button type="button" data-g="prec">← Précédent</button><button type="button" data-g="suiv">Suivant →</button>' +
         '<button type="button" data-g="voix" aria-pressed="true">Voix activée</button><button type="button" data-g="gps" aria-pressed="false">Suivre ma position</button>' +
-        '<button type="button" data-g="test">Tester la voix</button><button type="button" data-g="stop">Arrêter</button></div>' +
+        '<button type="button" data-g="stop">Arrêter</button></div>' +
         '<p class="gd-info" aria-live="polite"></p><p class="gd-info gd-voix" aria-live="polite"></p></div>' +
         '<div class="parcours-map" role="region" aria-label="Carte du parcours autour du centre"></div></div>' +
         // tracé rue par rue (plan des rues du robot), SOUS la carte : ce qui change ici ne fait jamais bouger la carte
@@ -5971,7 +5944,7 @@
         etiquetteVoix($('[data-g="voix"]', bandeau), gd.voix);
         info("");
         $(".gd-voix", bandeau).textContent = !gd.voix ? "Pas de voix sur cet appareil : lis les étapes à l'écran." :
-          "Tu n'entends rien ? Touche « Tester la voix ».";
+          APPAREIL_APPLE ? ASTUCE_SON : "";
         if (navigator.wakeLock) navigator.wakeLock.request("screen").then(function (w) { if (gd) gd.veille = w; else w.release(); }).catch(function () {});
         $(".guidage-lancer", zone).hidden = true;
         arreterGuidage = function () {
@@ -6002,7 +5975,6 @@
         var b = ev.target.closest("[data-g]");
         if (!b || !gd) return;
         var g = b.getAttribute("data-g");
-        if (g === "test") { voixTester($(".gd-voix", bandeau)); return; }
         if (g !== "stop" && (gd.voix || g === "voix")) voixDebloquer();
         if (g === "prec") aller(gd.i - 1);
         else if (g === "suiv") aller(gd.i + 1);
@@ -6011,7 +5983,7 @@
           gd.voix = !gd.voix && voixDispo();
           etiquetteVoix(b, gd.voix);
           if (!gd.voix) { if (voixDispo()) speechSynthesis.cancel(); $(".gd-voix", bandeau).textContent = ""; }
-          else parler(phrase(gd.items[gd.i], 0));
+          else { if (APPAREIL_APPLE) $(".gd-voix", bandeau).textContent = ASTUCE_SON; parler(phrase(gd.items[gd.i], 0)); }
         } else if (g === "gps") {
           if (gd.gps) { arreterGps(); info(""); } else suivreGps();
         }

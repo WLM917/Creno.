@@ -1777,7 +1777,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
              "accompagnée ou supervisée, fais-les avec ton accompagnateur."),
             ("Comment on s'en sert dans la voiture ?",
              "Le passager tient le téléphone et lance le guidage : la voix annonce chaque virage, chaque stop et chaque giratoire. "
-             "Le conducteur ne touche jamais le téléphone."),
+             "Le conducteur ne touche jamais le téléphone. Sur iPhone et iPad, enlève le mode silencieux : sinon Safari coupe la voix."),
         ]
         return (
             '<div class="parcours-vente" id="parcours-vente">'

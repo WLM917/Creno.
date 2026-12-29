@@ -852,9 +852,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     vérifiées) : Bar-sur-Aube (rue du Jard ; la mairie écrit « place du Jard », l'annuaire « Jars » ; 1 parcours), Langres (point GPS
     de l'ibis budget, place Bel Air, page Accor ; pas les coordonnées de GoPermisBot), Bitche (rue du Général Stuhl, 4 parcours),
     Erstein (rue Jean-Georges Abry), Guebwiller (1 rue des Chanoines), Thann (13 avenue Robert Schuman). Sézanne : rue Aristide Briand
-    (ccssom.fr) toujours refusée par le robot, raison inconnue. Toujours sans départ : Fécamp,
-    Prouvy, Vervins, Liévin, Ploërmel, Bouguenais (allée des Ponts et Chaussées = « route métropolitaine M 751 A » pour
-    danaire.fr) et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
+    (ccssom.fr) toujours refusée par le robot, raison inconnue. Pays de la Loire (lot de ChatGPT) : Machecoul (2 rue Galilée, site
+    de la communauté de communes Sud Retz Atlantique), Bouguenais (point GPS du plan d'accès du campus de l'Université Gustave Eiffel,
+    « entrée 200 m après le centre du permis »), Écouflant (rue d'Éventard, entrée du centre d'après my-angers.info 2016 ; préfecture 49
+    du 15/07/2025 : « Rond point de gatignolle » ; départ approximatif). Ancenis : « 1 rue de la Providence » introuvable partout
+    (ChatGPT ne citait que GoPermisBot et Beedriver). Toujours sans départ : Fécamp,
+    Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

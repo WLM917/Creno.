@@ -1715,13 +1715,18 @@
         {
           "ville": "Villeneuve-lès-Avignon",
           "lieu": "Place du Marché",
-          "precision": "Annuaire : « Place du Marché ». Office de tourisme du Grand Avignon / Gard Tourisme : le marché se tient place Charles David ; « Parking Charles David », 210 places, place Charles David.",
+          "precision": "Annuaire : « Place du Marché ». Office de tourisme du Grand Avignon / Gard Tourisme : le marché se tient place Charles David ; « Parking Charles David », 210 places, place Charles David. Place absente de la Base Adresse Nationale : point GPS de la fiche du marché (provenceguide.com).",
           "recherche": [
             [
               "address",
               "place Charles David Villeneuve-lès-Avignon"
             ]
-          ]
+          ],
+          "point": {
+            "lat": 43.963394,
+            "lon": 4.799838,
+            "source": "Provence Guide (Vaucluse Provence Attractivité), marché de Villeneuve, place Charles David"
+          }
         },
         {
           "ville": "Uzès",

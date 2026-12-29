@@ -905,6 +905,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     (PagesJaunes, mapcarta = OSM, demarchesadministratives.fr, alentoor), jamais GoPermisBot.
     Toujours sans départ (2) : Bourg-Madame (place du Foirail, route de Perpignan : aucune position publiée) et Choisy-le-Roi (sans
     adresse, sans doute fermé : Sucy Conduites le dit, et l'annuaire recopié par Beedriver ne liste que 3 centres B dans le 94).
+    29 décembre 2026 (demande de William) : OUTRE-MER ajouté, 19 centres B (971 : 3, 972 : 5, 973 : 3, 974 : 4, 976 : 4), annuaire des centres
+    de RdvPermis recopié par Beedriver. Approximatifs : La Trinité (place Joyeuse), Saint-Benoît (rue Chay Pak Ting), Dzaoudzi (rue du Four à
+    Chaux ; petite île, 1 parcours), Bandraboua (mairie, faute de position pour la place Pahouéni), Dembéni (Tsararano). Rayon 8 km :
+    Rivière-Salée, Kourou, Chirongui, Bandraboua, Dembéni. « œ » lu « oe » par le robot (plat, slug) et la recherche (norm d'app.js) : Schœlcher.
+    Pas ajoutés : 975, 977, 978. GPS et fond de carte IGN pas essayés sur place.
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

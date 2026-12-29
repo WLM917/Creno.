@@ -451,6 +451,31 @@
         "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Vaucluse, tel que recopié par Beedriver",
         "date": "page vue le 26 décembre 2026",
         "url": "https://www.beedriver.fr/centres-examen-permis/084-vaucluse"
+      },
+      "rdvpermis-971": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Guadeloupe, tel que recopié par Beedriver",
+        "date": "page vue le 29 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/971-guadeloupe"
+      },
+      "rdvpermis-972": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Martinique, tel que recopié par Beedriver",
+        "date": "page vue le 29 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/972-martinique"
+      },
+      "rdvpermis-973": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Guyane, tel que recopié par Beedriver",
+        "date": "page vue le 29 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/973-guyane"
+      },
+      "rdvpermis-974": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), La Réunion, tel que recopié par Beedriver",
+        "date": "page vue le 29 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/974-la-reunion"
+      },
+      "rdvpermis-976": {
+        "nom": "Annuaire des centres d'examen de RdvPermis (ANTS), Mayotte, tel que recopié par Beedriver",
+        "date": "page vue le 29 décembre 2026",
+        "url": "https://www.beedriver.fr/centres-examen-permis/976-mayotte"
       }
     }
   },
@@ -4798,6 +4823,134 @@
         {
           "ville": "Persan",
           "lieu": "3 rue du Chemin Vert (parking de la mairie)"
+        }
+      ]
+    },
+    "971": {
+      "source": "rdvpermis-971",
+      "centres": [
+        {
+          "ville": "Basse-Terre",
+          "lieu": "DEAL, Saint-Phy",
+          "recherche": [
+            [
+              "address",
+              "route de Saint-Phy Basse-Terre"
+            ],
+            [
+              "address",
+              "Saint-Phy Basse-Terre"
+            ]
+          ]
+        },
+        {
+          "ville": "Grand-Bourg",
+          "lieu": "Avenue Delgrès",
+          "recherche": [
+            [
+              "address",
+              "rue Delgrès Grand-Bourg"
+            ],
+            [
+              "address",
+              "avenue Louis Delgrès Grand-Bourg"
+            ]
+          ]
+        },
+        {
+          "ville": "Les Abymes",
+          "lieu": "Avenue du Général de Gaulle, Raizet"
+        }
+      ]
+    },
+    "972": {
+      "source": "rdvpermis-972",
+      "centres": [
+        {
+          "ville": "Rivière-Salée",
+          "lieu": "Unité territoriale DEAL, 2 rue du Commandant Varasse"
+        },
+        {
+          "ville": "La Trinité",
+          "lieu": "Place du Front de Mer",
+          "recherche": [
+            [
+              "address",
+              "rue du Front de Mer La Trinité"
+            ]
+          ]
+        },
+        {
+          "ville": "Le Carbet",
+          "lieu": "Avenue des Droits de l'Enfant"
+        },
+        {
+          "ville": "Le Lamentin",
+          "lieu": "La Maison pour tous, place d'Armes, avenue Georges Gratiant"
+        },
+        {
+          "ville": "Schœlcher",
+          "commune": "Schoelcher",
+          "lieu": "Boulevard Allègre, parking en face du restaurant « Chez Lili »"
+        }
+      ]
+    },
+    "973": {
+      "source": "rdvpermis-973",
+      "centres": [
+        {
+          "ville": "Cayenne",
+          "lieu": "Maison de quartier Mickaëlle Anatole, cité Césaire, rue Paul Cupidon"
+        },
+        {
+          "ville": "Kourou",
+          "lieu": "Médiathèque, rue Thomas Guidiglo"
+        },
+        {
+          "ville": "Saint-Laurent-du-Maroni",
+          "lieu": "Gare routière"
+        }
+      ]
+    },
+    "974": {
+      "source": "rdvpermis-974",
+      "centres": [
+        {
+          "ville": "Saint-Pierre",
+          "lieu": "DEAL antenne Sud, 7 chemin de la Balance, Ravine Balance"
+        },
+        {
+          "ville": "Saint-Paul",
+          "lieu": "9 avenue de la Rivière des Galets, ZA de Cambaie"
+        },
+        {
+          "ville": "Saint-Benoît",
+          "lieu": "Lotissement Chay Pack Thing, maison des associations"
+        },
+        {
+          "ville": "Saint-Denis",
+          "lieu": "Rue du Stade de l'Est"
+        }
+      ]
+    },
+    "976": {
+      "source": "rdvpermis-976",
+      "centres": [
+        {
+          "ville": "Dzaoudzi",
+          "lieu": "Parking du Four à Chaux"
+        },
+        {
+          "ville": "Chirongui",
+          "lieu": "11 rue de l'Hôtel de Ville"
+        },
+        {
+          "ville": "Bandraboua",
+          "lieu": "Place de Pahouèni"
+        },
+        {
+          "ville": "Dembéni",
+          "lieu": "RN 3, parking de la police municipale, intersection Dembéni-Tsararano"
         }
       ]
     }

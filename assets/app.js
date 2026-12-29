@@ -4683,7 +4683,7 @@
     function messageVide(q) {
       var t = norm(q).replace(/\s/g, "");
       var dep = /^\d{5}$/.test(t) ? depDuCodePostal(t) : (/^(\d{2,3}|2[ab])$/.test(t) ? t.toUpperCase() : "");
-      if (dep && /^97/.test(dep)) return "Les centres d'outre-mer ne sont pas encore dans Créno.";
+      if (dep && /^97/.test(dep)) return "Ce territoire d'outre-mer n'est pas encore dans Créno.";
       return "Aucun centre trouvé pour « " + q.trim() + " ». Essaie le nom de la ville, le département ou le code postal.";
     }
     function afficher() {

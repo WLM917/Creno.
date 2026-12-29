@@ -860,7 +860,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     nouvelle refusait le départ ; mairie d'Arcisses : halle au 1 rue de la Cloche), La Châtre (4 avenue André Malraux, acceslibre),
     Saint-Amand-Montrond (22 quai Pluviôse : arrêt de bus « Parc Montagnac - Sam Expo » de la ville + adresse de la halle sur les pages
     des salons), Buzançais (place de Verdun, 3 parcours ; « allée des Sports » de la mairie absente de la BAN). Parçay-Meslay : la
-    préfecture 37 confirme « ZA La Coudrière II » (2020). Toujours sans départ : La Guerche-sur-l'Aubois, Fécamp,
+    préfecture 37 confirme « ZA La Coudrière II » (2020). Bourgogne-Franche-Comté (lot de ChatGPT) : Besançon Mallarmé (rue Stéphane
+    Mallarmé, arrêté de la ville 2024), Baume-les-Dames (rue de l'Helvétie, à côté de la place Jean Ferrat d'après Montagnes du Jura ;
+    4 parcours), Saint-Léger-des-Vignes (place du 11 Novembre, centre social Robert Billoué ; 1 parcours), Clamecy (6 rue des Granges,
+    ville ; 3 parcours), Avallon (24 rue de Lyon, préfecture 89 ; 4 parcours). Toujours sans départ : Arbouans, La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.

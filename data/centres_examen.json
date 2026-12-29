@@ -461,7 +461,14 @@
         {
           "ville": "Bourg-en-Bresse (Saint-Denis-lès-Bourg)",
           "lieu": "Le Foirail, 523 rue de la Charolaise",
-          "commune": "Saint-Denis-lès-Bourg"
+          "commune": "Saint-Denis-lès-Bourg",
+          "precision": "Annuaire : « Le Foirail, 523 rue de la Charolaise » (rue absente de la Base Adresse Nationale). Bourg-en-Bresse Destinations (office de tourisme) : Foirail de la Chambière, 200 rue de la Montbéliarde, 01000 Saint-Denis-lès-Bourg.",
+          "recherche": [
+            [
+              "address",
+              "200 rue de la Montbéliarde Saint-Denis-lès-Bourg"
+            ]
+          ]
         },
         {
           "ville": "Bellignat",
@@ -582,7 +589,14 @@
         },
         {
           "ville": "Commentry",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». TER Auvergne-Rhône-Alpes : gare de Commentry, 23 avenue Marx Dormoy.",
+          "recherche": [
+            [
+              "address",
+              "23 avenue Marx Dormoy Commentry"
+            ]
+          ]
         },
         {
           "ville": "Gannat",
@@ -1003,7 +1017,14 @@
         },
         {
           "ville": "Murat",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». Hautes Terres Tourisme : « Parking gare SNCF, Place du 19 mars, 15300 Murat ».",
+          "recherche": [
+            [
+              "address",
+              "place du 19 Mars 1962 Murat"
+            ]
+          ]
         },
         {
           "ville": "Riom-ès-Montagnes",
@@ -1445,7 +1466,14 @@
         },
         {
           "ville": "Nyons",
-          "lieu": "Maison de Pays"
+          "lieu": "Maison de Pays",
+          "precision": "Annuaire : « Maison de Pays ». Ville de Nyons : Maison de Pays, 128 promenade de la Digue (relevé par ChatGPT) ; plans de la ville : Maison de Pays sur la promenade de la Digue.",
+          "recherche": [
+            [
+              "address",
+              "128 promenade de la Digue Nyons"
+            ]
+          ]
         },
         {
           "ville": "Montélimar (Meyrol)",
@@ -1455,7 +1483,8 @@
         {
           "ville": "Montélimar (lycée des Catalins)",
           "lieu": "Lycée des Catalins, 6 allée Henri Dunant",
-          "commune": "Montélimar"
+          "commune": "Montélimar",
+          "precision": "Annuaire : « Lycée des Catalins, 6 allée Henri Dunant ». Lycée Les Catalins (cahier des charges 2019) : site du « 6 Allée Henri Dunant - Zone artisanale du Meyrol », dans la même zone que le centre Montélimar (Meyrol). Allée absente de la Base Adresse Nationale."
         },
         {
           "ville": "Crest",

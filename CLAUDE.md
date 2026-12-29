@@ -840,6 +840,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
   - 25 décembre 2026 : 36 centres sur 39 en Île-de-France (≈ 3 parcours chacun, 30 à 120 Ko par centre). Sans adresse
     trouvable : Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone industrielle, parking à l'entrée du stade »).
+    29 décembre 2026 (adresses cherchées par William avec Gemini, vérifiées par Claude) : Saint-Leu-la-Forêt part du stade municipal,
+    170 boulevard André Brémont (acceslibre ; « 131 rue d'Ermont » de Gemini écarté, sans source), Le Havre de la rue Louis Blériot
+    (adresse de l'aéroport dans l'AIP France, sans numéro). Fécamp : gymnase Tony Parker (rue Traversière) absent de la BAN, il faut un
+    point. Choisy-le-Roi : Gemini disait « pas de centre B », FAUX, la DRIEAT le liste (« centre secondaire », sans adresse).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

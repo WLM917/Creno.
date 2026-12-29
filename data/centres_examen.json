@@ -1786,13 +1786,13 @@
         {
           "ville": "Bastia",
           "lieu": "Centre commercial Le Polygone",
-          "precision": "Adresse du centre médical du Polygone Montesoro (452 avenue Sampiero Corso, 20600 Bastia) dans l'annuaire 118000 ; centre commercial Montesoro Le Polygone confirmé par Sirene (Insee). Départ approximatif : le parking exact n'est pas connu.",
-          "recherche": [
-            [
-              "address",
-              "452 avenue Sampiero Corso Bastia"
-            ]
-          ]
+          "precision": "Centre commercial Montesoro Le Polygone (Sirene, Insee), 20600 Bastia. Position de la Pharmacie du Polygone, dans ce centre commercial (PagesJaunes). Le parking exact de l'examen n'est pas connu.",
+          "recherche": [],
+          "point": {
+            "lat": 42.674469,
+            "lon": 9.44146,
+            "source": "Pharmacie du Polygone, dans le centre commercial Le Polygone (PagesJaunes)"
+          }
         }
       ]
     },
@@ -3968,7 +3968,7 @@
         {
           "ville": "Fécamp",
           "lieu": "Rue Traversière, parking du gymnase",
-          "precision": "Gymnase Tony Parker, complexe du Ramponneau, rue Traversière (rue absente de la Base Adresse Nationale). Départ approximatif : position du stade du parc Ramponneau, rue des Jardiniers, dans le Recensement des équipements sportifs.",
+          "precision": "Préfecture de Seine-Maritime : « Rue Traversière, parking du gymnase » (rue absente de la Base Adresse Nationale). Recensement des équipements sportifs : salle Tony Parker au complexe du Ramponneau, rue Traversière. Départ approximatif : position du stade du parc Ramponneau, rue des Jardiniers, dans le même recensement (via cartes-2-france.com).",
           "recherche": [
             [
               "poi",

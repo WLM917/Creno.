@@ -887,13 +887,15 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     dans parcours_calcul.py ; le cache OSM garde son rayon) ; à 8 km : Propriano 4 parcours, Corte 3 ; puis Saint-Léger-des-Vignes
     (1 -> 5), Bar-sur-Aube (1 -> 5), Moûtiers (2 -> 5), départs inchangés, plus long trajet sans consigne 5,5 à 6,7 km.
     Encore 55 centres à moins de 5 parcours (liste : parcours_index.json, nb < 5) : candidats au même réglage.
-    Bastia (centre commercial Le Polygone) : introuvable dans la BAN.
     Lot des 28 sans départ (ChatGPT, sources vérifiées) : 9 à 5 parcours : Prouvy (avenue Marc Lefrancq, guide des exploitants de la
     préfecture du Nord), Montbrison (8 avenue Louis Lépine, e-annuaire de la ville), Decazeville (piscine, avenue Léon Blum), Argelès
     (mairie, allée Ferdinand Buisson), La Teste-de-Buch (Cabane à Pinpin, 4 avenue Ovide Rousset), Saint-Pierre-d'Irube (parc des sports
-    d'Etcherouty), Saint-Chély-d'Apcher (Atlantie), Réalmont (chemin de la Prade), Arbouans (route du Redon). Fécamp : toujours introuvable.
-    Toujours sans départ (19) : Fécamp, Bastia, Belleville (place du Marché : aucune source ne situe le marché), Beaucaire, Eauze, Sète,
-    Bourg-Madame, Hasparren, Limoges Beaubreuil, La Guerche-sur-l'Aubois, Vervins, Liévin, Sézanne, Pouilly, Forbach, Ploërmel, Ancenis,
+    d'Etcherouty), Saint-Chély-d'Apcher (Atlantie), Réalmont (chemin de la Prade), Arbouans (route du Redon). 
+    29 décembre 2026 (après-midi) : 3 de plus à 5 parcours, départs approximatifs : Bastia (point de la Pharmacie du Polygone, PagesJaunes ;
+    Le Polygone = « Ctre ccial Montesoro » dans Sirene), Hasparren (place Verdun, marché du samedi d'après la mairie et l'office de
+    tourisme ; rien ne prouve que c'est le « marché couvert »), Fécamp (point du stade du parc Ramponneau, Recensement des équipements sportifs).
+    Toujours sans départ (16) : Belleville (place du Marché : aucune source ne situe le marché), Beaucaire, Eauze, Sète,
+    Bourg-Madame, Limoges Beaubreuil, La Guerche-sur-l'Aubois, Vervins, Liévin, Sézanne, Pouilly, Forbach, Ploërmel, Ancenis,
     Montélimar (lycée des Catalins), Choisy-le-Roi : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.

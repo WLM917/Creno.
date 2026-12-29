@@ -856,7 +856,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     de la communauté de communes Sud Retz Atlantique), Bouguenais (point GPS du plan d'accès du campus de l'Université Gustave Eiffel,
     « entrée 200 m après le centre du permis »), Écouflant (rue d'Éventard, entrée du centre d'après my-angers.info 2016 ; préfecture 49
     du 15/07/2025 : « Rond point de gatignolle » ; départ approximatif). Ancenis : « 1 rue de la Providence » introuvable partout
-    (ChatGPT ne citait que GoPermisBot et Beedriver). Toujours sans départ : Fécamp,
+    (ChatGPT ne citait que GoPermisBot et Beedriver). Centre-Val de Loire (lot de ChatGPT) : Margon (commune « Arcisses » : la commune
+    nouvelle refusait le départ ; mairie d'Arcisses : halle au 1 rue de la Cloche), La Châtre (4 avenue André Malraux, acceslibre),
+    Saint-Amand-Montrond (22 quai Pluviôse : arrêt de bus « Parc Montagnac - Sam Expo » de la ville + adresse de la halle sur les pages
+    des salons), Buzançais (place de Verdun, 3 parcours ; « allée des Sports » de la mairie absente de la BAN). Parçay-Meslay : la
+    préfecture 37 confirme « ZA La Coudrière II » (2020). Toujours sans départ : La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.

@@ -882,7 +882,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     de la gare, office de tourisme Serre Chevalier), Tarascon (casernes Kilmaine, boulevard Victor Hugo, approximatif), Fréjus (passage
     des Arènes), Vaison-la-Romaine (point GPS de l'Espace culturel, provenceguide), Cavaillon (15 avenue Pierre Grand, Bistrot du MIN),
     L'Île-Rousse (chemin du Fogata) : 5 parcours chacun ; Porto-Vecchio (DDT d'après Sirene, « Strittonu Munsuetus Alessandri » dans la
-    BAN ; 2 parcours). Propriano (Vigna Majo) et Corte (avenue du 9 Septembre) : départ trouvé mais aucune boucle de 30 min (relief).
+    BAN ; 2 parcours). Propriano (Vigna Majo) et Corte (avenue du 9 Septembre) : départ trouvé mais aucune boucle de 30 min dans 4 km
+    (relief) ; champ facultatif rayon (mètres) d'un centre : rues téléchargées et étapes cherchées plus loin (ECHELLE = rayon / 4 km
+    dans parcours_calcul.py ; le cache OSM garde son rayon) ; à 8 km : Propriano 4 parcours, Corte 3.
     Bastia (centre commercial Le Polygone) : introuvable dans la BAN.
     Toujours sans départ : Bastia, Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
     Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,

@@ -1203,7 +1203,14 @@
         },
         {
           "ville": "Tréguier",
-          "lieu": "Salle des fêtes"
+          "lieu": "Salle des fêtes",
+          "precision": "Annuaire : « Salle des fêtes ». La salle des fêtes de Tréguier est rue de Minihy (programme des événements de la ville relevé par gralon.net, annuaires) ; départ sans numéro, à confirmer sur place.",
+          "recherche": [
+            [
+              "address",
+              "rue de Minihy 22220 Tréguier"
+            ]
+          ]
         },
         {
           "ville": "Lannion",
@@ -1514,19 +1521,24 @@
           "note": "« Brest Guipavas » dans l'annuaire."
         },
         {
-          "ville": "Landivisiau",
+          "ville": "Landivisiau (Plougourvest)",
           "lieu": "Champ de courses de Quillivant, route de Plouvorn",
           "cp": "29400",
           "recherche": [
             [
               "address",
-              "Quillivant Landivisiau"
+              "8 Quillivant 29400 Plougourvest"
+            ],
+            [
+              "address",
+              "Quillivant 29400 Plougourvest"
             ],
             [
               "poi",
-              "Quillivant Landivisiau"
+              "Equipôle Quillivant Plougourvest"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Champ de courses de Quillivant, route de Plouvorn ». Le lieu-dit Quillivant est à Plougourvest (Equipôle du Pays de Landivisiau, 8 Quillivant 29400 Plougourvest, office de tourisme) et touche Plouvorn."
         },
         {
           "ville": "Lesneven",
@@ -2865,7 +2877,19 @@
         },
         {
           "ville": "Carvin",
-          "lieu": "Parking du complexe sportif, route de Meurchin"
+          "lieu": "Parking du complexe sportif, route de Meurchin",
+          "precision": "Complexe sportif de Carvin, route de Meurchin (acceslibre) ; complexe sportif régional au 165 route de Meurchin (Mappy). Point de secours : court de tennis du complexe sportif régional dans le Recensement des équipements sportifs (ministère des Sports).",
+          "recherche": [
+            [
+              "address",
+              "165 route de Meurchin 62220 Carvin"
+            ]
+          ],
+          "point": {
+            "lat": 50.49848,
+            "lon": 2.94433,
+            "source": "Recensement des équipements sportifs (ministère des Sports), complexe sportif régional, route de Meurchin"
+          }
         },
         {
           "ville": "Lens",

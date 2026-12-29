@@ -625,7 +625,14 @@
         },
         {
           "ville": "Barcelonnette",
-          "lieu": "Place Aimée Grassier"
+          "lieu": "Place Aimée Grassier",
+          "precision": "Annuaire : « Place Aimée Grassier » (faute de frappe). Ubaye Tourisme et la mairie : place Aimé Gassier.",
+          "recherche": [
+            [
+              "address",
+              "place Aimé Gassier Barcelonnette"
+            ]
+          ]
         }
       ]
     },
@@ -638,7 +645,14 @@
         },
         {
           "ville": "Briançon",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». Gares & Connexions (SNCF) : gare de Briançon, avenue du Général de Gaulle, sans numéro. Point GPS de la gare donné par l'office de tourisme Serre Chevalier Vallée Briançon (visite de la gare).",
+          "recherche": [],
+          "point": {
+            "lat": 44.88988,
+            "lon": 6.63294,
+            "source": "office de tourisme Serre Chevalier Vallée Briançon, gare de Briançon"
+          }
         },
         {
           "ville": "Embrun",
@@ -897,8 +911,13 @@
             [
               "address",
               "Kilmaine Tarascon"
+            ],
+            [
+              "address",
+              "boulevard Victor Hugo Tarascon"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Parking du centre socioculturel, quartier Kilmaine ». Comité régional du tourisme (fiche de l'agglomération ACCM) : casernes Kilmaine, boulevard Victor Hugo (le quartier Kilmaine occupe les anciennes casernes). Départ approximatif."
         },
         {
           "ville": "Châteaurenard",
@@ -1681,12 +1700,26 @@
         },
         {
           "ville": "Propriano",
-          "lieu": "Parking Géant Casino"
+          "lieu": "Parking Géant Casino",
+          "precision": "Annuaire : « Parking Géant Casino ». DREAL de Corse (permis 2017) : supermarché Casino et son parking, lieu-dit Vigna Majo ; le magasin est devenu Auchan Supermarché, Vigna Majo (auchan.fr). Départ approximatif.",
+          "recherche": [
+            [
+              "address",
+              "Vigna Majo Propriano"
+            ]
+          ]
         },
         {
           "ville": "Porto-Vecchio",
           "lieu": "DDEA",
-          "note": "« DDEA de Corse-du-Sud » dans l'annuaire."
+          "note": "« DDEA de Corse-du-Sud » dans l'annuaire.",
+          "precision": "Annuaire : « DDEA ». Sirene : établissement de la DDT de Corse-du-Sud, « ancienne gare, rue Masuetus Alessandri, 20137 Porto-Vecchio ».",
+          "recherche": [
+            [
+              "address",
+              "rue Masuetus Alessandri Porto-Vecchio"
+            ]
+          ]
         }
       ]
     },
@@ -1696,7 +1729,18 @@
         {
           "ville": "L'Île-Rousse",
           "lieu": "Parking E. Leclerc, col de Fogata",
-          "note": "« Ile Rousse Moto » dans l'annuaire, aussi pour le permis B."
+          "note": "« Ile Rousse Moto » dans l'annuaire, aussi pour le permis B.",
+          "precision": "Annuaire : « Parking E. Leclerc, col de Fogata ». Agence du tourisme de la Corse : cinéma Le Fogata, col de Fogata ; le SYVADEC nomme le parking du Leclerc / cinéma Le Fogata (relevé par ChatGPT).",
+          "recherche": [
+            [
+              "address",
+              "col de Fogata L'Île-Rousse"
+            ],
+            [
+              "address",
+              "Fogata L'Île-Rousse"
+            ]
+          ]
         },
         {
           "ville": "Ghisonaccia",
@@ -1711,11 +1755,25 @@
         },
         {
           "ville": "Corte",
-          "lieu": "Parking Géant Casino"
+          "lieu": "Parking Géant Casino",
+          "precision": "Annuaire : « Parking Géant Casino ». Le Géant Casino de Corte est avenue du 9 Septembre (annuaires de magasins et de bornes de recharge, pas de source officielle), près de la gare (place de la Gare, Agence du tourisme de la Corse). Départ approximatif.",
+          "recherche": [
+            [
+              "address",
+              "avenue du 9 Septembre Corte"
+            ]
+          ]
         },
         {
           "ville": "Bastia",
-          "lieu": "Centre commercial Le Polygone"
+          "lieu": "Centre commercial Le Polygone",
+          "precision": "Annuaire : « Centre commercial Le Polygone ». Voie « Centre Commercial Polygone » de Bastia (liste des voies de la commune) ; Sirene : établissements « centre commercial Montesoro Le Polygone ».",
+          "recherche": [
+            [
+              "address",
+              "Centre Commercial Polygone Bastia"
+            ]
+          ]
         }
       ]
     },
@@ -4139,7 +4197,14 @@
         },
         {
           "ville": "Fréjus",
-          "lieu": "Parking des Arènes"
+          "lieu": "Parking des Arènes",
+          "precision": "Annuaire : « Parking des Arènes ». Comité régional du tourisme (office de tourisme de Fréjus) : parking des Arènes, passage des Arènes.",
+          "recherche": [
+            [
+              "address",
+              "passage des Arènes Fréjus"
+            ]
+          ]
         }
       ]
     },
@@ -4152,7 +4217,14 @@
         },
         {
           "ville": "Vaison-la-Romaine",
-          "lieu": "Place François Cevert"
+          "lieu": "Place François Cevert",
+          "precision": "Annuaire : « Place François Cevert ». Vaucluse Provence Attractivité (provenceguide.com) : Espace culturel Patrick Fabre, place François Cévert, point GPS 44.244688, 5.073396. Place absente de la Base Adresse Nationale.",
+          "recherche": [],
+          "point": {
+            "lat": 44.244688,
+            "lon": 5.073396,
+            "source": "Vaucluse Provence Attractivité (provenceguide.com), Espace culturel Patrick Fabre, place François Cévert"
+          }
         },
         {
           "ville": "Pertuis",
@@ -4172,7 +4244,14 @@
         {
           "ville": "Cavaillon",
           "lieu": "Marché d'intérêt national, parking du Bistrot",
-          "note": "« MIN - Parking du Bistrot » dans l'annuaire."
+          "note": "« MIN - Parking du Bistrot » dans l'annuaire.",
+          "precision": "Annuaire : « Marché d'intérêt national, parking du Bistrot ». Le Bistrot du MIN est au 15 avenue Pierre Grand (bâtiment MIN 41, fiches de restaurant), l'adresse du MIN. Départ approximatif dans le MIN.",
+          "recherche": [
+            [
+              "address",
+              "15 avenue Pierre Grand Cavaillon"
+            ]
+          ]
         },
         {
           "ville": "Apt",

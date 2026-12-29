@@ -2595,6 +2595,31 @@
    "date": "2026-12-29"
   },
   {
+   "id": "2A-propriano",
+   "dep": "2A",
+   "ville": "Propriano",
+   "nb": 4,
+   "minutes": [
+    45,
+    41,
+    42,
+    39
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "2B-corte",
+   "dep": "2B",
+   "ville": "Corte",
+   "nb": 3,
+   "minutes": [
+    43,
+    34,
+    45
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "2B-ghisonaccia",
    "dep": "2B",
    "ville": "Ghisonaccia",

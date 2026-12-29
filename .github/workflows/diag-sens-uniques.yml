@@ -1,0 +1,33 @@
+# Diagnostic : le GPS des parcours (itinéraire de l'IGN) respecte-t-il les sens uniques d'OpenStreetMap ?
+# Lancement à la main : Actions -> « Diagnostic sens uniques » -> Run workflow. Résultat sur la page Summary.
+# Rien n'est écrit dans le dépôt.
+name: Diagnostic sens uniques
+
+on:
+  workflow_dispatch:
+    inputs:
+      communes:
+        description: "Codes INSEE des communes, séparés par des virgules"
+        default: "91549,91228,91377,35238,69381,75111"
+      par_commune:
+        description: "Rues à sens unique testées par commune"
+        default: "25"
+      cible:
+        description: "Empreinte sha256 d'un nom de rue à tester en entier (facultatif)"
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Comparer
+        run: >
+          python3 scripts/diag_sens_uniques.py
+          --communes "${{ inputs.communes }}"
+          --par-commune "${{ inputs.par_commune }}"
+          --cible "${{ inputs.cible }}"

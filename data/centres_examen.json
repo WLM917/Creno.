@@ -1018,13 +1018,18 @@
         {
           "ville": "Murat",
           "lieu": "Place de la Gare",
-          "precision": "Annuaire : « Place de la Gare ». Hautes Terres Tourisme : « Parking gare SNCF, Place du 19 mars, 15300 Murat ».",
+          "precision": "Annuaire : « Place de la Gare ». Hautes Terres Tourisme : « Parking gare SNCF, Place du 19 mars, 15300 Murat ». Place absente de la Base Adresse Nationale : point GPS de la fiche de l'office de tourisme.",
           "recherche": [
             [
               "address",
               "place du 19 Mars 1962 Murat"
             ]
-          ]
+          ],
+          "point": {
+            "lat": 45.109322,
+            "lon": 2.869194,
+            "source": "Hautes Terres Tourisme, parking de la gare SNCF de Murat (place du 19 mars)"
+          }
         },
         {
           "ville": "Riom-ès-Montagnes",

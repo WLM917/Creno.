@@ -310,6 +310,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "04-barcelonnette",
+   "dep": "04",
+   "ville": "Barcelonnette",
+   "nb": 5,
+   "minutes": [
+    39,
+    41,
+    37,
+    43,
+    30
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "04-digne-les-bains",
    "dep": "04",
    "ville": "Digne-les-Bains",
@@ -355,6 +369,20 @@
     35,
     30,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "05-briancon",
+   "dep": "05",
+   "ville": "Briançon",
+   "nb": 5,
+   "minutes": [
+    41,
+    35,
+    47,
+    48,
+    33
    ],
    "date": "2026-12-29"
   },
@@ -1037,6 +1065,20 @@
     37,
     33,
     36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "13-tarascon",
+   "dep": "13",
+   "ville": "Tarascon",
+   "nb": 5,
+   "minutes": [
+    30,
+    32,
+    31,
+    32,
+    44
    ],
    "date": "2026-12-29"
   },
@@ -2542,6 +2584,17 @@
    "date": "2026-12-29"
   },
   {
+   "id": "2A-porto-vecchio",
+   "dep": "2A",
+   "ville": "Porto-Vecchio",
+   "nb": 2,
+   "minutes": [
+    42,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "2B-ghisonaccia",
    "dep": "2B",
    "ville": "Ghisonaccia",
@@ -2549,6 +2602,20 @@
    "minutes": [
     40,
     34
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "2B-l-ile-rousse",
+   "dep": "2B",
+   "ville": "L'Île-Rousse",
+   "nb": 5,
+   "minutes": [
+    37,
+    39,
+    41,
+    35,
+    31
    ],
    "date": "2026-12-29"
   },
@@ -7612,6 +7679,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "83-frejus",
+   "dep": "83",
+   "ville": "Fréjus",
+   "nb": 5,
+   "minutes": [
+    33,
+    33,
+    35,
+    30,
+    43
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "83-hyeres",
    "dep": "83",
    "ville": "Hyères",
@@ -7724,6 +7805,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "84-cavaillon",
+   "dep": "84",
+   "ville": "Cavaillon",
+   "nb": 5,
+   "minutes": [
+    31,
+    38,
+    37,
+    34,
+    31
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "84-orange",
    "dep": "84",
    "ville": "Orange",
@@ -7762,6 +7857,20 @@
     40,
     31,
     34
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "84-vaison-la-romaine",
+   "dep": "84",
+   "ville": "Vaison-la-Romaine",
+   "nb": 5,
+   "minutes": [
+    55,
+    32,
+    43,
+    40,
+    33
    ],
    "date": "2026-12-29"
   },

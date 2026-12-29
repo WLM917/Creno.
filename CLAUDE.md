@@ -740,7 +740,14 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     centres) du robot, ligne 🧭 par centre et bilan en fin de Summary. 2. DURÉES : CIBLE_MIN/MAX 34-44 min (boucle dessinée),
     DUREE_PLANCHER 30 min (au-dessous, boucle refusée), DUREE_PLAFOND 55 min ; l'épreuve dure 32 min dont au moins 25 de conduite
     (service-public.fr). Étapes plus loin (passages 1600-2800 m, note pleine de 1 200 à 3 300 m). Quelques centres à la campagne
-    peuvent avoir moins de 5 parcours (données OSM sur 4 km autour du centre). Durée : notre
+    peuvent avoir moins de 5 parcours (données OSM sur 4 km autour du centre).
+    Réglages trouvés le même jour en comparant avec OSRM sur les 185 parcours d'Île-de-France (parcours suivi en moyenne / suivis
+    à 90 % ou plus) : sans pénalité de virage 87 % / 89 ; + virages (cout_gps : +4 s à droite, +10 s à gauche, +25 s demi-tour)
+    89 % / 100 ; + vitesses « GPS » (temps_gps : 80 % de la limite partout, +4 s aux feux, +3 s aux stops ; l'allure prudente
+    Graphe.temps ne sert plus qu'aux durées affichées) 92 % / 126 ; + 2 étapes sur 8 pour lever les hésitations (_hesitations :
+    un autre chemin à moins de 12 % du nôtre, en rendant le nôtre 30 % plus lent) 95 % / 157 ; GM_FORCEES = 5 étapes pour les
+    détours voulus + 3 pour les hésitations (seuil 20 %) 96 % / 163, le moins bien 70 %. Les situations restent nombreuses
+    (Évry : 72 priorités, 40 giratoires sur 5 parcours). Toute la France relancée ensuite (« tout »). Durée : notre
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
     « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la

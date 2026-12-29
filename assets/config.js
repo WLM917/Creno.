@@ -48,8 +48,8 @@
 window.CRENO_CONFIG = {
   supabaseUrl: "https://bfcgtjkzgvpaafyclnmt.supabase.co",
   supabaseAnonKey: "sb_publishable_X-hWXCFGAVrRr4OOpxePKg_TGyyULKd",
-  lienPaiementPack: "",
-  lienPackParcours: "",
+  lienPaiementPack: "https://buy.stripe.com/6oU3cucGN7Areca85IdZ607",
+  lienPackParcours: "https://buy.stripe.com/00w14m8qxg6Xd862LodZ608",
   lienPaiementPackDdt: "",
   lienCrenoPro: "https://buy.stripe.com/bJe00idKR07Z6JI3PsdZ600",
   lienCrenoProLoueur: "https://buy.stripe.com/5kQ4gyfSZ6wn4BAdq2dZ601",

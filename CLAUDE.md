@@ -560,8 +560,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   « Garder mon abonnement » avant la date ; supprimer son compte arrête l'abonnement tout de suite (DELETE chez Stripe, sinon le compte
   n'est pas supprimé). CGV #abonnement + #cgv-abo, Confidentialité (identifiant, état, prix, fin du mois payé). Tableau de bord :
   nouveaux abonnements (1er mois, ventes parcours-) et abonnés en cours (table abonnements).
-  Reste à faire par William : créer dans le compte Stripe Créno le lien du pack à 9,99 € (retour /pack-candidat-libre/acces/?session_id=
-  {CHECKOUT_SESSION_ID}) et le lien de l'abonnement à 24,99 €/mois (prix récurrent mensuel, retour ci-dessus), puis les envoyer à Claude.
+  Liens remplis le 29 décembre 2026 (NOUVEAUX liens du compte Stripe Créno, envoyés par William) : pack 9,99 € = …dZ607, abonnement
+  24,99 €/mois = …dZ608. Les anciens liens …dZ602 (pack 14,99 €) et …dZ604 (ex-DDT, renommé « Pack + parcours » mais resté en paiement
+  UNIQUE : un lien de paiement Stripe ne devient pas un abonnement, il faut un nouveau lien avec un prix récurrent) ne servent plus :
+  à désactiver dans Stripe. Sans page de retour réglée dans Stripe, rien ne se perd : le compte retrouve l'achat (pack-) et
+  l'abonnement (parcours-) chez Stripe tout seul.
 - **Pack + DDT RETIRÉ DE LA VENTE le 28 décembre 2026** (choix de William : des heures de mails et d'appels pour 10 €, presque aucun
   département ne publie sa démarche). Une seule formule en vente : Pack candidat libre 14,99 €. À la place, on met en avant « repasser
   l'examen avec une auto-école » (/candidat-libre/demander-une-place/#auto-ecole -> /moniteurs/#demande, besoin presentation-examen).

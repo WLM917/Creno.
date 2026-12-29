@@ -531,7 +531,13 @@
               "address",
               "Briqueterie Vervins"
             ]
-          ]
+          ],
+          "precision": "Position du magasin Croc'Affaires de Vervins, 22 rue d'Hirson, ZA Créapole (ville-data.com ; ZA Créapole : liste de distributeurs de rappel.conso.gouv.fr).",
+          "point": {
+            "lat": 49.8409596,
+            "lon": 3.9189891,
+            "source": "magasin Croc'Affaires, 22 rue d'Hirson (ville-data.com)"
+          }
         },
         {
           "ville": "Soissons (Mercin-et-Vaux)",
@@ -1182,7 +1188,13 @@
         },
         {
           "ville": "La Guerche-sur-l'Aubois",
-          "lieu": "Quai du Canal"
+          "lieu": "Quai du Canal",
+          "precision": "« Quai du Canal » absent de la Base Adresse Nationale. Départ approximatif : parking au bord du canal, face à la mairie, quai de Bures-sur-Dives (park4night.com).",
+          "point": {
+            "lat": 46.9514,
+            "lon": 2.9445,
+            "source": "parking du bord du canal, face à la mairie (park4night.com)"
+          }
         },
         {
           "ville": "Saint-Amand-Montrond",
@@ -1525,7 +1537,12 @@
           "ville": "Montélimar (lycée des Catalins)",
           "lieu": "Lycée des Catalins, 6 allée Henri Dunant",
           "commune": "Montélimar",
-          "precision": "Annuaire : « Lycée des Catalins, 6 allée Henri Dunant ». Lycée Les Catalins (cahier des charges 2019) : site du « 6 Allée Henri Dunant - Zone artisanale du Meyrol », dans la même zone que le centre Montélimar (Meyrol). Allée absente de la Base Adresse Nationale."
+          "precision": "Site du lycée Les Catalins : antenne du Meyrol, 6 allée Henri Dunant (allée absente de la Base Adresse Nationale). Départ approximatif : position de l'entreprise adaptée du Meyrol, même allée (hosmoz.fr).",
+          "point": {
+            "lat": 44.575,
+            "lon": 4.74373,
+            "source": "entreprise adaptée du Meyrol, allée Henri Dunant (hosmoz.fr)"
+          }
         },
         {
           "ville": "Crest",
@@ -1821,7 +1838,14 @@
         },
         {
           "ville": "Beaucaire",
-          "lieu": "Allée François Canto"
+          "lieu": "Allée François Canto",
+          "recherche": [
+            [
+              "address",
+              "avenue des Arènes 30300 Beaucaire"
+            ]
+          ],
+          "precision": "Allée François Canto absente de la Base Adresse Nationale : elle relie l'avenue des Arènes aux arènes Paul Laurent (beaucaire.fr). Départ approximatif : avenue des Arènes."
         },
         {
           "ville": "Villeneuve-lès-Avignon",
@@ -1917,7 +1941,13 @@
         },
         {
           "ville": "Eauze",
-          "lieu": "Esplanade Belle Marie"
+          "lieu": "Esplanade Belle Marie",
+          "precision": "Départ approximatif : halle Belle-Marie, à côté du parking de la place Belle-Marie (OpenStreetMap, via mapcarta.com).",
+          "point": {
+            "lat": 43.85882,
+            "lon": 0.104246,
+            "source": "halle Belle-Marie, OpenStreetMap (mapcarta.com)"
+          }
         }
       ]
     },
@@ -2018,7 +2048,21 @@
         },
         {
           "ville": "Sète",
-          "lieu": "Centre routier, avenue de la Bordelaise"
+          "lieu": "Centre routier, avenue de la Bordelaise",
+          "commune": "Frontignan",
+          "cp": "34110",
+          "recherche": [
+            [
+              "address",
+              "10 avenue de la Bordelaise 34110 Frontignan"
+            ]
+          ],
+          "precision": "L'avenue de la Bordelaise est à Frontignan (La Peyrade), à côté de Sète. Guide des commerces de Frontignan (2018) : « Centre Routier, ZA de La Peyrade » ; restaurant La Pyramide du centre routier : 10 avenue de la Bordelaise.",
+          "point": {
+            "lat": 43.4241,
+            "lon": 3.7164,
+            "source": "parking du centre routier, avenue de la Bordelaise, Frontignan (park4night.com)"
+          }
         },
         {
           "ville": "Saint-Pons-de-Thomières",
@@ -2457,7 +2501,15 @@
         },
         {
           "ville": "Ancenis",
-          "lieu": "1 rue de la Providence"
+          "lieu": "1 rue de la Providence",
+          "commune": "Ancenis-Saint-Géréon",
+          "recherche": [
+            [
+              "address",
+              "1 allée de la Providence 44150 Ancenis-Saint-Géréon"
+            ]
+          ],
+          "precision": "Annuaire : « 1 rue de la Providence ». La voie est une allée : France Services d'Ancenis, 1 allée de la Providence (mappy.com)."
         },
         {
           "ville": "Pontchâteau",
@@ -2735,7 +2787,12 @@
               "rue Aristide Briand 51120 Sézanne"
             ]
           ],
-          "precision": "Annuaire : « Maison des Sports, avenue Aristide Briand ». La communauté de communes situe la Maison des Sports rue Aristide Briand (ccssom.fr)."
+          "precision": "Annuaire : « Maison des Sports, avenue Aristide Briand ». La communauté de communes situe la Maison des Sports rue Aristide Briand (ccssom.fr), la Fédération de la montagne et de l'escalade rue des Lys. Position de la Maison des Sports : toutendroit.com.",
+          "point": {
+            "lat": 48.7205404,
+            "lon": 3.7266514,
+            "source": "Maison des Sports (toutendroit.com)"
+          }
         },
         {
           "ville": "Épernay",
@@ -2922,7 +2979,12 @@
               "Camagnon Ploërmel"
             ]
           ],
-          "precision": "Sirene (Insee) : l'établissement de la DIR Ouest à Ploërmel est déclaré « ZI de Camagnon, 56800 Ploërmel », sans numéro ni rue."
+          "precision": "Sirene (Insee) : l'établissement de la DIR Ouest à Ploërmel est déclaré « ZI de Camagnon, 56800 Ploërmel », sans numéro ni rue. Départ approximatif : position de la zone industrielle de Camagnon, à 170 m de la DIR Ouest (OpenStreetMap, via mapcarta.com).",
+          "point": {
+            "lat": 47.91527,
+            "lon": -2.38273,
+            "source": "zone industrielle de Camagnon, OpenStreetMap (mapcarta.com)"
+          }
         }
       ]
     },
@@ -2970,9 +3032,18 @@
           "recherche": [
             [
               "address",
-              "route départementale 913 Pouilly"
+              "2 Aux Ormes 57420 Pouilly"
+            ],
+            [
+              "address",
+              "rue Aux Ormes 57420 Pouilly"
+            ],
+            [
+              "address",
+              "Aux Ormes 57420 Pouilly"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « D 913 ». Mairie de Pouilly (pouillymoselle.fr) : centre d'examen du permis de conduire, « Aux Ormes, 57420 Pouilly »."
         },
         {
           "ville": "Saint-Avold",
@@ -2980,7 +3051,13 @@
         },
         {
           "ville": "Forbach",
-          "lieu": "Place du Creutzberg"
+          "lieu": "Place du Creutzberg",
+          "precision": "Départ approximatif : foyer du Creutzberg, dans la cité du Creutzberg (OpenStreetMap, via mapcarta.com).",
+          "point": {
+            "lat": 49.18895,
+            "lon": 6.92033,
+            "source": "foyer du Creutzberg, OpenStreetMap (mapcarta.com)"
+          }
         }
       ]
     },
@@ -3289,7 +3366,16 @@
         },
         {
           "ville": "Liévin",
-          "lieu": "Rue Raymond Poincaré (Éleu-Thiers)"
+          "lieu": "Rue Raymond Poincaré (Éleu-Thiers)",
+          "commune": "Éleu-dit-Leauwette",
+          "cp": "62300",
+          "recherche": [
+            [
+              "address",
+              "rue Raymond Poincaré 62300 Éleu-dit-Leauwette"
+            ]
+          ],
+          "precision": "« Éleu-Thiers » dans l'annuaire : la rue Raymond Poincaré est cherchée à Éleu-dit-Leauwette, commune voisine, qui a aussi une rue Thiers (OpenStreetMap). Départ approximatif, rue sans numéro."
         }
       ]
     },
@@ -3637,7 +3723,14 @@
           "ville": "Belleville",
           "lieu": "Place du Marché",
           "commune": "Belleville-en-Beaujolais",
-          "note": "« Belleville sur Saône » dans l'annuaire (commune de Belleville-en-Beaujolais depuis 2019)."
+          "note": "« Belleville sur Saône » dans l'annuaire (commune de Belleville-en-Beaujolais depuis 2019).",
+          "recherche": [
+            [
+              "address",
+              "rue des Remparts 69220 Belleville-en-Beaujolais"
+            ]
+          ],
+          "precision": "Place du Marché absente de la Base Adresse Nationale. Départ approximatif : rue des Remparts, où se tient aussi le marché (mtonmarche.com, jours-de-marche.fr)."
         },
         {
           "ville": "Villefranche-sur-Saône (Gleizé)",
@@ -4467,8 +4560,15 @@
         {
           "ville": "Limoges (Beaubreuil)",
           "lieu": "Rue d'Anguernaud",
-          "commune": "Limoges",
-          "cp": "87280"
+          "commune": "Le Palais-sur-Vienne",
+          "cp": "87410",
+          "recherche": [
+            [
+              "address",
+              "rue d'Anguernaud 87410 Le Palais-sur-Vienne"
+            ]
+          ],
+          "precision": "L'annuaire donne la rue d'Anguernaud pour ce centre comme pour celui du Palais-sur-Vienne. La préfecture situe le centre d'examen rue d'Anguernaud au Palais-sur-Vienne : même départ."
         },
         {
           "ville": "Châteauponsac",

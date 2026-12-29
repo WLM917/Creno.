@@ -770,7 +770,14 @@
         },
         {
           "ville": "Bar-sur-Aube",
-          "lieu": "Place du Jars"
+          "lieu": "Place du Jars",
+          "recherche": [
+            [
+              "address",
+              "place du Jard 10200 Bar-sur-Aube"
+            ]
+          ],
+          "precision": "Annuaire : « Place du Jars ». La mairie écrit « place du Jard » (barsuraube.fr, page du boulodrome)."
         },
         {
           "ville": "Troyes (Sainte-Savine)",
@@ -2424,7 +2431,14 @@
         },
         {
           "ville": "Sézanne",
-          "lieu": "Maison des Sports, avenue Aristide Briand"
+          "lieu": "Maison des Sports, avenue Aristide Briand",
+          "recherche": [
+            [
+              "address",
+              "rue Aristide Briand 51120 Sézanne"
+            ]
+          ],
+          "precision": "Annuaire : « Maison des Sports, avenue Aristide Briand ». La communauté de communes situe la Maison des Sports rue Aristide Briand (ccssom.fr)."
         },
         {
           "ville": "Épernay",
@@ -2459,7 +2473,19 @@
         },
         {
           "ville": "Langres",
-          "lieu": "Place Bel Air (devant l'hôtel)"
+          "lieu": "Place Bel Air (devant l'hôtel)",
+          "recherche": [
+            [
+              "address",
+              "place Bel Air 52200 Langres"
+            ]
+          ],
+          "precision": "Annuaire : « Place Bel Air (devant l'hôtel) ». L'hôtel de la place est l'ibis budget, place Bel Air (point GPS donné par la page de l'hôtel, all.accor.com).",
+          "point": {
+            "lat": 47.858565,
+            "lon": 5.330636,
+            "source": "page de l'ibis budget Langres, place Bel Air (all.accor.com)"
+          }
         },
         {
           "ville": "Bourbonne-les-Bains",
@@ -2624,7 +2650,14 @@
         },
         {
           "ville": "Bitche",
-          "lieu": "Centre culturel Cassin"
+          "lieu": "Centre culturel Cassin",
+          "recherche": [
+            [
+              "address",
+              "rue du Général Stuhl 57230 Bitche"
+            ]
+          ],
+          "precision": "Annuaire : « Centre culturel Cassin ». La ville situe l'Espace Cassin rue du Général Stuhl (ville-bitche.fr)."
         },
         {
           "ville": "Hagondange",
@@ -3127,7 +3160,14 @@
         },
         {
           "ville": "Erstein",
-          "lieu": "Place des Fêtes"
+          "lieu": "Place des Fêtes",
+          "recherche": [
+            [
+              "address",
+              "rue Jean-Georges Abry 67150 Erstein"
+            ]
+          ],
+          "precision": "Annuaire : « Place des Fêtes ». Aire de la mairie « Rue Jean-Georges Abry, Place des Fêtes, 67150 Erstein » (camping-car.com)."
         },
         {
           "ville": "Wissembourg",
@@ -3172,7 +3212,14 @@
         },
         {
           "ville": "Guebwiller",
-          "lieu": "Foyer protestant"
+          "lieu": "Foyer protestant",
+          "recherche": [
+            [
+              "address",
+              "1 rue des Chanoines 68500 Guebwiller"
+            ]
+          ],
+          "precision": "Annuaire : « Foyer protestant ». La paroisse le situe 1 rue des Chanoines (protestants-guebwiller.com)."
         },
         {
           "ville": "Sierentz",
@@ -3180,7 +3227,18 @@
         },
         {
           "ville": "Thann",
-          "lieu": "Centre socio-culturel"
+          "lieu": "Centre socio-culturel",
+          "recherche": [
+            [
+              "address",
+              "13 avenue Robert Schuman 68800 Thann"
+            ],
+            [
+              "address",
+              "13 rue Robert Schuman 68800 Thann"
+            ]
+          ],
+          "precision": "Annuaire : « Centre socio-culturel ». 13 avenue Robert Schuman (annuaire du ministère de la Justice, point-justice du centre)."
         }
       ]
     },

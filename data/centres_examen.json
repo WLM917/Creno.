@@ -1786,11 +1786,11 @@
         {
           "ville": "Bastia",
           "lieu": "Centre commercial Le Polygone",
-          "precision": "Annuaire : « Centre commercial Le Polygone ». Voie « Centre Commercial Polygone » de Bastia (liste des voies de la commune) ; Sirene : établissements « centre commercial Montesoro Le Polygone ».",
+          "precision": "Adresse du centre médical du Polygone Montesoro (452 avenue Sampiero Corso, 20600 Bastia) dans l'annuaire 118000 ; centre commercial Montesoro Le Polygone confirmé par Sirene (Insee). Départ approximatif : le parking exact n'est pas connu.",
           "recherche": [
             [
               "address",
-              "Centre Commercial Polygone Bastia"
+              "452 avenue Sampiero Corso Bastia"
             ]
           ]
         }
@@ -3385,7 +3385,19 @@
         },
         {
           "ville": "Hasparren",
-          "lieu": "Place du Marché couvert"
+          "lieu": "Place du Marché couvert",
+          "recherche": [
+            [
+              "address",
+              "place Verdun Hasparren"
+            ]
+          ],
+          "point": {
+            "lat": 43.38403,
+            "lon": -1.3054,
+            "source": "position du marché de Hasparren, place Verdun (Office de tourisme Pays Basque)"
+          },
+          "precision": "Place Verdun : adresse du marché du samedi (mairie et Office de tourisme Pays Basque). Départ approximatif : aucune source ne dit que c'est le « marché couvert » de l'annuaire."
         },
         {
           "ville": "Orthez",
@@ -3956,7 +3968,7 @@
         {
           "ville": "Fécamp",
           "lieu": "Rue Traversière, parking du gymnase",
-          "precision": "Préfecture de Seine-Maritime : « Rue Traversière, parking du gymnase » (rue absente de la Base Adresse Nationale). Recensement des équipements sportifs : salle Tony Parker au complexe du Ramponneau, rue Traversière.",
+          "precision": "Gymnase Tony Parker, complexe du Ramponneau, rue Traversière (rue absente de la Base Adresse Nationale). Départ approximatif : position du stade du parc Ramponneau, rue des Jardiniers, dans le Recensement des équipements sportifs.",
           "recherche": [
             [
               "poi",
@@ -3966,7 +3978,12 @@
               "poi",
               "Complexe du Ramponneau Fécamp"
             ]
-          ]
+          ],
+          "point": {
+            "lat": 49.74428,
+            "lon": 0.36701,
+            "source": "stade du parc Ramponneau, Recensement des équipements sportifs (ministère des Sports), via cartes-2-france.com"
+          }
         },
         {
           "ville": "Elbeuf",

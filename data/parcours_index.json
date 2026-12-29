@@ -3683,6 +3683,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "44-bouguenais",
+   "dep": "44",
+   "ville": "Bouguenais",
+   "nb": 5,
+   "minutes": [
+    34,
+    36,
+    33,
+    35,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "44-chateaubriant",
    "dep": "44",
    "ville": "Châteaubriant",
@@ -3707,6 +3721,20 @@
     34,
     31,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "44-machecoul",
+   "dep": "44",
+   "ville": "Machecoul",
+   "nb": 5,
+   "minutes": [
+    36,
+    36,
+    32,
+    31,
+    32
    ],
    "date": "2026-12-29"
   },
@@ -3985,6 +4013,20 @@
     38,
     32,
     44
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "49-angers-2",
+   "dep": "49",
+   "ville": "Angers (Écouflant)",
+   "nb": 5,
+   "minutes": [
+    33,
+    33,
+    35,
+    37,
+    31
    ],
    "date": "2026-12-29"
   },

@@ -867,7 +867,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     5 parcours (gares de Chasseneuil, Confolens, Jonzac, Lesparre d'après SNCF / TER ; Surgères 18 rue du Lavoir ; Montpon avenue
     Georges Pompidou, seul Intermarché ; Hagetmau arènes ; Villeneuve-sur-Lot 54 rue de Coquard ; Oloron rue Jules Supervielle
     (acceslibre) ; Civray rue Victor Hugo (site de la ville relevé par ChatGPT, illisible pour Claude) ; Bellac 6 rue des Rochettes).
-    Toujours sans départ : Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
+    Occitanie (lot de ChatGPT) : 6 centres à 5 parcours : Villeneuve-lès-Avignon (point GPS du marché, place Charles David,
+    provenceguide.com ; place absente de la BAN), Marvejols (esplanade de l'Europe), Tarbes (boulevard du Président Kennedy,
+    approximatif), Ille-sur-Têt (2 rue Danton, gare), Caussade (avenue du 8 Mai 1945 : la rue des Républicains espagnols, nommée
+    en 2014 face à la gare, est absente de la BAN), Clermont-l'Hérault (point GPS de l'esplanade de la gare, Hérault Tourisme).
+    Toujours sans départ : Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
+    Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.

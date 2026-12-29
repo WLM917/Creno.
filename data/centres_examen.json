@@ -1104,10 +1104,15 @@
           "lieu": "Place de SAM Expo",
           "recherche": [
             [
+              "address",
+              "22 quai Pluviôse Saint-Amand-Montrond"
+            ],
+            [
               "poi",
               "SAM Expo Saint-Amand-Montrond"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « place de SAM Expo ». La ville indique que l'arrêt de bus « Quai Pluviôse » dessert « Parc Montagnac - Sam Expo » (horaires du bus, ville-saint-amand-montrond.fr) ; la halle SAM Expo est au 20-22 quai Pluviôse (pages des salons qui s'y tiennent)."
         },
         {
           "ville": "Aubigny-sur-Nère",
@@ -1480,7 +1485,9 @@
         {
           "ville": "Nogent-le-Rotrou (Margon)",
           "lieu": "Parking de la Halle, 1 rue de la Cloche",
-          "note": "L'annuaire écrit « 28400 Margon » pour le centre de Nogent-le-Rotrou."
+          "note": "L'annuaire écrit « 28400 Margon » pour le centre de Nogent-le-Rotrou.",
+          "commune": "Arcisses",
+          "precision": "Margon fait partie de la commune nouvelle d'Arcisses depuis 2019. Site de la mairie d'Arcisses (page des associations) : « Mairie de Margon, halle / 1 rue de la Cloche, Margon / 28400 ARCISSES »."
         }
       ]
     },
@@ -1952,20 +1959,34 @@
           "lieu": "Parking de la salle des fêtes",
           "recherche": [
             [
+              "address",
+              "4 avenue André Malraux La Châtre"
+            ],
+            [
               "poi",
               "Salle des fêtes La Châtre"
             ]
-          ]
+          ],
+          "precision": "acceslibre (base publique des établissements) : « Salle des fêtes de La Châtre », 4 avenue André Malraux 36400 La Châtre, avec parking."
         },
         {
           "ville": "Buzançais",
           "lieu": "Parking de la piscine",
           "recherche": [
             [
+              "address",
+              "allée des Sports Buzançais"
+            ],
+            [
+              "address",
+              "place de Verdun Buzançais"
+            ],
+            [
               "poi",
               "Piscine Buzançais"
             ]
-          ]
+          ],
+          "precision": "Adresse de la piscine : « allée des Sports » d'après la page Piscine du site de la mairie (relevée par ChatGPT ; le site ne répondait pas pour Claude) ; « place Verdun » d'après les annuaires de piscines (guide-piscine.fr, piscineinfoservice.com). Départ approximatif."
         },
         {
           "ville": "Valençay",
@@ -1990,7 +2011,7 @@
           "ville": "Tours (Parçay-Meslay)",
           "lieu": "ZA de la Coudrière",
           "commune": "Parçay-Meslay",
-          "precision": "Annuaire : « ZA de la Coudrière ». Le lieu-dit La Coudrière est à Parçay-Meslay (adresse « La Coudrière 37210 »). Repli : la rue de l'Étain, d'où part l'itinéraire du site monparcourspermis.com au départ de ce centre (source non officielle).",
+          "precision": "Annuaire : « ZA de la Coudrière ». Préfecture d'Indre-et-Loire (Suivi des attestations de conformité, 2020) : « Centre d'examen de permis de conduire, ZA La Coudrière II, 37210 PARCAY-MESLAY ». La Coudrière est absente de la Base Adresse Nationale : repli sur la rue de l'Étain, d'où part l'itinéraire du site monparcourspermis.com au départ de ce centre (source non officielle).",
           "recherche": [
             [
               "address",

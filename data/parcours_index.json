@@ -3223,6 +3223,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "37-tours",
+   "dep": "37",
+   "ville": "Tours (Parçay-Meslay)",
+   "nb": 5,
+   "minutes": [
+    38,
+    30,
+    36,
+    32,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "38-bourgoin-jallieu",
    "dep": "38",
    "ville": "Bourgoin-Jallieu",

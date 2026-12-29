@@ -1982,7 +1982,18 @@
         {
           "ville": "Tours (Parçay-Meslay)",
           "lieu": "ZA de la Coudrière",
-          "commune": "Parçay-Meslay"
+          "commune": "Parçay-Meslay",
+          "precision": "Annuaire : « ZA de la Coudrière ». Le lieu-dit La Coudrière est à Parçay-Meslay (adresse « La Coudrière 37210 »). Repli : la rue de l'Étain, d'où part l'itinéraire du site monparcourspermis.com au départ de ce centre (source non officielle).",
+          "recherche": [
+            [
+              "address",
+              "La Coudrière 37210 Parçay-Meslay"
+            ],
+            [
+              "address",
+              "rue de l'Étain 37210 Parçay-Meslay"
+            ]
+          ]
         },
         {
           "ville": "Amboise",

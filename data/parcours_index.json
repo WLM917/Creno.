@@ -9238,6 +9238,18 @@
    "date": "2026-12-29"
   },
   {
+   "id": "976-bandraboua",
+   "dep": "976",
+   "ville": "Bandraboua",
+   "nb": 3,
+   "minutes": [
+    36,
+    39,
+    41
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "976-chirongui",
    "dep": "976",
    "ville": "Chirongui",
@@ -9255,9 +9267,13 @@
    "id": "976-dembeni",
    "dep": "976",
    "ville": "Dembéni",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    32
+    32,
+    42,
+    51,
+    37,
+    50
    ],
    "date": "2026-12-29"
   },

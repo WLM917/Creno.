@@ -884,7 +884,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     L'Île-Rousse (chemin du Fogata) : 5 parcours chacun ; Porto-Vecchio (DDT d'après Sirene, « Strittonu Munsuetus Alessandri » dans la
     BAN ; 2 parcours). Propriano (Vigna Majo) et Corte (avenue du 9 Septembre) : départ trouvé mais aucune boucle de 30 min dans 4 km
     (relief) ; champ facultatif rayon (mètres) d'un centre : rues téléchargées et étapes cherchées plus loin (ECHELLE = rayon / 4 km
-    dans parcours_calcul.py ; le cache OSM garde son rayon) ; à 8 km : Propriano 4 parcours, Corte 3.
+    dans parcours_calcul.py ; le cache OSM garde son rayon) ; à 8 km : Propriano 4 parcours, Corte 3 ; puis Saint-Léger-des-Vignes
+    (1 -> 5), Bar-sur-Aube (1 -> 5), Moûtiers (2 -> 5), départs inchangés, plus long trajet sans consigne 5,5 à 6,7 km.
+    Encore 55 centres à moins de 5 parcours (liste : parcours_index.json, nb < 5) : candidats au même réglage.
     Bastia (centre commercial Le Polygone) : introuvable dans la BAN.
     Toujours sans départ : Bastia, Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
     Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,

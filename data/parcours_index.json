@@ -1223,6 +1223,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "16-chasseneuil-sur-bonnieure",
+   "dep": "16",
+   "ville": "Chasseneuil-sur-Bonnieure",
+   "nb": 5,
+   "minutes": [
+    34,
+    34,
+    32,
+    35,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "16-cognac",
    "dep": "16",
    "ville": "Cognac",
@@ -1237,6 +1251,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "16-confolens",
+   "dep": "16",
+   "ville": "Confolens",
+   "nb": 5,
+   "minutes": [
+    33,
+    40,
+    35,
+    36,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "16-ruffec",
    "dep": "16",
    "ville": "Ruffec",
@@ -1247,6 +1275,20 @@
     30,
     32,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "17-jonzac",
+   "dep": "17",
+   "ville": "Jonzac",
+   "nb": 5,
+   "minutes": [
+    32,
+    30,
+    32,
+    32,
+    32
    ],
    "date": "2026-12-29"
   },
@@ -1329,6 +1371,20 @@
     33,
     32,
     36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "17-surgeres",
+   "dep": "17",
+   "ville": "Surgères",
+   "nb": 5,
+   "minutes": [
+    36,
+    31,
+    32,
+    41,
+    32
    ],
    "date": "2026-12-29"
   },
@@ -1775,6 +1831,20 @@
     37,
     40,
     39
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "24-montpon-menesterol",
+   "dep": "24",
+   "ville": "Montpon-Ménestérol",
+   "nb": 5,
+   "minutes": [
+    37,
+    30,
+    31,
+    32,
+    34
    ],
    "date": "2026-12-29"
   },
@@ -2802,6 +2872,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "33-lesparre-medoc",
+   "dep": "33",
+   "ville": "Lesparre-Médoc",
+   "nb": 5,
+   "minutes": [
+    36,
+    31,
+    30,
+    36,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "33-libourne",
    "dep": "33",
    "ville": "Libourne",
@@ -3542,6 +3626,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "40-hagetmau",
+   "dep": "40",
+   "ville": "Hagetmau",
+   "nb": 5,
+   "minutes": [
+    34,
+    36,
+    34,
+    37,
+    36
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "40-labouheyre",
    "dep": "40",
    "ville": "Labouheyre",
@@ -4040,6 +4138,20 @@
     34,
     34,
     30
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "47-villeneuve-sur-lot",
+   "dep": "47",
+   "ville": "Villeneuve-sur-Lot",
+   "nb": 5,
+   "minutes": [
+    36,
+    33,
+    37,
+    37,
+    31
    ],
    "date": "2026-12-29"
   },
@@ -5546,6 +5658,20 @@
    "minutes": [
     37,
     35
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "64-oloron-sainte-marie",
+   "dep": "64",
+   "ville": "Oloron-Sainte-Marie",
+   "nb": 5,
+   "minutes": [
+    35,
+    35,
+    31,
+    31,
+    37
    ],
    "date": "2026-12-29"
   },
@@ -7589,6 +7715,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "86-civray",
+   "dep": "86",
+   "ville": "Civray",
+   "nb": 5,
+   "minutes": [
+    30,
+    38,
+    34,
+    41,
+    31
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "86-loudun",
    "dep": "86",
    "ville": "Loudun",
@@ -7626,6 +7766,20 @@
     34,
     39,
     31,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "87-bellac",
+   "dep": "87",
+   "ville": "Bellac",
+   "nb": 5,
+   "minutes": [
+    31,
+    34,
+    37,
+    39,
     33
    ],
    "date": "2026-12-29"

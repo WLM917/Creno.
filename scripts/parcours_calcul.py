@@ -941,7 +941,7 @@ def google_simule(g, depart, etapes_k, limite=4 * 3600):
     return fin[1] if fin else None
 
 
-GM_FORCEES = 6  # étapes qui font suivre les détours voulus ; les autres lèvent les hésitations (voir _hesitations)
+GM_FORCEES = 5  # étapes qui font suivre les détours voulus ; les autres lèvent les hésitations (voir _hesitations)
 
 
 def _hesitations(g, depart, route, bornes):
@@ -1025,7 +1025,7 @@ def reproductible(g, depart, trajet, nb=GM_ETAPES):
         for f in finales:
             f["s"] = cum[f["i"]]
         for rapport, a, b, evites in sorted(_hesitations(g, depart, route, [f["i"] for f in finales]))[:nb - len(finales)]:
-            if rapport > 1.12 or len(finales) >= nb:
+            if rapport > 1.2 or len(finales) >= nb:
                 break
             lo, hi = cum[evites[0]], cum[evites[-1] + 1]
             libres = [c for c in cands if lo <= c["s"] <= hi]

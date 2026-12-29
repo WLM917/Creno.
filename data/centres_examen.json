@@ -805,7 +805,8 @@
               "place du Jard 10200 Bar-sur-Aube"
             ]
           ],
-          "precision": "Annuaire : « Place du Jars ». La mairie écrit « place du Jard » (barsuraube.fr, page du boulodrome)."
+          "precision": "Annuaire : « Place du Jars ». La mairie écrit « place du Jard » (barsuraube.fr, page du boulodrome). Rayon des rues porté à 8 km (peu de boucles de 30 min dans 4 km).",
+          "rayon": 8000
         },
         {
           "ville": "Troyes (Sainte-Savine)",
@@ -2961,13 +2962,14 @@
           "ville": "Decize (Saint-Léger-des-Vignes)",
           "lieu": "Centre social",
           "commune": "Saint-Léger-des-Vignes",
-          "precision": "Annuaire : « Centre social », commune Saint-Léger-des-Vignes. Sud Nivernais Communauté : « Centre social Robert Billoué », place du 11 Novembre, 58300 Saint-Léger-des-Vignes.",
+          "precision": "Annuaire : « Centre social », commune Saint-Léger-des-Vignes. Sud Nivernais Communauté : « Centre social Robert Billoué », place du 11 Novembre, 58300 Saint-Léger-des-Vignes. Rayon des rues porté à 8 km (peu de boucles de 30 min dans 4 km).",
           "recherche": [
             [
               "address",
               "place du 11 Novembre Saint-Léger-des-Vignes"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Clamecy",
@@ -3721,13 +3723,14 @@
         {
           "ville": "Moûtiers",
           "lieu": "Place de la Mairie",
-          "precision": "Annuaire : « Place de la Mairie ». Mairie (banatic, ministère de l'Intérieur) : 8 place de l'Hôtel de Ville. Moûtiers a aussi une place de l'Ancienne Mairie, dans le même petit centre : départ approximatif devant la mairie actuelle.",
+          "precision": "Annuaire : « Place de la Mairie ». Mairie (banatic, ministère de l'Intérieur) : 8 place de l'Hôtel de Ville. Moûtiers a aussi une place de l'Ancienne Mairie, dans le même petit centre : départ approximatif devant la mairie actuelle. Rayon des rues porté à 8 km (peu de boucles de 30 min dans 4 km).",
           "recherche": [
             [
               "address",
               "8 place de l'Hôtel de Ville Moûtiers"
             ]
-          ]
+          ],
+          "rayon": 8000
         }
       ]
     },

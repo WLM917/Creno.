@@ -6275,6 +6275,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "75-saint-leu-la-foret",
+   "dep": "75",
+   "ville": "Saint-Leu-la-Forêt",
+   "nb": 5,
+   "minutes": [
+    38,
+    38,
+    32,
+    40,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "76-barentin",
    "dep": "76",
    "ville": "Barentin",
@@ -6355,6 +6369,20 @@
     34,
     32,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "76-le-havre",
+   "dep": "76",
+   "ville": "Le Havre (Octeville-sur-Mer)",
+   "nb": 5,
+   "minutes": [
+    33,
+    30,
+    34,
+    32,
+    30
    ],
    "date": "2026-12-29"
   },

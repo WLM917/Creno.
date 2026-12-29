@@ -2329,7 +2329,18 @@
         },
         {
           "ville": "Yssingeaux",
-          "lieu": "Parking de l'Auberge d'Yssingeaux, ZI de la Guide"
+          "lieu": "Parking de l'Auberge d'Yssingeaux, ZI de la Guide",
+          "precision": "Annuaire : « Parking de l'Auberge d'Yssingeaux, ZI de la Guide ». La Petite Auberge (restaurant, bar, hôtel) est dans la ZI La Guide (annuaire des restaurants de la commune, relevé par ChatGPT) ; bottin.fr : 270 avenue de la Guide. Office de tourisme : Idée gourmande, 405 avenue de la Guide, même zone. Départ approximatif.",
+          "recherche": [
+            [
+              "address",
+              "270 avenue de la Guide Yssingeaux"
+            ],
+            [
+              "address",
+              "avenue de la Guide Yssingeaux"
+            ]
+          ]
         },
         {
           "ville": "Langeac",
@@ -3198,7 +3209,14 @@
         },
         {
           "ville": "La Bourboule",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». Office de tourisme du Massif du Sancy : arrêt du car P46 à l'« ancienne gare SNCF (avenue des États-Unis) ». Place absente de la Base Adresse Nationale : départ sur l'avenue de l'ancienne gare.",
+          "recherche": [
+            [
+              "address",
+              "avenue des États-Unis La Bourboule"
+            ]
+          ]
         },
         {
           "ville": "Billom",
@@ -3214,7 +3232,14 @@
         },
         {
           "ville": "Puy-Guillaume",
-          "lieu": "Place de l'Hôtel de Ville"
+          "lieu": "Place de l'Hôtel de Ville",
+          "precision": "Annuaire : « Place de l'Hôtel de Ville ». Mairie (banatic, ministère de l'Intérieur) : 1 place Jean Jaurès. Départ devant la mairie.",
+          "recherche": [
+            [
+              "address",
+              "1 place Jean Jaurès Puy-Guillaume"
+            ]
+          ]
         },
         {
           "ville": "Thiers",
@@ -3635,7 +3660,14 @@
         },
         {
           "ville": "Moûtiers",
-          "lieu": "Place de la Mairie"
+          "lieu": "Place de la Mairie",
+          "precision": "Annuaire : « Place de la Mairie ». Mairie (banatic, ministère de l'Intérieur) : 8 place de l'Hôtel de Ville. Moûtiers a aussi une place de l'Ancienne Mairie, dans le même petit centre : départ approximatif devant la mairie actuelle.",
+          "recherche": [
+            [
+              "address",
+              "8 place de l'Hôtel de Ville Moûtiers"
+            ]
+          ]
         }
       ]
     },

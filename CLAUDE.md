@@ -844,6 +844,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     170 boulevard André Brémont (acceslibre ; « 131 rue d'Ermont » de Gemini écarté, sans source), Le Havre de la rue Louis Blériot
     (adresse de l'aéroport dans l'AIP France, sans numéro). Fécamp : gymnase Tony Parker (rue Traversière) absent de la BAN, il faut un
     point. Choisy-le-Roi : Gemini disait « pas de centre B », FAUX, la DRIEAT le liste (« centre secondaire », sans adresse).
+    Même jour : Carvin (point du Recensement des équipements sportifs, route de Meurchin), Tréguier (rue de Minihy, sans numéro),
+    Landivisiau (8 Quillivant, Plougourvest ; ville « Landivisiau (Plougourvest) »), Parçay-Meslay (rue de l'Étain, où commence
+    l'itinéraire de monparcourspermis.com, source non officielle ; La Coudrière absente de la BAN). Toujours sans départ : Fécamp,
+    Prouvy, Vervins, Proville, Liévin, Ploërmel, Bouguenais (allée des Ponts et Chaussées = « route métropolitaine M 751 A » pour
+    danaire.fr) et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

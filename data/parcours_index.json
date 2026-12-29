@@ -1358,6 +1358,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "18-saint-amand-montrond",
+   "dep": "18",
+   "ville": "Saint-Amand-Montrond",
+   "nb": 5,
+   "minutes": [
+    35,
+    34,
+    31,
+    31,
+    34
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "18-vierzon",
    "dep": "18",
    "ville": "Vierzon",
@@ -2147,6 +2161,20 @@
     37,
     33,
     36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "28-nogent-le-rotrou",
+   "dep": "28",
+   "ville": "Nogent-le-Rotrou (Margon)",
+   "nb": 5,
+   "minutes": [
+    35,
+    35,
+    39,
+    33,
+    33
    ],
    "date": "2026-12-29"
   },
@@ -3108,6 +3136,18 @@
    "date": "2026-12-29"
   },
   {
+   "id": "36-buzancais",
+   "dep": "36",
+   "ville": "Buzançais",
+   "nb": 3,
+   "minutes": [
+    45,
+    35,
+    30
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "36-chateauroux",
    "dep": "36",
    "ville": "Châteauroux (Déols)",
@@ -3146,6 +3186,20 @@
     33,
     35,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "36-la-chatre",
+   "dep": "36",
+   "ville": "La Châtre",
+   "nb": 5,
+   "minutes": [
+    30,
+    33,
+    37,
+    39,
+    37
    ],
    "date": "2026-12-29"
   },

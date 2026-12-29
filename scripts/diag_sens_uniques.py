@@ -123,6 +123,31 @@ def tester(way, resources, P):
         res[r] = "ignore" if remonte else ("respecte" if bon_ok else "incertain")
     return res
 
+def capacites():
+    """Ressources, profils et contraintes (« éviter… ») du service d'itinéraire de la Géoplateforme."""
+    dire("## Service d'itinéraire de la Géoplateforme : ce qu'il permet")
+    try:
+        j = http_json("https://data.geopf.fr/navigation/getcapabilities", timeout=60)
+    except Exception as e:
+        dire(f"- getcapabilities n'a pas répondu : {e}")
+        return
+    brut = json.dumps(j, ensure_ascii=False)
+    dire(f"- Taille de la réponse : {len(brut)} caractères")
+    for res in j.get("resources", []):
+        dire(f"### {res.get('id')}")
+        for op in res.get("availableOperations", []):
+            if op.get("id") != "route":
+                continue
+            for prm in op.get("availableParameters", []):
+                pid = prm.get("id")
+                vals = prm.get("values")
+                if pid in ("profile", "optimization", "constraints", "waysAttributes", "intermediates", "getBbox"):
+                    dire(f"- {pid} : " + json.dumps(vals, ensure_ascii=False)[:1500])
+    s = os.environ.get("GITHUB_STEP_SUMMARY")
+    if s:
+        with open(s, "a", encoding="utf-8") as f:
+            f.write("\n".join(lignes) + "\n")
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--communes", default="91549,91228,91377,35238,69381,75111")
@@ -130,7 +155,11 @@ def main():
     ap.add_argument("--resources", default="bdtopo-osrm,bdtopo-valhalla,bdtopo-pgr")
     ap.add_argument("--cible", default="")
     ap.add_argument("--muettes", default="91549", help="communes dont on n'écrit pas les noms de rues")
+    ap.add_argument("--capacites", action="store_true", help="écrit seulement ce que permet le service d'itinéraire")
     a = ap.parse_args()
+    if a.capacites:
+        capacites()
+        return
     resources = [r for r in a.resources.split(",") if r]
     muettes = set(a.muettes.split(","))
     rnd = random.Random(29122026)

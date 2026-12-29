@@ -15,6 +15,9 @@ on:
       cible:
         description: "Empreinte sha256 d'un nom de rue à tester en entier (facultatif)"
         default: ""
+      capacites:
+        description: "oui = écrire seulement ce que permet le service d'itinéraire (contraintes, profils)"
+        default: "non"
 
 permissions:
   contents: read
@@ -31,3 +34,4 @@ jobs:
           --communes "${{ inputs.communes }}"
           --par-commune "${{ inputs.par_commune }}"
           --cible "${{ inputs.cible }}"
+          ${{ inputs.capacites == 'oui' && '--capacites' || '' }}

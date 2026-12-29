@@ -4006,7 +4006,7 @@
   // Vrais panneaux du code de la route sur la carte (dessins de Wikimedia Commons déjà sur le site, CC BY-SA, crédits sous la carte).
   // Ils montrent la règle à appliquer à cet endroit, pas forcément un panneau posé (une priorité à droite n'a souvent aucun panneau).
   var PARCOURS_PANNEAUX = { giratoire: "AB25", feux: "A17", stop: "AB4", cedez: "AB3a", priorite: "AB1",
-    insertion: "C107", sortie: "C107", pn: "A7", tram: "A9b" };
+    insertion: "C107", sortie: "C107", pn: "A7", tram: "A9b", interdit: "B1" };
   function panneauParcours(t, taille) {
     var code = PARCOURS_PANNEAUX[t];
     return code ? '<img class="pc-panneau" src="' + esc(ROOT + "assets/panneaux/" + code + ".svg") + '" alt="" width="' + taille + '" height="' + taille + '" decoding="async">' : "";
@@ -4142,8 +4142,9 @@
     feux: "Feux tricolores.", pn: "Passage à niveau.", tram: "Voies de tramway. Laisse passer le tram." };
   // annonce des panneaux et carrefours du parcours : « Attention, stop dans 100 mètres. Arrêt complet. »
   var PARCOURS_NOMS = { stop: "stop", priorite: "priorité à droite probable", cedez: "cédez-le-passage", feux: "feux tricolores",
-    pn: "passage à niveau", tram: "voies de tramway" };
-  var PARCOURS_CONSIGNES = { stop: "Arrêt complet.", priorite: "Regarde à droite.", tram: "Laisse passer le tram." };
+    pn: "passage à niveau", tram: "voies de tramway", interdit: "sens interdit possible" };
+  var PARCOURS_CONSIGNES = { stop: "Arrêt complet.", priorite: "Regarde à droite.", tram: "Laisse passer le tram.",
+    interdit: "Ne prends pas la rue si tu vois le panneau. Suis les panneaux." };
   function arrondiParcours(m) { return m < 100 ? Math.max(10, Math.round(m / 10) * 10) : Math.round(m / 50) * 50; }
   function phraseParcours(e, dist) {
     if (e.t === "depart") return e.txt;
@@ -4889,10 +4890,12 @@
     return m < 60 ? m + " min" : Math.floor(m / 60) + " h " + (m % 60 < 10 ? "0" : "") + (m % 60);
   }
   // trajet de ta position jusqu'au départ du parcours (Géoplateforme), au format du guidage
-  function navItineraire(o, lat, lon, arrivee) {
+  // via : point de passage [lat, lon] (pour contourner un virage interdit), facultatif
+  function navItineraire(o, lat, lon, arrivee, via) {
     var fin = llParcours(o, arrivee[0], arrivee[1]);
     var url = "https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car&optimization=fastest" +
       "&start=" + lon.toFixed(6) + "," + lat.toFixed(6) + "&end=" + fin[1].toFixed(6) + "," + fin[0].toFixed(6) +
+      (via ? "&intermediates=" + via[1].toFixed(6) + "," + via[0].toFixed(6) : "") +
       "&getSteps=true&geometryFormat=geojson&distanceUnit=meter&timeUnit=second&waysAttributes=name";
     return fetch(url).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
@@ -4901,27 +4904,201 @@
       });
     }).then(function (j) {
       var pts = (j.geometry.coordinates || []).map(function (c) { return xyParcours(o, c[1], c[0]); });
-      var items = [], dist = 0, por = (j.portions || [])[0] || {};
-      (por.steps || []).forEach(function (st) {
-        var g = ((st.geometry || {}).coordinates || [])[0], ins = st.instruction || {}, rue = nomRue(st.attributes);
-        var xy = g ? xyParcours(o, g[1], g[0]) : [0, 0], e = null;
-        if (ins.type === "depart") e = { t: "depart", txt: "Direction le centre d'examen" + (rue ? ", par " + rue : "") + "." };
-        else if (ins.type === "arrive") e = null;
-        else if (ins.type && !/exit (roundabout|rotary)/.test(ins.type) && !(ins.type === "new name" && /straight/.test(ins.modifier || "")))
-          e = phraseVirage(ins, rue, ins.exit);
-        if (e) { e.d = Math.round(dist); e.x = xy[0]; e.y = xy[1]; items.push(e); }
-        dist += +st.distance || 0;
+      var items = [], dist = 0, portions = j.portions || [];
+      portions.forEach(function (por, ip) {
+        (por.steps || []).forEach(function (st) {
+          var g = ((st.geometry || {}).coordinates || [])[0], ins = st.instruction || {}, rue = nomRue(st.attributes);
+          var xy = g ? xyParcours(o, g[1], g[0]) : [0, 0], e = null;
+          if (ins.type === "depart") e = ip === 0 ? { t: "depart", txt: "Direction le centre d'examen" + (rue ? ", par " + rue : "") + "." } : null;
+          else if (ins.type === "arrive") e = null;   // le point de passage n'est pas annoncé
+          else if (ins.type && !/exit (roundabout|rotary)/.test(ins.type) && !(ins.type === "new name" && /straight/.test(ins.modifier || "")))
+            e = phraseVirage(ins, rue, ins.exit);
+          if (e) { e.d = Math.round(dist); e.x = xy[0]; e.y = xy[1]; items.push(e); }
+          dist += +st.distance || 0;
+        });
       });
       var total = +j.distance || dist;
       items.push({ t: "arrivee", txt: "Tu arrives au centre d'examen. Le parcours commence ici.", d: Math.round(total), x: arrivee[0], y: arrivee[1] });
       return { tr: navTrace(pts, total), items: items, duree: +j.duration || total / 8 };
     });
   }
+  // ---- Sens interdits (29 décembre 2026, après l'essai de William : l'IGN l'envoyait à contresens près de chez lui).
+  // Le calcul de l'IGN ne connaît pas toujours un sens unique. Chaque trajet est donc vérifié :
+  //  1. avec les virages que l'élève a signalés « interdits » (gardés SUR SON APPAREIL, localStorage « creno-interdits ») ;
+  //  2. avec les rues à sens unique d'OpenStreetMap le long du trajet (serveur Overpass, mis en cache pendant la séance).
+  // S'il prend un virage interdit, on redemande le trajet en le faisant passer tout droit, à droite ou à gauche à cet
+  // endroit ; sans solution, le GPS prévient « sens interdit possible, suis les panneaux ». Les panneaux passent toujours avant.
+  var INTERDITS_CLE = "creno-interdits";
+  function ecartCap(a, b) { var d = Math.abs(((a - b) % 360 + 360) % 360); return d > 180 ? 360 - d : d; }
+  function interditsLus() {
+    try { var v = JSON.parse(localStorage.getItem(INTERDITS_CLE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+  }
+  function interditsEcrire(v) {
+    try { if (v.length) localStorage.setItem(INTERDITS_CLE, JSON.stringify(v.slice(-50))); else localStorage.removeItem(INTERDITS_CLE); } catch (e) { /* refusé */ }
+  }
+  function interditAjouter(lat, lon, cap) {
+    var v = interditsLus().filter(function (i) {
+      return !(Math.abs(i.a - lat) < 0.0002 && Math.abs(i.o - lon) < 0.0003 && ecartCap(i.c, cap) < 40);
+    });
+    v.push({ a: +lat.toFixed(6), o: +lon.toFixed(6), c: Math.round(cap), t: Date.now() });
+    interditsEcrire(v);
+  }
+  // les passages du trajet par un virage interdit, du premier au dernier : [{ s, x, y, c, cin }]
+  // (c = direction interdite en sortant du point, cin = direction en arrivant, null au tout début du trajet)
+  function navViolations(o, tr, interdits) {
+    var res = [];
+    interdits.forEach(function (it) {
+      var p = xyParcours(o, it.a, it.o), passe = null;
+      var fin = function () {
+        if (!passe) return;
+        var c = navCap(tr, passe.s + 10);
+        if (c !== null && ecartCap(c, it.c) < 40) {
+          res.push({ s: passe.s, x: p[0], y: p[1], c: it.c, cin: passe.s > 30 ? navCap(tr, Math.max(0, passe.s - 45)) : null, osm: !!it.osm });
+        }
+        passe = null;
+      };
+      for (var i = 1; i < tr.pts.length; i++) {
+        var a = tr.pts[i - 1], b = tr.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
+        var u = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
+        var d = Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]);
+        if (d <= 20) { if (!passe || d < passe.d) passe = { d: d, s: tr.cum[i - 1] + u * (tr.cum[i] - tr.cum[i - 1]) }; }
+        else fin();
+      }
+      fin();
+    });
+    return res.sort(function (a, b) { return a.s - b.s; });
+  }
+  // rues à sens unique d'OpenStreetMap autour des trajets (Overpass), gardées pendant la séance
+  var SENS_UNIQUES = { ways: {}, couvert: [], pause: 0 };
+  var OVERPASS_URL = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
+  var PAS_VOITURE = /^(footway|cycleway|path|pedestrian|steps|bridleway|corridor|platform|busway|bus_guideway|construction|proposed)$/;
+  function sensUniquesAutour(o, tr) {
+    var manque = [], run = [], runs = [];
+    for (var s = 0; s <= tr.total + 39; s += 40) {
+      var q = navPoint(tr, Math.min(s, tr.total)), ll = llParcours(o, q[0], q[1]);
+      var vu = SENS_UNIQUES.couvert.some(function (c) { return Math.abs(c[0] - ll[0]) < 0.00027 && Math.abs(c[1] - ll[1]) < 0.0004; });
+      if (vu) { if (run.length) runs.push(run); run = []; }
+      else { run.push(ll); manque.push(ll); }
+    }
+    if (run.length) runs.push(run);
+    if (!manque.length || Date.now() < SENS_UNIQUES.pause) return Promise.resolve();
+    var morceaux = runs.map(function (r) {
+      if (r.length === 1) r = [r[0], r[0]];
+      return 'way(around:25,' + r.map(function (c) { return c[0].toFixed(5) + "," + c[1].toFixed(5); }).join(",") + ')["highway"]["oneway"~"^(yes|-1|1|true)$"];';
+    });
+    var corps = "data=" + encodeURIComponent("[out:json][timeout:20];(" + morceaux.join("") + ");out tags geom;");
+    var essai = function (k) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var minuteur = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+      return fetch(OVERPASS_URL[k], { method: "POST", body: corps, headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        signal: ctl ? ctl.signal : undefined }).then(function (r) {
+        clearTimeout(minuteur);
+        if (!r.ok) throw new Error("overpass " + r.status);
+        return r.json();
+      }).catch(function (e) {
+        clearTimeout(minuteur);
+        if (k + 1 < OVERPASS_URL.length) return essai(k + 1);
+        throw e;
+      });
+    };
+    return essai(0).then(function (j) {
+      (j.elements || []).forEach(function (w) {
+        var t = w.tags || {};
+        if (!w.geometry || w.geometry.length < 2 || PAS_VOITURE.test(t.highway || "") || t["oneway:motor_vehicle"] === "no") return;
+        var pts = w.geometry.map(function (g) { return [g.lat, g.lon]; });
+        if (t.oneway === "-1") pts.reverse();
+        SENS_UNIQUES.ways[w.id] = pts;
+      });
+      SENS_UNIQUES.couvert = SENS_UNIQUES.couvert.concat(manque).slice(-6000);
+    }).catch(function () { SENS_UNIQUES.pause = Date.now() + 60000; });  // serveur occupé : on réessaiera dans une minute
+  }
+  // endroits où le trajet remonte une rue à sens unique d'OpenStreetMap (au moins 20 m), au format des virages interdits
+  function contreSensOsm(o, tr) {
+    var grille = {}, T = 25, cle = function (x, y) { return Math.floor(x / T) + ":" + Math.floor(y / T); };
+    Object.keys(SENS_UNIQUES.ways).forEach(function (id) {
+      var xy = SENS_UNIQUES.ways[id].map(function (c) { return xyParcours(o, c[0], c[1]); });
+      for (var i = 1; i < xy.length; i++) {
+        var a = xy[i - 1], b = xy[i], seg = { a: a, b: b, cap: (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360 };
+        var n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / T)), deja = {};
+        for (var k = 0; k <= n; k++) {
+          var cx = cle(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n);
+          if (!deja[cx]) { deja[cx] = 1; (grille[cx] = grille[cx] || []).push(seg); }
+        }
+      }
+    });
+    var res = [], debut = null, dernier = null;
+    var clore = function () {
+      if (debut !== null && dernier - debut >= 20) {
+        var p = navPoint(tr, debut), ll = llParcours(o, p[0], p[1]), c = navCap(tr, debut + 10);
+        if (c !== null) res.push({ a: ll[0], o: ll[1], c: c, osm: true });
+      }
+      debut = dernier = null;
+    };
+    for (var s = 0; s <= tr.total; s += 5) {
+      var p = navPoint(tr, s), q = navPoint(tr, Math.min(tr.total, s + 5)), r0 = navPoint(tr, Math.max(0, s - 5));
+      var capR = (Math.atan2(q[0] - r0[0], -(q[1] - r0[1])) * 180 / Math.PI + 360) % 360;
+      var anti = false, para = false, gx = Math.floor(p[0] / T), gy = Math.floor(p[1] / T);
+      for (var ix = -1; ix <= 1; ix++) for (var iy = -1; iy <= 1; iy++) {
+        (grille[(gx + ix) + ":" + (gy + iy)] || []).forEach(function (sg) {
+          var dx = sg.b[0] - sg.a[0], dy = sg.b[1] - sg.a[1], l2 = dx * dx + dy * dy;
+          var u = l2 ? Math.max(0, Math.min(1, ((p[0] - sg.a[0]) * dx + (p[1] - sg.a[1]) * dy) / l2)) : 0;
+          var d = Math.hypot(sg.a[0] + u * dx - p[0], sg.a[1] + u * dy - p[1]), e = ecartCap(capR, sg.cap);
+          if (d <= 7 && e > 150) anti = true;
+          if (d <= 16 && e < 30) para = true;   // chaussées séparées : l'autre sens est juste à côté
+        });
+      }
+      if (anti && !para) { if (debut === null) debut = s; dernier = s; } else clore();
+    }
+    clore();
+    return res;
+  }
+  // trajet de l'IGN vérifié : contourne les virages interdits connus (signalés, ou sens uniques d'OpenStreetMap)
+  function navItineraireSur(o, lat, lon, arrivee) {
+    return navItineraire(o, lat, lon, arrivee).then(function (r) {
+      var verifier = function (route) {
+        return sensUniquesAutour(o, route.tr).then(function () {
+          return navViolations(o, route.tr, interditsLus().concat(contreSensOsm(o, route.tr)));
+        });
+      };
+      return verifier(r).then(function (v) {
+        if (!v.length) return r;
+        var pv = v[0], cin = pv.cin === null ? (pv.c + 180) % 360 : pv.cin, meilleur = null, suite = Promise.resolve();
+        [0, 90, -90].map(function (dc) { return (cin + dc + 360) % 360; })
+          .filter(function (c) { return ecartCap(c, pv.c) >= 40; })
+          .forEach(function (c) {
+            suite = suite.then(function () {
+              var rad = c * Math.PI / 180, q = llParcours(o, pv.x + 45 * Math.sin(rad), pv.y - 45 * Math.cos(rad));
+              return navItineraire(o, lat, lon, arrivee, q).then(function (r2) {
+                if (r2.tr.total > 3 * r.tr.total + 3000) return;
+                return verifier(r2).then(function (v2) {
+                  // le contournement ne doit plus passer par CE virage, ni par un autre avant lui
+                  var encore = v2.filter(function (x) { return Math.hypot(x.x - pv.x, x.y - pv.y) < 25 || x.s < pv.s - 50; });
+                  if (!encore.length && (!meilleur || r2.duree < meilleur.duree)) { meilleur = r2; meilleur.reste = v2; }
+                });
+              }).catch(function () { /* cet essai n'a pas répondu */ });
+            });
+          });
+        return suite.then(function () {
+          var garde = meilleur || r, restes = meilleur ? meilleur.reste : v;
+          if (meilleur) meilleur.contourne = pv;
+          else r.alerte = pv;
+          // virages interdits qu'on n'a pas pu éviter : une alerte juste avant chacun
+          restes.forEach(function (x) {
+            garde.items.push({ t: "interdit", txt: "Attention : sens interdit possible ici. Ne prends pas la rue si tu vois le panneau.",
+              d: Math.max(0, Math.round(x.s - 5)), x: x.x, y: x.y });
+          });
+          garde.items.sort(function (a, b) { return a.d - b.d; });
+          return garde;
+        });
+      });
+    });
+  }
   var NAV_ICONES = {
     recentrer: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>',
     voix: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     muet: '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    vue: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 18l6-12h6l6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v12M5.5 13h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+    vue: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 18l6-12h6l6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v12M5.5 13h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    interdit: '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#d1232a" stroke="#fff" stroke-width="1.5"/><rect x="5.5" y="10" width="13" height="4" rx="0.6" fill="#fff"/></svg>'
   };
   // opts : { o, parcours: { nom, d, min }, items, zone, depart: [x, y], secours() }
   function ouvrirNavigation(opts) {
@@ -4948,9 +5125,22 @@
       '<div class="nav-haut"><div class="nav-man"><span class="nav-ico" aria-hidden="true"></span><span class="nav-man-txt">' +
       '<span class="nav-dist"></span><span class="nav-txt" aria-live="polite"></span></span></div>' +
       '<div class="nav-puis" hidden><span>Puis</span><span class="nav-puis-ico" aria-hidden="true"></span></div>' +
-      '<p class="nav-info" aria-live="polite"></p></div>' +
-      '<div class="nav-cotes"><button type="button" class="nav-rond" data-nav="voix" aria-pressed="true" aria-label="Voix activée">' + NAV_ICONES.voix + '</button>' +
+      '<p class="nav-info" aria-live="polite"></p>' +
+      '<div class="nav-avis" role="note"><p><strong>Les panneaux passent avant le GPS.</strong> Sens interdit, demi-tour interdit, rue fermée : ' +
+      "ne la prends jamais, même si le GPS te la montre. Continue : le trajet se recalcule. Rue interdite sur le trajet ? Touche le panneau rouge.</p>" +
+      '<button type="button" data-nav="compris">Compris</button></div></div>' +
+      '<div class="nav-cotes"><button type="button" class="nav-rond nav-signaler" data-nav="signaler" aria-label="Rue interdite ? Signaler">' + NAV_ICONES.interdit + '</button>' +
+      '<button type="button" class="nav-rond" data-nav="voix" aria-pressed="true" aria-label="Voix activée">' + NAV_ICONES.voix + '</button>' +
       '<button type="button" class="nav-rond" data-nav="vue" aria-pressed="true" aria-label="Vue inclinée (3D)">' + NAV_ICONES.vue + "</button></div>" +
+      '<div class="nav-feuille" role="dialog" aria-modal="true" aria-labelledby="nav-feuille-titre" hidden><div class="nav-feuille-boite">' +
+      '<h2 id="nav-feuille-titre">Le GPS t\'envoie dans une rue interdite ?</h2>' +
+      "<p><strong>Ne la prends pas.</strong> Continue sans manœuvre interdite : le trajet se recalcule tout seul.</p>" +
+      '<div class="nav-eviter-zone"></div>' +
+      '<p class="nav-feuille-petit">Le trajet jusqu\'au centre vient du calcul d\'itinéraire de l\'IGN. Pour faire corriger sa carte, pour tout le monde : ' +
+      'application Cartes IGN, bouton « Signaler », ou <a href="https://cartes.gouv.fr/" target="_blank" rel="noopener">cartes.gouv.fr</a>, ' +
+      'menu « Carte » puis « Signaler une anomalie ». Les parcours autour du centre viennent d\'OpenStreetMap : ' +
+      '<a href="' + esc(link("contact/")) + '" target="_blank" rel="noopener">dis-le-nous</a>, on corrige le parcours.</p>' +
+      '<button type="button" class="nav-feuille-fermer" data-nav="fermer-feuille">Fermer</button></div></div>' +
       '<button type="button" class="nav-recentrer" data-nav="recentrer" hidden>' + NAV_ICONES.recentrer + "Recentrer</button>" +
       '<div class="nav-bas"><div class="nav-bas-txt"><span class="nav-phase"></span><span class="nav-reste"></span><span class="nav-km"></span></div>' +
       '<button type="button" class="nav-quitter" data-nav="quitter">Quitter</button></div>';
@@ -5061,20 +5251,26 @@
       if (etat.calcul) return;
       etat.calcul = true;
       etat.dernierCalcul = Date.now();
+      var n = etat.calcN = (etat.calcN || 0) + 1;   // seul le dernier calcul demandé compte
       info(nouveau ? "Nouvel itinéraire…" : "Calcul du trajet jusqu'au centre d'examen…");
-      navItineraire(o, lat, lon, depart).then(function (r) {
+      navItineraireSur(o, lat, lon, depart).then(function (r) {
+        if (n !== etat.calcN) return;
         etat.calcul = false;
         if (etat.phase !== "approche" && etat.phase !== "attente") return;
         etat.approche = r;
         etat.phase = "approche";
         etat.s = 0;
         etat.dits = {};
-        info("");
+        info(r.contourne ? (r.contourne.osm ? "Trajet corrigé : la carte de l'IGN ne connaît pas un sens unique sur ce trajet." :
+          "Trajet corrigé : il évite le virage que tu as signalé interdit.") : "");
+        if (r.contourne) setTimeout(function () { if (etat.approche === r && !etat.calcul) info(""); }, 9000);
         if (map && map.getSource("nav-approche")) map.getSource("nav-approche").setData(ligne(r.tr));
-        dire(nouveau ? "Nouvel itinéraire." : "C'est parti. Direction le centre d'examen, à " +
+        dire(nouveau ? (r.contourne ? "Nouvel itinéraire, sans le sens interdit." : "Nouvel itinéraire.") :
+          "C'est parti. " + prevenir() + "Direction le centre d'examen, à " +
           (r.tr.total >= 1000 ? (Math.round(r.tr.total / 100) / 10).toString().replace(".", ",") + " kilomètres." : arrondiParcours(r.tr.total) + " mètres."));
         afficher();
       }).catch(function () {
+        if (n !== etat.calcN) return;
         etat.calcul = false;
         etat.phase = etat.phase === "attente" ? "approche" : etat.phase;
         info("Le trajet jusqu'au centre n'a pas pu être calculé. Rends-toi au centre d'examen : le parcours commence dès que tu y es.");
@@ -5087,7 +5283,7 @@
       etat.dits = {};
       etat.horsCompte = 0;
       if (map && map.getSource("nav-approche")) map.getSource("nav-approche").setData(ligne(null));
-      dire("Tu es au centre d'examen. Le parcours commence. " + ((itemsBoucle[0] || {}).txt || ""), true);
+      dire("Tu es au centre d'examen. Le parcours commence. " + prevenir() + ((itemsBoucle[0] || {}).txt || ""), true);
       etat.dits["parcours0e"] = etat.dits["parcours0l"] = etat.dits["parcours0p"] = 1;
     }
 
@@ -5161,13 +5357,70 @@
       ov.remove();
       if (opts.fermer) opts.fermer();
     }
-    function clavier(ev) { if (ev.key === "Escape") fermer(); }
+    // rappel dit une fois par GPS ouvert
+    function prevenir() {
+      if (etat.prevenu) return "";
+      etat.prevenu = true;
+      return "Les panneaux passent toujours avant le GPS. ";
+    }
+    // « Rue interdite ? » : le prochain virage du trajet vers le centre (ou celui qu'on vient de passer)
+    function virageAEviter() {
+      if (etat.phase !== "approche" || !etat.approche) return null;
+      var items = etat.approche.items;
+      for (var j = 0; j < items.length; j++) {
+        var dd = items[j].d - etat.s;
+        if (dd >= -40 && dd <= 600 && /^(gauche|droite|droit|giratoire)$/.test(items[j].t) && items[j].d > 0) return items[j];
+      }
+      return null;
+    }
+    function remplirFeuille() {
+      var e = virageAEviter(), n = interditsLus().length, h = "";
+      if (e) {
+        var dd = e.d - etat.s;
+        h += "<p>Virage du GPS : « " + esc(e.txt) + " »" + (dd > 30 ? " (dans " + arrondiParcours(dd) + " m)" : dd < -10 ? " (juste derrière toi)" : "") + ".</p>" +
+          '<button type="button" class="nav-eviter" data-nav="eviter">' + NAV_ICONES.interdit + "Ce virage est interdit : l'éviter</button>" +
+          '<p class="nav-feuille-petit">Le GPS l\'évitera à chaque fois sur cet appareil. Rien n\'est envoyé à Créno.</p>';
+      } else if (etat.phase === "parcours") {
+        h += "<p>Pendant le parcours, le tracé est fixe : ne prends pas la rue, fais le tour par les rues autorisées et rejoins le parcours plus loin.</p>";
+      }
+      if (n) h += '<p class="nav-feuille-petit">' + n + (n > 1 ? " virages notés interdits" : " virage noté interdit") + " sur cet appareil. " +
+        '<button type="button" class="nav-lien" data-nav="effacer">Les effacer</button></p>';
+      q(".nav-eviter-zone").innerHTML = h;
+    }
+    function ouvrirFeuille() {
+      remplirFeuille();
+      q(".nav-feuille").hidden = false;
+      var b = q(".nav-eviter") || q(".nav-feuille-fermer");
+      if (b) b.focus();
+    }
+    function fermerFeuille() {
+      q(".nav-feuille").hidden = true;
+      q(".nav-signaler").focus();
+    }
+    function clavier(ev) {
+      if (ev.key !== "Escape") return;
+      if (!q(".nav-feuille").hidden) fermerFeuille(); else fermer();
+    }
     document.addEventListener("keydown", clavier);
     ov.addEventListener("click", function (ev) {
       var b = ev.target.closest("[data-nav]");
       if (!b) return;
       var a = b.getAttribute("data-nav");
       if (a === "quitter") fermer();
+      else if (a === "compris") q(".nav-avis").hidden = true;
+      else if (a === "signaler") ouvrirFeuille();
+      else if (a === "fermer-feuille") fermerFeuille();
+      else if (a === "effacer") { interditsEcrire([]); remplirFeuille(); }
+      else if (a === "eviter") {
+        var e = virageAEviter(), c = e ? navCap(etat.approche.tr, e.d + 10) : null;
+        if (!e || c === null) return;
+        var ll0 = llParcours(o, e.x, e.y);
+        interditAjouter(ll0[0], ll0[1], c);
+        fermerFeuille();
+        info("Virage noté interdit. Nouveau trajet…");
+        dire("D'accord, j'évite ce virage.", true);
+        if (etat.lat != null) { etat.calcul = false; calculerApproche(etat.lat, etat.lon, true); }
+      }
       else if (a === "recentrer") {
         etat.suivi = true;
         b.hidden = true;
@@ -5527,7 +5780,8 @@
         '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>Démarrer le GPS</button>' +
         '<button type="button" class="btn btn-ghost" data-guidage="etapes">Étape par étape, sans GPS</button>' +
         '<span class="small">La voix t\'annonce chaque virage, puis « Attention, stop dans 100 mètres », les priorités à droite, les feux… ' +
-        'Pose le téléphone sur un support, ou le passager le tient : ne le touche pas en conduisant.</span></div>' +
+        'Pose le téléphone sur un support, ou le passager le tient : ne le touche pas en conduisant. ' +
+        '<strong>Les panneaux passent toujours avant le GPS</strong> : sens interdit, demi-tour interdit, ne la prends jamais.</span></div>' +
         '<div class="parcours-carte">' +
         '<div class="guidage" role="region" aria-label="Guidage rue par rue" hidden><div class="gd-haut"><span class="gd-ico" aria-hidden="true"></span>' +
         '<span class="gd-textes"><span class="gd-dist"></span><span class="gd-txt" aria-live="polite"></span></span><span class="gd-num"></span></div>' +

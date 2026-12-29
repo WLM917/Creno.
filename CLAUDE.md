@@ -741,6 +741,18 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Vue 3D / 2D, « Recentrer » quand on a bougé la carte. Sans WebGL ou si MapLibre ne charge pas : l'ancien GPS (Leaflet +
     « Suivre ma position »). Confidentialité : la position part à l'IGN seulement pour ce trajet. Testé avec une conduite
     simulée (Chrome sans écran + SwiftShader, style et itinéraire simulés : data.geopf.fr est refusé dans le bac à sable).
+    SENS INTERDITS (29 décembre 2026, essai de William près de chez lui : l'IGN l'envoyait à contresens dans une paire de sens
+    uniques, « c'est dangereux, de mort ») : chaque trajet vers le centre est vérifié (navItineraireSur d'app.js) avec 1. les virages
+    que l'élève a signalés (panneau rouge « Rue interdite ? » du GPS -> « Ce virage est interdit : l'éviter » : endroit + direction
+    gardés SUR L'APPAREIL, localStorage « creno-interdits », 50 au plus, « Les effacer ») et 2. les rues à sens unique d'OpenStreetMap
+    le long du trajet (Overpass depuis le navigateur, sensUniquesAutour + contreSensOsm : au moins 20 m à contresens à moins de 7 m,
+    sauf chaussées séparées ; serveur en panne = pas de vérification pendant 1 min). Virage interdit trouvé : nouveau calcul avec un
+    point de passage à 45 m tout droit, à droite ou à gauche (navItineraire accepte via, plusieurs portions), le plus rapide sans ce
+    virage ; sinon alerte « Attention, sens interdit possible dans 100 mètres » (type interdit, panneau B1). Bandeau « Les panneaux
+    passent avant le GPS » (Compris) et phrase dite au départ. Confidentialité et /methode/ expliquent. Diagnostic : robot
+    « Diagnostic sens uniques » (diag-sens-uniques.yml, scripts/diag_sens_uniques.py) compare OSM et l'IGN (osrm, valhalla, pgr)
+    dans quelques communes ; « capacites: oui » écrit les contraintes du service. Pour corriger la carte de l'IGN : appli Cartes IGN
+    (Signaler) ou cartes.gouv.fr (Carte > Signaler une anomalie), écrit dans le panneau.
     Piège CSS : maplibre-gl.css met .maplibregl-map en position: relative (la carte faisait 300 px de haut). data.zone n'existe que pour les centres
     recalculés après le 27 décembre 2026.
     « + Crée ton propre parcours » (27 décembre 2026, demande de William) : l'élève touche la carte (8 points au plus, en création

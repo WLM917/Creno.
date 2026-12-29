@@ -3065,3 +3065,27 @@ html.nav-ouverte, html.nav-ouverte body { overflow: hidden; }
 .nav-moi svg { display: block; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45)); }
 @media (min-width: 900px) { .nav-bas { left: 0.8rem; right: auto; width: 30rem; bottom: 0.8rem; border-radius: 18px; } }
 .nav-gps .maplibregl-ctrl-bottom-left { bottom: calc(6.4rem + env(safe-area-inset-bottom)); }
+/* « Les panneaux passent avant le GPS » et « Rue interdite ? » (29 décembre 2026) */
+.nav-avis { display: flex; align-items: flex-start; gap: 0.7rem; margin: 0.45rem 0 0; padding: 0.7rem 0.8rem; border-radius: 12px;
+  background: rgba(14, 16, 18, 0.92); border-left: 5px solid #d1232a; font-size: var(--step--1); line-height: 1.35; }
+.nav-avis[hidden] { display: none; }
+.nav-avis p { margin: 0; }
+.nav-avis button { flex: none; padding: 0.5rem 0.8rem; border: 0; border-radius: 999px; background: #fff; color: #111;
+  font: 700 0.95rem var(--font-body); cursor: pointer; }
+.nav-signaler svg { display: block; }
+.nav-feuille { position: absolute; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0, 0, 0, 0.45); }
+.nav-feuille[hidden] { display: none; }
+.nav-feuille-boite { width: 100%; max-width: 32rem; max-height: 85%; overflow-y: auto; padding: 1.2rem 1.1rem calc(1.1rem + env(safe-area-inset-bottom));
+  border-radius: 18px 18px 0 0; background: #111417; color: #fff; box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4); }
+@media (min-width: 900px) { .nav-feuille { align-items: center; } .nav-feuille-boite { border-radius: 18px; } }
+.nav-feuille-boite h2 { margin: 0 0 0.6rem; font: 800 1.25rem/1.2 var(--font-display); color: #fff; }
+.nav-feuille-boite p { margin: 0 0 0.7rem; line-height: 1.4; }
+.nav-feuille-petit { font-size: var(--step--1); color: #c6ced5; }
+.nav-feuille-boite a { color: #9fd0ff; }
+.nav-eviter { display: flex; align-items: center; gap: 0.6rem; width: 100%; margin: 0 0 0.6rem; padding: 0.8rem 1rem; border: 0; border-radius: 12px;
+  background: #fff; color: #111; font: 700 1.05rem var(--font-body); text-align: left; cursor: pointer; }
+.nav-eviter svg { flex: none; width: 28px; height: 28px; }
+.nav-lien { padding: 0; border: 0; background: none; color: #9fd0ff; font: inherit; text-decoration: underline; cursor: pointer; }
+.nav-feuille-fermer { width: 100%; margin-top: 0.3rem; padding: 0.8rem 1rem; border: 1px solid #5b6570; border-radius: 12px;
+  background: transparent; color: #fff; font: 700 1rem var(--font-body); cursor: pointer; }

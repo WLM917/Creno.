@@ -2730,10 +2730,20 @@
           "lieu": "Complexe sportif Saint-Exupéry",
           "recherche": [
             [
+              "address",
+              "rue des Aubépines 59267 Proville"
+            ],
+            [
               "poi",
               "Complexe sportif Saint-Exupéry Proville"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Complexe sportif Saint-Exupéry ». La mairie situe l'Espace Saint-Exupéry rue des Aubépines (proville.fr, équipements culturels). Point de secours : complexe sportif Alain Colas, même rue (Recensement des équipements sportifs).",
+          "point": {
+            "lat": 50.16109,
+            "lon": 3.20568,
+            "source": "Recensement des équipements sportifs (ministère des Sports), rue des Aubépines, Proville"
+          }
         },
         {
           "ville": "Avesnes-sur-Helpe",
@@ -4155,7 +4165,7 @@
         },
         {
           "ville": "Choisy-le-Roi",
-          "note": "Centre secondaire"
+          "note": "Centre secondaire (DRIEAT, avril 2024). Une auto-école du Val-de-Marne (Sucy Conduites) écrit qu'il a fermé ; pas confirmé par la DRIEAT."
         }
       ]
     },

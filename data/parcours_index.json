@@ -2640,6 +2640,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "2B-bastia",
+   "dep": "2B",
+   "ville": "Bastia",
+   "nb": 5,
+   "minutes": [
+    30,
+    47,
+    43,
+    32,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "2B-corte",
    "dep": "2B",
    "ville": "Corte",
@@ -5987,6 +6001,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "64-hasparren",
+   "dep": "64",
+   "ville": "Hasparren",
+   "nb": 5,
+   "minutes": [
+    36,
+    34,
+    31,
+    30,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "64-mauleon-licharre",
    "dep": "64",
    "ville": "Mauléon-Licharre",
@@ -7153,6 +7181,20 @@
     38,
     35,
     31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "76-fecamp",
+   "dep": "76",
+   "ville": "Fécamp",
+   "nb": 5,
+   "minutes": [
+    43,
+    31,
+    34,
+    33,
+    33
    ],
    "date": "2026-12-29"
   },

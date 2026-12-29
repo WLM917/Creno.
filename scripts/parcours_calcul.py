@@ -941,6 +941,58 @@ def google_simule(g, depart, etapes_k, limite=4 * 3600):
     return fin[1] if fin else None
 
 
+GM_FORCEES = 6  # étapes qui font suivre les détours voulus ; les autres lèvent les hésitations (voir _hesitations)
+
+
+def _hesitations(g, depart, route, bornes):
+    """Pour chaque morceau du trajet entre deux étapes (bornes = index des tronçons des étapes), un autre chemin presque
+    aussi rapide existe-t-il ? (même calcul, en rendant le nôtre 30 % plus lent). Un GPS dont les vitesses diffèrent un
+    peu des nôtres (Google) pourrait le prendre. Renvoie [(rapport alt/nôtre, début, fin, index de nos tronçons évités)]."""
+    out = []
+    pts = [-1] + list(bornes) + [len(route) - 1]
+    for a, b in zip(pts, pts[1:]):
+        if b - a < 3:
+            continue
+        seg = route[a + 1:b + 1]
+        pen = set(seg)
+        best = sum(cout_gps(g, route[j - 1] if j > 0 else None, route[j]) for j in range(a + 1, b + 1))
+        if a >= 0:
+            departs = [(route[a], 0.0)]
+        else:
+            departs = [(s0, cout_gps(g, None, s0) * (1.3 if s0 in pen else 1)) for s0 in g.sortants.get(depart, [])
+                       if g.vers[s0] in g.actifs]
+        cible = route[b]
+        dist, prec, tas = {}, {}, []
+        for k, c in departs:
+            dist[k], prec[k] = c, None
+            heapq.heappush(tas, (c, k))
+        trouve = None
+        while tas:
+            c, k = heapq.heappop(tas)
+            if c > dist.get(k, 1e18) or c > best * 1.6 + 60:
+                continue
+            if k == cible and (prec[k] is not None or c > 0):
+                trouve = k
+                break
+            for s1 in g.sortants.get(g.vers[k], []):
+                if g.vers[s1] not in g.actifs or g.vers[s1] == g.de[k]:
+                    continue
+                nc = c + cout_gps(g, k, s1) * (1.3 if s1 in pen else 1)
+                if nc < dist.get(s1, 1e18):
+                    dist[s1], prec[s1] = nc, k
+                    heapq.heappush(tas, (nc, s1))
+        if trouve is None:
+            continue
+        alt = _chemin_vers(prec, trouve)
+        cout_alt = sum(cout_gps(g, alt[j - 1], alt[j]) for j in range(1, len(alt)))
+        if a < 0:
+            cout_alt += cout_gps(g, None, alt[0])
+        evites = [j for j in range(a + 1, b + 1) if route[j] not in set(alt)]
+        if evites:
+            out.append((cout_alt / (best or 1), a, b, evites))
+    return out
+
+
 def reproductible(g, depart, trajet, nb=GM_ETAPES):
     """Le parcours tel que Google Maps le ferait avec au plus nb étapes (29 décembre 2026, William : « fais que Google Maps
     puisse reproduire les parcours ») : les étapes sont choisies sur la boucle dessinée (etapes_google), puis la boucle
@@ -948,7 +1000,7 @@ def reproductible(g, depart, trajet, nb=GM_ETAPES):
     Notre carte, notre GPS et Google Maps montrent alors le même trajet (aux différences près entre les vitesses de Google
     et les nôtres). Les étapes en trop servent d'ancres sur les plus longues portions sans étape. Renvoie (trajet, étapes) ;
     « i » de chaque étape = index de son tronçon dans le trajet."""
-    wps = etapes_google(g, trajet, nb)
+    wps = etapes_google(g, trajet, min(nb, GM_FORCEES))
     if not wps:
         return trajet, []
     route = google_simule(g, depart, [trajet[w["i"]] for w in wps])
@@ -964,13 +1016,24 @@ def reproductible(g, depart, trajet, nb=GM_ETAPES):
         if j0 >= len(route):
             return trajet, wps
         finales.append(dict(w, i=j0))
-    # ancres : les étapes libres vont au milieu des plus longues portions sans étape (le trajet ne change pas, car un
-    # morceau d'un chemin le plus rapide est lui aussi le plus rapide)
+    # ancres : les étapes libres vont d'abord là où un autre chemin est presque aussi rapide (Google pourrait le prendre),
+    # au milieu de la partie de notre trajet que cet autre chemin éviterait ; puis au milieu des plus longues portions sans
+    # étape. Le trajet ne change pas (un morceau d'un chemin le plus rapide est lui aussi le plus rapide).
     if len(finales) < nb:
         cands, cum = _candidats_google(g, route)
         cands = [c for c in cands if 60 < c["s"] < cum[-1] - 150]
         for f in finales:
             f["s"] = cum[f["i"]]
+        for rapport, a, b, evites in sorted(_hesitations(g, depart, route, [f["i"] for f in finales]))[:nb - len(finales)]:
+            if rapport > 1.12 or len(finales) >= nb:
+                break
+            lo, hi = cum[evites[0]], cum[evites[-1] + 1]
+            libres = [c for c in cands if lo <= c["s"] <= hi]
+            c = _meilleur(libres, (lo + hi) / 2, (hi - lo) / 2 + 1)
+            if c:
+                cands.remove(c)
+                finales.append({"i": c["i"], "x": c["x"], "y": c["y"], "iso": c["iso"], "s": c["s"],
+                                "lat": round(g.lat0 + c["y"] / g.ky, 6), "lon": round(g.lon0 + c["x"] / g.kx, 6)})
         while len(finales) < nb and cands:
             bornes = [0.0] + sorted(f["s"] for f in finales) + [cum[-1]]
             a, b = max(zip(bornes, bornes[1:]), key=lambda ab: ab[1] - ab[0])

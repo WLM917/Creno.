@@ -4127,10 +4127,18 @@
   }
   // lien Google Maps qu'on peut LANCER : sans point de départ imposé (« Démarrer » n'apparaît que si l'itinéraire part de ta
   // position) et avec dir_action=navigate. Les points de passage et l'arrivée au centre ne changent pas.
+  // Le départ (le centre) devient la 1re étape : Google te mène d'abord au centre, puis fait le parcours (sinon il partait
+  // de chez toi droit vers la 1re étape, au milieu du parcours). 9 étapes au plus dans un lien Google Maps.
   function lienGpsGoogle(url) {
     var u = String(url || "");
     if (!/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(u)) return u;
+    var origine = (/[?&]origin=([^&]*)/.exec(u) || [])[1];
     u = u.replace(/&origin=[^&]*/, "");
+    if (origine) {
+      var m = /([?&]waypoints=)([^&]*)/.exec(u);
+      if (!m) u += "&waypoints=" + origine;
+      else if (decodeURIComponent(m[2]).split("|").length < 9) u = u.replace(m[0], m[1] + origine + "%7C" + m[2]);
+    }
     return /[?&]dir_action=/.test(u) ? u : u + "&dir_action=navigate";
   }
   var PIEGES_POIDS = { pn: 6, tram: 5, insertion: 5, stop: 4, priorite: 3, sortie: 3, cedez: 2, giratoire: 2, feux: 1 };
@@ -4509,14 +4517,31 @@
     var resume = {};
     points.concat(etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { resume[e.t] = (resume[e.t] || 0) + 1; });
     var capMoyen = (Math.atan2(sx / (np || 1) - dep[0], -(sy / (np || 1) - dep[1])) * 180 / Math.PI + 360) % 360;
-    // lien Google Maps : 8 points de passage répartis sur le parcours (pour revoir le trajet en Street View)
+    // lien Google Maps : 8 étapes réparties sur le parcours, au MILIEU d'une rue d'au moins 50 m (pas sur un carrefour :
+    // Google s'accrocherait à la mauvaise rue et ferait demi-tour), jamais sur un giratoire ni une rue prise deux fois
     var gm = null;
     if (o) {
-      var s0 = llParcours(o, dep[0], dep[1]), cumul = 0, pas = dist / 9, prochain = pas, wp = [];
+      var s0 = llParcours(o, dep[0], dep[1]), cumul = 0, wp = [], cands = [], prises = {};
+      chem.forEach(function (e) { prises[e >> 1] = (prises[e >> 1] || 0) + 1; });
       chem.forEach(function (e) {
-        cumul += plan.longueur(e);
-        if (cumul >= prochain && wp.length < 8) { var n2 = plan.N[plan.vers(e)]; wp.push(llParcours(o, n2[0], n2[1])); prochain += pas; }
+        var l = plan.longueur(e);
+        if (l >= 50 && !plan.rond(e) && prises[e >> 1] === 1) {
+          var p = plan.pts(e), moitie = l / 2, fait = 0, m = p[0];
+          for (var q = 1; q < p.length; q++) {
+            var d = Math.hypot(p[q][0] - p[q - 1][0], p[q][1] - p[q - 1][1]);
+            if (fait + d >= moitie) { var u = d ? (moitie - fait) / d : 0; m = [p[q - 1][0] + u * (p[q][0] - p[q - 1][0]), p[q - 1][1] + u * (p[q][1] - p[q - 1][1])]; break; }
+            fait += d;
+          }
+          cands.push({ s: cumul + moitie, p: m });
+        }
+        cumul += l;
       });
+      for (var q2 = 1; q2 <= 8 && cands.length; q2++) {
+        var cible = dist * q2 / 9, mieux = null;
+        cands.forEach(function (c) { if (!c.pris && (!mieux || Math.abs(c.s - cible) < Math.abs(mieux.s - cible))) mieux = c; });
+        if (mieux && Math.abs(mieux.s - cible) < dist / 9) { mieux.pris = true; wp.push(mieux); }
+      }
+      wp = wp.sort(function (a, b) { return a.s - b.s; }).map(function (c) { return llParcours(o, c.p[0], c.p[1]); });
       var f = function (p) { return p[0].toFixed(6) + "," + p[1].toFixed(6); };
       gm = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + f(s0) + "&destination=" + f(s0) +
         (wp.length ? "&waypoints=" + encodeURIComponent(wp.map(f).join("|")) : "");
@@ -6231,8 +6256,9 @@
           '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris. Sans circulation, ' +
           "Google Maps affiche souvent moins.</p>" +
           (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(lienGpsGoogle(p.gmaps)) + '" target="_blank" rel="noopener">Lancer dans Google Maps</a>' +
-            '<span class="small gm-note">Pars du centre d\'examen : Google Maps démarre de ta position, passe par 8 points du parcours et revient au ' +
-            "centre. Entre ces points, il peut prendre un autre chemin, et il n'annonce pas les stops ni les priorités : le GPS de Créno, si.</span></p>" : "") +
+            '<span class="small gm-note">Google Maps te mène d\'abord au centre d\'examen (1re étape), puis suit le parcours avec 8 étapes posées ' +
+            "au milieu des rues, et revient au centre. Il s'arrête à chaque étape, et entre deux étapes il peut prendre une autre rue. Il n'annonce " +
+            "pas les stops ni les priorités : pour le parcours exact, « Démarrer le GPS » de Créno.</span></p>" : "") +
           (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
             "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
             "Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la Géoplateforme (IGN) ; les stops, feux et " +

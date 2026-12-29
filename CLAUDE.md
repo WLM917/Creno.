@@ -722,7 +722,14 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     un seul toucher ; « Étape par étape, sans GPS » à côté), annonces « Attention, stop dans 100 mètres. Arrêt complet. »
     (phraseParcours, PARCOURS_NOMS / PARCOURS_CONSIGNES), « Rends-toi au départ du parcours » tant qu'on n'y est pas encore (au lieu
     de « Tu es sorti du parcours »). Lien Google Maps « Lancer dans Google Maps » (lienGpsGoogle) : SANS origin, avec
-    dir_action=navigate (avec un départ imposé, l'appli Google Maps n'affiche que « Aperçu », jamais « Démarrer »). Durée : notre
+    dir_action=navigate (avec un départ imposé, l'appli Google Maps n'affiche que « Aperçu », jamais « Démarrer »). 29 décembre 2026 (William : « Google Maps ne suit
+    pas bien le tracé », captures : demi-tours et boucles autour des étapes, et départ de chez lui droit vers l'étape A) :
+    lienGpsGoogle met le centre (l'ancienne origin) en 1re étape (9 étapes au plus), et les étapes ne sont plus des carrefours
+    (Google s'accrochait à la mauvaise rue) : etapes_google de parcours_calcul.py les pose au milieu d'une portion de rue d'au moins
+    50 m, hors giratoire, pas sur une rue prise deux fois, loin d'une autre rue (15 m), et juste avant l'endroit où le chemin le
+    plus rapide (g.temps, sans demi-tour) quitterait le parcours (détours voulus) ; 8 étapes au plus (GM_ETAPES), pas dans les
+    150 derniers mètres. Simulation sur la ville synthétique : parcours suivi à 98 % (avant 91 %), 2 % de rues en plus (avant 6 %).
+    Liens régénérés par le robot « Parcours d'examen » (tout). Rue par rue (app.js) : milieu d'une rue de 50 m au moins. Durée : notre
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
     « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la

@@ -198,6 +198,18 @@
    "date": "2026-12-29"
   },
   {
+   "id": "02-vervins",
+   "dep": "02",
+   "ville": "Vervins",
+   "nb": 3,
+   "minutes": [
+    34,
+    34,
+    46
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "03-commentry",
    "dep": "03",
    "ville": "Commentry",
@@ -1516,6 +1528,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "18-la-guerche-sur-l-aubois",
+   "dep": "18",
+   "ville": "La Guerche-sur-l'Aubois",
+   "nb": 5,
+   "minutes": [
+    33,
+    32,
+    32,
+    33,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "18-saint-amand-montrond",
    "dep": "18",
    "ville": "Saint-Amand-Montrond",
@@ -2157,6 +2183,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "26-montelimar-2",
+   "dep": "26",
+   "ville": "Montélimar (lycée des Catalins)",
+   "nb": 5,
+   "minutes": [
+    37,
+    33,
+    39,
+    32,
+    39
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "26-nyons",
    "dep": "26",
    "ville": "Nyons",
@@ -2719,6 +2759,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "30-beaucaire",
+   "dep": "30",
+   "ville": "Beaucaire",
+   "nb": 5,
+   "minutes": [
+    34,
+    32,
+    36,
+    31,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "30-le-vigan",
    "dep": "30",
    "ville": "Le Vigan",
@@ -2925,6 +2979,20 @@
     46,
     36,
     36
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "32-eauze",
+   "dep": "32",
+   "ville": "Eauze",
+   "nb": 5,
+   "minutes": [
+    38,
+    35,
+    33,
+    36,
+    41
    ],
    "date": "2026-12-29"
   },
@@ -3284,6 +3352,20 @@
     36,
     31,
     42
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "34-sete",
+   "dep": "34",
+   "ville": "Sète",
+   "nb": 5,
+   "minutes": [
+    38,
+    39,
+    33,
+    35,
+    31
    ],
    "date": "2026-12-29"
   },
@@ -4721,6 +4803,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "51-sezanne",
+   "dep": "51",
+   "ville": "Sézanne",
+   "nb": 5,
+   "minutes": [
+    37,
+    38,
+    31,
+    38,
+    38
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "51-vitry-le-francois",
    "dep": "51",
    "ville": "Vitry-le-François",
@@ -5063,6 +5159,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "56-ploermel",
+   "dep": "56",
+   "ville": "Ploërmel",
+   "nb": 5,
+   "minutes": [
+    35,
+    31,
+    35,
+    33,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "56-pontivy",
    "dep": "56",
    "ville": "Pontivy",
@@ -5126,6 +5236,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "57-forbach",
+   "dep": "57",
+   "ville": "Forbach",
+   "nb": 5,
+   "minutes": [
+    36,
+    33,
+    31,
+    33,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "57-hagondange",
    "dep": "57",
    "ville": "Hagondange",
@@ -5136,6 +5260,20 @@
     32,
     35,
     40
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "57-pouilly",
+   "dep": "57",
+   "ville": "Pouilly",
+   "nb": 5,
+   "minutes": [
+    32,
+    37,
+    38,
+    31,
+    32
    ],
    "date": "2026-12-29"
   },
@@ -6474,6 +6612,20 @@
     32,
     32,
     35
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "69-belleville",
+   "dep": "69",
+   "ville": "Belleville",
+   "nb": 5,
+   "minutes": [
+    33,
+    33,
+    32,
+    33,
+    34
    ],
    "date": "2026-12-29"
   },
@@ -8313,6 +8465,20 @@
     32,
     33,
     33
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "87-limoges-2",
+   "dep": "87",
+   "ville": "Limoges (Beaubreuil)",
+   "nb": 5,
+   "minutes": [
+    34,
+    32,
+    30,
+    36,
+    30
    ],
    "date": "2026-12-29"
   },

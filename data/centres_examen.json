@@ -537,7 +537,8 @@
             "lat": 49.8409596,
             "lon": 3.9189891,
             "source": "magasin Croc'Affaires, 22 rue d'Hirson (ville-data.com)"
-          }
+          },
+          "rayon": 8000
         },
         {
           "ville": "Soissons (Mercin-et-Vaux)",
@@ -2509,7 +2510,12 @@
               "1 allée de la Providence 44150 Ancenis-Saint-Géréon"
             ]
           ],
-          "precision": "Annuaire : « 1 rue de la Providence ». La voie est une allée : France Services d'Ancenis, 1 allée de la Providence (mappy.com)."
+          "precision": "Annuaire : « 1 rue de la Providence ». La voie est une allée (absente de la Base Adresse Nationale) : France Services d'Ancenis, 1 allée de la Providence (mappy.com), à l'ancienne sous-préfecture. Position : demarchesadministratives.fr.",
+          "point": {
+            "lat": 47.3638159,
+            "lon": -1.1848574,
+            "source": "ancienne sous-préfecture d'Ancenis, allée de la Providence (demarchesadministratives.fr)"
+          }
         },
         {
           "ville": "Pontchâteau",
@@ -3367,15 +3373,12 @@
         {
           "ville": "Liévin",
           "lieu": "Rue Raymond Poincaré (Éleu-Thiers)",
-          "commune": "Éleu-dit-Leauwette",
-          "cp": "62300",
-          "recherche": [
-            [
-              "address",
-              "rue Raymond Poincaré 62300 Éleu-dit-Leauwette"
-            ]
-          ],
-          "precision": "« Éleu-Thiers » dans l'annuaire : la rue Raymond Poincaré est cherchée à Éleu-dit-Leauwette, commune voisine, qui a aussi une rue Thiers (OpenStreetMap). Départ approximatif, rue sans numéro."
+          "precision": "« Éleu-Thiers » dans l'annuaire. Départ approximatif : stade Lelong-Voisin, situé rue Raymond Poincaré par le Recensement des équipements sportifs et rue Thiers par la ville (lievin.fr).",
+          "point": {
+            "lat": 50.42242,
+            "lon": 2.80178,
+            "source": "stade Lelong-Voisin, rue Raymond Poincaré, Liévin (alentoor.fr)"
+          }
         }
       ]
     },
@@ -4773,7 +4776,7 @@
         },
         {
           "ville": "Choisy-le-Roi",
-          "note": "Centre secondaire (DRIEAT, avril 2024). Une auto-école du Val-de-Marne (Sucy Conduites) écrit qu'il a fermé ; pas confirmé par la DRIEAT."
+          "note": "Centre secondaire (DRIEAT, avril 2024). Une auto-école du Val-de-Marne (Sucy Conduites) écrit qu'il a fermé ; pas confirmé par la DRIEAT. L'annuaire des centres de RdvPermis, tel que recopié par Beedriver, ne liste que 3 centres B dans le Val-de-Marne."
         }
       ]
     },

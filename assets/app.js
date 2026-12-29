@@ -4125,22 +4125,6 @@
     var quoi = PARCOURS_DIRE[e.t] || e.txt || "";
     return dist >= 30 ? "Dans " + arrondiParcours(dist) + " mètres. " + quoi : quoi;
   }
-  // lien Google Maps qu'on peut LANCER : sans point de départ imposé (« Démarrer » n'apparaît que si l'itinéraire part de ta
-  // position) et avec dir_action=navigate. Les points de passage et l'arrivée au centre ne changent pas.
-  // Le départ (le centre) devient la 1re étape : Google te mène d'abord au centre, puis fait le parcours (sinon il partait
-  // de chez toi droit vers la 1re étape, au milieu du parcours). 9 étapes au plus dans un lien Google Maps.
-  function lienGpsGoogle(url) {
-    var u = String(url || "");
-    if (!/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1/.test(u)) return u;
-    var origine = (/[?&]origin=([^&]*)/.exec(u) || [])[1];
-    u = u.replace(/&origin=[^&]*/, "");
-    if (origine) {
-      var m = /([?&]waypoints=)([^&]*)/.exec(u);
-      if (!m) u += "&waypoints=" + origine;
-      else if (decodeURIComponent(m[2]).split("|").length < 9) u = u.replace(m[0], m[1] + origine + "%7C" + m[2]);
-    }
-    return /[?&]dir_action=/.test(u) ? u : u + "&dir_action=navigate";
-  }
   var PIEGES_POIDS = { pn: 6, tram: 5, insertion: 5, stop: 4, priorite: 3, sortie: 3, cedez: 2, giratoire: 2, feux: 1 };
   function llParcours(o, x, y) {
     return [o[0] - y / 110540, o[1] + x / (Math.cos(o[0] * Math.PI / 180) * 111320)];
@@ -4283,11 +4267,8 @@
       var mx = 0, my = 0;
       trace.forEach(function (p) { mx += p[0]; my += p[1]; });
       var cap = (Math.atan2(mx / (trace.length || 1) - dep[0], -(my / (trace.length || 1) - dep[1])) * 180 / Math.PI + 360) % 360;
-      var gm = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + s0[0].toFixed(6) + "," + s0[1].toFixed(6) +
-        "&destination=" + s0[0].toFixed(6) + "," + s0[1].toFixed(6) + "&waypoints=" +
-        encodeURIComponent(pts.map(function (p) { return p[0].toFixed(6) + "," + p[1].toFixed(6); }).join("|"));
       return { km: Math.round(total / 100) / 10, min: Math.max(1, Math.round((+j.duration || 0) / 60)), d: dstr, etapes: etapes, points: points,
-        resume: resume, gmaps: gm, titre: nomPerso(resume, cap) };
+        resume: resume, titre: nomPerso(resume, cap) };
     });
   }
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
@@ -4517,37 +4498,8 @@
     var resume = {};
     points.concat(etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { resume[e.t] = (resume[e.t] || 0) + 1; });
     var capMoyen = (Math.atan2(sx / (np || 1) - dep[0], -(sy / (np || 1) - dep[1])) * 180 / Math.PI + 360) % 360;
-    // lien Google Maps : 8 étapes réparties sur le parcours, au MILIEU d'une rue d'au moins 50 m (pas sur un carrefour :
-    // Google s'accrocherait à la mauvaise rue et ferait demi-tour), jamais sur un giratoire ni une rue prise deux fois
-    var gm = null;
-    if (o) {
-      var s0 = llParcours(o, dep[0], dep[1]), cumul = 0, wp = [], cands = [], prises = {};
-      chem.forEach(function (e) { prises[e >> 1] = (prises[e >> 1] || 0) + 1; });
-      chem.forEach(function (e) {
-        var l = plan.longueur(e);
-        if (l >= 50 && !plan.rond(e) && prises[e >> 1] === 1) {
-          var p = plan.pts(e), moitie = l / 2, fait = 0, m = p[0];
-          for (var q = 1; q < p.length; q++) {
-            var d = Math.hypot(p[q][0] - p[q - 1][0], p[q][1] - p[q - 1][1]);
-            if (fait + d >= moitie) { var u = d ? (moitie - fait) / d : 0; m = [p[q - 1][0] + u * (p[q][0] - p[q - 1][0]), p[q - 1][1] + u * (p[q][1] - p[q - 1][1])]; break; }
-            fait += d;
-          }
-          cands.push({ s: cumul + moitie, p: m });
-        }
-        cumul += l;
-      });
-      for (var q2 = 1; q2 <= 8 && cands.length; q2++) {
-        var cible = dist * q2 / 9, mieux = null;
-        cands.forEach(function (c) { if (!c.pris && (!mieux || Math.abs(c.s - cible) < Math.abs(mieux.s - cible))) mieux = c; });
-        if (mieux && Math.abs(mieux.s - cible) < dist / 9) { mieux.pris = true; wp.push(mieux); }
-      }
-      wp = wp.sort(function (a, b) { return a.s - b.s; }).map(function (c) { return llParcours(o, c.p[0], c.p[1]); });
-      var f = function (p) { return p[0].toFixed(6) + "," + p[1].toFixed(6); };
-      gm = "https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=" + f(s0) + "&destination=" + f(s0) +
-        (wp.length ? "&waypoints=" + encodeURIComponent(wp.map(f).join("|")) : "");
-    }
     return { km: Math.round(dist / 100) / 10, min: Math.max(1, Math.round(temps / 60)), d: dstr, etapes: etapes, points: points,
-      resume: resume, gmaps: gm, titre: nomPerso(resume, capMoyen), rueParRue: true };
+      resume: resume, titre: nomPerso(resume, capMoyen), rueParRue: true };
   }
   // les carrefours du parcours tracé (pour le garder et le partager) : [x, y] de chaque fin de rue
   function traceVersPoints(plan, chem) { return chem.map(function (e) { var n = plan.N[plan.vers(e)]; return [Math.round(n[0]), Math.round(n[1])]; }); }
@@ -6253,12 +6205,7 @@
         var nbEtapes = (p.etapes || []).length;
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
           " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
-          '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris. Sans circulation, ' +
-          "Google Maps affiche souvent moins.</p>" +
-          (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(lienGpsGoogle(p.gmaps)) + '" target="_blank" rel="noopener">Lancer dans Google Maps</a>' +
-            '<span class="small gm-note">Google Maps te mène d\'abord au centre d\'examen (1re étape), puis fait le parcours avec 8 étapes : le ' +
-            "parcours est calculé pour que Google prenne les mêmes rues. Il s'arrête à chaque étape, peut prendre une autre rue par endroits " +
-            "(ses vitesses ne sont pas les nôtres) et n'annonce pas les stops ni les priorités : pour le parcours exact, « Démarrer le GPS ».</span></p>" : "") +
+          '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris.</p>' +
           (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
             "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
             "Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la Géoplateforme (IGN) ; les stops, feux et " +

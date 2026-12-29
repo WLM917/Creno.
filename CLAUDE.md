@@ -747,7 +747,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Graphe.temps ne sert plus qu'aux durées affichées) 92 % / 126 ; + 2 étapes sur 8 pour lever les hésitations (_hesitations :
     un autre chemin à moins de 12 % du nôtre, en rendant le nôtre 30 % plus lent) 95 % / 157 ; GM_FORCEES = 5 étapes pour les
     détours voulus + 3 pour les hésitations (seuil 20 %) 96 % / 163, le moins bien 70 %. Les situations restent nombreuses
-    (Évry : 72 priorités, 40 giratoires sur 5 parcours). Toute la France relancée ensuite (« tout »). Durée : notre
+    (Évry : 72 priorités, 40 giratoires sur 5 parcours). Toute la France relancée ensuite (« tout »).
+    BOUTON « LANCER DANS GOOGLE MAPS » RETIRÉ le 29 décembre 2026, 10 h 30 (choix de William, après un 3e essai à Évry : Google
+    sautait encore des morceaux du parcours) : seul le GPS de Créno guide (« Démarrer le GPS », ou « Étape par étape »). lienGpsGoogle
+    et le calcul du lien des parcours perso / rue par rue sont supprimés d'app.js ; le champ gmaps reste dans les données du robot
+    (origineParcours s'en sert pour les anciens calculs) ; les liens « Voir dans Street View » des pièges restent. Les boucles
+    gardent leur calcul « reproductible » (plus rapide d'étape en étape : des rues qu'on prend naturellement). Durée : notre
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
     « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la

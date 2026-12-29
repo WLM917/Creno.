@@ -2278,7 +2278,6 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .guidage-lancer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.7rem; margin: 0.8rem 0 0.9rem; }
 .guidage-lancer .small { flex-basis: 100%; }
 .gps-demarrer { display: inline-flex; align-items: center; gap: 0.45rem; }
-.gm-note { display: block; margin-top: 0.45rem; }
 .parcours-duree { margin-top: 0.3rem; }
 .guidage-lancer[hidden] { display: none; }
 .guidage { background: var(--asphalt); color: var(--asphalt-ink); padding: 0.8rem 0.9rem 0.7rem; }

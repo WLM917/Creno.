@@ -888,9 +888,13 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     (1 -> 5), Bar-sur-Aube (1 -> 5), Moûtiers (2 -> 5), départs inchangés, plus long trajet sans consigne 5,5 à 6,7 km.
     Encore 55 centres à moins de 5 parcours (liste : parcours_index.json, nb < 5) : candidats au même réglage.
     Bastia (centre commercial Le Polygone) : introuvable dans la BAN.
-    Toujours sans départ : Bastia, Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
-    Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
-    Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
+    Lot des 28 sans départ (ChatGPT, sources vérifiées) : 9 à 5 parcours : Prouvy (avenue Marc Lefrancq, guide des exploitants de la
+    préfecture du Nord), Montbrison (8 avenue Louis Lépine, e-annuaire de la ville), Decazeville (piscine, avenue Léon Blum), Argelès
+    (mairie, allée Ferdinand Buisson), La Teste-de-Buch (Cabane à Pinpin, 4 avenue Ovide Rousset), Saint-Pierre-d'Irube (parc des sports
+    d'Etcherouty), Saint-Chély-d'Apcher (Atlantie), Réalmont (chemin de la Prade), Arbouans (route du Redon). Fécamp : toujours introuvable.
+    Toujours sans départ (19) : Fécamp, Bastia, Belleville (place du Marché : aucune source ne situe le marché), Beaucaire, Eauze, Sète,
+    Bourg-Madame, Hasparren, Limoges Beaubreuil, La Guerche-sur-l'Aubois, Vervins, Liévin, Sézanne, Pouilly, Forbach, Ploërmel, Ancenis,
+    Montélimar (lycée des Catalins), Choisy-le-Roi : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

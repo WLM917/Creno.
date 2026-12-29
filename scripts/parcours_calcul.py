@@ -726,12 +726,26 @@ def _isolement(g, x, y, ways_du_trajet, pas=30.0):
     return mieux
 
 
+def temps_gps(g, k):
+    """Temps d'un tronçon comme un GPS l'estime (pas notre allure prudente, qui sert aux durées affichées) : 80 % de la
+    vitesse limite partout, quelques secondes aux feux et aux stops. Un GPS préfère les grandes rues : notre allure
+    prudente (62 % en ville, 12 s par feu) l'en détournait et lui faisait prendre d'autres rues que Google."""
+    v = g.vitesse[k] or CLASSES[g.classe(k)][1]
+    t = g.long[k] / (v / 3.6 * 0.8)
+    hw = g.tag_noeud(g.vers[k]).get("highway")
+    if hw == "traffic_signals":
+        t += 4
+    elif hw in ("stop", "give_way"):
+        t += 3
+    return t
+
+
 def cout_gps(g, k, s):
     """Temps pour prendre le tronçon s en arrivant par k, comme le compte un GPS : le temps de la rue, plus un virage
     (à gauche, on coupe la circulation en face : plus long qu'à droite). Sert à reproduire les choix de Google Maps."""
     tc = getattr(g, "_tc", None)
     if tc is None:  # temps et caps calculés une fois (appelé des millions de fois)
-        g._tc = tc = [g.temps(q) for q in range(len(g.de))]
+        g._tc = tc = [temps_gps(g, q) for q in range(len(g.de))]
         g._cc = [g.cap(q) for q in range(len(g.de))]
     t = tc[s]
     if k is None:

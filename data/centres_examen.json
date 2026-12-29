@@ -863,7 +863,14 @@
         },
         {
           "ville": "Decazeville",
-          "lieu": "Avenue de la Piscine"
+          "lieu": "Avenue de la Piscine",
+          "precision": "Annuaire : « Avenue de la Piscine » (absente de la Base Adresse Nationale). Piscine municipale : avenue Léon Blum (acceslibre, Tourisme Occitanie). Départ approximatif.",
+          "recherche": [
+            [
+              "address",
+              "avenue Léon Blum Decazeville"
+            ]
+          ]
         },
         {
           "ville": "Saint-Affrique",
@@ -1456,8 +1463,17 @@
             [
               "poi",
               "Plaine du Redon Arbouans"
+            ],
+            [
+              "address",
+              "Plaine du Reddon Arbouans"
+            ],
+            [
+              "poi",
+              "Reddon Arbouans"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Es Courbières, plaine du Redon ». Préfecture du Territoire de Belfort : examens moto et poids lourds « Plaine du Reddon, 25400 Arbouans » (même lieu-dit que le centre B)."
         },
         {
           "ville": "Morteau",
@@ -1936,7 +1952,14 @@
           "eviter": [
             "Cazaux"
           ],
-          "note": "La rue du Maréchal Leclerc de Cazaux (12 km au sud) n'est pas ce centre : l'annuaire dit « allée » et « à côté de la Cabane Pinpin », au port de La Teste."
+          "note": "La rue du Maréchal Leclerc de Cazaux (12 km au sud) n'est pas ce centre : l'annuaire dit « allée » et « à côté de la Cabane Pinpin », au port de La Teste.",
+          "precision": "Annuaire : « Parking à côté de la Cabane Pinpin, 9 allée du Maréchal Leclerc ». Office de tourisme d'Arcachon : La Cabane à Pinpin, 4 avenue Ovide Rousset, Digue Ouest, à l'entrée du port ostréicole.",
+          "recherche": [
+            [
+              "address",
+              "4 avenue Ovide Rousset La Teste-de-Buch"
+            ]
+          ]
         },
         {
           "ville": "Lesparre-Médoc",
@@ -2369,7 +2392,14 @@
         },
         {
           "ville": "Montbrison",
-          "lieu": "Survaure Nord, ZI de Vaure"
+          "lieu": "Survaure Nord, ZI de Vaure",
+          "precision": "Annuaire : « Survaure Nord, ZI de Vaure ». Ville de Montbrison (e-annuaire) : « Centre d'examen du permis de conduire, 8 avenue Louis Lépine » ; même adresse pour la DDT 42. Départ approximatif devant le centre.",
+          "recherche": [
+            [
+              "address",
+              "8 avenue Louis Lépine Montbrison"
+            ]
+          ]
         },
         {
           "ville": "Rive-de-Gier",
@@ -2582,7 +2612,18 @@
         },
         {
           "ville": "Saint-Chély-d'Apcher",
-          "lieu": "Parking de la piscine, boulevard Péchaud"
+          "lieu": "Parking de la piscine, boulevard Péchaud",
+          "precision": "Annuaire : « Parking de la piscine, boulevard Péchaud ». Département de la Lozère : centre aquatique Atlantie, boulevard Péchaud (relevé par ChatGPT).",
+          "recherche": [
+            [
+              "poi",
+              "Atlantie Saint-Chély-d'Apcher"
+            ],
+            [
+              "poi",
+              "Centre aquatique Atlantie Saint-Chély-d'Apcher"
+            ]
+          ]
         },
         {
           "ville": "Langogne",
@@ -3000,10 +3041,11 @@
           "lieu": "Centre routier Ouest, bâtiment Aéroval",
           "recherche": [
             [
-              "poi",
-              "Aéroval Prouvy"
+              "address",
+              "avenue Marc Lefrancq Prouvy"
             ]
-          ]
+          ],
+          "precision": "Préfecture du Nord (guide pour les exploitants d'auto-école, annexe des centres d'examen) : « Avenue Marc Lefrancq, Bât. Aéroval, Centre Routier, Z.I n°2, 59121 Prouvy »."
         },
         {
           "ville": "Phalempin",
@@ -3367,7 +3409,18 @@
         {
           "ville": "Bayonne (Saint-Pierre-d'Irube)",
           "lieu": "Parking du mur à gauche, 1 rue Etcherouty",
-          "commune": "Saint-Pierre-d'Irube"
+          "commune": "Saint-Pierre-d'Irube",
+          "precision": "Annuaire : « Parking du mur à gauche, 1 rue Etcherouty ». Mairie (relevé par ChatGPT) : mur à gauche Pilota Plaza, 1 rue d'Etcherouty ; Recensement des équipements sportifs : parc des sports d'Etcherouty, rue d'Etcherouty.",
+          "recherche": [
+            [
+              "address",
+              "rue d'Etcherouty Saint-Pierre-d'Irube"
+            ],
+            [
+              "poi",
+              "Parc des sports d'Etcherouty Saint-Pierre-d'Irube"
+            ]
+          ]
         }
       ]
     },
@@ -3435,7 +3488,14 @@
         },
         {
           "ville": "Argelès-sur-Mer",
-          "lieu": "Place de la Mairie"
+          "lieu": "Place de la Mairie",
+          "precision": "Annuaire : « Place de la Mairie ». Mairie (banatic, ministère de l'Intérieur) : allée Ferdinand Buisson. Départ approximatif devant la mairie.",
+          "recherche": [
+            [
+              "address",
+              "allée Ferdinand Buisson Argelès-sur-Mer"
+            ]
+          ]
         },
         {
           "ville": "Bourg-Madame",
@@ -3896,11 +3956,15 @@
         {
           "ville": "Fécamp",
           "lieu": "Rue Traversière, parking du gymnase",
-          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Rue Traversière, Parking du Gymnase ». Le gymnase de la rue Traversière est le gymnase Tony Parker (Région Normandie). La rue Traversière n'est pas dans la Base Adresse Nationale.",
+          "precision": "Préfecture de Seine-Maritime : « Rue Traversière, parking du gymnase » (rue absente de la Base Adresse Nationale). Recensement des équipements sportifs : salle Tony Parker au complexe du Ramponneau, rue Traversière.",
           "recherche": [
             [
               "poi",
               "Gymnase Tony Parker Fécamp"
+            ],
+            [
+              "poi",
+              "Complexe du Ramponneau Fécamp"
             ]
           ]
         },
@@ -4082,9 +4146,13 @@
             [
               "poi",
               "ZA de la Prade Réalmont"
+            ],
+            [
+              "address",
+              "la Prade Réalmont"
             ]
           ],
-          "precision": "ZA de la Prade : zone que le même annuaire donne pour le centre moto de Réalmont."
+          "precision": "Annuaire : « Zone artisanale » (centre moto : ZA de la Prade). Mairie de Réalmont : zone artisanale de la Prade."
         },
         {
           "ville": "Mazamet",

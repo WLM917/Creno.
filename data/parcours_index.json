@@ -720,9 +720,13 @@
    "id": "10-bar-sur-aube",
    "dep": "10",
    "ville": "Bar-sur-Aube",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    30
+    38,
+    33,
+    40,
+    48,
+    39
    ],
    "date": "2026-12-29"
   },
@@ -5165,9 +5169,13 @@
    "id": "58-decize",
    "dep": "58",
    "ville": "Decize (Saint-Léger-des-Vignes)",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    37
+    33,
+    38,
+    32,
+    36,
+    38
    ],
    "date": "2026-12-29"
   },
@@ -6802,10 +6810,13 @@
    "id": "73-moutiers",
    "dep": "73",
    "ville": "Moûtiers",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    36,
-    31
+    48,
+    34,
+    43,
+    37,
+    36
    ],
    "date": "2026-12-29"
   },

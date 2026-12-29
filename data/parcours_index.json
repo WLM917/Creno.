@@ -661,6 +661,16 @@
    "date": "2026-12-29"
   },
   {
+   "id": "10-bar-sur-aube",
+   "dep": "10",
+   "ville": "Bar-sur-Aube",
+   "nb": 1,
+   "minutes": [
+    30
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "10-romilly-sur-seine",
    "dep": "10",
    "ville": "Romilly-sur-Seine",
@@ -4238,6 +4248,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "52-langres",
+   "dep": "52",
+   "ville": "Langres",
+   "nb": 5,
+   "minutes": [
+    33,
+    36,
+    30,
+    32,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "52-saint-dizier",
    "dep": "52",
    "ville": "Saint-Dizier",
@@ -4538,6 +4562,19 @@
     37,
     32,
     33
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "57-bitche",
+   "dep": "57",
+   "ville": "Bitche",
+   "nb": 4,
+   "minutes": [
+    32,
+    39,
+    31,
+    32
    ],
    "date": "2026-12-29"
   },
@@ -5550,6 +5587,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "67-erstein",
+   "dep": "67",
+   "ville": "Erstein",
+   "nb": 5,
+   "minutes": [
+    41,
+    35,
+    31,
+    31,
+    36
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "67-haguenau",
    "dep": "67",
    "ville": "Haguenau",
@@ -5698,6 +5749,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "68-guebwiller",
+   "dep": "68",
+   "ville": "Guebwiller",
+   "nb": 5,
+   "minutes": [
+    37,
+    34,
+    32,
+    33,
+    31
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "68-mulhouse",
    "dep": "68",
    "ville": "Mulhouse",
@@ -5718,6 +5783,20 @@
    "nb": 1,
    "minutes": [
     33
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "68-thann",
+   "dep": "68",
+   "ville": "Thann",
+   "nb": 5,
+   "minutes": [
+    31,
+    30,
+    32,
+    32,
+    35
    ],
    "date": "2026-12-29"
   },

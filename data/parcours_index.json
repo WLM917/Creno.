@@ -2581,6 +2581,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "30-villeneuve-les-avignon",
+   "dep": "30",
+   "ville": "Villeneuve-lès-Avignon",
+   "nb": 5,
+   "minutes": [
+    37,
+    35,
+    35,
+    38,
+    49
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "31-cazeres",
    "dep": "31",
    "ville": "Cazères",

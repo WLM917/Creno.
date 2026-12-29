@@ -3396,7 +3396,14 @@
           "ville": "Saint-Leu-la-Forêt",
           "lieu": "Zone industrielle, parking à l'entrée du stade",
           "note": "Centre des candidats de Paris (page « Paris » de la DRIEAT, avril 2024).",
-          "cp": "95320"
+          "cp": "95320",
+          "precision": "DRIEAT (avril 2024) : « ZI - Parking entrée du stade ». Le stade municipal Gérard Houllier est au 170 boulevard André Brémont (acceslibre, base publique des ERP), le long de la zone d'activités du boulevard André Brémont.",
+          "recherche": [
+            [
+              "address",
+              "170 boulevard André Brémont 95320 Saint-Leu-la-Forêt"
+            ]
+          ]
         },
         {
           "ville": "Vélizy-Villacoublay",
@@ -3473,7 +3480,14 @@
         },
         {
           "ville": "Fécamp",
-          "lieu": "Rue Traversière, parking du gymnase"
+          "lieu": "Rue Traversière, parking du gymnase",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Rue Traversière, Parking du Gymnase ». Le gymnase de la rue Traversière est le gymnase Tony Parker (Région Normandie). La rue Traversière n'est pas dans la Base Adresse Nationale.",
+          "recherche": [
+            [
+              "poi",
+              "Gymnase Tony Parker Fécamp"
+            ]
+          ]
         },
         {
           "ville": "Elbeuf",
@@ -3489,9 +3503,12 @@
         {
           "ville": "Le Havre (Octeville-sur-Mer)",
           "lieu": "Parking de l'aéroport",
-          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Aéroport Octeville, parking devant l'aérogare ».",
-          "commune": "Octeville-sur-Mer",
+          "precision": "Liste de la DDTM de Seine-Maritime du 21 février 2023 : « Aéroport Octeville, parking devant l'aérogare ». Adresse de l'aéroport : rue Louis Blériot, 76620 Le Havre (AIP France, Service de l'information aéronautique).",
           "recherche": [
+            [
+              "address",
+              "Rue Louis Blériot 76620 Le Havre"
+            ],
             [
               "poi",
               "aéroport Octeville-sur-Mer"

@@ -9027,6 +9027,165 @@
     32
    ],
    "date": "2026-12-29"
+  },
+  {
+   "id": "971-grand-bourg",
+   "dep": "971",
+   "ville": "Grand-Bourg",
+   "nb": 5,
+   "minutes": [
+    40,
+    36,
+    34,
+    32,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "971-les-abymes",
+   "dep": "971",
+   "ville": "Les Abymes",
+   "nb": 5,
+   "minutes": [
+    35,
+    37,
+    32,
+    32,
+    31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "972-le-carbet",
+   "dep": "972",
+   "ville": "Le Carbet",
+   "nb": 5,
+   "minutes": [
+    34,
+    42,
+    34,
+    32,
+    37
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "972-le-lamentin",
+   "dep": "972",
+   "ville": "Le Lamentin",
+   "nb": 5,
+   "minutes": [
+    36,
+    39,
+    39,
+    35,
+    37
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "972-riviere-salee",
+   "dep": "972",
+   "ville": "Rivière-Salée",
+   "nb": 3,
+   "minutes": [
+    32,
+    32,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "973-cayenne",
+   "dep": "973",
+   "ville": "Cayenne",
+   "nb": 5,
+   "minutes": [
+    32,
+    32,
+    32,
+    33,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "973-kourou",
+   "dep": "973",
+   "ville": "Kourou",
+   "nb": 1,
+   "minutes": [
+    30
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "973-saint-laurent-du-maroni",
+   "dep": "973",
+   "ville": "Saint-Laurent-du-Maroni",
+   "nb": 5,
+   "minutes": [
+    32,
+    34,
+    31,
+    33,
+    32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "974-saint-denis",
+   "dep": "974",
+   "ville": "Saint-Denis",
+   "nb": 5,
+   "minutes": [
+    32,
+    35,
+    37,
+    33,
+    39
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "974-saint-paul",
+   "dep": "974",
+   "ville": "Saint-Paul",
+   "nb": 5,
+   "minutes": [
+    35,
+    35,
+    33,
+    36,
+    35
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "974-saint-pierre",
+   "dep": "974",
+   "ville": "Saint-Pierre",
+   "nb": 5,
+   "minutes": [
+    31,
+    40,
+    31,
+    34,
+    31
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "976-chirongui",
+   "dep": "976",
+   "ville": "Chirongui",
+   "nb": 2,
+   "minutes": [
+    32,
+    30
+   ],
+   "date": "2026-12-29"
   }
  ]
 }

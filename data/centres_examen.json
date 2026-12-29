@@ -2225,7 +2225,14 @@
         },
         {
           "ville": "Machecoul",
-          "lieu": "Maison de l'Intercommunalité"
+          "lieu": "Maison de l'Intercommunalité",
+          "precision": "Annuaire des centres de RdvPermis : « Maison de l'Intercommunalité ». Adresse du bâtiment sur le site de la communauté de communes Sud Retz Atlantique (sud-retz-atlantique.fr, Services intercommunaux) : ZIA de la Seiglerie 3, 2 rue Galilée, 44270 Machecoul-Saint-Même.",
+          "recherche": [
+            [
+              "address",
+              "2 rue Galilée Machecoul"
+            ]
+          ]
         },
         {
           "ville": "Bouguenais",
@@ -2235,7 +2242,13 @@
               "address",
               "allée des Ponts et Chaussées Bouguenais"
             ]
-          ]
+          ],
+          "precision": "Annuaire des centres de RdvPermis : allée des Ponts et Chaussées (absente de la Base Adresse Nationale). Position : plan d'accès du campus de Nantes de l'Université Gustave Eiffel (route de Bouaye, allée des Ponts et Chaussées), dont l'entrée « se situe à 200 m après le Centre départemental du permis de conduire » ; GPS du campus 47°09'18.1\"N, 1°38'18.6\"W.",
+          "point": {
+            "lat": 47.155028,
+            "lon": -1.6385,
+            "source": "plan d'accès du campus de Nantes de l'Université Gustave Eiffel (entrée 200 m après le centre du permis)"
+          }
         },
         {
           "ville": "Saint-Nazaire",
@@ -2365,7 +2378,22 @@
         {
           "ville": "Angers (Écouflant)",
           "lieu": "Rond-point Gatignole",
-          "commune": "Écouflant"
+          "commune": "Écouflant",
+          "precision": "Préfecture de Maine-et-Loire, « Les centres d'examens » (mis à jour le 15/07/2025) : Écouflant-Gatignolle, « Rond point de gatignolle ». Accès (my-angers.info, 25/03/2016, ouverture du centre) : entrée par le portail rue d'Éventard, près du rond-point ; sortie par le portail du centre d'exploitation du Département. Départ cherché sur le rond-point, sinon sur la rue d'Éventard (approximatif).",
+          "recherche": [
+            [
+              "address",
+              "rond-point de Gatignolle Écouflant"
+            ],
+            [
+              "address",
+              "Gatignolle Écouflant"
+            ],
+            [
+              "address",
+              "rue d'Eventard Écouflant"
+            ]
+          ]
         },
         {
           "ville": "Cholet",

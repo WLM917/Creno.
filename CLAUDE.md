@@ -878,7 +878,13 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     ARA (lot 2 de ChatGPT, départs approximatifs) : Yssingeaux (270 avenue de la Guide, La Petite Auberge d'après bottin.fr ; 3 parcours),
     La Bourboule (avenue des États-Unis, ancienne gare d'après l'office de tourisme du Sancy), Puy-Guillaume (mairie, 1 place Jean Jaurès,
     banatic), Moûtiers (mairie, 8 place de l'Hôtel de Ville, banatic ; il existe aussi une place de l'Ancienne Mairie ; 2 parcours).
-    Toujours sans départ : Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
+    PACA et Corse (lot de ChatGPT) : Barcelonnette (place Aimé Gassier ; « Aimée Grassier » = faute de l'annuaire), Briançon (point GPS
+    de la gare, office de tourisme Serre Chevalier), Tarascon (casernes Kilmaine, boulevard Victor Hugo, approximatif), Fréjus (passage
+    des Arènes), Vaison-la-Romaine (point GPS de l'Espace culturel, provenceguide), Cavaillon (15 avenue Pierre Grand, Bistrot du MIN),
+    L'Île-Rousse (chemin du Fogata) : 5 parcours chacun ; Porto-Vecchio (DDT d'après Sirene, « Strittonu Munsuetus Alessandri » dans la
+    BAN ; 2 parcours). Propriano (Vigna Majo) et Corte (avenue du 9 Septembre) : départ trouvé mais aucune boucle de 30 min (relief).
+    Bastia (centre commercial Le Polygone) : introuvable dans la BAN.
+    Toujours sans départ : Bastia, Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
     Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et

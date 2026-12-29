@@ -848,7 +848,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     Landivisiau (8 Quillivant, Plougourvest ; ville « Landivisiau (Plougourvest) »), Parçay-Meslay (rue de l'Étain, où commence
     l'itinéraire de monparcourspermis.com, source non officielle ; La Coudrière absente de la BAN), Proville (rue des Aubépines :
     la mairie y situe l'Espace Saint-Exupéry ; ChatGPT avait d'abord cité une auto-école introuvable). Choisy-le-Roi : Sucy Conduites
-    écrit « ce centre secondaire a fermé » (note du centre ; la DRIEAT le liste encore). Toujours sans départ : Fécamp,
+    écrit « ce centre secondaire a fermé » (note du centre ; la DRIEAT le liste encore). Grand Est (lot de ChatGPT, sources
+    vérifiées) : Bar-sur-Aube (rue du Jard ; la mairie écrit « place du Jard », l'annuaire « Jars » ; 1 parcours), Langres (point GPS
+    de l'ibis budget, place Bel Air, page Accor ; pas les coordonnées de GoPermisBot), Bitche (rue du Général Stuhl, 4 parcours),
+    Erstein (rue Jean-Georges Abry), Guebwiller (1 rue des Chanoines), Thann (13 avenue Robert Schuman). Sézanne : rue Aristide Briand
+    (ccssom.fr) toujours refusée par le robot, raison inconnue. Toujours sans départ : Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Bouguenais (allée des Ponts et Chaussées = « route métropolitaine M 751 A » pour
     danaire.fr) et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et

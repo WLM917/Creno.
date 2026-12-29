@@ -871,7 +871,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     provenceguide.com ; place absente de la BAN), Marvejols (esplanade de l'Europe), Tarbes (boulevard du Président Kennedy,
     approximatif), Ille-sur-Têt (2 rue Danton, gare), Caussade (avenue du 8 Mai 1945 : la rue des Républicains espagnols, nommée
     en 2014 face à la gare, est absente de la BAN), Clermont-l'Hérault (point GPS de l'esplanade de la gare, Hérault Tourisme).
-    Toujours sans départ : Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
+    Auvergne-Rhône-Alpes (lot 1 de ChatGPT) : Saint-Denis-lès-Bourg (Foirail de la Chambière, 200 rue de la Montbéliarde d'après
+    l'office de tourisme ; « rue de la Charolaise » de l'annuaire absente de la BAN), Commentry (gare, 23 avenue Marx Dormoy), Murat
+    (point GPS du parking de la gare, Hautes Terres Tourisme), Nyons (Maison de Pays, 128 promenade de la Digue). Montélimar lycée
+    des Catalins : 6 allée Henri Dunant = ZA du Meyrol (même zone que le centre Meyrol), allée absente de la BAN, sans départ.
+    Toujours sans départ : Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
     Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et

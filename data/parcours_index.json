@@ -3932,6 +3932,18 @@
    "date": "2026-12-29"
   },
   {
+   "id": "43-yssingeaux",
+   "dep": "43",
+   "ville": "Yssingeaux",
+   "nb": 3,
+   "minutes": [
+    32,
+    35,
+    33
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "44-blain",
    "dep": "44",
    "ville": "Blain",
@@ -5693,6 +5705,20 @@
    "date": "2026-12-29"
   },
   {
+   "id": "63-la-bourboule",
+   "dep": "63",
+   "ville": "La Bourboule",
+   "nb": 5,
+   "minutes": [
+    40,
+    30,
+    43,
+    39,
+    40
+   ],
+   "date": "2026-12-29"
+  },
+  {
    "id": "63-lezoux",
    "dep": "63",
    "ville": "Lezoux",
@@ -5703,6 +5729,20 @@
     33,
     32,
     32
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "63-puy-guillaume",
+   "dep": "63",
+   "ville": "Puy-Guillaume",
+   "nb": 5,
+   "minutes": [
+    33,
+    31,
+    33,
+    34,
+    34
    ],
    "date": "2026-12-29"
   },
@@ -6663,6 +6703,17 @@
     36,
     36,
     30
+   ],
+   "date": "2026-12-29"
+  },
+  {
+   "id": "73-moutiers",
+   "dep": "73",
+   "ville": "Moûtiers",
+   "nb": 2,
+   "minutes": [
+    36,
+    31
    ],
    "date": "2026-12-29"
   },

@@ -4841,7 +4841,13 @@
               "address",
               "Saint-Phy Basse-Terre"
             ]
-          ]
+          ],
+          "point": {
+            "lat": 16.0036167,
+            "lon": -61.7167518,
+            "source": "siège de la DEAL, route de Saint-Phy (demarchesadministratives.fr)"
+          },
+          "precision": "DEAL Guadeloupe : siège route de Saint-Phy, 97100 Basse-Terre (annuaire service-public.gouv.fr). Position : demarchesadministratives.fr."
         },
         {
           "ville": "Grand-Bourg",
@@ -4868,7 +4874,8 @@
       "centres": [
         {
           "ville": "Rivière-Salée",
-          "lieu": "Unité territoriale DEAL, 2 rue du Commandant Varasse"
+          "lieu": "Unité territoriale DEAL, 2 rue du Commandant Varasse",
+          "rayon": 8000
         },
         {
           "ville": "La Trinité",
@@ -4878,7 +4885,13 @@
               "address",
               "rue du Front de Mer La Trinité"
             ]
-          ]
+          ],
+          "point": {
+            "lat": 14.739667,
+            "lon": -60.963079,
+            "source": "place Joyeuse, La Trinité (e-monumen.net)"
+          },
+          "precision": "Départ approximatif : place Joyeuse, sur le front de mer de La Trinité ; aucune source ne dit que c'est la « place du Front de Mer » de l'annuaire."
         },
         {
           "ville": "Le Carbet",
@@ -4890,7 +4903,6 @@
         },
         {
           "ville": "Schœlcher",
-          "commune": "Schoelcher",
           "lieu": "Boulevard Allègre, parking en face du restaurant « Chez Lili »"
         }
       ]
@@ -4904,7 +4916,8 @@
         },
         {
           "ville": "Kourou",
-          "lieu": "Médiathèque, rue Thomas Guidiglo"
+          "lieu": "Médiathèque, rue Thomas Guidiglo",
+          "rayon": 8000
         },
         {
           "ville": "Saint-Laurent-du-Maroni",
@@ -4925,7 +4938,22 @@
         },
         {
           "ville": "Saint-Benoît",
-          "lieu": "Lotissement Chay Pack Thing, maison des associations"
+          "lieu": "Lotissement Chay Pack Thing, maison des associations",
+          "recherche": [
+            [
+              "address",
+              "lotissement Chay Pack Thing Saint-Benoît"
+            ],
+            [
+              "address",
+              "lotissement Chay Pack Ting Saint-Benoît"
+            ],
+            [
+              "address",
+              "63 lotissement Chay Pack Thing 97470 Saint-Benoît"
+            ]
+          ],
+          "precision": "Lotissement Chay Pack Thing : départ approximatif, le local de la mairie n'est pas situé. (La Maison des associations de la ville est au 6 rue Le Corbusier : pas retenue, l'annuaire donne le lotissement.)"
         },
         {
           "ville": "Saint-Denis",
@@ -4938,19 +4966,49 @@
       "centres": [
         {
           "ville": "Dzaoudzi",
-          "lieu": "Parking du Four à Chaux"
+          "lieu": "Parking du Four à Chaux",
+          "point": {
+            "lat": -12.789763,
+            "lon": 45.268478,
+            "source": "rue du Four à Chaux, OpenStreetMap (geoview.info)"
+          },
+          "precision": "Départ approximatif : rue du Four à Chaux, au rond-point du même nom (OpenStreetMap, via geoview.info)."
         },
         {
           "ville": "Chirongui",
-          "lieu": "11 rue de l'Hôtel de Ville"
+          "lieu": "11 rue de l'Hôtel de Ville",
+          "rayon": 8000
         },
         {
           "ville": "Bandraboua",
-          "lieu": "Place de Pahouèni"
+          "lieu": "Place de Pahouèni",
+          "recherche": [
+            [
+              "address",
+              "place Pahouéni 97650 Bandraboua"
+            ],
+            [
+              "address",
+              "238 rue de l'Hôtel de Ville 97650 Bandraboua"
+            ]
+          ],
+          "precision": "Mairie de Bandraboua (appel d'offres de 2022) : « place publique Pahouéni, dans le village de Bandraboua ». Si la place est absente de la Base Adresse Nationale, départ approximatif : mairie, 238 rue de l'Hôtel-de-Ville (service-public.gouv.fr)."
         },
         {
           "ville": "Dembéni",
-          "lieu": "RN 3, parking de la police municipale, intersection Dembéni-Tsararano"
+          "lieu": "RN 3, parking de la police municipale, intersection Dembéni-Tsararano",
+          "point": {
+            "lat": -12.83696,
+            "lon": 45.17385,
+            "source": "Tsararano (mappy.com)"
+          },
+          "precision": "acceslibre : police municipale, boulevard de la Mairie, 97660 Dembeni. Départ approximatif.",
+          "recherche": [
+            [
+              "address",
+              "boulevard de la Mairie 97660 Dembeni"
+            ]
+          ]
         }
       ]
     }

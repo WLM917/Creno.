@@ -32,7 +32,7 @@
     });
   }
   function norm(s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    return String(s || "").toLowerCase().replace(/œ/g, "oe").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   }
   function plural(n, one, many) { return intFmt.format(n) + " " + (n > 1 ? many : one); }
   function link(path) {

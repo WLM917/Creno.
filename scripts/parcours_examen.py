@@ -101,12 +101,12 @@ def meme_rue(attendus, trouves, dernier=None):
 
 
 def plat(s):  # « Saint-Marcel » et « saint marcel » se comparent pareil
-    s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFKD", str(s).replace("œ", "oe").replace("Œ", "Oe")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
 def slug(s):
-    s = unicodedata.normalize("NFD", s).encode("ascii", "ignore").decode().lower()
+    s = unicodedata.normalize("NFD", s.replace("œ", "oe").replace("Œ", "Oe")).encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
 
 

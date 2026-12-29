@@ -894,9 +894,17 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     29 décembre 2026 (après-midi) : 3 de plus à 5 parcours, départs approximatifs : Bastia (point de la Pharmacie du Polygone, PagesJaunes ;
     Le Polygone = « Ctre ccial Montesoro » dans Sirene), Hasparren (place Verdun, marché du samedi d'après la mairie et l'office de
     tourisme ; rien ne prouve que c'est le « marché couvert »), Fécamp (point du stade du parc Ramponneau, Recensement des équipements sportifs).
-    Toujours sans départ (16) : Belleville (place du Marché : aucune source ne situe le marché), Beaucaire, Eauze, Sète,
-    Bourg-Madame, Limoges Beaubreuil, La Guerche-sur-l'Aubois, Vervins, Liévin, Sézanne, Pouilly, Forbach, Ploërmel, Ancenis,
-    Montélimar (lycée des Catalins), Choisy-le-Roi : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
+    Même après-midi, lot des 16 (ChatGPT n'avait rien de sûr ; positions trouvées par Claude dans des pages publiques, départs souvent
+    approximatifs, source dans precision / point) : 14 centres de plus à 5 parcours. Montélimar lycée des Catalins (entreprise du Meyrol,
+    allée Henri Dunant, hosmoz.fr), Pouilly (« Aux Ormes », site de la mairie), Belleville (rue des Remparts, où déborde le marché), Eauze
+    (halle Belle-Marie, OSM), Sète (l'avenue de la Bordelaise est à FRONTIGNAN, n° 10), Forbach (foyer du Creutzberg, OSM), La Guerche-sur-
+    l'Aubois (parking du canal face à la mairie, park4night), Ploërmel (ZI de Camagnon, OSM), Sézanne (Maison des Sports, toutendroit.com),
+    Vervins (magasin Croc'Affaires, 22 rue d'Hirson ; rayon 8 km : 3 -> 5), Ancenis (ALLÉE de la Providence, ancienne sous-préfecture),
+    Beaucaire (avenue des Arènes), Limoges Beaubreuil (rue d'Anguernaud, même départ que Le Palais-sur-Vienne), Liévin (stade
+    Lelong-Voisin, rue Raymond Poincaré ; pas à Éleu-dit-Leauwette). Méthode qui marche : chercher le lieu + « latitude longitude »
+    (PagesJaunes, mapcarta = OSM, demarchesadministratives.fr, alentoor), jamais GoPermisBot.
+    Toujours sans départ (2) : Bourg-Madame (place du Foirail, route de Perpignan : aucune position publiée) et Choisy-le-Roi (sans
+    adresse, sans doute fermé : Sucy Conduites le dit, et l'annuaire recopié par Beedriver ne liste que 3 centres B dans le 94).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et
     « voie de Briis » (adresse de ce centre commercial dans Sirene, Insee), champ precision de data/centres_examen.json.
     Ajouter le lieu exact dans data/centres_examen.json SEULEMENT depuis une source officielle, puis relancer le robot sur ce

@@ -875,7 +875,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     l'office de tourisme ; « rue de la Charolaise » de l'annuaire absente de la BAN), Commentry (gare, 23 avenue Marx Dormoy), Murat
     (point GPS du parking de la gare, Hautes Terres Tourisme), Nyons (Maison de Pays, 128 promenade de la Digue). Montélimar lycée
     des Catalins : 6 allée Henri Dunant = ZA du Meyrol (même zone que le centre Meyrol), allée absente de la BAN, sans départ.
-    Toujours sans départ : Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
+    ARA (lot 2 de ChatGPT, départs approximatifs) : Yssingeaux (270 avenue de la Guide, La Petite Auberge d'après bottin.fr ; 3 parcours),
+    La Bourboule (avenue des États-Unis, ancienne gare d'après l'office de tourisme du Sancy), Puy-Guillaume (mairie, 1 place Jean Jaurès,
+    banatic), Moûtiers (mairie, 8 place de l'Hôtel de Ville, banatic ; il existe aussi une place de l'Ancienne Mairie ; 2 parcours).
+    Toujours sans départ : Belleville (place du Marché : aucune source ne situe le marché), Montbrison, Decazeville, Beaucaire, Eauze, Sète, Saint-Chély-d'Apcher, Argelès, Bourg-Madame, Réalmont,
     Hasparren, Saint-Pierre-d'Irube, La Teste-de-Buch, Limoges Beaubreuil, Arbouans, La Guerche-sur-l'Aubois, Fécamp,
     Prouvy, Vervins, Liévin, Ploërmel, Ancenis et le reste de la liste : il faut des captures Google Maps avec le code plus (Gemini n'a pas Google Maps).
     Massy (91) ajouté le soir même (demande de William) : « centre commercial X% » (annuaire des centres de RdvPermis) et

@@ -32,6 +32,9 @@ on:
       moins_de:
         description: "Seulement les centres qui ont moins de N parcours (0 = tous)"
         default: "0"
+      verifier:
+        description: "Contrôler les liens Google Maps de N centres avec un 2e GPS (OSRM) ; 0 = non"
+        default: "0"
 
 permissions:
   contents: write
@@ -83,6 +86,7 @@ jobs:
           MAX: ${{ inputs.max }}
           CENTRES: ${{ inputs.centres }}
           MOINS_DE: ${{ inputs.moins_de }}
+          VERIFIER: ${{ inputs.verifier }}
         run: |
           if [ "$MODE" = "brut" ]; then
             python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --cache cache-osm --brut parcours-brut
@@ -102,7 +106,7 @@ jobs:
             rm -f "$RUNNER_TEMP/cles.json"
           fi
           python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --moins-de "${MOINS_DE:-0}" \
-            --cache cache-osm --supabase --index
+            --cache cache-osm --supabase --index --verifier "${VERIFIER:-0}"
       - name: Garder les rues téléchargées pour la prochaine fois
         if: ${{ !cancelled() }}
         uses: actions/cache/save@v4

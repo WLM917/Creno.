@@ -729,7 +729,18 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     50 m, hors giratoire, pas sur une rue prise deux fois, loin d'une autre rue (15 m), et juste avant l'endroit où le chemin le
     plus rapide (g.temps, sans demi-tour) quitterait le parcours (détours voulus) ; 8 étapes au plus (GM_ETAPES), pas dans les
     150 derniers mètres. Simulation sur la ville synthétique : parcours suivi à 98 % (avant 91 %), 2 % de rues en plus (avant 6 %).
-    Liens régénérés par le robot « Parcours d'examen » (tout). Rue par rue (app.js) : milieu d'une rue de 50 m au moins. Durée : notre
+    Liens régénérés par le robot « Parcours d'examen » (tout). Rue par rue (app.js) : milieu d'une rue de 50 m au moins.
+    Même matinée, après un 2e essai de William (« toujours pas », et « le jour du permis, c'est minimum 30 minutes ; à Étampes un
+    parcours de 14-18 min ») : 1. CHAQUE BOUCLE EST CE QUE GOOGLE FERAIT (reproductible de parcours_calcul.py) : la boucle dessinée
+    donne les étapes (etapes_google : au milieu des rues, la plus isolée dans les 250 m avant un détour voulu), puis la boucle
+    devient google_simule = le plus rapide d'étape en étape, chaque étape passable dans les deux sens (programmation dynamique,
+    Google ne connaît pas notre sens), et les étapes libres servent d'ancres sur les plus longues portions sans étape (8 en tout,
+    + le centre en 1re étape côté site). Ville synthétique : simulation suivie à 99 %. Reste l'écart entre les vitesses de Google
+    et les nôtres : contrôle avec un 2e GPS (OSRM, serveur public de démonstration, 1 demande/s) par l'input « verifier » (N
+    centres) du robot, ligne 🧭 par centre et bilan en fin de Summary. 2. DURÉES : CIBLE_MIN/MAX 34-44 min (boucle dessinée),
+    DUREE_PLANCHER 30 min (au-dessous, boucle refusée), DUREE_PLAFOND 55 min ; l'épreuve dure 32 min dont au moins 25 de conduite
+    (service-public.fr). Étapes plus loin (passages 1600-2800 m, note pleine de 1 200 à 3 300 m). Quelques centres à la campagne
+    peuvent avoir moins de 5 parcours (données OSM sur 4 km autour du centre). Durée : notre
     estimation (parcours_calcul.py, 80 % de la vitesse limite à 70 km/h et plus, 62 % en dessous, +12 s par feu, +5 s par stop) est
     plus longue que Google Maps sans circulation (Étampes, parcours 1 : 23 min chez nous, 15 min sur Google la nuit) : phrase
     « Durée estimée à allure prudente… » sous le nom du parcours. 29 décembre 2026, 0 h (William : « même sur Chrome j'entends pas la

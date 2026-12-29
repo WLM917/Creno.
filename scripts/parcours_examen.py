@@ -354,6 +354,82 @@ def supabase(methode, chemin, corps=None, prefer=None):
 _DEJA_ECRITES = [0]
 
 
+OSRM = "https://router.project-osrm.org/route/v1/driving/"
+
+
+def controle_osrm(c, res, lignes):
+    """Contrôle des liens Google Maps avec un 2e GPS (OSRM, données OpenStreetMap, autres vitesses que les nôtres) : on lui
+    donne le centre et les 8 étapes du lien, et on mesure la part de notre parcours qu'il suit (à 20 m près), et la part de
+    son trajet qui sort du nôtre. Google n'est pas testable sans clé payante : OSRM en est une approximation honnête.
+    Serveur public de démonstration : 1 demande par seconde au plus, seulement sur demande (--verifier)."""
+    import math
+    from urllib.parse import urlparse, parse_qs
+    o = (res.get("carte") or {}).get("origine")
+    if not o:
+        return None
+    lat0, lon0 = o
+    kx, ky = math.cos(math.radians(lat0)) * 111320.0, 110540.0
+    def xy(la, lo):
+        return ((lo - lon0) * kx, -(la - lat0) * ky)   # y vers le sud, comme les tracés du site
+    def points(d):
+        x = y = 0
+        pts = []
+        for t, a1, b1 in re.findall(r"([Ml])(-?\d+) (-?\d+)", d):
+            a1, b1 = int(a1), int(b1)
+            if t == "M":
+                x, y = a1, b1
+            else:
+                x, y = x + a1, y + b1
+            pts.append((x, y))
+        return pts
+    def densifier(pts, pas=10.0):
+        out = []
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            n = max(1, int(math.hypot(bx - ax, by - ay) / pas))
+            out += [(ax + (bx - ax) * i / n, ay + (by - ay) * i / n) for i in range(n)]
+        return out + pts[-1:]
+    def part_proche(a, b, seuil=20.0):
+        cases = {}
+        for p in b:
+            cases.setdefault((int(p[0] // 25), int(p[1] // 25)), []).append(p)
+        ok = 0
+        for p in a:
+            cx, cy = int(p[0] // 25), int(p[1] // 25)
+            if any(math.hypot(p[0] - q[0], p[1] - q[1]) <= seuil
+                   for i in (-1, 0, 1) for j in (-1, 0, 1) for q in cases.get((cx + i, cy + j), [])):
+                ok += 1
+        return ok / (len(a) or 1)
+    resultats = []
+    for p in res["parcours"]:
+        q = parse_qs(urlparse(p.get("gmaps", "")).query)
+        try:
+            dep = tuple(map(float, q["origin"][0].split(",")))
+            wps = [tuple(map(float, w.split(","))) for w in q.get("waypoints", [""])[0].split("|") if w]
+        except (KeyError, ValueError):
+            continue
+        coords = ";".join(f"{lo:.6f},{la:.6f}" for la, lo in [dep] + wps + [dep])
+        try:
+            req = urllib.request.Request(OSRM + coords + "?overview=full&geometries=geojson&continue_straight=true",
+                                         headers={"User-Agent": "CrenoBot/1.0 (controle des parcours, crenopermis.fr)"})
+            with urllib.request.urlopen(req, timeout=40) as r:
+                j = json.loads(r.read())
+        except Exception as e:
+            lignes.append(f"  - OSRM n'a pas répondu ({str(e)[:80]})")
+            time.sleep(2)
+            continue
+        time.sleep(1.1)
+        if j.get("code") != "Ok" or not j.get("routes"):
+            continue
+        osrm = densifier([xy(la, lo) for lo, la in j["routes"][0]["geometry"]["coordinates"]])
+        nous = densifier(points(p["d"]))
+        resultats.append((part_proche(nous, osrm), part_proche(osrm, nous), len(wps)))
+    if resultats:
+        lignes.append(f"  - 🧭 2e GPS (OSRM) avec les étapes du lien Google : parcours suivi à "
+                      + ", ".join(f"{a:.0%}" for a, _, _ in resultats) + " ; trajet hors parcours : "
+                      + ", ".join(f"{1 - b:.0%}" for _, b, _ in resultats) + f" ({resultats[0][2]} étapes)")
+    return resultats
+
+
 def resume(lignes):
     """Écrit dans le Summary les lignes pas encore écrites (appelé après chaque centre : un lancement coupé garde son bilan)."""
     nouvelles = lignes[_DEJA_ECRITES[0]:]
@@ -375,6 +451,8 @@ def main(argv=None):
     ap.add_argument("--depuis")
     ap.add_argument("--sortie")
     ap.add_argument("--supabase", action="store_true")
+    ap.add_argument("--verifier", type=int, default=0,
+                    help="contrôle les liens Google Maps de N centres avec un 2e GPS (OSRM, serveur public de démonstration)")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--centres", default="", help="seulement ces centres (identifiants séparés par des virgules)")
     ap.add_argument("--cache", default="", help="dossier des rues déjà téléchargées (lu puis complété)")
@@ -412,6 +490,7 @@ def main(argv=None):
         centres = centres[:a.max]
     lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
     faits = []
+    controles = []
     rates = []  # centres non trouvés cette fois : on retire leur ancien résultat (il pourrait être faux)
     for c in centres:
         resume(lignes)
@@ -462,6 +541,8 @@ def main(argv=None):
             if rues:
                 (Path(a.sortie) / f"{c['id']}--rues.json").write_text(json.dumps(rues, ensure_ascii=False, separators=(",", ":")),
                                                                      encoding="utf-8")
+        if a.verifier and len(controles) < a.verifier:
+            controles.append(controle_osrm(c, res, lignes))
         if a.supabase:
             supabase("POST", "parcours_centres?on_conflict=id", {
                 "id": c["id"], "departement": c["dep"], "ville": c["ville"], "lieu": c["lieu"],
@@ -509,6 +590,13 @@ def main(argv=None):
         appliquer_changements(faits, rates)
         # les changements de ce lancement, pour les rejouer sur une liste plus récente si quelqu'un a poussé entre-temps
         Path(a.changements).write_text(json.dumps({"faits": faits, "retires": rates}, ensure_ascii=False), encoding="utf-8")
+    vus = [x for r in controles if r for x in r]
+    if vus:
+        moy = sum(a for a, _, _ in vus) / len(vus)
+        bons = sum(1 for a, _, _ in vus if a >= 0.9)
+        lignes += ["", f"### Contrôle des liens Google Maps (2e GPS : OSRM), {len(vus)} parcours",
+                   f"- Parcours suivi en moyenne à {moy:.0%} ; {bons} sur {len(vus)} suivis à 90 % ou plus ; "
+                   f"le moins bien : {min(a for a, _, _ in vus):.0%}."]
     resume(lignes)
     return 0
 

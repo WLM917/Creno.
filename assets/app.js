@@ -6256,9 +6256,9 @@
           '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris. Sans circulation, ' +
           "Google Maps affiche souvent moins.</p>" +
           (p.gmaps ? '<p><a class="btn btn-ghost" href="' + esc(lienGpsGoogle(p.gmaps)) + '" target="_blank" rel="noopener">Lancer dans Google Maps</a>' +
-            '<span class="small gm-note">Google Maps te mène d\'abord au centre d\'examen (1re étape), puis suit le parcours avec 8 étapes posées ' +
-            "au milieu des rues, et revient au centre. Il s'arrête à chaque étape, et entre deux étapes il peut prendre une autre rue. Il n'annonce " +
-            "pas les stops ni les priorités : pour le parcours exact, « Démarrer le GPS » de Créno.</span></p>" : "") +
+            '<span class="small gm-note">Google Maps te mène d\'abord au centre d\'examen (1re étape), puis fait le parcours avec 8 étapes : le ' +
+            "parcours est calculé pour que Google prenne les mêmes rues. Il s'arrête à chaque étape, peut prendre une autre rue par endroits " +
+            "(ses vitesses ne sont pas les nôtres) et n'annonce pas les stops ni les priorités : pour le parcours exact, « Démarrer le GPS ».</span></p>" : "") +
           (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
             "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
             "Ton parcours, gardé sur cet appareil. Itinéraire calculé par le service de la Géoplateforme (IGN) ; les stops, feux et " +

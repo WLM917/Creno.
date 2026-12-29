@@ -38,9 +38,11 @@ PROFILS = [
 ]
 NB_MIN = 5  # au moins 5 parcours par centre (demande de William, 27 décembre 2026)
 RECOUVREMENT_MAX = 0.6  # un parcours qui reprend plus de 60 % d'un autre n'en est pas un nouveau
-CIBLE_MIN, CIBLE_MAX = 19 * 60, 30 * 60  # durée visée d'un parcours (secondes)
-DUREE_PLANCHER = 8 * 60  # en dessous, la boucle n'est pas gardée (pas un parcours d'entraînement)
-DUREE_PLAFOND = 45 * 60  # au-dessus non plus : l'examen dure environ 30 min (Toulouse Lalande avait une boucle de 59 min)
+# Durées (29 décembre 2026, William : « le jour du permis, c'est minimum 30 minutes ») : l'épreuve dure 32 minutes, dont au
+# moins 25 minutes de conduite (service-public.fr). Durées estimées à allure prudente (Graphe.temps).
+CIBLE_MIN, CIBLE_MAX = 34 * 60, 44 * 60  # durée visée de la boucle dessinée (secondes) ; celle que Google reproduit est un peu plus courte
+DUREE_PLANCHER = 30 * 60  # en dessous, la boucle n'est pas gardée (William : « minimum 30 minutes »)
+DUREE_PLAFOND = 55 * 60  # au-dessus non plus (Toulouse Lalande avait une boucle de 59 min)
 
 
 # ---------------------------------------------------------------- outils
@@ -483,7 +485,7 @@ def choisir_etapes(cands, secteur, profil, deja, nb=3):
 
     def note(c):
         d = c[2]
-        f = 1.0 if 900 <= d <= 2800 else 0.55
+        f = 1.0 if 1200 <= d <= 3300 else 0.55
         return poids[c[1]] * f + (c[0] % 97) / 1000.0  # départage stable
 
     dans.sort(key=note, reverse=True)
@@ -742,31 +744,25 @@ def _plus_rapide(g, k0, limite):
     return dist
 
 
-def etapes_google(g, trajet, nb=GM_ETAPES):
-    """Points de passage pour que Google Maps suive le parcours.
-    1. Jamais sur un carrefour : au milieu d'une portion de rue d'au moins 50 m entre deux carrefours, hors giratoire,
-       loin des autres rues (sinon Google « s'accroche » à la mauvaise rue et fait demi-tour pour y passer).
-    2. Google prend le chemin le plus rapide d'une étape à l'autre : chaque étape est posée juste avant l'endroit où ce
-       chemin le plus rapide quitterait notre parcours (là où le parcours fait exprès un détour), pour l'obliger à le suivre."""
+def _candidats_google(g, trajet, long_min=50):
+    """Points où poser une étape Google Maps : le milieu de chaque portion de rue d'au moins long_min mètres entre deux
+    carrefours, hors giratoire, sur une rue prise une seule fois par le parcours. iso = distance à la rue voisine la
+    plus proche (une 2e chaussée ou une contre-allée tout près, et Google risque d'y poser l'étape)."""
     n = len(trajet)
-    if not n:
-        return []
     noeuds = [g.de[trajet[0]]] + [g.vers[k] for k in trajet]
     cum = [0.0]
     for k in trajet:
         cum.append(cum[-1] + g.long[k])
-    # tronçons pris deux fois (aller-retour, ou dans les deux sens) : une étape y serait ambiguë pour Google
     vus = {}
     for k in trajet:
         cle = (min(g.de[k], g.vers[k]), max(g.de[k], g.vers[k]))
         vus[cle] = vus.get(cle, 0) + 1
-    # candidats : milieu de chaque portion entre deux carrefours
     carrefours = [0] + [i for i in range(1, n) if g.degre(noeuds[i]) >= 3] + [n]
     cands = []
     for a, b in zip(carrefours, carrefours[1:]):
         L = cum[b] - cum[a]
-        if L < 50 or any(g.rond(trajet[i]) or vus[(min(g.de[trajet[i]], g.vers[trajet[i]]), max(g.de[trajet[i]], g.vers[trajet[i]]))] > 1
-                         for i in range(a, b)):
+        if L < long_min or any(g.rond(trajet[i]) or vus[(min(g.de[trajet[i]], g.vers[trajet[i]]), max(g.de[trajet[i]], g.vers[trajet[i]]))] > 1
+                               for i in range(a, b)):
             continue
         mi = cum[a] + L / 2
         i = a
@@ -777,34 +773,55 @@ def etapes_google(g, trajet, nb=GM_ETAPES):
         u = (mi - cum[i]) / (g.long[k] or 1)
         x, y = xa + u * (xb - xa), ya + u * (yb - ya)
         iso = _isolement(g, x, y, {g.way[trajet[j]] for j in range(a, b)})
-        cands.append({"i": i, "s": mi, "x": x, "y": y, "iso": iso})
+        cands.append({"i": i, "s": mi, "x": x, "y": y, "iso": iso, "L": L})
+    return cands, cum
+
+
+def _meilleur(cands, cible, rayon):
+    """Le candidat le plus isolé à moins de « rayon » mètres de la position visée (sinon le plus proche)."""
+    pres = [c for c in cands if abs(c["s"] - cible) <= rayon]
+    if pres:
+        return max(pres, key=lambda c: (min(c["iso"], 25), -abs(c["s"] - cible)))
+    return min(cands, key=lambda c: abs(c["s"] - cible)) if cands else None
+
+
+def etapes_google(g, trajet, nb=GM_ETAPES):
+    """Points de passage pour que Google Maps suive le parcours.
+    1. Jamais sur un carrefour : au milieu d'une portion de rue (voir _candidats_google), la plus isolée possible.
+    2. Google prend le chemin le plus rapide d'une étape à l'autre : chaque étape est posée juste avant l'endroit où ce
+       chemin le plus rapide quitterait notre parcours (là où le parcours fait exprès un détour), pour l'obliger à le suivre."""
+    n = len(trajet)
+    if not n:
+        return []
+    cands, cum = _candidats_google(g, trajet)
+    if len(cands) < nb:
+        cands, cum = _candidats_google(g, trajet, 30)
+    cands = [c for c in cands if 60 < c["s"] < cum[-1] - 150]   # pas d'étape collée au centre : il est départ et arrivée
     if not cands:
         return []
-    bons = [c for c in cands if c["iso"] >= 15] or cands
+    noeud0 = g.de[trajet[0]]
     temps_route = [0.0]
     for k in trajet:
         temps_route.append(temps_route[-1] + g.temps(k))
     choisis, ancre = [], -1   # ancre : index du tronçon de la dernière étape (-1 = le centre)
     while len(choisis) < nb:
         reste = nb - len(choisis)
-        suivants = [c for c in bons if c["i"] > ancre and c["s"] > (choisis[-1]["s"] + 60 if choisis else 60)
-                    and c["s"] < cum[-1] - 150]   # pas d'étape collée au centre : il est déjà l'arrivée
+        depart_s = choisis[-1]["s"] if choisis else 0.0
+        suivants = [c for c in cands if c["i"] > ancre and c["s"] > depart_s + 60]
         if not suivants:
             break
-        k0 = trajet[ancre] if ancre >= 0 else None
         base = temps_route[ancre + 1] if ancre >= 0 else 0.0
         limite = temps_route[-1] - base + 120
-        if k0 is None:
+        if ancre < 0:
             dist = {}
-            for s in g.sortants.get(noeuds[0], []):
-                if g.vers[s] in g.actifs:
-                    d0 = _plus_rapide(g, s, limite)
-                    for kk, c in d0.items():
-                        c += g.temps(s)
+            for s0 in g.sortants.get(noeud0, []):
+                if g.vers[s0] in g.actifs:
+                    for kk, c in _plus_rapide(g, s0, limite).items():
+                        c += g.temps(s0)
                         if c < dist.get(kk, 1e18):
                             dist[kk] = c
         else:
-            dist = _plus_rapide(g, k0, limite)
+            dist = _plus_rapide(g, trajet[ancre], limite)
         # 1er tronçon du parcours qu'un autre chemin atteint plus vite (le parcours y fait un détour voulu)
         ecart = n
         for i in range(ancre + 1, n):
@@ -812,26 +829,128 @@ def etapes_google(g, trajet, nb=GM_ETAPES):
             if dist.get(trajet[i], 1e18) < t - 2 - 0.01 * t:
                 ecart = i
                 break
+        pas = (cum[-1] - depart_s) / (reste + 1)
         avant = [c for c in suivants if c["i"] < ecart]
-        # ne pas tout dépenser d'un coup : il reste « reste » étapes pour la fin du parcours
-        pas_mini = (cum[-1] - (choisis[-1]["s"] if choisis else 0)) / (reste + 1) * 0.5
-        depart_s = choisis[-1]["s"] if choisis else 0
-        if ecart == n:
-            # Google suit déjà le parcours jusqu'au bout : étapes restantes réparties (pour revoir le trajet)
-            pris = min(suivants, key=lambda c: abs(c["s"] - (depart_s + (cum[-1] - depart_s) / (reste + 1))))
-        elif avant and avant[-1]["s"] - depart_s >= pas_mini:
-            pris = avant[-1]
+        if ecart < n and avant and avant[-1]["s"] - depart_s >= pas * 0.5:
+            # juste avant le détour : la plus isolée des étapes possibles dans les 250 derniers mètres avant lui
+            fin = avant[-1]["s"]
+            pris = max((c for c in avant if c["s"] >= fin - 250), key=lambda c: (min(c["iso"], 25), c["s"]))
         else:
-            cible = depart_s + (cum[-1] - depart_s) / (reste + 1)
-            pris = min(suivants, key=lambda c: abs(c["s"] - cible))
+            pris = _meilleur(suivants, depart_s + pas, pas / 3)
         choisis.append(pris)
         ancre = pris["i"]
-    return [{"i": c["i"], "lat": round(g.lat0 + c["y"] / g.ky, 6), "lon": round(g.lon0 + c["x"] / g.kx, 6)} for c in choisis]
+    return [{"i": c["i"], "x": c["x"], "y": c["y"], "iso": c["iso"], "s": c["s"],
+             "lat": round(g.lat0 + c["y"] / g.ky, 6), "lon": round(g.lon0 + c["x"] / g.kx, 6)} for c in choisis]
 
 
-def lien_google(g, trajet, depart):
-    """Lien Google Maps (itinéraire en voiture) qui suit le parcours au plus près (etapes_google)."""
-    pts = [(e["lat"], e["lon"]) for e in etapes_google(g, trajet)]
+def _dijkstra(g, departs, limite):
+    """Plus court chemin (temps, sans demi-tour) depuis des tronçons de départ [(k, coût)] : (dist, prec) par tronçon."""
+    dist, prec, tas = {}, {}, []
+    for k, c in departs:
+        if c < dist.get(k, 1e18):
+            dist[k], prec[k] = c, None
+            heapq.heappush(tas, (c, k))
+    while tas:
+        c, k = heapq.heappop(tas)
+        if c > dist.get(k, 1e18) or c > limite:
+            continue
+        for s in g.sortants.get(g.vers[k], []):
+            if g.vers[s] not in g.actifs or g.vers[s] == g.de[k]:
+                continue
+            nc = c + g.temps(s)
+            if nc < dist.get(s, 1e18):
+                dist[s], prec[s] = nc, k
+                heapq.heappush(tas, (nc, s))
+    return dist, prec
+
+
+def _chemin_vers(prec, k):
+    out = [k]
+    while prec.get(out[-1]) is not None:
+        out.append(prec[out[-1]])
+    return out[::-1]
+
+
+def google_simule(g, depart, etapes_k, limite=4 * 3600):
+    """Le trajet qu'un GPS comme Google Maps ferait : du centre au centre en passant par chaque étape (un point au milieu
+    d'une rue, tronçon etapes_k[j]), le plus rapide possible, chaque étape pouvant être passée dans un sens ou dans l'autre
+    (Google ne connaît pas notre sens). Programmation dynamique sur le sens de passage de chaque étape. None si impossible."""
+    sorties = [(s, g.temps(s)) for s in g.sortants.get(depart, []) if g.vers[s] in g.actifs]
+    couches = []
+    for k in etapes_k:
+        couches.append([k] + ([g.inverse[k]] if k in g.inverse else []))
+    # meilleur[e] = (coût, chemin complet jusqu'au tronçon e)
+    dist, prec = _dijkstra(g, sorties, limite)
+    meilleur = {e: (dist[e], _chemin_vers(prec, e)) for e in couches[0] if e in dist} if couches else {}
+    for j in range(1, len(couches)):
+        nouveau = {}
+        for e0, (c0, ch0) in meilleur.items():
+            d, p = _dijkstra(g, [(e0, 0.0)], limite)
+            for e in couches[j]:
+                if e in d and (e not in nouveau or c0 + d[e] < nouveau[e][0]):
+                    nouveau[e] = (c0 + d[e], ch0 + _chemin_vers(p, e)[1:])
+        if not nouveau:
+            return None
+        meilleur = nouveau
+    fin = None
+    for e0, (c0, ch0) in (meilleur.items() if couches else [(None, (0.0, []))]):
+        d, p = _dijkstra(g, [(e0, 0.0)] if e0 is not None else sorties, limite)
+        for e in g.entrants.get(depart, []):
+            if e in d and (e0 is None or d[e] > 0) and (fin is None or c0 + d[e] < fin[0]):
+                ch = _chemin_vers(p, e)
+                fin = (c0 + d[e], ch0 + (ch[1:] if e0 is not None else ch))
+    return fin[1] if fin else None
+
+
+def reproductible(g, depart, trajet, nb=GM_ETAPES):
+    """Le parcours tel que Google Maps le ferait avec au plus nb étapes (29 décembre 2026, William : « fais que Google Maps
+    puisse reproduire les parcours ») : les étapes sont choisies sur la boucle dessinée (etapes_google), puis la boucle
+    devient le trajet que Google ferait avec elles (google_simule : le plus rapide, chaque étape dans un sens ou l'autre).
+    Notre carte, notre GPS et Google Maps montrent alors le même trajet (aux différences près entre les vitesses de Google
+    et les nôtres). Les étapes en trop servent d'ancres sur les plus longues portions sans étape. Renvoie (trajet, étapes) ;
+    « i » de chaque étape = index de son tronçon dans le trajet."""
+    wps = etapes_google(g, trajet, nb)
+    if not wps:
+        return trajet, []
+    route = google_simule(g, depart, [trajet[w["i"]] for w in wps])
+    if not route:
+        return trajet, wps
+    # place de chaque étape dans le nouveau trajet (son tronçon, dans un sens ou l'autre)
+    finales, j0 = [], 0
+    for w in wps:
+        k = trajet[w["i"]]
+        ks = {k, g.inverse.get(k, k)}
+        while j0 < len(route) and route[j0] not in ks:
+            j0 += 1
+        if j0 >= len(route):
+            return trajet, wps
+        finales.append(dict(w, i=j0))
+    # ancres : les étapes libres vont au milieu des plus longues portions sans étape (le trajet ne change pas, car un
+    # morceau d'un chemin le plus rapide est lui aussi le plus rapide)
+    if len(finales) < nb:
+        cands, cum = _candidats_google(g, route)
+        cands = [c for c in cands if 60 < c["s"] < cum[-1] - 150]
+        for f in finales:
+            f["s"] = cum[f["i"]]
+        while len(finales) < nb and cands:
+            bornes = [0.0] + sorted(f["s"] for f in finales) + [cum[-1]]
+            a, b = max(zip(bornes, bornes[1:]), key=lambda ab: ab[1] - ab[0])
+            if b - a < 400:
+                break
+            libres = [c for c in cands if a + 120 < c["s"] < b - 120]
+            c = _meilleur(libres, (a + b) / 2, (b - a) / 4)
+            if not c:
+                break
+            cands.remove(c)
+            finales.append({"i": c["i"], "x": c["x"], "y": c["y"], "iso": c["iso"], "s": c["s"],
+                            "lat": round(g.lat0 + c["y"] / g.ky, 6), "lon": round(g.lon0 + c["x"] / g.kx, 6)})
+    finales.sort(key=lambda f: f["i"])
+    return route, finales
+
+
+def lien_google(g, trajet, depart, etapes=None):
+    """Lien Google Maps (itinéraire en voiture) qui suit le parcours : etapes = celles de reproductible()."""
+    pts = [(e["lat"], e["lon"]) for e in (etapes if etapes is not None else etapes_google(g, trajet))]
     if not pts:   # aucune portion de rue assez longue : 8 points répartis, comme avant
         n = len(trajet)
         pts = [g.latlon(g.vers[trajet[min(n - 1, round(q * n / 9))]]) for q in range(1, 9)] if n else []
@@ -888,6 +1007,8 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
             meilleur = (sc, secteurs)
     secteurs = meilleur[1]
     utilises_avant, deja, gardes, essais = {}, set(), [], set()
+    etapes_gm = {}  # id(trajet) -> étapes Google Maps (reproductible)
+    g.stats_repro = []
     carrefours = [(m, "passage", math.hypot(g.xy(m)[0] - dx, g.xy(m)[1] - dy), angle(g.xy(m)[0] - dx, g.xy(m)[1] - dy))
                   for m in g.actifs if g.degre(m) >= 3]
 
@@ -904,7 +1025,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
     def essayer(etapes, secteur, profil):
         rapide_ok = profil[0].startswith("giratoires") and a_insertion
         trajet = None
-        for _ in range(6):
+        for _ in range(8):
             trajet, echec = boucle(g, depart, etapes, utilises_avant, rapide_ok)
             if not trajet:
                 if etapes and echec is not None and len(etapes) > 1:
@@ -920,7 +1041,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                 plus = [c for c in cands if c[0] not in {e[0] for e in etapes} and c[2] > max(e[2] for e in etapes) + 300
                         and dans(c, secteur)]
                 if not plus:
-                    plus = [c + (c[0],) for c in carrefours if c[2] > max(e[2] for e in etapes) + 300 and c[2] <= 3400
+                    plus = [c + (c[0],) for c in carrefours if c[2] > max(e[2] for e in etapes) + 300 and c[2] <= 3600
                             and dans(c, secteur)]
                 if plus:
                     plus.sort(key=lambda c: (c[2], c[0]))
@@ -944,6 +1065,11 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
             return False
         essais.add(signature)
         trajet, etapes = essayer(etapes, secteur, profil)
+        if trajet:
+            dessine = trajet
+            trajet, wps = reproductible(g, depart, trajet)  # le trajet que Google Maps fera avec ses 8 étapes
+            etapes_gm[id(trajet)] = wps
+            g.stats_repro.append((duree(g, dessine), duree(g, trajet)))
         if not trajet or not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND:
             return False  # boucle de quelques minutes (Salbris : 4 min) ou trop longue : inutile pour s'entraîner
         ks = cles(trajet)
@@ -958,7 +1084,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
 
     # 1er tour : un secteur par profil
     for i, profil in enumerate(PROFILS):
-        garder(choisir_etapes(cands, secteurs[i], profil, deja) or passages(secteurs[i], 1200, 2200), secteurs[i], profil)
+        garder(choisir_etapes(cands, secteurs[i], profil, deja) or passages(secteurs[i], 1600, 2800), secteurs[i], profil)
     # tours suivants, tant qu'il en manque
     decales = [(s0 + largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
     larges = [(s0 - largeur / 2, s1 + largeur / 2) for s0, s1 in secteurs]
@@ -968,9 +1094,9 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                 break
             profil = PROFILS[(j + 2) % n]
             etapes = choisir_etapes(cands, sct, profil, set() if libre else deja)
-            garder(etapes or passages(sct, 1200, 2200), sct, profil)
+            garder(etapes or passages(sct, 1600, 2800), sct, profil)
     # dernier recours : de simples carrefours à rejoindre, dans 8 directions, à plusieurs distances
-    for d_min, d_max in ((1200, 2200), (700, 1400), (2000, 3300), (500, 900)):
+    for d_min, d_max in ((1600, 2800), (2400, 3500), (1000, 1800), (700, 1200)):
         for j in range(8):
             if len(gardes) >= nb_min:
                 break
@@ -988,6 +1114,9 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
             if not etapes0:
                 continue
             inverse, _ = boucle(g, depart, list(reversed(etapes0)), {}, profil[0].startswith("giratoires") and a_insertion)
+            if inverse:
+                inverse, wps = reproductible(g, depart, inverse)
+                etapes_gm[id(inverse)] = wps
             if not inverse or not DUREE_PLANCHER <= duree(g, inverse) <= DUREE_PLAFOND:
                 continue
             sens = set(inverse)
@@ -1013,7 +1142,7 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                     (f" (le parcours {numeros.get(id(inverse_de), '?')} dans l'autre sens)" if inverse_de else ""),
             "km": round(total / 1000, 1), "min": max(1, round(duree(g, trajet) / 60)),
             "d": chemin_svg(rdp(pts, 2.0)), "etapes": txt_etapes, "points": evts, "resume": resume,
-            "gmaps": lien_google(g, trajet, depart),
+            "gmaps": lien_google(g, trajet, depart, etapes_gm.get(id(trajet))),
         })
     return parcours
 

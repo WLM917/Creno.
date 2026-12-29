@@ -1714,7 +1714,14 @@
         },
         {
           "ville": "Villeneuve-lès-Avignon",
-          "lieu": "Place du Marché"
+          "lieu": "Place du Marché",
+          "precision": "Annuaire : « Place du Marché ». Office de tourisme du Grand Avignon / Gard Tourisme : le marché se tient place Charles David ; « Parking Charles David », 210 places, place Charles David.",
+          "recherche": [
+            [
+              "address",
+              "place Charles David Villeneuve-lès-Avignon"
+            ]
+          ]
         },
         {
           "ville": "Uzès",
@@ -1924,7 +1931,13 @@
               "poi",
               "Gare routière Clermont-l'Hérault"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Parking de la gare routière ». Hérault Tourisme (ADT) : « Esplanade de la gare », GPS 43°37'36.4\"N 3°26'11.1\"E ; le grand parking de l'esplanade est à côté de la gare routière (rapport du PLU, relevé par ChatGPT). Départ approximatif.",
+          "point": {
+            "lat": 43.626778,
+            "lon": 3.436417,
+            "source": "Hérault Tourisme (ADT), esplanade de la gare de Clermont-l'Hérault"
+          }
         }
       ]
     },
@@ -2447,7 +2460,14 @@
         },
         {
           "ville": "Marvejols",
-          "lieu": "Esplanade"
+          "lieu": "Esplanade",
+          "precision": "Annuaire : « Esplanade ». Tourisme Occitanie : aire de stationnement sur l'Esplanade (côté salle polyvalente) ; le lieu s'appelle esplanade de l'Europe (agenda des concerts).",
+          "recherche": [
+            [
+              "address",
+              "esplanade de l'Europe Marvejols"
+            ]
+          ]
         },
         {
           "ville": "Saint-Chély-d'Apcher",
@@ -3235,8 +3255,13 @@
             [
               "poi",
               "Autoport Tarbes"
+            ],
+            [
+              "address",
+              "boulevard du Président Kennedy Tarbes"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Autoport des Pyrénées, centre routier Kennedy ». Guide étudiant de la ville de Tarbes (2025, relevé par ChatGPT) : Autoport des Pyrénées, boulevard du Président Kennedy. Départ approximatif (boulevard sans numéro)."
         },
         {
           "ville": "Lourdes",
@@ -3265,7 +3290,14 @@
         },
         {
           "ville": "Ille-sur-Têt",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». Gares & Connexions (SNCF) : gare d'Ille-sur-Têt, 2 rue Danton ; aire multimodale de la gare, esplanade de la Gare, à côté de la rue Danton.",
+          "recherche": [
+            [
+              "address",
+              "2 rue Danton Ille-sur-Têt"
+            ]
+          ]
         },
         {
           "ville": "Céret",
@@ -3970,7 +4002,14 @@
         },
         {
           "ville": "Caussade",
-          "lieu": "Rue des Républicains Espagnols"
+          "lieu": "Rue des Républicains Espagnols",
+          "precision": "Annuaire : « Rue des Républicains Espagnols ». Guerrilleros n° 180 (AAGEF-FFI) : « le 8 février 2014, la rue qui fait face à la gare devint Rue des Républicains espagnols ». Rue absente de la Base Adresse Nationale : départ à la gare, avenue du 8 Mai 1945 (TER Occitanie).",
+          "recherche": [
+            [
+              "address",
+              "avenue du 8 Mai 1945 Caussade"
+            ]
+          ]
         },
         {
           "ville": "Valence-d'Agen (lycée)",

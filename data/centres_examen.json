@@ -1020,7 +1020,14 @@
         },
         {
           "ville": "Chasseneuil-sur-Bonnieure",
-          "lieu": "Gare de Chasseneuil"
+          "lieu": "Gare de Chasseneuil",
+          "precision": "Annuaire : « Gare de Chasseneuil ». Gares & Connexions (SNCF) : « Rue de la Gare 16260 Chasseneuil-sur-Bonnieure ».",
+          "recherche": [
+            [
+              "address",
+              "rue de la Gare Chasseneuil-sur-Bonnieure"
+            ]
+          ]
         },
         {
           "ville": "Barbezieux-Saint-Hilaire",
@@ -1039,7 +1046,18 @@
         },
         {
           "ville": "Confolens",
-          "lieu": "Gare de Confolens"
+          "lieu": "Gare de Confolens",
+          "precision": "Annuaire : « Gare de Confolens ». La gare (chemin de fer touristique de Charente-Limousine) est avenue Gambetta (sites touristiques ; le n° 18 vient du site du chemin de fer, relevé par ChatGPT).",
+          "recherche": [
+            [
+              "address",
+              "18 avenue Gambetta Confolens"
+            ],
+            [
+              "address",
+              "avenue Gambetta Confolens"
+            ]
+          ]
         },
         {
           "ville": "Ruffec",
@@ -1076,11 +1094,25 @@
         },
         {
           "ville": "Jonzac",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». TER Nouvelle-Aquitaine : gare de Jonzac, « Place Rémi Piteau 17500 JONZAC ».",
+          "recherche": [
+            [
+              "address",
+              "place Rémi Piteau Jonzac"
+            ]
+          ]
         },
         {
           "ville": "Surgères",
-          "lieu": "Salle du Lavoir"
+          "lieu": "Salle du Lavoir",
+          "precision": "Annuaire : « Salle du Lavoir ». Infiniment Charentes (tourisme) : Salle du Lavoir, 18 rue du Lavoir, 17700 Surgères.",
+          "recherche": [
+            [
+              "address",
+              "18 rue du Lavoir Surgères"
+            ]
+          ]
         }
       ]
     },
@@ -1309,10 +1341,15 @@
           "lieu": "Parking Intermarché",
           "recherche": [
             [
+              "address",
+              "avenue Georges Pompidou Montpon-Ménestérol"
+            ],
+            [
               "poi",
               "Intermarché Montpon-Ménestérol"
             ]
-          ]
+          ],
+          "precision": "Annuaire : « Parking Intermarché ». Un seul Intermarché (hyper) à Montpon : avenue Georges Pompidou, route de Bordeaux, dans la zone commerciale de Brion (mairie, Que Choisir, enseigne)."
         },
         {
           "ville": "Thiviers",
@@ -1796,7 +1833,14 @@
         },
         {
           "ville": "Lesparre-Médoc",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "precision": "Annuaire : « Place de la Gare ». TER Nouvelle-Aquitaine : « Gare SNCF 5, place des Martyrs de la Résistance 33340 LESPARRE ».",
+          "recherche": [
+            [
+              "address",
+              "5 place des Martyrs de la Résistance Lesparre-Médoc"
+            ]
+          ]
         },
         {
           "ville": "Artigues-près-Bordeaux",
@@ -2152,7 +2196,18 @@
         },
         {
           "ville": "Hagetmau",
-          "lieu": "Parking des arènes, place de Tordesillas"
+          "lieu": "Parking des arènes, place de Tordesillas",
+          "precision": "Annuaire : « Parking des arènes, place de Tordesillas ». Tourisme Landes : arènes, « Place Tordesillas, 40700 Hagetmau ».",
+          "recherche": [
+            [
+              "address",
+              "place Tordesillas Hagetmau"
+            ],
+            [
+              "poi",
+              "Arènes Hagetmau"
+            ]
+          ]
         }
       ]
     },
@@ -2360,7 +2415,14 @@
         },
         {
           "ville": "Villeneuve-sur-Lot",
-          "lieu": "Parking de la maison de la vie associative"
+          "lieu": "Parking de la maison de la vie associative",
+          "precision": "Annuaire : « Parking de la maison de la vie associative ». Ville et Sirene : Maison de la Vie Associative, 54 rue de Coquard, 47300 Villeneuve-sur-Lot.",
+          "recherche": [
+            [
+              "address",
+              "54 rue de Coquard Villeneuve-sur-Lot"
+            ]
+          ]
         },
         {
           "ville": "Agen (Boé)",
@@ -3143,7 +3205,14 @@
         },
         {
           "ville": "Oloron-Sainte-Marie",
-          "lieu": "Parking du stade"
+          "lieu": "Parking du stade",
+          "precision": "Annuaire : « Parking du stade ». acceslibre : « Parking du stade municipal », rue Jules Supervielle, 64400 Oloron-Sainte-Marie. Départ probable, sans numéro.",
+          "recherche": [
+            [
+              "address",
+              "rue Jules Supervielle Oloron-Sainte-Marie"
+            ]
+          ]
         },
         {
           "ville": "Saint-Jean-de-Luz",
@@ -4075,7 +4144,14 @@
         },
         {
           "ville": "Civray",
-          "lieu": "Parking du Petit Paradis"
+          "lieu": "Parking du Petit Paradis",
+          "precision": "Annuaire : « Parking du Petit Paradis ». Ville de Civray (aire de covoiturage ; procès-verbal du conseil municipal du 4 juillet 2024) : « Rue Victor Hugo (Parking du Petit Paradis) », relevé par ChatGPT ; le site de la ville ne répondait pas pour Claude.",
+          "recherche": [
+            [
+              "address",
+              "rue Victor Hugo Civray"
+            ]
+          ]
         },
         {
           "ville": "Montmorillon",
@@ -4121,7 +4197,18 @@
         },
         {
           "ville": "Bellac",
-          "lieu": "Centre culturel des Rochettes"
+          "lieu": "Centre culturel des Rochettes",
+          "precision": "Annuaire : « Centre culturel des Rochettes ». Visit Limousin : « Centre Culturel Municipal des Rochettes, Rue des Rochettes, 87300 Bellac » (n° 6 d'après la mairie, relevé par ChatGPT).",
+          "recherche": [
+            [
+              "address",
+              "6 rue des Rochettes Bellac"
+            ],
+            [
+              "address",
+              "rue des Rochettes Bellac"
+            ]
+          ]
         },
         {
           "ville": "Limoges (Le Palais-sur-Vienne)",

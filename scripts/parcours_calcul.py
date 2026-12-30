@@ -13,6 +13,7 @@ Méthode (pas de magie, et pas les parcours de l'inspecteur) :
 """
 import heapq
 import math
+import random
 import re
 import sys
 
@@ -41,6 +42,8 @@ RECOUVREMENT_MAX = 0.6  # un parcours qui reprend plus de 60 % d'un autre n'en e
 # Durées (29 décembre 2026, William : « le jour du permis, c'est minimum 30 minutes ») : l'épreuve dure 32 minutes, dont au
 # moins 25 minutes de conduite (service-public.fr). Durées estimées à allure prudente (Graphe.temps).
 CIBLE_MIN, CIBLE_MAX = 34 * 60, 44 * 60  # durée visée de la boucle dessinée (secondes) ; celle que Google reproduit est un peu plus courte
+REPRISE_MAX = 0.35  # part d'une boucle « libre » (petite île) qui peut repasser par ses propres rues
+ESSAIS_LIBRES = 400  # tirages de carrefours pour ces boucles, par règle de recouvrement
 DUREE_PLANCHER = 30 * 60  # en dessous, la boucle n'est pas gardée (William : « minimum 30 minutes »)
 DUREE_PLAFOND = 55 * 60  # au-dessus non plus (Toulouse Lalande avait une boucle de 59 min)
 RAYON_BASE = 4000  # rayon habituel des rues téléchargées (RAYON de parcours_examen.py)
@@ -1231,6 +1234,54 @@ def chercher_parcours(g, depart, nb_min=NB_MIN):
                    for _, _, autre, *_ in gardes):
                 continue
             gardes.append((profil, cles(inverse), inverse, [], trajet0))
+    # petite île ou bout de vallée (Dzaoudzi n'avait qu'un parcours) : pas assez de rues pour 5 secteurs. On compose des boucles
+    # avec 3 à 7 carrefours pris partout dans le secteur (tirage toujours identique d'un calcul à l'autre). D'abord des rues
+    # vraiment différentes ; ensuite, sens compris. Une boucle qui repasse trop par ses propres rues (REPRISE_MAX) est refusée.
+    if len(gardes) < nb_min:
+        tirage = random.Random(len(g.actifs))
+        loin = sorted((c for c in carrefours if 250 <= c[2] <= 3600 * ECHELLE), key=lambda c: c[0])
+        for avec_sens in (False, True):
+            for essai in range(ESSAIS_LIBRES if loin else 0):
+                if len(gardes) >= nb_min:
+                    break
+                choisis = []
+                for c in tirage.sample(loin, min(len(loin), 40)):
+                    x, y = g.xy(c[0])
+                    if all(math.hypot(x - g.xy(e[0])[0], y - g.xy(e[0])[1]) >= 350 for e in choisis):
+                        choisis.append(c + (c[0],))
+                    if len(choisis) >= 3 + essai % 5:
+                        break
+                if essai % 2:  # une fois sur deux en tournant autour du départ, sinon dans l'ordre du tirage
+                    choisis.sort(key=lambda c: c[3])
+                trajet, _ = boucle(g, depart, choisis, utilises_avant, False)
+                if not trajet or not DUREE_PLANCHER <= duree(g, trajet) <= DUREE_PLAFOND * 1.1:
+                    continue
+
+                def convient(t):
+                    if not DUREE_PLANCHER <= duree(g, t) <= DUREE_PLAFOND:
+                        return False
+                    ks = cles(t)
+                    if sum(g.long[k] for k in t) - sum(g.long[k] for k in ks) > REPRISE_MAX * sum(g.long[k] for k in t):
+                        return False
+                    for _, autre_ks, autre, *_ in gardes:
+                        if avec_sens:
+                            commun = max(sum(g.long[k] for k in u if k in v) / (sum(g.long[k] for k in u) or 1)
+                                         for u, v in ((t, set(autre)), (autre, set(t))))
+                        else:
+                            commun = max(part_commune(t, autre_ks), part_commune(autre, ks))
+                        if commun > RECOUVREMENT_MAX:
+                            return False
+                    return True
+
+                if not convient(trajet):
+                    continue
+                trajet, wps = reproductible(g, depart, trajet)
+                if not trajet or not convient(trajet):
+                    continue
+                etapes_gm[id(trajet)] = wps
+                for k in trajet:
+                    utilises_avant[k] = utilises_avant.get(k, 0) + 1
+                gardes.append((PROFILS[2], cles(trajet), trajet, [], False))
     faits = []
     for profil, _, trajet, _, inverse_de in gardes:
         pts = [g.xy(g.de[trajet[0]])] + [g.xy(g.vers[k]) for k in trajet]

@@ -886,7 +886,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     (relief) ; champ facultatif rayon (mètres) d'un centre : rues téléchargées et étapes cherchées plus loin (ECHELLE = rayon / 4 km
     dans parcours_calcul.py ; le cache OSM garde son rayon) ; à 8 km : Propriano 4 parcours, Corte 3 ; puis Saint-Léger-des-Vignes
     (1 -> 5), Bar-sur-Aube (1 -> 5), Moûtiers (2 -> 5), départs inchangés, plus long trajet sans consigne 5,5 à 6,7 km.
-    Encore 55 centres à moins de 5 parcours (liste : parcours_index.json, nb < 5) : candidats au même réglage.
+    30 décembre 2026 : rayon 8 km sur les 53 centres qui avaient moins de 5 parcours (robot : moins de 10 min) -> tous à 5, aucune baisse.
+    Bilan : 673 centres, 668 à 5 parcours, 3 355 parcours. Restent sous 5 malgré 8 km : Propriano (4), Kourou (4), Corte (3),
+    Bandraboua (3) ; Dzaoudzi (1, petite île, laissé à 4 km).
     Lot des 28 sans départ (ChatGPT, sources vérifiées) : 9 à 5 parcours : Prouvy (avenue Marc Lefrancq, guide des exploitants de la
     préfecture du Nord), Montbrison (8 avenue Louis Lépine, e-annuaire de la ville), Decazeville (piscine, avenue Léon Blum), Argelès
     (mairie, allée Ferdinand Buisson), La Teste-de-Buch (Cabane à Pinpin, 4 avenue Ovide Rousset), Saint-Pierre-d'Irube (parc des sports

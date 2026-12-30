@@ -6383,7 +6383,10 @@
         throw e;
       });
     };
-    return essai(0);
+    // serveurs publics souvent occupés (« attends 10 secondes ») : un 2e tour après 11 s avant d'abandonner
+    return essai(0).catch(function () {
+      return new Promise(function (ok) { setTimeout(ok, 11000); }).then(function () { return essai(0); });
+    });
   }
   // sens uniques (rangés dans SENS_UNIQUES) et panneaux d'OpenStreetMap le long du tracé, par morceaux
   function osmLeLong(o, tr) {
@@ -6622,6 +6625,7 @@
         if (c !== cree || n !== c.n) return;
         c.calcul = false;
         c.p = p;
+        if (c.garder) { c.garder = false; garder(); return; }
         dire(null, p.demiTours.length ? "Au point " + p.demiTours.join(" et au point ") + ", tu repars par où tu es venu. Pour une vraie boucle, ajoute un point sur une autre route." :
           "Touche encore la carte pour rallonger, ou garde ce parcours.");
         maj();
@@ -6669,13 +6673,15 @@
       c.occupe = true;
       c.via = null;
       maj();
-      dire(null, "Vérification des sens interdits, stops et feux… (quelques secondes)");
+      dire(null, "Vérification des sens interdits, stops et feux… (jusqu'à 30 secondes si OpenStreetMap est occupé)");
       var tr0 = navTrace(pointsDuTrace(c.p.d), c.p.etapes[c.p.etapes.length - 1].d);
-      osmLeLong(c.dep, tr0).then(function () {
+      var osm0 = null;
+      osmLeLong(c.dep, tr0).then(function (osm) {
+        osm0 = osm;
         return corriger(c, c.p, 4);
       }).then(function (r) {
         // panneaux du tracé définitif (s'il a changé, on redemande)
-        return osmLeLong(c.dep, r.tr).then(function (osm) {
+        return (r.p === c.p ? Promise.resolve(osm0) : osmLeLong(c.dep, r.tr)).then(function (osm) {
           r.p.points = panneauxDuTrace(c.dep, r.tr, osm).concat(r.fautes.map(function (f) {
             return { t: "interdit", d: Math.max(0, Math.round(f.s - 5)), x: Math.round(f.x), y: Math.round(f.y), txt: "Attention : sens interdit possible ici. Ne prends pas la rue si tu vois le panneau." };
           }));
@@ -6728,7 +6734,7 @@
         " · départ et arrivée : " + esc(x.label) + "</p>" +
         '<ul class="parcours-resume">' + PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
           return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>"; }).join("") + "</ul>" +
-        (p.verifie ? "" : '<p class="notice"><strong>Sens interdits, stops et feux pas vérifiés :</strong> OpenStreetMap n\'a pas répondu. Le parcours est gardé ; pour réessayer, touche « Modifier » puis « Garder ce parcours ».</p>') +
+        (p.verifie ? "" : '<p class="notice"><strong>Sens interdits, stops et feux pas vérifiés :</strong> OpenStreetMap n\'a pas répondu. Le parcours est gardé ; réessaie dans un moment.<br><button type="button" class="btn btn-ghost" data-mv="verifier">Vérifier maintenant</button></p>') +
         '<div class="guidage-lancer"><button type="button" class="btn btn-signal gps-demarrer" data-mv="gps"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>Démarrer le GPS</button>' +
         '<span class="small">Le passager tient le téléphone, ou il est sur un support. <strong>Les panneaux passent toujours avant le GPS.</strong>' +
         (APPAREIL_APPLE ? " Sur iPhone ou iPad, enlève le mode silencieux, sinon Safari coupe la voix." : "") + '</span></div><p class="form-status mp-gps" aria-live="polite"></p>' +
@@ -6753,7 +6759,11 @@
             ouvrirNavigation({ o: x.dep, parcours: { nom: nomDe(x), d: p.d, min: p.min }, items: items, depart: [0, 0], lieu: LIEU_DEPART,
               secours: function () { setStatus($(".mp-gps", zone), false, "Le GPS ne s'ouvre pas sur cet appareil. Suis les étapes plus bas avec ton accompagnateur."); $(".parcours-details", zone).open = true; } });
           } else if (a === "modifier") commencer({ id: x.id, nom: x.nom, dep: x.dep, label: x.label, ville: x.ville, pts: x.pts.slice(), sansAutoroute: x.sansAutoroute });
-          else if (a === "nouveau") { fermerVue(); zone.innerHTML = ""; champ.value = ""; sec.scrollIntoView({ block: "start" }); champ.focus(); }
+          else if (a === "verifier") {
+            b.disabled = true;
+            b.textContent = "Vérification…";
+            commencer({ id: x.id, nom: x.nom, dep: x.dep, label: x.label, ville: x.ville, pts: x.pts.slice(), sansAutoroute: x.sansAutoroute, garder: true });
+          } else if (a === "nouveau") { fermerVue(); zone.innerHTML = ""; champ.value = ""; sec.scrollIntoView({ block: "start" }); champ.focus(); }
           else if (b.getAttribute("data-sur") !== "1") { b.setAttribute("data-sur", "1"); b.textContent = "Supprimer pour de bon ?"; }
           else { mesEcrire(mesLire().filter(function (y) { return y.id !== x.id; })); fermerVue(); zone.innerHTML = ""; lister(); champ.focus(); }
         });

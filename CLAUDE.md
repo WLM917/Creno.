@@ -889,6 +889,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     30 décembre 2026 : rayon 8 km sur les 53 centres qui avaient moins de 5 parcours (robot : moins de 10 min) -> tous à 5, aucune baisse.
     Bilan : 673 centres, 668 à 5 parcours, 3 355 parcours. Restent sous 5 malgré 8 km : Propriano (4), Kourou (4), Corte (3),
     Bandraboua (3) ; Dzaoudzi (1, petite île, laissé à 4 km).
+    Même jour, midi : boucles « libres » ajoutées en tout dernier recours dans chercher_parcours (3 à 7 carrefours tirés partout dans
+    le secteur, tirage fixe, REPRISE_MAX 35 % de rues reprises dans la même boucle, recouvrement de 60 % compté d'abord sans, puis
+    avec le sens) : Dzaoudzi 1 -> 5, Corte 3 -> 5, Propriano et Kourou 4 -> 5. Seul Bandraboua reste à 3.
+    Bilan : 673 centres, 672 à 5 parcours, 3363 parcours.
     Lot des 28 sans départ (ChatGPT, sources vérifiées) : 9 à 5 parcours : Prouvy (avenue Marc Lefrancq, guide des exploitants de la
     préfecture du Nord), Montbrison (8 avenue Louis Lépine, e-annuaire de la ville), Decazeville (piscine, avenue Léon Blum), Argelès
     (mairie, allée Ferdinand Buisson), La Teste-de-Buch (Cabane à Pinpin, 4 avenue Ovide Rousset), Saint-Pierre-d'Irube (parc des sports

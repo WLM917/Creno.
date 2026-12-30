@@ -2937,6 +2937,16 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .option .option-rythme { margin: -0.3rem 0 0.1rem; font-size: 0.92rem; }
 .option-abo .option-rythme { color: var(--signal-ink); opacity: 0.88; }
 .option-abo .option-price { margin-top: 0; }
+/* les 3 choses de l'abonnement */
+.option .inclus-titre { color: inherit; font-weight: 700; margin: 0.3rem 0 0; }
+.inclus { list-style: none; margin: 0; padding: 0; counter-reset: inclus; display: grid; gap: 0.75rem; }
+.inclus li { counter-increment: inclus; display: grid; grid-template-columns: 1.9rem 1fr; column-gap: 0.7rem; }
+.inclus li::before {
+  content: counter(inclus); grid-row: 1 / span 2; width: 1.9rem; height: 1.9rem; border-radius: 6px;
+  display: grid; place-items: center; font-weight: 800; background: #fff; color: #123E8A;
+}
+.inclus strong { font-size: 1.05rem; line-height: 1.9rem; }
+.inclus span { font-size: 0.96rem; }
 .btn-sur-bleu { background: var(--signal-ink); color: var(--signal); border-color: var(--signal-ink); }
 .btn-sur-bleu:hover { background: transparent; color: var(--signal-ink); border-color: var(--signal-ink); }
 .option-abo .lien-clair { font-size: 0.92rem; }

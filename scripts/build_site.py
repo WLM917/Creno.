@@ -47,7 +47,7 @@ VILLE_MIN = int(CFG.get("pages_ville_min_auto_ecoles", 2))
 CONTACT = (CFG.get("email_contact") or "").strip()
 GSV = (CFG.get("google_site_verification") or "").strip()
 PRIX_PACK = CFG.get("prix_pack", "9,99 €")
-# Abonnement « Pack + parcours d'examen » (28 décembre 2026, choix de William) : par mois, sans engagement.
+# Abonnement « Pack complet » (28 décembre 2026, choix de William) : par mois, sans engagement.
 PRIX_PARCOURS = CFG.get("prix_parcours", "24,99 €")
 
 
@@ -1737,7 +1737,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             "root": L.root, "choix_parcours": choix_parcours(L, "examen"), "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
             "nb_centres_parcours": nb_prets, "prix_pack": esc(PRIX_PARCOURS + " par mois"),
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
-            "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen",
+            "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack complet",
             "parcours_atouts_titre": "Ce que tu as avec les parcours" if PARCOURS_GRATUITS else "Avec l'abonnement, pour chaque centre",
             "parcours_garanties": "" if PARCOURS_GRATUITS else (
                 '<ul class="parcours-garanties"><li>' + nb_prets + " centres prêts</li><li>Sans engagement</li>"
@@ -1766,7 +1766,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
                 cartes.append(("Repasser en candidat libre", f"dès {m.group(1)} €", f"pour louer la voiture double commande le jour J, chez {esc(lo['nom'])} ({esc(lo.get('ville', ''))})"))
                 break
         calcul = "".join(f'<li><span class="vc-quoi">{q}</span><strong>{v}</strong><span class="vc-src">{src}</span></li>' for q, v, src in cartes)
-        calcul += (f'<li class="vc-pack"><span class="vc-quoi">Un mois de parcours d\'examen, guide compris</span><strong>{esc(PRIX_PARCOURS)}</strong>'
+        calcul += (f'<li class="vc-pack"><span class="vc-quoi">Un mois de parcours d\'examen, Apprendre à conduire et guide compris</span><strong>{esc(PRIX_PARCOURS)}</strong>'
                    '<span class="vc-src">par mois, sans engagement : tu arrêtes après ton examen</span></li>')
         suite = L.root + "compte/?suite=" + "pack-candidat-libre/parcours/"
         formules = L("pack-candidat-libre/") + "?formule=parcours#acheter"
@@ -1777,7 +1777,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             ("C'est un abonnement ?",
              f"Oui : {esc(PRIX_PARCOURS)} par mois, sans engagement. Tu le prends quand ta date approche et tu l'arrêtes après "
              "ton examen, en 2 clics depuis ton compte. Tu gardes les parcours jusqu'à la fin du mois déjà payé, puis plus rien "
-             f"n'est prélevé. Le guide du candidat libre et les alertes sans limite sont compris."),
+             f"n'est prélevé. Apprendre à conduire, le guide du candidat libre et les alertes sans limite sont compris."),
             ("Mon centre a déjà ses parcours ?",
              f"Cherche-le plus haut : {nb_prets} centres sur {nb_tous} sont prêts. S'il est marqué « pas encore prêt », ne t'abonne pas "
              f"pour ça : <a href=\"{L.root}contact/\">écris-nous</a> le lieu exact du départ, on l'ajoute après vérification."),
@@ -1799,7 +1799,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
             f'<li><strong>Abonne-toi</strong><span>{esc(PRIX_PARCOURS)} par mois, sans engagement : les parcours de tous les centres s\'ouvrent tout de suite.</span></li>'
             '<li><strong>Entraîne-toi sur place</strong><span>avec ton accompagnateur, guidé rue par rue par la voix.</span></li></ol>'
             '<div class="vente-appel"><h3>Le jour J, les rues ne te surprendront plus</h3>'
-            f'<p>Les parcours de {nb_prets} centres, le guide du candidat libre et les alertes places : tout est dans le Pack + parcours d\'examen.</p>'
+            f'<p>Les parcours de {nb_prets} centres, Apprendre à conduire (tes parcours depuis chez toi), le guide du candidat libre et les alertes places : tout est dans le Pack complet.</p>'
             f'<div class="rank-actions"><a class="btn btn-signal" href="{formules}">Débloquer les parcours · {esc(PRIX_PARCOURS)} par mois</a></div>'
             f'<p class="small">Sans engagement, résiliable en 2 clics. Déjà abonné ? <a href="{suite}">Connecte-toi</a>.</p></div>'
             '<h3>Questions sur les parcours</h3><div class="vente-faq">'
@@ -2484,15 +2484,15 @@ def build(out_dir=ROOT, explicit=False, only=None):
         L = Links(depuis(path), explicit)
         ariane_pc = [("Accueil", ""), ("Pack candidat libre", "pack-candidat-libre/"), ("Parcours d'examen", None)]
         rappel = ("" if PARCOURS_GRATUITS else
-                  f'<p class="hero-sub">Dans la formule Pack + parcours d\'examen : {esc(PRIX_PARCOURS)} par mois, sans engagement, '
-                  'guide du candidat libre compris. Sans abonnement : un aperçu gratuit.</p>'
+                  f'<p class="hero-sub">Dans la formule Pack complet : {esc(PRIX_PARCOURS)} par mois, sans engagement, '
+                  'Apprendre à conduire et guide du candidat libre compris. Sans abonnement : un aperçu gratuit.</p>'
                   f'<a class="btn btn-plate" href="{L("pack-candidat-libre/")}?formule=parcours#acheter">Débloquer les parcours</a>')
         body = f"""<div class="road road-slim">
   <div class="wrap road-inner">
     {fil_ariane(L, ariane_pc, "crumbs-dark")}
     {onglets_pack(L, "parcours")}
     <div class="hero-main pc-hero">
-      <p class="eyebrow eyebrow-clair">{"Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen"}</p>
+      <p class="eyebrow eyebrow-clair">{"Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack complet"}</p>
       <h1 class="hero-title" id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h1>
       {rappel}
     </div>
@@ -2513,7 +2513,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         ariane_mp = [("Accueil", ""), ("Pack candidat libre", "pack-candidat-libre/"), ("Apprendre à conduire", None)]
         body = fill((TPL / "mon-parcours.html").read_text(encoding="utf-8"), {
             "root": L.root, "fil_ariane_clair": fil_ariane(L, ariane_mp, "crumbs-dark"), "pack_onglets": onglets_pack(L, "mon-parcours"), "choix_parcours": choix_parcours(L, "libre"),
-            "eyebrow": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen",
+            "eyebrow": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack complet",
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0", "prix_parcours": esc(PRIX_PARCOURS)})
         if explicit:
             body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)

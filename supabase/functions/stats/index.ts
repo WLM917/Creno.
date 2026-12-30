@@ -14,7 +14,7 @@
 //   ddt_supprimer   { code, departement }        -> supprime la démarche d'un département
 //   pack_pdf        { code }                     -> lien (1 h) vers le PDF du pack, pour William sans rien payer
 //   offrir          { code, email, formule, retirer? } -> donne (ou retire) à un compte la formule « parcours » (l'abonnement
-//                                                       Pack + parcours d'examen, sans paiement), « pack », « ddt »
+//                                                       Pack complet, sans paiement), « pack », « ddt »
 //                                                      ou « examens » (examens blancs du code)
 //                                                   sans paiement : ligne « offert-... » dans achats_pack
 //   annonce_admin   { code, offre?, conversation?, motif?, bloquer? } -> retire une offre d'un pro (motif), ou bloque /
@@ -162,7 +162,7 @@ async function codeOk(body: Record<string, unknown>) {
 
 // Ventes lues chez Stripe (pack, Créno Pro). Le compte Stripe sert aussi à d'autres sites :
 // on ne garde que les paiements dont la référence commence par pack-, pro-ae-, pro-loueur-, pro-moniteur-, contacts-,
-// examens- (examens blancs du code) ou parcours- (1er mois de l'abonnement Pack + parcours d'examen : les mois suivants
+// examens- (examens blancs du code) ou parcours- (1er mois de l'abonnement Pack complet : les mois suivants
 // ne sont pas des paiements Checkout, ils sont comptés à part avec la table abonnements).
 // La clé restreinte « Checkout Sessions : lecture » suffit. Les remboursements ne sont pas déduits.
 type Vente = { n: number; eur: number };
@@ -311,7 +311,7 @@ async function admin(body: Record<string, unknown>) {
       .then((r) => r.data ?? []).catch(() => []),
     db(`conversations?signalee=eq.true&select=id,maj_le,pro_nom,sujet,bloquee_par&order=maj_le.desc&limit=30`)
       .then((r) => r.data ?? []).catch(() => []),
-    // Abonnés au Pack + parcours d'examen (vus par la fonction compte, revérifiés chez Stripe toutes les 6 heures)
+    // Abonnés au Pack complet (vus par la fonction compte, revérifiés chez Stripe toutes les 6 heures)
     db("abonnements?produit=eq.parcours&statut=in.(active,trialing,past_due)&select=id,montant,resilie,fin_periode")
       .then((r) => (r.data ?? []) as { id: string; montant: number | null; resilie: boolean; fin_periode: string | null }[])
       .catch(() => []),
@@ -545,7 +545,7 @@ async function offrir(body: Record<string, unknown>) {
     });
     return reply(200, { ok: true, formule: "examens", type });
   }
-  // Pack + parcours d'examen : une ligne offert-<uuid> dans abonnements, sans fin (rien n'est payé ni prélevé).
+  // Pack complet : une ligne offert-<uuid> dans abonnements, sans fin (rien n'est payé ni prélevé).
   if (body.formule === "parcours") {
     if (body.retirer === true) {
       await db(`abonnements?user_id=eq.${u.id}&id=like.offert-*`, { method: "DELETE" });

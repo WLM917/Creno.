@@ -726,7 +726,7 @@
       });
     }
 
-    // Mon abonnement « Pack + parcours d'examen » : état, prochain prélèvement, résiliation en 2 clics (Résilier, puis Confirmer).
+    // Mon abonnement « Pack complet » : état, prochain prélèvement, résiliation en 2 clics (Résilier, puis Confirmer).
     function afficherAbonnement(j) {
       var z = $("#abo-zone");
       if (!z) return;
@@ -735,17 +735,17 @@
       if (!a || !a.actif) {
         z.innerHTML = (p.ancien
           ? "<p>Ton Pack candidat libre, acheté avant le 29 décembre 2026, comprend les parcours d'examen, sans abonnement.</p>" + parcours
-          : "<p>Pas d'abonnement en cours. Le Pack + parcours d'examen t'ouvre les parcours autour de ton centre, avec le guidage à la voix, et comprend le guide et les alertes. Sans engagement.</p>" +
+          : "<p>Pas d'abonnement en cours. Le Pack complet t'ouvre les parcours autour de ton centre, avec le guidage à la voix, et comprend Apprendre à conduire (tes parcours depuis chez toi), le guide et les alertes. Sans engagement.</p>" +
             '<a class="link-strong" href="' + esc(link("pack-candidat-libre/")) + '?formule=parcours#acheter">Voir l\'abonnement</a>') +
           (a && !a.actif && a.fin_periode ? '<p class="small">Ton dernier abonnement s\'est arrêté le ' + esc(jourTxt(a.fin_periode)) + ".</p>" : "");
         return;
       }
       var prix = a.montant ? new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" }).format(a.montant / 100) + " par mois" : "";
       var etat;
-      if (a.offert) etat = "<p><strong>Pack + parcours d'examen</strong> · accès offert par Créno. Rien n'est prélevé.</p>";
-      else if (a.resilie) etat = "<p><strong>Pack + parcours d'examen</strong> · résilié. Tu gardes les parcours jusqu'au <strong>" + esc(jourTxt(a.fin_periode)) +
+      if (a.offert) etat = "<p><strong>Pack complet</strong> · accès offert par Créno. Rien n'est prélevé.</p>";
+      else if (a.resilie) etat = "<p><strong>Pack complet</strong> · résilié. Tu gardes les parcours jusqu'au <strong>" + esc(jourTxt(a.fin_periode)) +
         "</strong>, puis plus rien n'est prélevé.</p>";
-      else etat = "<p><strong>Pack + parcours d'examen</strong>" + (prix ? " · " + esc(prix) : "") + ", sans engagement." +
+      else etat = "<p><strong>Pack complet</strong>" + (prix ? " · " + esc(prix) : "") + ", sans engagement." +
         (a.fin_periode ? " Prochain prélèvement le <strong>" + esc(jourTxt(a.fin_periode)) + "</strong>." : "") + "</p>" +
         (a.statut === "past_due" ? '<p class="small">Le dernier paiement n\'est pas passé : Stripe réessaie dans les prochains jours. Vérifie ta carte dans l\'e-mail de Stripe.</p>' : "");
       z.innerHTML = '<div class="abo-etat">' + etat + parcours +
@@ -784,14 +784,14 @@
       var zp = $("#pack-zone");
       var abo = !!(j.abonnement && j.abonnement.actif);
       if ((j.pack && j.pack.achete) || abo) {
-        zp.innerHTML = "<p>" + (j.pack && j.pack.achete ? "Acheté le " + esc(jourTxt(j.pack.date)) + "." : "Compris dans ton abonnement Pack + parcours d'examen.") +
+        zp.innerHTML = "<p>" + (j.pack && j.pack.achete ? "Acheté le " + esc(jourTxt(j.pack.date)) + "." : "Compris dans ton abonnement Pack complet.") +
           " Le lien de téléchargement marche pendant une heure : redemande-le ici quand tu veux.</p>" +
           '<div class="rank-actions"><button class="btn btn-signal btn-small" type="button" id="pack-dl">Télécharger le PDF</button>' +
           '<button class="btn btn-ghost btn-small" type="button" id="pack-mail">Me l\'envoyer par e-mail</button></div>' +
           '<p class="form-status" role="status" id="pack-etat"></p>' +
           (j.pack && j.pack.ddt
             ? '<p>Formule + DDT : tu as aussi la démarche de ton département, ta demande de place préparée et les alertes de tous les départements que tu veux. <a class="link-strong" href="#demarches">La démarche de mon département</a></p>'
-            : '<p>Tu as aussi les alertes de tous les départements que tu veux' + (abo || (j.pack && j.pack.ancien) ? " et les parcours d'examen." : ". Les parcours d'examen sont dans l'abonnement Pack + parcours d'examen.") + "</p>");
+            : '<p>Tu as aussi les alertes de tous les départements que tu veux' + (abo || (j.pack && j.pack.ancien) ? " et les parcours d'examen." : ". Les parcours d'examen sont dans l'abonnement Pack complet.") + "</p>");
         $("#pack-dl").addEventListener("click", function () {
           var b = this, st = $("#pack-etat");
           b.disabled = true; st.textContent = "Préparation du lien…"; st.className = "form-status";
@@ -1788,7 +1788,7 @@
 
   /* ---------- Achat du pack ---------- */
   // Deux formules (28 décembre 2026) : le Pack candidat libre (prix_pack, une seule fois, lienPaiementPack, référence
-  // pack-<compte>) et le Pack + parcours d'examen (prix_parcours par mois, sans engagement, lienPackParcours, référence
+  // pack-<compte>) et le Pack complet (prix_parcours par mois, sans engagement, lienPackParcours, référence
   // parcours-<compte>). ?formule=parcours (ou #acheter-parcours, après la connexion) choisit l'abonnement.
   function initPack() {
     var form = $("#pack-form");
@@ -1816,7 +1816,7 @@
         });
         var qui = $(".pack-gate-formule", gate) || document.createElement("p");
         qui.className = "small pack-gate-formule";
-        qui.textContent = abo ? "Formule choisie : Pack + parcours d'examen, " + (prix.parcours || "") + " par mois, sans engagement."
+        qui.textContent = abo ? "Formule choisie : Pack complet, " + (prix.parcours || "") + " par mois, sans engagement."
           : "Formule choisie : Pack candidat libre, " + (prix.pack || "") + ", une seule fois.";
         if (!qui.parentNode) gate.appendChild(qui);
       }
@@ -1848,7 +1848,7 @@
         if (deja) {
           button.disabled = false;
           statusEl.innerHTML = (abo
-            ? (a.actif ? "Tu as déjà l'abonnement Pack + parcours d'examen sur ce compte." : "Ton pack, acheté avant le 29 décembre 2026, comprend déjà les parcours d'examen.") +
+            ? (a.actif ? "Tu as déjà l'abonnement Pack complet sur ce compte." : "Ton pack, acheté avant le 29 décembre 2026, comprend déjà les parcours d'examen.") +
               ' <a href="' + esc(link("pack-candidat-libre/parcours/")) + '">Ouvrir les parcours</a>'
             : (a.actif ? "Ton abonnement comprend déjà le pack." : "Tu as déjà le Pack candidat libre sur ce compte.") +
               ' <a href="' + esc(link("compte/")) + '#pack">Le retrouver dans ton compte</a>');
@@ -2290,10 +2290,10 @@
           (per("pro_moniteur").n ? fact(intFmt.format(per("pro_moniteur").n), "paiements Créno Pro de moniteurs", eur2.format(per("pro_moniteur").eur)) : "") +
           (per("contacts").n ? fact(intFmt.format(per("contacts").n), "packs de crédits de contact (moniteurs)", eur2.format(per("contacts").eur)) : "") +
           fact(intFmt.format(per("examens").n), "examens blancs du code vendus", eur2.format(per("examens").eur)) +
-          fact(intFmt.format(per("parcours").n), "nouveaux abonnements Pack + parcours " + PER[etat.per], eur2.format(per("parcours").eur) + " (1er mois)");
+          fact(intFmt.format(per("parcours").n), "nouveaux abonnements Pack complet " + PER[etat.per], eur2.format(per("parcours").eur) + " (1er mois)");
       }
       var pc = etat.parcours || {};
-      html += fact(intFmt.format(pc.abonnes || 0), "abonnés Pack + parcours d'examen en cours",
+      html += fact(intFmt.format(pc.abonnes || 0), "abonnés Pack complet en cours",
         (pc.resilies ? plural(pc.resilies, "résilié", "résiliés") + " à la fin du mois · " : "") + eur2.format(pc.revenu_mensuel || 0) + " par mois" +
         (pc.offerts ? " · " + plural(pc.offerts, "accès offert", "accès offerts") : ""));
       var monPro = etat.moniteursPro || 0;
@@ -5571,7 +5571,7 @@
       }).catch(function (e) {
         if (e.status === 402 && statut) {
           statut.hidden = false;
-          statut.textContent = "Ton compte n'a pas encore les parcours : voici un aperçu gratuit. Les parcours en entier sont dans la formule Pack + parcours d'examen, sans engagement.";
+          statut.textContent = "Ton compte n'a pas encore les parcours : voici un aperçu gratuit. Les parcours en entier sont dans la formule Pack complet, sans engagement.";
         }
         depart();
       });
@@ -5654,8 +5654,8 @@
         ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : les panneaux autour du départ</span>" : "") +
         '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
         '<div class="apercu-verrou"><span class="av-ico">' + cadenasParcours(34) + "</span><div><h3>" + esc(ville ? (n > 1 ? "Les " + n + " parcours " : "Le parcours ") + deVille(ville) : (n > 1 ? "Les " + n + " parcours de ton centre" : "Le parcours de ton centre")) +
-        (n > 1 ? " sont prêts" : " est prêt") + "</h3><p>Tu viens de voir le début du parcours 1. Avec le Pack + parcours d'examen (sans engagement) : " + (n > 1 ? "les " + n + " parcours en entier" : "le parcours en entier") +
-        ", le guidage à la voix du départ jusqu'au retour, les pièges du secteur numérotés et ton propre parcours, tracé rue par rue.</p>" +
+        (n > 1 ? " sont prêts" : " est prêt") + "</h3><p>Tu viens de voir le début du parcours 1. Avec le Pack complet (sans engagement) : " + (n > 1 ? "les " + n + " parcours en entier" : "le parcours en entier") +
+        ", le guidage à la voix du départ jusqu'au retour, les pièges du secteur numérotés, et Apprendre à conduire pour créer tes parcours depuis chez toi.</p>" +
         '<div class="rank-actions">' + boutons + "</div></div></div>" +
         '<h3 class="apercu-h">Ce que tu débloques ' + esc(ville ? aVille(ville) : "pour ce centre") + '</h3><ul class="parcours-atouts apercu-chiffres">' + cartesHtml + "</ul>" +
         (n ? '<h3 class="apercu-h">' + (n > 1 ? "Les " + n + " parcours de ce centre" : "Le parcours de ce centre") + '</h3><ol class="apercu-liste">' + lis + "</ol>" : "") +

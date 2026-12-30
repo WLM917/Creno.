@@ -66,12 +66,12 @@
     <div class="pack-hero">
       <div class="hero-main">
         <h1 class="hero-title">Le Pack candidat libre</h1>
-        <p class="hero-sub">Tout pour passer ton permis sans auto-école, en boîte manuelle ou automatique. Deux formules : le guide et les alertes, payés une seule fois, ou tout ça plus les parcours d'examen autour de ton centre, chaque mois sans engagement.</p>
+        <p class="hero-sub">Tout pour passer ton permis sans auto-école, en boîte manuelle ou automatique. Deux formules : le guide et les alertes, payés une seule fois, ou les 3 ensemble (pack, parcours d'examen, apprendre à conduire), chaque mois sans engagement.</p>
         <p class="hero-sub"><a class="lien-clair" href="../pack-candidat-libre/parcours/">Nouveau : les parcours d'examen autour de ton centre, sur la vraie carte, gratuits pour l'instant →</a></p>
       </div>
       <div class="price-plate" aria-label="Prix">
         <span class="price-amount">9,99 €</span>
-        <span class="price-note">le pack, une seule fois. Avec les parcours d'examen : 24,99 € par mois, sans engagement.</span>
+        <span class="price-note">le pack, une seule fois. Avec les parcours d'examen et Apprendre à conduire : 24,99 € par mois, sans engagement.</span>
         <a class="btn btn-plate" href="#formules">Choisir ma formule</a>
       </div>
     </div>
@@ -97,17 +97,18 @@
         <a class="btn btn-signal" href="#acheter" data-formule="pack">Prendre le pack</a>
       </div>
       <div class="option option-feature option-abo">
-        <p class="option-tag">Le plus complet</p>
-        <h3>Pack + parcours d'examen</h3>
+        <p class="option-tag">3 en 1</p>
+        <h3>Pack complet</h3>
         <p class="option-price">24,99 €</p>
         <p class="option-rythme">par mois, sans engagement</p>
-        <ul class="tips">
-          <li>Tout le Pack candidat libre : le guide et les alertes sans limite</li>
-          <li><strong>Les parcours d'examen</strong> de 673 centres : 5 par centre, guidés rue par rue à la voix</li>
-          <li>Ton propre parcours, tracé rue par rue, et les pièges du secteur à revoir en Street View</li>
-          <li>Résiliable en 2 clics depuis ton compte</li>
-        </ul>
-        <a class="btn btn-sur-bleu" href="#acheter" data-formule="parcours">Prendre le pack + parcours</a>
+        <p class="inclus-titre">3 choses dedans :</p>
+        <ol class="inclus">
+          <li><strong>Le Pack candidat libre</strong><span>Le guide en PDF et les alertes de tous les départements que tu veux.</span></li>
+          <li><strong>Les parcours d'examen</strong><span>Autour de 673 centres, jusqu'à 5 par centre, environ 30 minutes, guidés rue par rue à la voix.</span></li>
+          <li><strong>Apprendre à conduire</strong><span>Ton parcours depuis chez toi ou n'importe où, sans limite de durée, avec le GPS et les panneaux connus sur la carte.</span></li>
+        </ol>
+        <p class="option-rythme">Résiliable en 2 clics depuis ton compte.</p>
+        <a class="btn btn-sur-bleu" href="#acheter" data-formule="parcours">Prendre le Pack complet</a>
         <a class="lien-clair" href="../pack-candidat-libre/parcours/">Voir le début des parcours de ton centre, gratuitement →</a>
       </div>
     </div>
@@ -146,7 +147,7 @@
       <h2 id="pasca-title">Ce que le pack n'est pas</h2>
       <ul class="tips">
         <li>Il ne garantit aucune place d'examen : c'est l'administration qui les donne, et Créno n'a aucun accès privilégié aux places.</li>
-        <li>Ce n'est pas un service officiel. RdvPermis est gratuit : tu paies le guide, les parcours et les alertes, pas une place.</li>
+        <li>Ce n'est pas un service officiel. RdvPermis est gratuit : tu paies le guide, les alertes et les parcours, pas une place.</li>
         <li>On ne réserve rien à ta place, on ne se connecte jamais à ton compte RdvPermis et on ne te demande jamais ta pièce d'identité.</li>
         <li>Il ne remplace pas les informations officielles : il t'y renvoie à chaque étape.</li>
         
@@ -163,7 +164,7 @@
         <fieldset class="pack-formules">
           <legend>Ta formule</legend>
           <label class="check-inline" for="formule-pack"><input id="formule-pack" type="radio" name="formule" value="pack" checked><span><strong>Pack candidat libre</strong> · 9,99 €, une seule fois</span></label>
-          <label class="check-inline" for="formule-parcours"><input id="formule-parcours" type="radio" name="formule" value="parcours"><span><strong>Pack + parcours d'examen</strong> · 24,99 € par mois, sans engagement</span></label>
+          <label class="check-inline" for="formule-parcours"><input id="formule-parcours" type="radio" name="formule" value="parcours"><span><strong>Pack complet</strong> · 24,99 € par mois, sans engagement</span></label>
         </fieldset>
         <label class="check-inline" for="pack-places"><input id="pack-places" type="checkbox" required> J'ai compris que le pack ne garantit pas de place d'examen : c'est l'administration qui les donne.</label>
         <label class="check-inline" for="pack-ok"><input id="pack-ok" type="checkbox" required><span><span data-si-formule="pack">Je veux le guide tout de suite après le paiement et je renonce à mon droit de rétractation pour ce contenu numérique.</span><span data-si-formule="parcours" hidden>Je veux le guide et les parcours d'examen tout de suite après le paiement et je renonce à mon droit de rétractation pour ces contenus numériques.</span></span></label>
@@ -181,7 +182,7 @@
   <section class="block" aria-labelledby="faq-pack">
     <h2 id="faq-pack">Questions fréquentes</h2>
     <div class="faq">
-      <details><summary>Quelle différence entre les deux formules ?</summary><p>Le Pack candidat libre (9,99 €, une seule fois) te donne le guide et les alertes de tous les départements. Le Pack + parcours d'examen (24,99 € par mois) te donne tout ça plus les parcours autour de ton centre, avec le guidage à la voix. Tu le prends quand ta date approche, et tu l'arrêtes après ton examen.</p></details>
+      <details><summary>Quelle différence entre les deux formules ?</summary><p>Le Pack candidat libre (9,99 €, une seule fois) te donne le guide et les alertes de tous les départements. Le Pack complet (24,99 € par mois) te donne 3 choses : tout ce pack, les parcours autour de ton centre d'examen, et Apprendre à conduire, pour créer tes parcours depuis chez toi, avec le guidage à la voix. Tu l'arrêtes quand tu veux, par exemple après ton examen.</p></details>
       <details><summary>Comment j'arrête l'abonnement ?</summary><p>Dans ton compte (icône en haut à droite), rubrique « Mon abonnement » : « Résilier », puis « Confirmer ». Tu reçois un e-mail de confirmation avec la date de fin. Tu gardes les parcours jusqu'à la fin du mois déjà payé, et plus rien n'est prélevé. Il n'y a aucun engagement.</p></details>
       <details><summary>Sous quelle forme est le pack ?</summary><p>Le guide est un PDF que tu télécharges juste après le paiement. Il se lit bien sur téléphone, et les fiches s'impriment en A4.</p></details>
       <details><summary>Et si je ne trouve aucune place en candidat libre ?</summary><p>C'est fréquent, et Créno ne peut rien garantir. Tes alertes continuent, et une auto-école peut te <a href="../annonces/demandes/#publier">présenter à l'examen</a> avec sa voiture et son moniteur, parfois sans tout un forfait. Si tu ne remplis pas les conditions du candidat libre, ne prends pas le pack pour ça.</p></details>

@@ -203,7 +203,7 @@ async function utilisateur(jeton: unknown): Promise<{ id: string; email: string 
 }
 
 // Le compte a-t-il acheté le Pack candidat libre (paiement « pack-<compte> » noté par la fonction pack, ou retrouvé dans
-// les derniers paiements Stripe), ou a-t-il l'abonnement Pack + parcours d'examen en cours (table abonnements, tenue à jour
+// les derniers paiements Stripe), ou a-t-il l'abonnement Pack complet en cours (table abonnements, tenue à jour
 // par la fonction compte) ? Les deux suivent autant de départements qu'ils veulent.
 async function prixPack() {
   try {

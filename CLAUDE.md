@@ -843,6 +843,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   - **DEUX SORTES DE PARCOURS À NE JAMAIS CONFONDRE** (30 décembre 2026, William) : « Parcours d'examen » (bleu, autour du centre, environ
     30 min) et « Apprendre à conduire » (vert --libre, d'où l'on veut, durée libre). choix_parcours (build_site.py) en haut des deux pages,
     « Mes parcours enregistrés » en deux groupes sur les deux pages (majMesListes, ?mien=<id> ouvre un parcours gardé).
+  - **« Pack complet »** = nouveau nom de l'abonnement « Pack + parcours d'examen » (30 décembre 2026, William) ; les identifiants
+    du code (parcours, lienPackParcours, parcours-<compte>) ne changent pas. Il contient 3 choses : Pack candidat libre, parcours d'examen,
+    Apprendre à conduire (liste numérotée .inclus de pack.html). Étiquette « 3 en 1 ». Prix inchangé (24,99 €/mois) ; hausse en discussion.
   - **« Apprendre à conduire »** (d'abord nommé « Crée ton parcours », 30 décembre 2026, demande de William : une personne loin de tout centre, ou chez ses grands-parents, crée
     elle-même sa boucle, sans limite de durée, retour au départ) : 3e sous-onglet du pack, /pack-candidat-libre/mon-parcours/
     (templates/mon-parcours.html, initMonParcours d'app.js). Départ = adresse (data.geopf.fr/geocodage) ou position ; chaque point touché

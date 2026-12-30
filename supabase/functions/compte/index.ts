@@ -22,11 +22,11 @@
 //                                                   (numéro, titre, nombre de questions) ; avec session_id (retour de
 //                                                   Stripe), vérifie le paiement examens-<compte> ; avec numero, renvoie
 //                                                   les questions de cet examen, seulement si le compte a payé.
-//   abonnement { session_id?, resilier?, reprendre? } -> abonnement « Pack + parcours d'examen » (Stripe, chaque mois, sans
+//   abonnement { session_id?, resilier?, reprendre? } -> abonnement « Pack complet » (Stripe, chaque mois, sans
 //                                                   engagement) : avec session_id (retour de Stripe), vérifie le paiement
 //                                                   parcours-<compte> ; resilier: true l'arrête à la fin du mois payé (e-mail de
 //                                                   confirmation) ; reprendre: true annule cette résiliation avant la date.
-//   parcours   { id? }                           -> Pack + parcours d'examen : liste des centres d'examen qui ont des parcours
+//   parcours   { id? }                           -> Pack complet : liste des centres d'examen qui ont des parcours
 //                                                   d'entraînement ; avec id, les parcours de ce centre (plan, étapes).
 //                                                   Sans compte tant que site.json « parcours_gratuits » vaut true.
 //                                                   Avec rues: true, le plan des rues du centre (pour tracer son parcours).
@@ -164,7 +164,7 @@ async function profil(u: Utilisateur) {
 // ---------------------------------------------------------------- pack
 // Le Pack candidat libre (guide + alertes sans limite) se paie une seule fois, référence « pack-<compte> », au prix de
 // site.json (prix_pack, 9,99 € depuis le 28 décembre 2026 ; 14,99 € avant). Les parcours d'examen sont à part, dans
-// l'abonnement « Pack + parcours d'examen » (plus bas). Un paiement du pack d'au moins ANCIEN_PACK_CENTIMES (1499 : le pack
+// l'abonnement « Pack complet » (plus bas). Un paiement du pack d'au moins ANCIEN_PACK_CENTIMES (1499 : le pack
 // d'avant, qui promettait les parcours) les garde ouverts pour toujours. Le Pack + DDT (PACK_DDT_MONTANT_CENTIMES, 2499)
 // n'est plus vendu depuis le 28 décembre 2026 : ses acheteurs gardent leurs démarches et leur demande de place préparée.
 // Les achats sont notés dans achats_pack (fonction pack) ; sinon, ou pour un passage à la formule + DDT, on cherche
@@ -208,7 +208,7 @@ async function packAchete(u: Utilisateur, stripe = true): Promise<Achat | null> 
     ancien: lignes.some((l) => n(l.montant) >= ANCIEN_PACK_CENTIMES) };
 }
 
-// ---------------------------------------------------------------- abonnement « Pack + parcours d'examen »
+// ---------------------------------------------------------------- abonnement « Pack complet »
 // Payé chaque mois chez Stripe, sans engagement (lien de paiement en mode abonnement, client_reference_id=parcours-<compte>,
 // prix_parcours de site.json). Recopié dans la table abonnements et revérifié chez Stripe toutes les 6 heures (ou dès que la
 // période payée est passée). Accès offert depuis le tableau de bord : ligne « offert-<uuid> », sans fin.
@@ -324,11 +324,11 @@ async function abonnement(body: Record<string, unknown>) {
     if (x.client_reference_id !== `parcours-${u.id}`) {
       throw new Refus("Ce paiement n'a pas été fait avec ce compte. Connecte-toi avec le compte qui a payé.", 403);
     }
-    if (x.mode !== "subscription" || !x.subscription) throw new Refus("Ce paiement n'est pas l'abonnement Pack + parcours d'examen.", 400);
+    if (x.mode !== "subscription" || !x.subscription) throw new Refus("Ce paiement n'est pas l'abonnement Pack complet.", 400);
     if (x.status !== "complete") throw new Refus("Ce paiement n'est pas encore validé. Réessaie dans quelques minutes.", 409);
     const subId = String(typeof x.subscription === "string" ? x.subscription : x.subscription.id);
     const a = await noterAbo(u.id, subId, await stripe(`subscriptions/${subId}`), sid);
-    if (n(a.montant) < min) throw new Refus("Le prix de cet abonnement ne correspond pas au Pack + parcours d'examen. Écris-nous, on regarde ça.", 402);
+    if (n(a.montant) < min) throw new Refus("Le prix de cet abonnement ne correspond pas au Pack complet. Écris-nous, on regarde ça.", 402);
   }
   let a = await abonnementDu(u);
   if (body.resilier === true || body.reprendre === true) {
@@ -347,11 +347,11 @@ async function abonnement(body: Record<string, unknown>) {
         to: [u.email], subject: "Ta résiliation est enregistrée",
         html: `<div style="font-family:Arial,sans-serif;color:#1A1F25;max-width:540px;line-height:1.5">
           <p style="font-size:20px;font-weight:bold">Ta résiliation est enregistrée</p>
-          <p>Ton abonnement Pack + parcours d'examen s'arrête ${fin ? `le <strong>${esc(fin)}</strong>, à la fin du mois que tu as déjà payé` : "à la fin du mois que tu as déjà payé"}.
+          <p>Ton abonnement Pack complet s'arrête ${fin ? `le <strong>${esc(fin)}</strong>, à la fin du mois que tu as déjà payé` : "à la fin du mois que tu as déjà payé"}.
           Tu gardes les parcours jusque-là, et rien ne sera plus prélevé.</p>
           <p>Tu peux changer d'avis avant cette date depuis ton compte : ${esc(SITE_URL)}/compte/#abonnement</p>
           <p style="color:#55606B;font-size:13px">Créno, crénopermis.fr</p></div>`,
-        text: `Ta résiliation est enregistrée. Ton abonnement Pack + parcours d'examen s'arrête ${fin ? `le ${fin}` : "à la fin du mois payé"}. ` +
+        text: `Ta résiliation est enregistrée. Ton abonnement Pack complet s'arrête ${fin ? `le ${fin}` : "à la fin du mois payé"}. ` +
           `Tu gardes les parcours jusque-là, et rien ne sera plus prélevé. Ton compte : ${SITE_URL}/compte/#abonnement`,
       }).catch(() => false);
     }
@@ -710,7 +710,7 @@ async function examens(body: Record<string, unknown>) {
   return reply(200, res);
 }
 
-// ---------------------------------------------------------------- parcours d'entraînement (Pack + parcours d'examen)
+// ---------------------------------------------------------------- parcours d'entraînement (Pack complet)
 // Calculés par le robot « Parcours d'examen » (table parcours_centres). Réservés à l'abonnement (et aux acheteurs du pack
 // d'avant le 28 décembre 2026 : parcoursOuverts).
 // site.json parcours_gratuits = true (publié dans data/pros-reglages.json) : ouverts à tous, sans compte (période de test).
@@ -719,7 +719,7 @@ async function parcours(body: Record<string, unknown>) {
   if (body.apercu === true) return await apercuParcours(String(body.id ?? ""));
   if (!(await reglagesPros()).parcoursGratuits) {
     const u = await utilisateur(body.jeton);
-    if (!await parcoursOuverts(u)) throw new Refus("Les parcours d'examen sont dans la formule Pack + parcours d'examen.", 402);
+    if (!await parcoursOuverts(u)) throw new Refus("Les parcours d'examen sont dans la formule Pack complet.", 402);
   }
   const id = String(body.id ?? "");
   if (id && body.rues === true) {  // plan des rues pour tracer son propre parcours (chargé seulement à la demande)

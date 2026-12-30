@@ -847,9 +847,14 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     elle-même sa boucle, sans limite de durée, retour au départ) : 3e sous-onglet du pack, /pack-candidat-libre/mon-parcours/
     (templates/mon-parcours.html, initMonParcours d'app.js). Départ = adresse (data.geopf.fr/geocodage) ou position ; chaque point touché
     recalcule la boucle (calculerPerso + demanderBoucle, IGN bdtopo-osrm, paquets de 9 trajets, 40 points au plus, autoroutes évitées par
-    défaut avec constraints wayType). « Garder » : Overpass le long du tracé (osmLeLong : sens uniques, stops, cédez, feux, passages à niveau,
-    seulement ceux de notre sens : panneauxDuTrace), détour si sens interdit (corriger), sinon alerte « interdit » ; si OpenStreetMap ne
-    répond pas, gardé avec l'avertissement « pas vérifiés ». Priorités à droite non annoncées. localStorage « creno-mes-parcours » (20 au plus),
+    défaut avec constraints wayType). PANNEAUX (30 décembre 2026, William : « la map est toute nue ») : panneaux du coin dès l'ouverture
+    (chargerSecteur, zoom 14 et plus), puis tout le parcours (chargerOsm : rues + nœuds le long du tracé, en mémoire, une demande à la fois ;
+    analyserTrace : stops, cédez, feux, giratoires, priorités à droite probables, « tu es prioritaire », passages piétons, ralentisseurs,
+    passages à niveau, tram, insertions et sorties de voie rapide, limitations maxspeed) ; 3 niveaux de zoom (vue.signaux) ; m = 1 : montré,
+    pas annoncé à la voix ; GPS : rond de la limitation (nav-limite) + voix quand elle change. p.sig = 1 : panneaux trouvés ; sinon ils sont
+    cherchés à l'ouverture du parcours. Serveurs Overpass publics souvent occupés (429) : nouveaux essais ; piste solide = nos propres tuiles
+    de panneaux calculées par un robot et rangées dans Supabase. « Garder » : détour si sens interdit (corriger), sinon alerte « interdit » ; si OpenStreetMap ne
+    répond pas, gardé avec l'avertissement « pas encore vérifiés ». localStorage « creno-mes-parcours » (20 au plus),
     rien n'est envoyé à Créno, pas de lien à partager (il contiendrait l'adresse). GPS = ouvrirNavigation avec lieu: LIEU_DEPART. Suit
     l'interrupteur parcours_gratuits (contrôle côté navigateur seulement : aucune donnée de Créno dedans). Encadré obligatoire sur la page :
     jamais seul au volant ; candidat libre = double commande (fiche Service Public), la voiture d'un proche seulement en AAC / supervisée.

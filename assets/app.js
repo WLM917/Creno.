@@ -4001,12 +4001,14 @@
   var PARCOURS_TYPES = {
     giratoire: ["G", "Giratoire"], feux: ["F", "Feux"], stop: ["S", "Stop"], cedez: ["C", "Cédez-le-passage"],
     priorite: ["!", "Priorité à droite à vérifier"], insertion: ["V", "Insertion sur voie rapide"], sortie: ["V", "Sortie de voie rapide"],
-    vitesse: ["", "Limitation de vitesse"], interdit: ["X", "Sens interdit possible"], pn: ["P", "Passage à niveau"], tram: ["T", "Tramway"]
+    vitesse: ["", "Limitation de vitesse"], interdit: ["X", "Sens interdit possible"],
+    pietons: ["", "Passage piéton"], ralentisseur: ["", "Ralentisseur"], prioritaire: ["", "Tu es prioritaire"], pn: ["P", "Passage à niveau"], tram: ["T", "Tramway"]
   };
   // Vrais panneaux du code de la route sur la carte (dessins de Wikimedia Commons déjà sur le site, CC BY-SA, crédits sous la carte).
   // Ils montrent la règle à appliquer à cet endroit, pas forcément un panneau posé (une priorité à droite n'a souvent aucun panneau).
   var PARCOURS_PANNEAUX = { giratoire: "AB25", feux: "A17", stop: "AB4", cedez: "AB3a", priorite: "AB1",
-    insertion: "C107", sortie: "C107", pn: "A7", tram: "A9b", interdit: "B1" };
+    insertion: "C107", sortie: "C107", pn: "A7", tram: "A9b", interdit: "B1",
+    pietons: "C20a", ralentisseur: "A2b", prioritaire: "AB2" };
   function panneauParcours(t, taille) {
     var code = PARCOURS_PANNEAUX[t];
     return code ? '<img class="pc-panneau" src="' + esc(ROOT + "assets/panneaux/" + code + ".svg") + '" alt="" width="' + taille + '" height="' + taille + '" decoding="async">' : "";
@@ -4024,6 +4026,9 @@
     sortie: "Mets ton clignotant à droite assez tôt, prends la voie de sortie, puis ralentis sur la bretelle, pas avant.",
     pn: "Ralentis et regarde. Ne t'engage jamais si les feux rouges clignotent ou si les barrières bougent, et ne t'arrête jamais sur les voies.",
     interdit: "La carte de l'IGN et OpenStreetMap ne sont pas d'accord ici. Si tu vois le panneau sens interdit, ne prends pas la rue : fais le tour et rejoins le parcours plus loin.",
+    pietons: "Ralentis en arrivant et regarde les deux trottoirs. Laisse passer le piéton qui traverse ou qui montre qu'il veut traverser.",
+    ralentisseur: "Freine avant, pas dessus : 30 km/h au maximum sur un dos-d'âne. Regarde ton rétroviseur avant de freiner.",
+    prioritaire: "La rue que tu croises a un stop ou un cédez-le-passage : tu passes en premier. Lève quand même le pied et regarde, l'autre peut ne pas t'avoir vu.",
     tram: "Laisse passer le tramway. Regarde des deux côtés avant de traverser les voies, et ne t'arrête jamais dessus."
   };
   // ---- Voix du guidage (synthèse vocale du navigateur, sans bibliothèque), partagée par l'aperçu et les parcours.
@@ -4331,7 +4336,8 @@
   }
   var PARCOURS_RESUME = [["giratoire", "giratoire", "giratoires"], ["feux", "feu", "feux"], ["stop", "stop", "stops"],
     ["interdit", "sens interdit possible", "sens interdits possibles"], ["cedez", "cédez-le-passage", "cédez-le-passage"], ["priorite", "priorité à droite à vérifier", "priorités à droite à vérifier"],
-    ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"]];
+    ["insertion", "insertion sur voie rapide", "insertions sur voie rapide"], ["pn", "passage à niveau", "passages à niveau"],
+    ["prioritaire", "carrefour où tu es prioritaire", "carrefours où tu es prioritaire"], ["pietons", "passage piéton", "passages piétons"], ["ralentisseur", "ralentisseur", "ralentisseurs"]];
   // ---- Tracer son parcours rue par rue. Plan des rues calculé par le robot (graphe_rues de parcours_calcul.py) :
   // carrefours [x, y] et tronçons (rue entre deux carrefours). Un « arc » est un tronçon pris dans un sens :
   // arc 2i = de a vers b, arc 2i + 1 = de b vers a. Jamais de demi-tour, sauf au bout d'une impasse.
@@ -5110,7 +5116,7 @@
     vue: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 18l6-12h6l6 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 6v12M5.5 13h13" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
     interdit: '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#d1232a" stroke="#fff" stroke-width="1.5"/><rect x="5.5" y="10" width="13" height="4" rx="0.6" fill="#fff"/></svg>'
   };
-  // opts : { o, parcours: { nom, d, min }, items, zone, depart: [x, y], lieu, secours() }
+  // opts : { o, parcours: { nom, d, min }, items, zone, depart: [x, y], lieu, secours(), decor (panneaux montrés sans annonce), limites }
   function ouvrirNavigation(opts) {
     var lieu = opts.lieu || LIEU_CENTRE;
     var o = opts.o, p = opts.parcours || {}, reduit = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -5141,7 +5147,7 @@
       "ne la prends jamais, même si le GPS te la montre. Continue : le trajet se recalcule. Rue interdite sur le trajet ? Touche le panneau rouge.</p>" +
       (APPAREIL_APPLE ? "<p><strong>Pas de voix ?</strong> Enlève le mode silencieux : sur iPhone et iPad, il coupe la voix dans Safari.</p>" : "") +
       '</div><button type="button" data-nav="compris">Compris</button></div></div>' +
-      '<div class="nav-cotes"><button type="button" class="nav-rond nav-signaler" data-nav="signaler" aria-label="Rue interdite ? Signaler">' + NAV_ICONES.interdit + '</button>' +
+      '<div class="nav-cotes"><span class="nav-limite disque-limite" role="img" hidden></span><button type="button" class="nav-rond nav-signaler" data-nav="signaler" aria-label="Rue interdite ? Signaler">' + NAV_ICONES.interdit + '</button>' +
       '<button type="button" class="nav-rond" data-nav="voix" aria-pressed="true" aria-label="Voix activée">' + NAV_ICONES.voix + '</button>' +
       '<button type="button" class="nav-rond" data-nav="vue" aria-pressed="true" aria-label="Vue inclinée (3D)">' + NAV_ICONES.vue + "</button></div>" +
       '<div class="nav-feuille" role="dialog" aria-modal="true" aria-labelledby="nav-feuille-titre" hidden><div class="nav-feuille-boite">' +
@@ -5164,7 +5170,17 @@
     function dire(t, attendre) { if (etat.voix && t) voixDire(t, attendre, function () { info(VOIX_AIDE); }); }
     q(".nav-quitter").focus();
 
-    var map = null, marqueurs = [], moi = null, ml = null;
+    var map = null, marqueurs = [], moi = null, ml = null, poseA = 0, limiteDite = null;
+    // limitation de vitesse à l'endroit où l'on est (OpenStreetMap), en rond à côté des boutons
+    function majLimite() {
+      var v = 0;
+      if (etat.phase === "parcours" && !etat.fin) (opts.limites || []).forEach(function (l) { if (l[0] <= etat.s + 5) v = l[1]; });
+      var el = q(".nav-limite");
+      el.hidden = !v;
+      el.textContent = v || "";
+      el.setAttribute("aria-label", v ? "Limitation à " + v + " kilomètres à l'heure" : "");
+      if (v && v !== limiteDite) { limiteDite = v; dire("Limitation à " + v + ".", true); }
+    }
     function ll(xy) { var a = llParcours(o, xy[0], xy[1]); return [a[1], a[0]]; }
     function ligne(tr) { return { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: tr ? tr.pts.map(ll) : [] } }; }
     function couches() {
@@ -5183,11 +5199,15 @@
     function poserMarqueurs() {
       marqueurs.forEach(function (mk) { mk.remove(); });
       marqueurs = [];
-      itemsBoucle.forEach(function (e) {
-        if (!PARCOURS_PANNEAUX[e.t]) return;
+      // long parcours plein de panneaux : seulement ceux des environs, pour que la carte reste fluide
+      var ou = etat.phase === "parcours" ? etat.s : 0;
+      poseA = ou;
+      itemsBoucle.concat(opts.decor || []).forEach(function (e) {
+        if (!PARCOURS_PANNEAUX[e.t] && !e.v) return;
+        if (opts.decor && (e.d < ou - 200 || e.d > ou + 1300)) return;
         var el = document.createElement("div");
-        el.className = "nav-panneau";
-        el.innerHTML = panneauParcours(e.t, 30);
+        el.className = "nav-panneau" + (e.m ? " nav-petit" : "");
+        el.innerHTML = e.v ? disqueLimite(e.v) : panneauParcours(e.t, e.m ? 22 : 30);
         marqueurs.push(new ml.Marker({ element: el, anchor: "bottom" }).setLngLat(ll([e.x, e.y])).addTo(map));
       });
       var d = document.createElement("div");
@@ -5346,6 +5366,8 @@
       } else if (c.heading != null && !isNaN(c.heading) && c.speed > 2) etat.cap = c.heading;
       if (moi) { moi.setLngLat([c.longitude, c.latitude]); moi.setRotation(etat.cap); }
       camera(c.latitude, c.longitude, false);
+      if (map && ml && opts.decor && Math.abs(etat.s - poseA) > 300 && etat.phase === "parcours") poserMarqueurs();
+      majLimite();
       afficher();
     }
     function erreurPosition(err) {
@@ -6364,11 +6386,11 @@
     }
     return pts.filter(function (p, i) { return garde[i]; });
   }
-  function overpassDemander(requete) {
+  function overpassDemander(requete, insister) {
     var corps = "data=" + encodeURIComponent(requete);
     var essai = function (k) {
       var ctl = window.AbortController ? new AbortController() : null;
-      var minuteur = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+      var minuteur = setTimeout(function () { if (ctl) ctl.abort(); }, 15000);
       return fetch(OVERPASS_URL[k], { method: "POST", body: corps, headers: { "Content-Type": "application/x-www-form-urlencoded" },
         signal: ctl ? ctl.signal : undefined }).then(function (r) {
         if (!r.ok) throw new Error("overpass " + r.status);
@@ -6384,98 +6406,323 @@
       });
     };
     // serveurs publics souvent occupés (« attends 10 secondes ») : un 2e tour après 11 s avant d'abandonner
-    return essai(0).catch(function () {
+    return essai(0).catch(function (e) {
+      if (!insister) throw e;
       return new Promise(function (ok) { setTimeout(ok, 11000); }).then(function () { return essai(0); });
     });
   }
-  // sens uniques (rangés dans SENS_UNIQUES) et panneaux d'OpenStreetMap le long du tracé, par morceaux
-  function osmLeLong(o, tr) {
-    var pts = alleger(tr.pts, 4), lignes = [];
-    for (var i = 0; i < pts.length - 1; i += 150) lignes.push(pts.slice(i, i + 151));
-    var signes = {}, rues = {};
-    return lignes.reduce(function (suite, l) {
-      return suite.then(function () {
-        var c = l.map(function (p) { var q = llParcours(o, p[0], p[1]); return q[0].toFixed(5) + "," + q[1].toFixed(5); }).join(",");
-        return overpassDemander("[out:json][timeout:20];way(around:25," + c + ')["highway"]["oneway"~"^(yes|-1|1|true)$"];out tags geom;' +
-          "(node(around:16," + c + ')["highway"~"^(stop|give_way|traffic_signals)$"];node(around:16,' + c + ')["railway"~"^(level_crossing|tram_level_crossing)$"];)->.n;' +
-          '.n out;way(bn.n)["highway"];out body geom;').then(function (j) {
-          (j.elements || []).forEach(function (e) {
-            var t = e.tags || {};
-            if (e.type === "node") { signes[e.id] = e; return; }
-            if (!e.geometry || e.geometry.length < 2 || PAS_VOITURE.test(t.highway || "")) return;
-            if (e.nodes) rues[e.id] = e;
-            if (/^(yes|-1|1|true)$/.test(t.oneway || "") && t["oneway:motor_vehicle"] !== "no") {
-              var g = e.geometry.map(function (q) { return [q.lat, q.lon]; });
-              if (t.oneway === "-1") g.reverse();
-              SENS_UNIQUES.ways[e.id] = g;
-            }
-          });
-        });
-      });
-    }, Promise.resolve()).then(function () {
-      var vus = [];
-      for (var s = 0; s <= tr.total + 39; s += 40) { var q = navPoint(tr, Math.min(s, tr.total)); vus.push(llParcours(o, q[0], q[1])); }
-      SENS_UNIQUES.couvert = SENS_UNIQUES.couvert.concat(vus).slice(-6000);
-      return { signes: signes, rues: rues };
+  // ---- OpenStreetMap le long du parcours (rues, limitations, panneaux), gardé en mémoire : on ne redemande que ce qui manque
+  var OSM = { ways: {}, nodes: {}, couvert: {}, file: Promise.resolve(), enCours: 0, cases: {}, secteur: {} };
+  var OSM_RUES = "^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|road|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$";
+  var OSM_NOEUDS = '"^(stop|give_way|traffic_signals)$"', OSM_RAIL = '"^(level_crossing|tram_level_crossing)$"';
+  function osmCle(ll, dx, dy) { return (Math.round(ll[0] / 0.00027) + (dx || 0)) + ":" + (Math.round(ll[1] / 0.0004) + (dy || 0)); }
+  function osmCouvert(ll) {
+    for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (OSM.couvert[osmCle(ll, a, b)]) return true;
+    return false;
+  }
+  function osmRanger(j) {
+    (j.elements || []).forEach(function (e) {
+      var t = e.tags || {};
+      if (e.type === "node") { OSM.nodes[e.id] = e; return; }
+      if (!e.geometry || !e.nodes || e.geometry.length < 2) return;
+      OSM.ways[e.id] = e;
+      if (/^(yes|-1|1|true)$/.test(t.oneway || "") && t["oneway:motor_vehicle"] !== "no") {
+        var g = e.geometry.map(function (q) { return [q.lat, q.lon]; });
+        if (t.oneway === "-1") g.reverse();
+        SENS_UNIQUES.ways[e.id] = g;
+      }
     });
   }
-  // panneaux qui sont pour nous, dans l'ordre du parcours (le même peut revenir si on repasse au même endroit)
-  function panneauxDuTrace(o, tr, osm) {
-    var parNoeud = {}, res = [];
-    Object.keys(osm.rues).forEach(function (id) {
-      var w = osm.rues[id];
-      w.nodes.forEach(function (n, i) { if (osm.signes[n]) (parNoeud[n] = parNoeud[n] || []).push({ w: w, i: i }); });
+  // une demande à la fois (les serveurs publics refusent les rafales)
+  function osmAttendre(fn) {
+    OSM.enCours++;
+    var r = OSM.file.then(fn, fn);
+    OSM.file = r.then(function () { OSM.enCours--; }, function () { OSM.enCours--; });
+    return r;
+  }
+  function chargerOsm(o, tr, insister) {
+    return osmAttendre(function () {
+      var runs = [], run = [];
+      for (var s = 0; s <= tr.total + 39; s += 40) {
+        var q = navPoint(tr, Math.min(s, tr.total));
+        if (osmCouvert(llParcours(o, q[0], q[1]))) { if (run.length) runs.push(run); run = []; } else run.push(q);
+      }
+      if (run.length) runs.push(run);
+      var lots = [], lot = [], n = 0;   // environ 120 points de tracé par demande
+      runs.forEach(function (r) {
+        for (var i = 0; i < r.length; i += 200) {
+          var m = r.slice(i, i + 201), l = alleger(m, 4);
+          if (l.length === 1) l = [l[0], l[0]];
+          if (n + l.length > 120 && lot.length) { lots.push(lot); lot = []; n = 0; }
+          lot.push({ points: m, ligne: l });
+          n += l.length;
+        }
+      });
+      if (lot.length) lots.push(lot);
+      return lots.reduce(function (suite, lo) {
+        return suite.then(function () {
+          var ways = lo.map(function (m) {
+            var c = m.ligne.map(function (p) { var q = llParcours(o, p[0], p[1]); return q[0].toFixed(5) + "," + q[1].toFixed(5); }).join(",");
+            return "way(around:20," + c + ')["highway"~"' + OSM_RUES + '"];way(around:20,' + c + ')["highway"="service"]["oneway"];';
+          }).join("");
+          return overpassDemander("[out:json][timeout:15];(" + ways + ")->.w;.w out body geom;(node(w.w)[\"highway\"~\"^(stop|give_way|traffic_signals|crossing)$\"];" +
+            'node(w.w)["railway"~' + OSM_RAIL + '];node(w.w)["traffic_calming"];);out;', insister).then(function (j) {
+            osmRanger(j);
+            lo.forEach(function (m) {
+              m.points.forEach(function (p) {
+                var ll = llParcours(o, p[0], p[1]);
+                OSM.couvert[osmCle(ll)] = 1;
+                SENS_UNIQUES.couvert.push(ll);
+              });
+            });
+            SENS_UNIQUES.couvert = SENS_UNIQUES.couvert.slice(-6000);
+          });
+        });
+      }, Promise.resolve());
     });
-    var pourNous = function (n, capR) {
-      var t = n.tags || {};
-      if (t.railway) return true;
-      var feu = t.highway === "traffic_signals", sens = t[feu ? "traffic_signals:direction" : "direction"] || t.direction || "";
-      var ok = false, vu = false;
+  }
+  // panneaux du coin (avant même de tracer) : par cases d'environ 2 km, seulement quand on a assez zoomé
+  function chargerSecteur(b) {
+    if (OSM.enCours) return Promise.resolve(false);
+    var manque = [], la, lo;
+    for (la = Math.floor(b[0] / 0.02); la <= Math.floor(b[2] / 0.02); la++)
+      for (lo = Math.floor(b[1] / 0.03); lo <= Math.floor(b[3] / 0.03); lo++) if (!OSM.cases[la + ":" + lo]) manque.push([la, lo]);
+    if (!manque.length || manque.length > 16) return Promise.resolve(false);
+    return osmAttendre(function () {
+      var las = manque.map(function (c) { return c[0]; }), los = manque.map(function (c) { return c[1]; });
+      var bb = "(" + [Math.min.apply(null, las) * 0.02, Math.min.apply(null, los) * 0.03, (Math.max.apply(null, las) + 1) * 0.02, (Math.max.apply(null, los) + 1) * 0.03]
+        .map(function (v) { return v.toFixed(3); }).join(",") + ")";
+      return overpassDemander('[out:json][timeout:15];(node["highway"~' + OSM_NOEUDS + "]" + bb + ';node["railway"~' + OSM_RAIL + "]" + bb + ";);out;" +
+        'way["junction"="roundabout"]["highway"]' + bb + ";out center;").then(function (j) {
+        (j.elements || []).forEach(function (e) {
+          var g = e.tags || {}, c = e.center || e;
+          var t = e.type === "way" ? "giratoire" : typeSigne(g);
+          if (t) OSM.secteur[e.type + e.id] = { t: t, la: c.lat, lo: c.lon };
+        });
+        manque.forEach(function (c) { OSM.cases[c[0] + ":" + c[1]] = 1; });
+        return true;
+      });
+    });
+  }
+  function typeSigne(g) {
+    if (g.railway) return g.railway === "level_crossing" ? "pn" : "tram";
+    return { stop: "stop", give_way: "cedez", traffic_signals: "feux" }[g.highway] || "";
+  }
+  function osmLimite(t, avant) {
+    var v = t[avant ? "maxspeed:forward" : "maxspeed:backward"] || t.maxspeed || "";
+    var mots = { "FR:urban": 50, "FR:zone30": 30, "FR:zone20": 20, "FR:walk": 20, "FR:rural": 80, "FR:motorway": 130, walk: 20 };
+    if (mots[v]) return mots[v];
+    if (/^\d{1,3}$/.test(v) && +v >= 5 && +v <= 130) return +v;
+    return !v && t.highway === "living_street" ? 20 : 0;
+  }
+  // Ce qu'on rencontre sur le parcours, dans l'ordre. m = 1 : montré sur la carte, pas annoncé par la voix.
+  // Renvoie { points: [{ t, d, x, y, txt, m }], limites: [[d, vitesse ou 0 (inconnue), x, y]] }.
+  function analyserTrace(o, tr, etapes) {
+    var T = 25, cle = function (x, y) { return Math.floor(x / T) + ":" + Math.floor(y / T); };
+    var capDe = function (a, b) { return (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360; };
+    var PETITES = /^(residential|unclassified|living_street|tertiary|road)$/;
+    var SU = /^(yes|-1|1|true)$/;
+    // le tracé, tous les 8 mètres
+    var ech = [], grilleT = {}, i, k;
+    for (var s = 0, pas = 1; s <= tr.total; s += 8) {
+      while (pas < tr.pts.length - 1 && tr.cum[pas] < s) pas++;
+      var u = Math.max(0, Math.min(1, (s - tr.cum[pas - 1]) / ((tr.cum[pas] - tr.cum[pas - 1]) || 1))), a = tr.pts[pas - 1], b = tr.pts[pas];
+      var e = { s: s, p: [a[0] + u * (b[0] - a[0]), a[1] + u * (b[1] - a[1])] };
+      (grilleT[cle(e.p[0], e.p[1])] = grilleT[cle(e.p[0], e.p[1])] || []).push(ech.length);
+      ech.push(e);
+    }
+    if (ech.length < 3) return { points: [], limites: [] };
+    var pt = function (s) { return ech[Math.max(0, Math.min(ech.length - 1, Math.round(s / 8)))].p; };
+    ech.forEach(function (e, i) { e.c = capDe(ech[Math.max(0, i - 1)].p, ech[Math.min(ech.length - 1, i + 1)].p); });
+    // les rues autour du tracé seulement
+    var W = {}, parNoeud = {}, grille = {};
+    Object.keys(OSM.ways).forEach(function (id) {
+      var w = OSM.ways[id], g = w.geometry.map(function (q) { return xyParcours(o, q.lat, q.lon); });
+      var pres = false;
+      for (i = 0; i < g.length && !pres; i++) {
+        var gx = Math.floor(g[i][0] / T), gy = Math.floor(g[i][1] / T);
+        for (var ax = -2; ax <= 2 && !pres; ax++) for (var ay = -2; ay <= 2; ay++) if (grilleT[(gx + ax) + ":" + (gy + ay)]) { pres = true; break; }
+        if (!pres && i && Math.hypot(g[i][0] - g[i - 1][0], g[i][1] - g[i - 1][1]) > 100) pres = true;
+      }
+      if (!pres) return;
+      var t = w.tags || {}, su = SU.test(t.oneway || "") || t.junction === "roundabout" || t.highway === "motorway";
+      W[id] = { id: id, t: t, g: g, n: w.nodes, cl: t.highway, su: su ? (t.oneway === "-1" ? -1 : 1) : 0, rond: /^(roundabout|circular)$/.test(t.junction || "") };
+      w.nodes.forEach(function (n, i) { (parNoeud[n] = parNoeud[n] || []).push({ w: W[id], i: i }); });
+      for (i = 1; i < g.length; i++) {
+        var nb = Math.max(1, Math.ceil(Math.hypot(g[i][0] - g[i - 1][0], g[i][1] - g[i - 1][1]) / T)), vu = {};
+        for (k = 0; k <= nb; k++) {
+          var c = cle(g[i - 1][0] + (g[i][0] - g[i - 1][0]) * k / nb, g[i - 1][1] + (g[i][1] - g[i - 1][1]) * k / nb);
+          if (!vu[c]) { vu[c] = 1; (grille[c] = grille[c] || []).push({ w: W[id], a: g[i - 1], b: g[i], cap: capDe(g[i - 1], g[i]) }); }
+        }
+      }
+    });
+    // sur quelle rue roule-t-on ? (proche, et dans la même direction)
+    var avantW = null;
+    ech.forEach(function (e) {
+      var mieux = null, gx = Math.floor(e.p[0] / T), gy = Math.floor(e.p[1] / T);
+      for (var ax = -1; ax <= 1; ax++) for (var ay = -1; ay <= 1; ay++) (grille[(gx + ax) + ":" + (gy + ay)] || []).forEach(function (sg) {
+        var dx = sg.b[0] - sg.a[0], dy = sg.b[1] - sg.a[1], l2 = dx * dx + dy * dy;
+        var u = l2 ? Math.max(0, Math.min(1, ((e.p[0] - sg.a[0]) * dx + (e.p[1] - sg.a[1]) * dy) / l2)) : 0;
+        var d = Math.hypot(sg.a[0] + u * dx - e.p[0], sg.a[1] + u * dy - e.p[1]), ec = ecartCap(e.c, sg.cap), av = ec <= 90;
+        if (!av) ec = 180 - ec;
+        if (d > 14 || ec > 40) return;
+        var note = d + ec * 0.3 - (sg.w === avantW ? 4 : 0) + (sg.w.su && (sg.w.su === 1) !== av ? 15 : 0);
+        if (!mieux || note < mieux.note) mieux = { note: note, w: sg.w, av: av };
+      });
+      e.w = mieux ? mieux.w : null;
+      e.av = mieux ? mieux.av : true;
+      avantW = e.w;
+    });
+    var rueA = function (s) { return ech[Math.max(0, Math.min(ech.length - 1, Math.round(s / 8)))]; };
+    // passages du tracé à moins de tol mètres d'un point : [abscisse]
+    var passages = function (p, tol) {
+      var l = [], gx = Math.floor(p[0] / T), gy = Math.floor(p[1] / T);
+      for (var ax = -1; ax <= 1; ax++) for (var ay = -1; ay <= 1; ay++) (grilleT[(gx + ax) + ":" + (gy + ay)] || []).forEach(function (i) {
+        var d = Math.hypot(ech[i].p[0] - p[0], ech[i].p[1] - p[1]);
+        if (d <= tol) l.push([i, d]);
+      });
+      l.sort(function (a, b) { return a[0] - b[0]; });
+      var res = [], cour = null;
+      l.forEach(function (x) {
+        if (!cour || x[0] - cour.f > 5) { cour = { f: x[0], d: x[1], s: ech[x[0]].s }; res.push(cour); }
+        cour.f = x[0];
+        if (x[1] < cour.d) { cour.d = x[1]; cour.s = ech[x[0]].s; }
+      });
+      return res.map(function (c) { return c.s; });
+    };
+    var sensRue = function (r) { return capDe(r.w.g[Math.max(0, r.i - 1)], r.w.g[Math.min(r.w.g.length - 1, r.i + 1)]); };
+    // un stop, un cédez ou un feu est-il pour quelqu'un qui roule dans cette direction ?
+    var pour = function (n, cap) {
+      var t = n.tags || {}, feu = t.highway === "traffic_signals", sens = (feu && t["traffic_signals:direction"]) || t.direction || "", ok = false, vu = false;
       (parNoeud[n.id] || []).forEach(function (r) {
-        var g = r.w.geometry.map(function (q) { return xyParcours(o, q.lat, q.lon); }), i = r.i;
-        var a = g[Math.max(0, i - 1)], b = g[Math.min(g.length - 1, i + 1)];
-        var e = ecartCap(capR, (Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI + 360) % 360);
+        var e = ecartCap(cap, sensRue(r));
         if (e > 40 && e < 140) return;
         vu = true;
-        var avant = e <= 40;
-        if (sens === "forward" || sens === "backward") { ok = ok || (sens === "forward") === avant; return; }
-        if (feu || /^(yes|-1|1|true)$/.test(r.w.tags.oneway || "")) { ok = true; return; }
-        // stop ou cédez sans direction notée : il vaut pour ceux qui vont vers le carrefour le plus proche
+        var av = e <= 40;
+        if (sens === "forward" || sens === "backward") { ok = ok || (sens === "forward") === av; return; }
+        if (feu || r.w.su || t.stop === "all") { ok = true; return; }
+        // sans direction notée : pour ceux qui vont vers le bout de rue le plus proche (le carrefour)
         var la = 0, lb = 0, k;
-        for (k = 1; k <= i; k++) la += Math.hypot(g[k][0] - g[k - 1][0], g[k][1] - g[k - 1][1]);
-        for (k = i + 1; k < g.length; k++) lb += Math.hypot(g[k][0] - g[k - 1][0], g[k][1] - g[k - 1][1]);
-        ok = ok || (avant ? lb <= la : la <= lb);
+        for (k = 1; k <= r.i; k++) la += Math.hypot(r.w.g[k][0] - r.w.g[k - 1][0], r.w.g[k][1] - r.w.g[k - 1][1]);
+        for (k = r.i + 1; k < r.w.g.length; k++) lb += Math.hypot(r.w.g[k][0] - r.w.g[k - 1][0], r.w.g[k][1] - r.w.g[k - 1][1]);
+        ok = ok || (av ? lb <= la : la <= lb);
       });
       return ok || (feu && !vu);
     };
-    Object.keys(osm.signes).forEach(function (id) {
-      var n = osm.signes[id], g = n.tags || {}, p = xyParcours(o, n.lat, n.lon);
-      var t = g.railway ? (g.railway === "level_crossing" ? "pn" : "tram") : { stop: "stop", give_way: "cedez", traffic_signals: "feux" }[g.highway];
-      if (!t) return;
-      var passe = null;
-      var fin = function () {
-        if (passe) {
-          var c = navCap(tr, Math.max(0, passe.s - 20));
-          if (c === null || pourNous(n, c)) res.push({ t: t, d: Math.round(passe.s), x: Math.round(p[0]), y: Math.round(p[1]), txt: PARCOURS_DIRE[t] });
-        }
-        passe = null;
-      };
-      for (var i = 1; i < tr.pts.length; i++) {
-        var a = tr.pts[i - 1], b = tr.pts[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
-        var u = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0;
-        var d = Math.hypot(a[0] + u * dx - p[0], a[1] + u * dy - p[1]);
-        if (d <= 12) { if (!passe || d < passe.dist) passe = { dist: d, s: tr.cum[i - 1] + u * (tr.cum[i] - tr.cum[i - 1]) }; } else fin();
-      }
-      fin();
+    var res = [], ajoute = function (t, s, p, txt, m) { var o = { t: t, d: Math.round(s), x: Math.round(p[0]), y: Math.round(p[1]) }; if (txt) o.txt = txt; if (m) o.m = 1; res.push(o); };
+    Object.keys(parNoeud).forEach(function (id) {
+      var n = OSM.nodes[id];
+      if (!n) return;
+      var g = n.tags || {}, p = xyParcours(o, n.lat, n.lon), t = typeSigne(g);
+      passages(p, 12).forEach(function (s) {
+        var cap = rueA(s - 12).c, dessus = (parNoeud[id] || []).some(function (r) { var e = ecartCap(cap, sensRue(r)); return e <= 40 || e >= 140; });
+        if (t === "pn" || t === "tram") { if (dessus) ajoute(t, s, p, PARCOURS_DIRE[t]); }
+        else if (t) { if (pour(n, cap)) ajoute(t, s, p, PARCOURS_DIRE[t]); }
+        else if (g.highway === "crossing" && dessus && !/^(traffic_signals|unmarked|informal|no)$/.test(g.crossing || "") && g["crossing:signals"] !== "yes" && g["crossing:markings"] !== "no") ajoute("pietons", s, p, "", 1);
+        if (dessus && /^(bump|hump|table|cushion|yes)$/.test(g.traffic_calming || "")) ajoute("ralentisseur", s, p, "", 1);
+      });
+    });
+    var controles = res.filter(function (e) { return /^(stop|cedez|feux)$/.test(e.t); });
+    // carrefours : priorité à droite probable, ou tu es prioritaire (l'autre rue a un stop ou un cédez)
+    Object.keys(parNoeud).forEach(function (id) {
+      var r = parNoeud[id], bras = [];
+      if (r.some(function (x) { return x.w.rond; })) return;
+      r.forEach(function (x) {
+        if (x.w.cl === "service") return;
+        [-1, 1].forEach(function (d) {
+          var j = x.i + d;
+          if (j < 0 || j >= x.w.g.length) return;
+          // de ce bras, peut-on arriver au carrefour ? et y a-t-il un stop ou un cédez avant ?
+          var arrive = !x.w.su || (x.w.su === 1) === (d < 0), dist = 0, cede = false;
+          for (var k = j, prec = x.i; k >= 0 && k < x.w.g.length && dist <= 35; prec = k, k += d) {
+            dist += Math.hypot(x.w.g[k][0] - x.w.g[prec][0], x.w.g[k][1] - x.w.g[prec][1]);
+            var sg = OSM.nodes[x.w.n[k]], st = sg && dist <= 35 ? typeSigne(sg.tags || {}) : "";
+            if (st === "stop" || st === "cedez") {
+              var dir = sg.tags.direction || "";
+              if (!/^(forward|backward)$/.test(dir) || (dir === "forward") === (d < 0)) cede = true;
+            }
+            if (st === "feux") cede = "feux";
+          }
+          bras.push({ cap: capDe(x.w.g[x.i], x.w.g[j]), cl: x.w.cl, arrive: arrive, cede: cede });
+        });
+      });
+      if (bras.length < 3) return;
+      var p = r[0].w.g[r[0].i], ici = OSM.nodes[id];
+      if (ici && typeSigne(ici.tags || {}) === "feux") return;
+      passages(p, 9).forEach(function (s) {
+        if (s < 15 || s > tr.total - 15) return;
+        if (controles.some(function (c) { return c.d >= s - 40 && c.d <= s + 12; })) return;
+        var ce = capDe(pt(s - 24), pt(s - 8)), cs = capDe(pt(s + 8), pt(s + 24)), rueE = rueA(s - 16).w, rueS = rueA(s + 16).w;
+        var autres = bras.filter(function (b) { return b.arrive && ecartCap(b.cap, (ce + 180) % 360) > 35 && ecartCap(b.cap, cs) > 35; });
+        if (autres.some(function (b) { return b.cede === "feux"; })) return;
+        if (autres.some(function (b) { return b.cede; })) { ajoute("prioritaire", s, p, "", 1); return; }
+        if (!rueE || !rueS || rueE.rond || rueS.rond || !PETITES.test(rueE.cl) || !PETITES.test(rueS.cl)) return;
+        if (rueE.t.priority_road && rueE.t.priority_road !== "end") return;
+        if (autres.some(function (b) { var a = (b.cap - ce + 540) % 360 - 180; return a >= 30 && a <= 150 && (PETITES.test(b.cl) || b.cl === "secondary"); }))
+          ajoute("priorite", s, p, PARCOURS_DIRE.priorite);
+      });
+    });
+    // giratoires que l'itinéraire n'annonce pas, voies rapides, limitations
+    var giros = (etapes || []).filter(function (e) { return e.t === "giratoire"; });
+    var rapide = function (e) { return !!(e.w && (e.w.cl === "motorway" || (e.w.cl === "trunk" && (e.w.su || e.w.t.motorroad === "yes")))); };
+    var suites = function (f) {  // [début, fin, valeur] ; un trou de moins de 120 m sans rue reconnue ne coupe pas
+      var l = [];
+      ech.forEach(function (e) {
+        var v = e.w ? f(e) : null, d = l[l.length - 1];
+        if (v === null) { if (d && e.s - d[1] <= 120) return; v = 0; }
+        if (d && d[2] === v) d[1] = e.s; else l.push([e.s, e.s, v]);
+      });
+      return l;
+    };
+    suites(function (e) { return e.w.rond ? 1 : 0; }).forEach(function (r) {
+      if (r[2] && r[1] - r[0] >= 8 && !giros.some(function (g) { return g.d >= r[0] - 70 && g.d <= r[1] + 70; })) ajoute("giratoire", r[0], pt(r[0]), "Giratoire : laisse passer ceux qui tournent déjà.");
+    });
+    suites(function (e) { return rapide(e) ? 1 : 0; }).forEach(function (r) {
+      if (!r[2] || r[1] - r[0] < 120) return;
+      var auto = rueA((r[0] + r[1]) / 2).w, nom = auto && auto.cl === "motorway" ? "l'autoroute" : "la voie rapide";
+      if (r[0] > 30) ajoute("insertion", r[0], pt(r[0]), "Insertion sur " + nom + " : clignotant à gauche, prends de la vitesse.");
+      if (r[1] < tr.total - 60) ajoute("sortie", r[1], pt(r[1]), "Tu quittes " + nom + " : ralentis sur la bretelle.");
+    });
+    var limites = [], ls = suites(function (e) { return osmLimite(e.w.t, e.av); }).filter(function (r) { return r[1] - r[0] >= 50; });
+    ls.forEach(function (r) {
+      var d = limites[limites.length - 1];
+      if (d && d[1] === r[2]) return;
+      var p = pt(r[0]);
+      limites.push([Math.round(r[0]), r[2], Math.round(p[0]), Math.round(p[1])]);
     });
     res.sort(function (a, b) { return a.d - b.d; });
-    var dernier = {};  // un grand carrefour a plusieurs feux : une seule annonce
-    return res.filter(function (e) {
-      if (dernier[e.t] !== undefined && e.d - dernier[e.t] < 45) return false;
+    var ecarts = { pietons: 15, ralentisseur: 15, priorite: 20, prioritaire: 60 }, dernier = {};
+    return { limites: limites, points: res.filter(function (e) {  // un grand carrefour a plusieurs feux : une seule annonce
+      if (dernier[e.t] !== undefined && e.d - dernier[e.t] < (ecarts[e.t] || 45)) return false;
       dernier[e.t] = e.d;
       return true;
+    }) };
+  }
+  // panneaux + sens interdits possibles, rangés dans le parcours p
+  function completerParcours(o, p, insister) {
+    var tr = navTrace(pointsDuTrace(p.d), p.etapes[p.etapes.length - 1].d);
+    return chargerOsm(o, tr, insister).then(function () {
+      var a = analyserTrace(o, tr, p.etapes);
+      p.points = a.points.concat(navViolations(o, tr, interditsLus().concat(contreSensOsm(o, tr))).map(function (f) {
+        return { t: "interdit", d: Math.max(0, Math.round(f.s - 5)), x: Math.round(f.x), y: Math.round(f.y), txt: "Attention : sens interdit possible ici. Ne prends pas la rue si tu vois le panneau." };
+      }));
+      p.limites = a.limites;
+      p.verifie = true;
+      p.sig = 1;
+      p.resume = {};
+      p.points.concat(p.etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { p.resume[e.t] = (p.resume[e.t] || 0) + 1; });
+      p.titre = nomPerso(p.resume, p.cap || 0);
+      return p;
     });
   }
+  function pucesParcours(p) {
+    var res = p.resume || {}, v = {};
+    (p.limites || []).forEach(function (l) { if (l[1]) v[l[1]] = 1; });
+    return PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
+      return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
+    }).join("") + Object.keys(v).sort(function (a, b) { return a - b; }).map(function (x) { return "<li>" + disqueLimite(x) + "km/h</li>"; }).join("");
+  }
+  function disqueLimite(v) { return '<span class="disque-limite" aria-hidden="true">' + (+v) + "</span>"; }
   function initMonParcours() {
     var sec = $("[data-mon-parcours]");
     if (!sec) return;
@@ -6586,6 +6833,7 @@
         "Ajoute des points tant que tu veux rouler plus longtemps : 30 minutes, 1 heure, 3 heures.</p>" +
         '<p class="perso-compte mp-compteur" aria-live="polite">0 min · 0 km</p><p class="form-status trace-etat mp-info" aria-live="polite"></p></div>' +
         '<div class="parcours-carte"><div class="parcours-map" role="region" aria-label="Carte pour créer ton parcours"></div></div>' +
+        '<p class="small mp-panneaux" aria-live="polite"></p><ul class="parcours-resume mp-puces"></ul>' +
         '<div class="perso-mode perso-trace"><div class="perso-boutons">' +
         '<button type="button" class="btn btn-ghost" data-mp="annuler" disabled>↶ Retirer le dernier point</button>' +
         '<button type="button" class="btn btn-ghost" data-mp="effacer" disabled>Tout effacer</button></div>' +
@@ -6601,10 +6849,43 @@
           cree.pts.push([Math.round(x), Math.round(y)]);
           recalculer(true);
         });
+        brancherSecteur(ici);
         maj();
         if (cree.pts.length) recalculer();
       }).catch(function () { if (ici === tour) setStatus(etatEl, false, "La carte ne s'affiche pas. Vérifie ton réseau, puis recharge la page."); });
       zone.scrollIntoView({ block: "start", behavior: reduit ? "auto" : "smooth" });
+    }
+    // panneaux du coin : chargés quand la carte s'arrête de bouger, si OpenStreetMap n'est pas déjà occupé avec le parcours
+    function brancherSecteur(ici) {
+      var attente = null, v = vue;
+      var charger = function () {
+        clearTimeout(attente);
+        attente = setTimeout(function () {
+          var c = ici === tour && v.cadre();
+          if (!c) return;
+          var montrerSecteur = function () { if (ici === tour) v.secteur(Object.keys(OSM.secteur).map(function (k) { return OSM.secteur[k]; })); };
+          montrerSecteur();
+          chargerSecteur(c).then(function (neuf) { if (neuf) montrerSecteur(); }).catch(function () { /* occupé : au prochain mouvement de la carte */ });
+        }, 900);
+      };
+      v.surVue(charger);
+      charger();
+    }
+    function direPanneaux(t) { var e = $(".mp-panneaux", zone); if (e) e.textContent = t || ""; }
+    // panneaux du parcours en cours de création, avec de nouveaux essais si le serveur est occupé
+    function chercherPanneaux(c, p, essai) {
+      direPanneaux("Recherche des panneaux de ton parcours…");
+      completerParcours(c.dep, p, false).then(function () {
+        if (c !== cree || c.p !== p || !vue) return;
+        vue.signaux(p);
+        $(".mp-puces", zone).innerHTML = pucesParcours(p);
+        direPanneaux("Sur ton parcours. Zoome pour voir aussi les priorités, les passages piétons et les limitations.");
+      }).catch(function (e) {
+        if (window.console) console.warn("Panneaux :", e);
+        if (c !== cree || c.p !== p) return;
+        direPanneaux(essai < 4 ? "Le serveur des panneaux est occupé : nouvel essai dans quelques secondes…" : "Les panneaux ne répondent pas pour l'instant. Garde ton parcours : ils s'ajouteront quand tu l'ouvriras.");
+        if (essai < 4) setTimeout(function () { if (c === cree && c.p === p && !c.occupe) chercherPanneaux(c, p, essai + 1); }, 12000);
+      });
     }
     function dire(ok, txt) { var e = $(".mp-info", zone); if (e) { e.className = "form-status trace-etat mp-info" + (ok === false ? " is-error" : ok ? " is-ok" : ""); e.textContent = txt || ""; } }
     function maj() {
@@ -6617,6 +6898,9 @@
     }
     function recalculer(ajout) {
       var c = cree, n = c.n = (c.n || 0) + 1;
+      if (vue) vue.signaux(null);
+      $(".mp-puces", zone).innerHTML = "";
+      direPanneaux("");
       if (!c.pts.length) { c.p = null; c.calcul = false; dire(null, ""); maj(); return; }
       c.calcul = true;
       maj();
@@ -6625,10 +6909,10 @@
         if (c !== cree || n !== c.n) return;
         c.calcul = false;
         c.p = p;
-        if (c.garder) { c.garder = false; garder(); return; }
         dire(null, p.demiTours.length ? "Au point " + p.demiTours.join(" et au point ") + ", tu repars par où tu es venu. Pour une vraie boucle, ajoute un point sur une autre route." :
           "Touche encore la carte pour rallonger, ou garde ce parcours.");
         maj();
+        setTimeout(function () { if (c === cree && c.p === p && !c.occupe) chercherPanneaux(c, p, 0); }, 700);
       }).catch(function (e) {
         if (c !== cree || n !== c.n) return;
         c.calcul = false;
@@ -6654,7 +6938,7 @@
           return calculerPerso(donnees(c.dep), pts, options()).then(function (p2) {
             if (p2.km > p.km + 5 || p2.demiTours.length > p.demiTours.length) return;
             var t2 = navTrace(pointsDuTrace(p2.d), p2.etapes[p2.etapes.length - 1].d);
-            return sensUniquesAutour(o, t2).then(function () {
+            return chargerOsm(o, t2, false).then(function () {
               var v2 = navViolations(o, t2, interditsLus().concat(contreSensOsm(o, t2)));
               if (v2.some(function (x) { return Math.hypot(x.x - f.x, x.y - f.y) < 25; }) || v2.length >= fautes.length) return;
               if (!mieux || p2.duree < mieux.p.duree) mieux = { p: p2, pts: pts };
@@ -6674,27 +6958,19 @@
       c.via = null;
       maj();
       dire(null, "Vérification des sens interdits, stops et feux… (jusqu'à 30 secondes si OpenStreetMap est occupé)");
-      var tr0 = navTrace(pointsDuTrace(c.p.d), c.p.etapes[c.p.etapes.length - 1].d);
-      var osm0 = null;
-      osmLeLong(c.dep, tr0).then(function (osm) {
-        osm0 = osm;
-        return corriger(c, c.p, 4);
-      }).then(function (r) {
-        // panneaux du tracé définitif (s'il a changé, on redemande)
-        return (r.p === c.p ? Promise.resolve(osm0) : osmLeLong(c.dep, r.tr)).then(function (osm) {
-          r.p.points = panneauxDuTrace(c.dep, r.tr, osm).concat(r.fautes.map(function (f) {
-            return { t: "interdit", d: Math.max(0, Math.round(f.s - 5)), x: Math.round(f.x), y: Math.round(f.y), txt: "Attention : sens interdit possible ici. Ne prends pas la rue si tu vois le panneau." };
-          }));
-          r.p.verifie = true;
-          return r.p;
-        });
-      }).catch(function () { c.p.points = []; c.p.verifie = false; return c.p; }).then(function (p) {
+      var tr0 = navTrace(pointsDuTrace(c.p.d), c.p.etapes[c.p.etapes.length - 1].d), p0 = c.p;
+      // au bout de 40 secondes, on garde quand même : les panneaux s'ajoutent à l'ouverture du parcours
+      var limite = new Promise(function (ok, ko) { setTimeout(function () { ko(new Error("trop long")); }, 40000); });
+      Promise.race([limite, chargerOsm(c.dep, tr0, true).then(function () {
+        return corriger(c, p0, 4);
+      }).then(function (r) { return completerParcours(c.dep, r.p, true); })]).catch(function (e) {
+        if (window.console) console.warn("Vérification :", e);
+        p0.points = p0.points || [];
+        p0.verifie = !!p0.sig;
+        return p0;
+      }).then(function (p) {
         c.occupe = false;
         if (c !== cree) return;
-        var resume = {};
-        p.points.concat(p.etapes.filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) { resume[e.t] = (resume[e.t] || 0) + 1; });
-        p.resume = resume;
-        p.titre = nomPerso(resume, p.cap || 0);
         var nom = $("#mp-nom").value.trim();
         var x = { id: c.id || "m" + Date.now().toString(36), nom: nom, label: c.label, ville: c.ville, dep: [+c.dep[0].toFixed(6), +c.dep[1].toFixed(6)], pts: c.pts, sansAutoroute: !!c.sansAutoroute, p: p };
         var l = mesLire(), i = l.map(function (y) { return y.id; }).indexOf(x.id);
@@ -6724,22 +7000,23 @@
       var x = b && mesLire().filter(function (y) { return y.id === b.getAttribute("data-voir"); })[0];
       if (x) montrer(x);
     });
-    function montrer(x) {
+    function montrer(x, discret) {
       fermerVue();
       cree = null;
       var p = x.p, ici = tour, d = donnees(x.dep, [p]);
-      var items = (p.points || []).concat(p.etapes || []).sort(function (a, b) { return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee"); });
-      var res = p.resume || {};
+      d.signaux = true;
+      var items = (p.points || []).filter(function (e) { return !e.m; }).concat(p.etapes || []).sort(function (a, b) { return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee"); });
+      var decor = (p.points || []).filter(function (e) { return e.m; }).concat((p.limites || []).filter(function (l) { return l[1]; }).map(function (l) { return { v: l[1], d: l[0], x: l[2], y: l[3], m: 1 }; }));
       zone.innerHTML = '<p class="mp-libre"><span class="mp-badge">Pour apprendre à conduire</span></p><h2 class="mp-titre" tabindex="-1">' + esc(nomDe(x)) + '</h2><p class="parcours-nom">' + km.format(p.km) + " km · environ " + navDuree(p.min * 60) +
         " · départ et arrivée : " + esc(x.label) + "</p>" +
-        '<ul class="parcours-resume">' + PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
-          return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>"; }).join("") + "</ul>" +
-        (p.verifie ? "" : '<p class="notice"><strong>Sens interdits, stops et feux pas vérifiés :</strong> OpenStreetMap n\'a pas répondu. Le parcours est gardé ; réessaie dans un moment.<br><button type="button" class="btn btn-ghost" data-mv="verifier">Vérifier maintenant</button></p>') +
+        '<ul class="parcours-resume">' + pucesParcours(p) + "</ul>" +
+        (p.sig ? "" : '<div class="notice mp-attente"><p><strong>Sens interdits, stops et feux pas encore vérifiés.</strong> <span class="mp-attente-txt" aria-live="polite">Recherche des panneaux…</span></p>' +
+          '<button type="button" class="btn btn-ghost" data-mv="verifier" hidden>Réessayer maintenant</button></div>') +
         '<div class="guidage-lancer"><button type="button" class="btn btn-signal gps-demarrer" data-mv="gps"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z" fill="currentColor"/></svg>Démarrer le GPS</button>' +
         '<span class="small">Le passager tient le téléphone, ou il est sur un support. <strong>Les panneaux passent toujours avant le GPS.</strong>' +
         (APPAREIL_APPLE ? " Sur iPhone ou iPad, enlève le mode silencieux, sinon Safari coupe la voix." : "") + '</span></div><p class="form-status mp-gps" aria-live="polite"></p>' +
         '<div class="parcours-carte"><div class="parcours-map" role="region" aria-label="Carte de ton parcours"></div></div>' +
-        '<p class="small">Durée sans bouchons : compte un peu plus. Les priorités à droite ne sont pas annoncées, et un stop ou un feu peut manquer : regarde toujours les panneaux.</p>' +
+        '<p class="small">Touche un panneau pour savoir quoi faire, et zoome pour voir les priorités, les passages piétons et les limitations. Durée sans bouchons : compte un peu plus. Une priorité à droite est « probable » quand aucun panneau n\'est connu, et un panneau peut manquer : sur place, regarde toujours les vrais.</p>' +
         '<div class="perso-boutons mp-actions"><button type="button" class="btn btn-ghost" data-mv="modifier">Modifier</button>' +
         '<button type="button" class="btn btn-ghost" data-mv="nouveau">Créer un autre parcours</button><button type="button" class="btn btn-ghost" data-mv="supprimer">Supprimer</button></div>' +
         '<details class="parcours-details"><summary><span class="pd-titre">Voir les rues du parcours<span class="sub">' + (p.etapes || []).length + ' étapes</span></span></summary><ol class="parcours-etapes">' +
@@ -6749,20 +7026,17 @@
             (e.d < 1000 ? Math.round(e.d / 10) * 10 + " m" : km.format(e.d / 1000) + " km") + "</span><span>" + (ev ? panneauParcours(e.t, 20) : "") + esc(e.txt) + "</span></button></li>";
         }).join("") + "</ol></details>";
       var carte = $(".parcours-map", zone);
-      chargerLeaflet().then(function (L) { if (ici === tour) { vue = vueLeaflet(L, carte, d, []); vue.choisir(0); } })
+      chargerLeaflet().then(function (L) { if (ici === tour) { vue = vueLeaflet(L, carte, d, []); vue.choisir(0); vue.signaux(p); brancherSecteur(ici); } })
         .catch(function () { if (ici === tour) { carte.classList.add("parcours-map-vide"); carte.innerHTML = '<p class="note">La carte ne s\'affiche pas. Les étapes restent plus bas.</p>'; } });
       $all("[data-mv]", zone).forEach(function (b) {
         b.addEventListener("click", function () {
           var a = b.getAttribute("data-mv");
           if (a === "gps") {
             $(".mp-gps", zone).textContent = "";
-            ouvrirNavigation({ o: x.dep, parcours: { nom: nomDe(x), d: p.d, min: p.min }, items: items, depart: [0, 0], lieu: LIEU_DEPART,
+            ouvrirNavigation({ o: x.dep, parcours: { nom: nomDe(x), d: p.d, min: p.min }, items: items, decor: decor, limites: p.limites, depart: [0, 0], lieu: LIEU_DEPART,
               secours: function () { setStatus($(".mp-gps", zone), false, "Le GPS ne s'ouvre pas sur cet appareil. Suis les étapes plus bas avec ton accompagnateur."); $(".parcours-details", zone).open = true; } });
           } else if (a === "modifier") commencer({ id: x.id, nom: x.nom, dep: x.dep, label: x.label, ville: x.ville, pts: x.pts.slice(), sansAutoroute: x.sansAutoroute });
-          else if (a === "verifier") {
-            b.disabled = true;
-            b.textContent = "Vérification…";
-            commencer({ id: x.id, nom: x.nom, dep: x.dep, label: x.label, ville: x.ville, pts: x.pts.slice(), sansAutoroute: x.sansAutoroute, garder: true });
+          else if (a === "verifier") { b.hidden = true; completer(0);
           } else if (a === "nouveau") { fermerVue(); zone.innerHTML = ""; champ.value = ""; sec.scrollIntoView({ block: "start" }); champ.focus(); }
           else if (b.getAttribute("data-sur") !== "1") { b.setAttribute("data-sur", "1"); b.textContent = "Supprimer pour de bon ?"; }
           else { mesEcrire(mesLire().filter(function (y) { return y.id !== x.id; })); fermerVue(); zone.innerHTML = ""; lister(); champ.focus(); }
@@ -6771,6 +7045,24 @@
       $all(".parcours-etapes button", zone).forEach(function (b) {
         b.addEventListener("click", function () { if (vue) { vue.centrer(+b.getAttribute("data-x"), +b.getAttribute("data-y")); carte.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" }); } });
       });
+      // parcours gardé sans ses panneaux (serveur occupé, ou gardé avant) : on les cherche maintenant
+      function completer(essai) {
+        var txt = $(".mp-attente-txt", zone);
+        if (txt) txt.textContent = "Recherche des panneaux…";
+        completerParcours(x.dep, p, true).then(function () {
+          mesEcrire(mesLire().map(function (y) { return y.id === x.id ? Object.assign(y, { p: p }) : y; }));
+          lister();
+          if (ici === tour) montrer(x, true);
+        }).catch(function (e) {
+          if (window.console) console.warn("Panneaux :", e);
+          if (ici !== tour) return;
+          if (essai < 3) { txt.textContent = "OpenStreetMap est occupé : nouvel essai dans quelques secondes…"; setTimeout(function () { if (ici === tour) completer(essai + 1); }, 10000); return; }
+          txt.textContent = "OpenStreetMap ne répond pas pour l'instant. En attendant, ne te fie qu'aux panneaux de la route.";
+          $('[data-mv="verifier"]', zone).hidden = false;
+        });
+      }
+      if (!p.sig) completer(0);
+      if (discret) return;
       var h = $(".mp-titre", zone);
       h.focus({ preventScroll: true });
       h.scrollIntoView({ block: "start", behavior: reduit ? "auto" : "smooth" });
@@ -6823,8 +7115,15 @@
       }
       return pts;
     }
-    function iconeZone(t) {
-      return L.divIcon({ className: "pc-ico pc-img pc-zone", html: panneauParcours(t, 18), iconSize: [18, 18], iconAnchor: [9, 9] });
+    var sigCalques = [L.layerGroup(), L.layerGroup(), L.layerGroup()], secteurCalque = L.layerGroup(), sigPoints = [];
+    function majSignaux() {
+      var z = map.getZoom();
+      [12, 13.5, 15].forEach(function (min, i) { if (z >= min) sigCalques[i].addTo(map); else map.removeLayer(sigCalques[i]); });
+      if (z >= 14) secteurCalque.addTo(map); else map.removeLayer(secteurCalque);
+    }
+    function iconeZone(t, taille) {
+      taille = taille || 18;
+      return L.divIcon({ className: "pc-ico pc-img " + (taille > 18 ? "pc-mid" : "pc-zone"), html: panneauParcours(t, taille), iconSize: [taille, taille], iconAnchor: [taille / 2, taille / 2] });
     }
     function icone(t, lettre, titre) {
       var img = panneauParcours(t, 28);
@@ -6876,6 +7175,7 @@
     });
     function majZone() { if (map.getZoom() >= 15) zoneCalque.addTo(map); else map.removeLayer(zoneCalque); }
     map.on("zoomend", majZone);
+    map.on("zoomend", majSignaux);
     // les pièges du secteur, numérotés
     (pieges || []).forEach(function (q) {
       L.marker(ll(q.x, q.y), { icon: L.divIcon({ className: "pc-piege", html: "<span>" + q.num + "</span>", iconSize: [22, 22], iconAnchor: [-6, 26] }),
@@ -6900,7 +7200,7 @@
         lignes[i].bringToFront();
         marqueurs.clearLayers();
         var p = ps[i];
-        (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) {
+        if (!d.signaux) (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })).forEach(function (e) {
           if (!lettreParcours(e.t)) return;
           L.marker(ll(e.x, e.y), { icon: icone(e.t, lettreParcours(e.t), PARCOURS_TYPES[e.t][1]), keyboard: false })
             .bindPopup(function () { return conseilHtml(o, e.t, e.x, e.y, e.txt); }).addTo(marqueurs);
@@ -6920,6 +7220,36 @@
         else moi.setLatLng(ll(x, y));
         if (suivre) map.setView(ll(x, y), Math.max(map.getZoom(), 16), { animate: !reduit });  // la carte suit, comme un GPS
       },
+      // « Apprendre à conduire » : panneaux du parcours (plus on zoome, plus il y en a) et panneaux du coin
+      signaux: function (p) {
+        sigCalques.forEach(function (c) { c.clearLayers(); });
+        sigPoints = p ? (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })) : [];
+        sigPoints.forEach(function (e) {
+          if (!PARCOURS_PANNEAUX[e.t]) return;
+          var n = /^(pietons|ralentisseur)$/.test(e.t) ? 2 : /^(priorite|prioritaire)$/.test(e.t) ? 1 : 0;
+          L.marker(ll(e.x, e.y), { icon: n ? iconeZone(e.t, 22) : icone(e.t, "", PARCOURS_TYPES[e.t][1]), keyboard: false, zIndexOffset: n ? 100 : 400 })
+            .bindPopup(function () { return conseilHtml(o, e.t, e.x, e.y, e.txt); }).addTo(sigCalques[n]);
+        });
+        ((p && p.limites) || []).forEach(function (l) {
+          if (!l[1]) return;
+          L.marker(ll(l[2], l[3]), { icon: L.divIcon({ className: "pc-limite", html: disqueLimite(l[1]), iconSize: [26, 26], iconAnchor: [-4, 13] }), keyboard: false, zIndexOffset: 200 })
+            .bindPopup("<div class=\"pc-bulle\"><strong>Limitation à " + (+l[1]) + " km/h</strong><p>À partir d'ici, tu ne dépasses pas " + (+l[1]) + " km/h. Le panneau sur place passe avant la carte.</p></div>").addTo(sigCalques[1]);
+        });
+        majSignaux();
+      },
+      secteur: function (liste) {
+        secteurCalque.clearLayers();
+        var b = map.getBounds().pad(0.3);
+        liste.forEach(function (e) {
+          if (!b.contains([e.la, e.lo])) return;
+          var xy = xyParcours(o, e.la, e.lo);
+          if (sigPoints.some(function (q) { return Math.abs(q.x - xy[0]) + Math.abs(q.y - xy[1]) < 35; })) return;
+          L.marker([e.la, e.lo], { icon: iconeZone(e.t), keyboard: false }).bindPopup(function () { return conseilHtml(o, e.t, xy[0], xy[1]); }).addTo(secteurCalque);
+        });
+        majSignaux();
+      },
+      surVue: function (fn) { map.on("moveend", fn); },
+      cadre: function () { var b = map.getBounds(); return map.getZoom() >= 14 ? [b.getSouth(), b.getWest(), b.getNorth(), b.getEast()] : null; },
       surClic: function (fn) { clicPerso = fn; el.classList.toggle("pc-creation", !!fn); },
       // tracé rue par rue : le chemin déjà tracé (violet), la position, et les rues possibles au prochain carrefour (vert)
       trace: function (t) {

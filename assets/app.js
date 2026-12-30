@@ -5199,12 +5199,14 @@
     function poserMarqueurs() {
       marqueurs.forEach(function (mk) { mk.remove(); });
       marqueurs = [];
-      // long parcours plein de panneaux : seulement ceux des environs, pour que la carte reste fluide
+      // très long parcours (plus de 150 gros panneaux) : seulement les 8 km qui viennent, pour que la carte reste fluide
       var ou = etat.phase === "parcours" ? etat.s : 0;
+      var beaucoup = itemsBoucle.filter(function (e) { return PARCOURS_PANNEAUX[e.t]; }).length > 150;
       poseA = ou;
       itemsBoucle.concat(opts.decor || []).forEach(function (e) {
         if (!PARCOURS_PANNEAUX[e.t] && !e.v) return;
-        if (opts.decor && (e.d < ou - 200 || e.d > ou + 1300)) return;
+        // stops, feux, giratoires… sur tout le parcours ; petits panneaux (passages piétons, limitations…) aux environs
+        if (e.m ? e.d < ou - 200 || e.d > ou + 1300 : beaucoup && (e.d < ou - 500 || e.d > ou + 8000)) return;
         var el = document.createElement("div");
         el.className = "nav-panneau" + (e.m ? " nav-petit" : "");
         el.innerHTML = e.v ? disqueLimite(e.v) : panneauParcours(e.t, e.m ? 22 : 30);
@@ -5492,6 +5494,8 @@
       });
       setTimeout(function () { if (map && !raster && !tuileVue && !map.isStyleLoaded()) { raster = true; map.setStyle(NAV_RASTER); } }, 12000);
       map.on("style.load", couches);
+      var loin = function () { ov.classList.toggle("nav-loin", map.getZoom() < 13.5); };  // de loin : seulement les gros panneaux
+      map.on("zoom", loin);
       poserMarqueurs();
       var el = document.createElement("div");
       el.className = "nav-moi";
@@ -5542,7 +5546,7 @@
     // Sans le pack, chaque centre montre un aperçu gratuit (fonction compte, action parcours + apercu) : le début du
     // parcours 1 sur la vraie carte, les panneaux autour du départ, la liste des 5 parcours. Le reste s'ouvre avec le pack.
     // déclarées avant le premier depart() : sans compte, il est appelé tout de suite (pas après une réponse du serveur)
-    var vueActuelle = null, detailsOuverts = false, arreterGuidage = null, demandeApercu = 0;
+    var vueActuelle = null, panneauxPrets = null, detailsOuverts = false, arreterGuidage = null, demandeApercu = 0;
     var mode = gratuit ? "complet" : "apercu";
     var vente = $("#parcours-vente"), statut = $("#parcours-statut");
     var prixPack = sec.getAttribute("data-prix-pack") || "";
@@ -5798,6 +5802,7 @@
       var c = d.centre || {};
       var pieges = piegesParcours(ps);
       var o = origineParcours(d);
+      d.signaux = true;  // tous les panneaux du parcours, comme « Apprendre à conduire »
       zone.innerHTML = '<div class="parcours-tete"><p><strong>' + esc(c.ville || "") + "</strong>" + (c.lieu ? " · " + esc(c.lieu) : "") + "</p>" +
         (c.precision && c.precision !== "housenumber" ? '<p class="small">Point de départ approximatif : la rue du centre, sans numéro. Le vrai départ peut être un peu plus loin.</p>' : "") +
         "</div>" +
@@ -5843,7 +5848,7 @@
         '<p class="small parcours-legende"><span class="pl-item"><span class="pl-bleu"></span>le parcours choisi</span>' +
         (ps.length > 1 ? '<span class="pl-item"><span class="pl-rouge"></span>les rues des autres parcours</span>' : "") +
         (pieges.length ? '<span class="pl-item"><span class="pl-num">1</span>les pièges du secteur</span>' : "") +
-        ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : tous les panneaux du secteur</span>" : "") +
+        ((d.zone || []).length ? '<span class="pl-item">' + panneauParcours("stop", 16) + "en zoomant : passages piétons, priorités, limitations et panneaux du secteur</span>" : "") +
         '<span class="pl-item">touche un panneau pour savoir quoi faire</span></p>' +
         '<div class="parcours-detail"></div>' +
         (pieges.length ? '<section class="parcours-pieges" aria-labelledby="pieges-titre"><h3 id="pieges-titre">Les pièges du secteur</h3>' +
@@ -6035,6 +6040,7 @@
           // GPS plein écran (carte inclinée, trajet jusqu'au centre puis le parcours) ; sans carte 3D : le GPS habituel
           if (arreterGuidage) arreterGuidage();
           ouvrirNavigation({ o: o, parcours: ps[actif], items: itemsActifs.slice(), depart: (d.carte || {}).depart,
+            decor: decorParcours(ps[actif]), limites: ps[actif].limites,
             secours: function () { lancerGuidage({ currentTarget: b }); } });
         });
       });
@@ -6279,23 +6285,42 @@
         }
       });
 
-      function choisir(i) {
-        if (arreterGuidage) arreterGuidage();
+      // parcours sans tous ses panneaux (créé par l'élève, ou calculé avant le 30 décembre 2026) : on les cherche dans OpenStreetMap
+      function chercherPanneaux(p) {
+        var tr = navTrace(pointsDuTrace(p.d), ((p.etapes || [])[(p.etapes || []).length - 1] || {}).d);
+        if (!o || !p.d || p.cherche) return;
+        p.cherche = 1;
+        chargerOsm(o, tr, true).then(function () {
+          fusionnerPanneaux(p, analyserTrace(o, tr, p.etapes));
+          if (p.perso) {
+            var t = persoLire(), cid = (donneesBrutes && donneesBrutes.centre || {}).id;
+            (t[cid] || []).forEach(function (x) { if (x.id === p.perso) ["points", "limites", "resume", "sig"].forEach(function (k) { x.p[k] = p[k]; }); });
+            persoEcrire(t);
+          }
+        }).catch(function (e) { if (window.console) console.warn("Panneaux :", e); p.echec = 1; }).then(function () {
+          p.cherche = 0;
+          if (panneauxPrets) panneauxPrets(p);  // la carte affichée maintenant (elle a pu être redessinée entre-temps)
+        });
+      }
+      panneauxPrets = function (p) { if (zone.contains(conteneur) && vueActuelle && ps[actif] === p) choisir(actif, true); };
+      function choisir(i, maj) {  // maj : seulement les panneaux et le détail, sans bouger la carte ni couper le guidage
+        if (!maj && arreterGuidage) arreterGuidage();
         actif = i;
         var p = ps[i];
         $all(".parcours-onglet", zone).forEach(function (b, k) { b.setAttribute("aria-selected", k === i ? "true" : "false"); });
-        vueActuelle.choisir(i);
-        var items = (p.points || []).concat(p.etapes || []).sort(function (a, b) {
+        if (!maj) { vueActuelle.choisir(i); p.echec = 0; }
+        if (vueActuelle.signaux) vueActuelle.signaux(p);
+        if (!p.sig && !p.echec) chercherPanneaux(p);
+        var items = (p.points || []).filter(function (e) { return !e.m; }).concat(p.etapes || []).sort(function (a, b) {
           return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee") || (PARCOURS_TYPES[b.t] ? 1 : 0) - (PARCOURS_TYPES[a.t] ? 1 : 0);
         });
         itemsActifs = items;
-        var res = p.resume || {};
-        var puces = PARCOURS_RESUME.filter(function (r) { return res[r[0]]; }).map(function (r) {
-          return "<li>" + panneauParcours(r[0], 20) + res[r[0]] + " " + (res[r[0]] > 1 ? r[2] : r[1]) + "</li>";
-        }).join("");
+        var puces = pucesParcours(p);
         var nbEtapes = (p.etapes || []).length;
         $(".parcours-detail", zone).innerHTML = '<p class="parcours-nom"><strong>' + esc(p.nom) + "</strong> · " + km.format(p.km) +
           " km · environ " + p.min + " min</p>" + (puces ? '<ul class="parcours-resume">' + puces + "</ul>" : "") +
+          (p.sig ? "" : '<p class="small" aria-live="polite">' + (p.echec ? "Les passages piétons et les limitations n'ont pas pu être chargés (serveur occupé). Touche de nouveau le parcours pour réessayer." :
+            "Recherche des passages piétons, des ralentisseurs et des limitations…") + "</p>") +
           '<p class="small parcours-duree">Durée estimée à allure prudente, arrêts aux feux et aux stops compris.</p>' +
           (p.perso ? '<div class="perso-actions"><p class="small">' + (p.rueParRue ? "Ton parcours, tracé rue par rue et gardé sur cet appareil. " +
             "Rues, sens uniques, stops, feux et priorités viennent d'OpenStreetMap : vérifie toujours sur place." :
@@ -6715,6 +6740,34 @@
       return p;
     });
   }
+  // Parcours d'examen : on garde ce que le robot a trouvé et on ajoute ce qui manque (passages piétons, ralentisseurs,
+  // carrefours où tu es prioritaire, limitations, panneaux oubliés). Utilisé aussi par le robot (scripts/panneaux_parcours.mjs).
+  function fusionnerPanneaux(p, a) {
+    var l = (p.points || []).filter(function (e) { return e.t !== "vitesse" && !e.m; });  // vitesse : remplacé par p.limites ; m : recalculés
+    var giros = (p.etapes || []).filter(function (e) { return e.t === "giratoire"; }), base = l.concat(giros);
+    var pres = function (types, e, m) {
+      return base.some(function (q) { return types.test(q.t) && Math.abs(q.d - e.d) < 250 && Math.hypot(q.x - e.x, q.y - e.y) < m; });
+    };
+    var REGLE = /^(stop|cedez|feux|priorite|giratoire)$/;
+    a.points.forEach(function (e) {
+      if (e.t === "prioritaire" ? pres(REGLE, e, 35) : e.t === "priorite" ? pres(REGLE, e, 45) :
+        /^(stop|cedez|feux)$/.test(e.t) ? pres(/^(stop|cedez|feux)$/, e, 45) : e.t === "giratoire" ? pres(/^giratoire$/, e, 90) :
+        /^(insertion|sortie)$/.test(e.t) ? pres(new RegExp("^" + e.t + "$"), e, 250) : !e.m && pres(new RegExp("^" + e.t + "$"), e, 45)) return;
+      // un vrai panneau connu l'emporte sur une priorité à droite « probable »
+      if (/^(stop|cedez|feux)$/.test(e.t)) l = l.filter(function (q) { return q.t !== "priorite" || Math.hypot(q.x - e.x, q.y - e.y) > 25 || Math.abs(q.d - e.d) > 60; });
+      l.push(e);
+    });
+    p.points = l.sort(function (x, y) { return x.d - y.d; });
+    p.limites = a.limites;
+    p.resume = {};
+    p.points.concat(giros).forEach(function (e) { p.resume[e.t] = (p.resume[e.t] || 0) + 1; });
+    p.sig = 1;
+    return p;
+  }
+  function decorParcours(p) {  // montré dans le GPS sans annonce : passages piétons, ralentisseurs, priorités, limitations
+    return (p.points || []).filter(function (e) { return e.m; }).concat((p.limites || []).filter(function (l) { return l[1]; })
+      .map(function (l) { return { v: l[1], d: l[0], x: l[2], y: l[3], m: 1 }; }));
+  }
   function pucesParcours(p) {
     var res = p.resume || {}, v = {};
     (p.limites || []).forEach(function (l) { if (l[1]) v[l[1]] = 1; });
@@ -7006,7 +7059,7 @@
       var p = x.p, ici = tour, d = donnees(x.dep, [p]);
       d.signaux = true;
       var items = (p.points || []).filter(function (e) { return !e.m; }).concat(p.etapes || []).sort(function (a, b) { return a.d - b.d || (a.t === "arrivee") - (b.t === "arrivee"); });
-      var decor = (p.points || []).filter(function (e) { return e.m; }).concat((p.limites || []).filter(function (l) { return l[1]; }).map(function (l) { return { v: l[1], d: l[0], x: l[2], y: l[3], m: 1 }; }));
+      var decor = decorParcours(p);
       zone.innerHTML = '<p class="mp-libre"><span class="mp-badge">Pour apprendre à conduire</span></p><h2 class="mp-titre" tabindex="-1">' + esc(nomDe(x)) + '</h2><p class="parcours-nom">' + km.format(p.km) + " km · environ " + navDuree(p.min * 60) +
         " · départ et arrivée : " + esc(x.label) + "</p>" +
         '<ul class="parcours-resume">' + pucesParcours(p) + "</ul>" +
@@ -7118,7 +7171,7 @@
     var sigCalques = [L.layerGroup(), L.layerGroup(), L.layerGroup()], secteurCalque = L.layerGroup(), sigPoints = [];
     function majSignaux() {
       var z = map.getZoom();
-      [12, 13.5, 15].forEach(function (min, i) { if (z >= min) sigCalques[i].addTo(map); else map.removeLayer(sigCalques[i]); });
+      [10, 13.5, 15].forEach(function (min, i) { if (z >= min) sigCalques[i].addTo(map); else map.removeLayer(sigCalques[i]); });
       if (z >= 14) secteurCalque.addTo(map); else map.removeLayer(secteurCalque);
     }
     function iconeZone(t, taille) {
@@ -7220,7 +7273,7 @@
         else moi.setLatLng(ll(x, y));
         if (suivre) map.setView(ll(x, y), Math.max(map.getZoom(), 16), { animate: !reduit });  // la carte suit, comme un GPS
       },
-      // « Apprendre à conduire » : panneaux du parcours (plus on zoome, plus il y en a) et panneaux du coin
+      // panneaux du parcours (plus on zoome, plus il y en a) et panneaux du coin
       signaux: function (p) {
         sigCalques.forEach(function (c) { c.clearLayers(); });
         sigPoints = p ? (p.points || []).concat((p.etapes || []).filter(function (e) { return e.t === "giratoire"; })) : [];
@@ -7256,7 +7309,7 @@
         traceCalque.clearLayers();
         lignes.forEach(function (l, k) { l.setStyle({ opacity: t ? 0.12 : k === actifCarte ? 0.95 : 0.6 }); });
         if (halo) halo.setStyle({ opacity: t ? 0 : 0.9 });
-        marqueurs.eachLayer(function (m) { m.setOpacity(t ? 0.35 : 1); });
+        [marqueurs].concat(sigCalques).forEach(function (c) { c.eachLayer(function (m) { m.setOpacity(t ? 0.35 : 1); }); });
         if (!t) return;
         var vert = (getComputedStyle(document.documentElement).getPropertyValue("--ok") || "").trim() || "#1D7A45";
         if (t.chemin.length > 1) {

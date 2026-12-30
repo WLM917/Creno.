@@ -742,7 +742,7 @@ async function parcours(body: Record<string, unknown>) {
 // les panneaux du secteur à moins de APERCU_RAYON du départ, et la liste des parcours (nom, durée, ce qu'ils contiennent).
 // Jamais le reste du tracé, ni les liens Google Maps, ni le plan des rues : ils restent réservés au pack.
 const APERCU_METRES = 1300, APERCU_RAYON = 1000;
-type Etape = { d?: number; x?: number; y?: number; t?: string; txt?: string };
+type Etape = { d?: number; x?: number; y?: number; t?: string; txt?: string; m?: number };
 async function apercuParcours(id: string) {
   if (!/^[0-9A-Za-z-]{3,80}$/.test(id)) throw new Refus("Centre inconnu.", 404);
   const { data } = await db(`parcours_centres?id=eq.${encodeURIComponent(id)}&select=id,donnees`);
@@ -774,7 +774,8 @@ async function apercuParcours(id: string) {
     chemin += `l${dx} ${dy}`; x += dx; y += dy; fait += l;
   }
   const garde = (e: Etape) => ({ d: Number(e.d) || 0, x: Number(e.x) || 0, y: Number(e.y) || 0, t: String(e.t ?? ""), txt: String(e.txt ?? "") });
-  const sur = (l: unknown) => (Array.isArray(l) ? l : []).filter((e: Etape) => (Number(e.d) || 0) <= fait).map(garde);
+  // m = 1 : petits panneaux montrés sans annonce (passages piétons…), réservés aux parcours complets
+  const sur = (l: unknown) => (Array.isArray(l) ? l : []).filter((e: Etape) => (Number(e.d) || 0) <= fait && !e.m).map(garde);
   const zone = (Array.isArray(d.zone) ? d.zone : []).filter((z: unknown[]) =>
     Array.isArray(z) && Math.hypot(Number(z[0]) - dep[0], Number(z[1]) - dep[1]) <= APERCU_RAYON);
   const c = (d.centre ?? {}) as Record<string, unknown>;

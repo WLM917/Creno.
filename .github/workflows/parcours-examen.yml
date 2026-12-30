@@ -10,7 +10,8 @@
 #   moins_de     : seulement les centres qui ont moins de N parcours (0 = tous)
 # Les rues téléchargées sont gardées 120 jours dans le cache du robot (actions/cache) : un nouveau calcul ne
 # redemande à OpenStreetMap que les centres nouveaux ou déplacés.
-#   mode         : complet (calcule et range dans Supabase) ou brut (télécharge seulement, en artefact, pour Claude)
+#   mode         : complet (calcule et range dans Supabase), panneaux (ajoute tous les panneaux aux parcours déjà rangés,
+#                  sans changer leur tracé) ou brut (télécharge seulement, en artefact, pour Claude)
 # Résultat de chaque centre (adresse trouvée, nombre de parcours, erreurs) sur la page « Summary » du lancement.
 name: Parcours d'examen
 
@@ -21,7 +22,7 @@ on:
         description: "Départements : idf, tout, ou une liste comme 91,92"
         default: "idf"
       mode:
-        description: "complet (calcule et range dans Supabase) ou brut (données seules, pour la mise au point)"
+        description: "complet (calcule et range dans Supabase), panneaux (complète les panneaux sans toucher aux tracés) ou brut (données seules)"
         default: "complet"
       max:
         description: "Nombre de centres au plus (0 = tous)"
@@ -61,7 +62,7 @@ jobs:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
         run: |
-          if [ "${{ inputs.mode }}" = "complet" ] && [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_ID" ]; then
+          if [ "${{ inputs.mode }}" != "brut" ] && [ -z "$SUPABASE_SERVICE_KEY" ] && [ -n "$SUPABASE_ACCESS_TOKEN" ] && [ -n "$SUPABASE_PROJECT_ID" ]; then
             echo "cli=oui" >> "$GITHUB_OUTPUT"
           fi
       - uses: supabase/setup-cli@v1
@@ -104,6 +105,10 @@ jobs:
               fi
             fi
             rm -f "$RUNNER_TEMP/cles.json"
+          fi
+          if [ "$MODE" = "panneaux" ]; then
+            python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --cache cache-osm --supabase --panneaux
+            exit 0
           fi
           python3 scripts/parcours_examen.py --dep "$DEPS" --max "$MAX" --centres "$CENTRES" --moins-de "${MOINS_DE:-0}" \
             --cache cache-osm --supabase --index --verifier "${VERIFIER:-0}"

@@ -25,6 +25,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import time
 import unicodedata
@@ -361,6 +362,63 @@ def supabase(methode, chemin, corps=None, prefer=None):
 _DEJA_ECRITES = [0]
 
 
+def tous_les_panneaux(res, elements):
+    """Ajoute aux parcours calculés TOUS leurs panneaux (passages piétons, ralentisseurs, priorités, limitations), avec les
+    mêmes règles que « Apprendre à conduire » : scripts/panneaux_parcours.mjs lit les fonctions de assets/app.js (Node)."""
+    entree = json.dumps({"elements": elements, "origine": res["carte"]["origine"], "parcours": res["parcours"]})
+    r = subprocess.run(["node", str(RACINE / "scripts" / "panneaux_parcours.mjs")], input=entree, capture_output=True,
+                       text=True, encoding="utf-8", timeout=300)
+    if r.returncode:
+        raise RuntimeError(f"panneaux : {r.stderr.strip()[-300:]}")
+    neufs = json.loads(r.stdout)
+    # sécurité : seuls les panneaux changent, jamais le tracé ni les étapes
+    if [(p["d"], p["etapes"]) for p in neufs] != [(p["d"], p["etapes"]) for p in res["parcours"]]:
+        raise RuntimeError("panneaux : le tracé a changé, résultat refusé")
+    res["parcours"] = neufs
+
+
+def ajouter_panneaux(centres, a, lignes):
+    """Mode « panneaux » : complète les parcours déjà rangés dans Supabase, sans recalculer aucun tracé."""
+    total, faits, rates = {}, 0, 0
+    for c in centres:
+        try:
+            ligne = supabase("GET", f"parcours_centres?id=eq.{urllib.parse.quote(c['id'])}&select=id,donnees")
+            res = (ligne or [{}])[0].get("donnees")
+            if not res or not res.get("parcours"):
+                continue
+            o = (res.get("carte") or {}).get("origine")
+            if not o:
+                raise RuntimeError("ancien calcul sans origine : à recalculer")
+            geo = {"lat": o[0], "lon": o[1]}
+            elements = osm_cache(a.cache, c, geo) if a.cache else None
+            depuis = "cache"
+            if elements is None:
+                elements, depuis = osm(geo["lat"], geo["lon"], rayon_de(c)), "OpenStreetMap"
+                if a.cache:
+                    osm_garder(a.cache, c, geo, elements)
+                time.sleep(2)
+            avant = len(json.dumps(res, ensure_ascii=False)) // 1024
+            tous_les_panneaux(res, elements)
+            apres = len(json.dumps(res, ensure_ascii=False)) // 1024
+            if a.supabase:
+                supabase("PATCH", f"parcours_centres?id=eq.{urllib.parse.quote(c['id'])}", {"donnees": res}, prefer="return=minimal")
+        except (RuntimeError, OSError, subprocess.SubprocessError, ValueError, KeyError) as e:
+            rates += 1
+            lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : {str(e)[:200]}")
+            continue
+        faits += 1
+        evts = {}
+        for p in res["parcours"]:
+            for k, v in p["resume"].items():
+                evts[k] = evts.get(k, 0) + v
+                total[k] = total.get(k, 0) + v
+        vit = sorted({l[1] for p in res["parcours"] for l in p["limites"] if l[1]})
+        lignes.append(f"- ✅ {c['ville']} ({c['dep']}, {depuis}) : " + ", ".join(f"{k} {v}" for k, v in sorted(evts.items())) +
+                      f" · limitations {vit} · {avant} -> {apres} Ko")
+    lignes += ["", f"**{faits} centres complétés, {rates} échecs.** " + ", ".join(f"{k} {v}" for k, v in sorted(total.items()))]
+    resume(lignes)
+
+
 OSRM = "https://router.project-osrm.org/route/v1/driving/"
 
 
@@ -460,6 +518,7 @@ def main(argv=None):
     ap.add_argument("--supabase", action="store_true")
     ap.add_argument("--verifier", type=int, default=0,
                     help="contrôle les liens Google Maps de N centres avec un 2e GPS (OSRM, serveur public de démonstration)")
+    ap.add_argument("--panneaux", action="store_true", help="complète les panneaux des parcours déjà rangés, sans recalculer les tracés")
     ap.add_argument("--index", action="store_true")
     ap.add_argument("--centres", default="", help="seulement ces centres (identifiants séparés par des virgules)")
     ap.add_argument("--cache", default="", help="dossier des rues déjà téléchargées (lu puis complété)")
@@ -496,6 +555,9 @@ def main(argv=None):
     if a.max:
         centres = centres[:a.max]
     lignes = ["## Parcours d'examen", "", f"{len(centres)} centres ({', '.join(deps)}), rayon {RAYON} m.", ""]
+    if a.panneaux:
+        ajouter_panneaux(centres, a, lignes)
+        return 0
     faits = []
     controles = []
     rates = []  # centres non trouvés cette fois : on retire leur ancien résultat (il pourrait être faux)
@@ -534,6 +596,7 @@ def main(argv=None):
             continue
         try:
             res = calculer(c, geo, elements)
+            tous_les_panneaux(res, elements)
         except Exception as e:  # un centre qui échoue n'arrête pas les autres
             lignes.append(f"- ❌ {c['ville']} ({c['dep']}) : calcul impossible ({str(e)[:200]}) · départ trouvé : "
                           f"« {geo.get('label', '?')} ».")

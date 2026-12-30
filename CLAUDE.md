@@ -861,6 +861,13 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     rien n'est envoyé à Créno, pas de lien à partager (il contiendrait l'adresse). GPS = ouvrirNavigation avec lieu: LIEU_DEPART. Suit
     l'interrupteur parcours_gratuits (contrôle côté navigateur seulement : aucune donnée de Créno dedans). Encadré obligatoire sur la page :
     jamais seul au volant ; candidat libre = double commande (fiche Service Public), la voiture d'un proche seulement en AAC / supervisée.
+  - **MÊMES PANNEAUX PARTOUT** (30 décembre 2026, William : « parcours d'examen n'a pas tous les panneaux, le GPS d'apprendre à conduire n'en
+    montre aucun ») : les parcours d'examen passent aussi par analyserTrace, fusionné avec ce que le robot avait trouvé (fusionnerPanneaux :
+    un vrai panneau l'emporte sur une priorité « probable », « vitesse » remplacé par p.limites). Robot, mode « panneaux » : complète les parcours
+    déjà rangés SANS changer leur tracé, depuis le cache OSM (scripts/panneaux_parcours.mjs lit les fonctions de assets/app.js, une seule règle) ;
+    le mode complet le fait aussi. Parcours sans p.sig (créé par l'élève) : cherchés par le navigateur (chercherPanneaux). GPS (les deux) : gros
+    panneaux sur tout le parcours (8 km devant s'il y en a plus de 150), petits (m = 1, limitations) aux environs, masqués de loin (.nav-loin).
+    Les fonctions lues par le robot ne doivent pas dépendre du navigateur. L'aperçu gratuit ne reçoit pas les petits panneaux.
   - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
   - 25 décembre 2026 : 36 centres sur 39 en Île-de-France (≈ 3 parcours chacun, 30 à 120 Ko par centre). Sans adresse
     trouvable : Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone industrielle, parking à l'entrée du stade »).

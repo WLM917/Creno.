@@ -5557,7 +5557,8 @@
     function verifierAbo() {
       if (!retourAbo) return Promise.resolve();
       return callFnCompte("compte", { action: "abonnement", session_id: retourAbo }).then(function () {
-        if (statut) { statut.hidden = false; statut.className = "form-status is-ok"; statut.textContent = "C'est activé : tes parcours d'examen sont ouverts. Ton abonnement est dans ton compte (« Mon abonnement »)."; }
+        if (statut) { statut.hidden = false; statut.className = "form-status is-ok"; statut.textContent = "C'est activé : tes parcours d'examen sont ouverts. Ton abonnement est dans ton compte (« Mon abonnement »).";
+          if (attenteLire()) statut.insertAdjacentHTML("beforeend", ' <a href="' + esc(link("pack-candidat-libre/mon-parcours/")) + '">Retrouver la boucle que tu as dessinée</a>'); }
       }).catch(function (e) {
         if (statut) { statut.hidden = false; statut.className = "form-status is-error"; statut.textContent = e.message; }
       });
@@ -6359,6 +6360,10 @@
   // Rien n'est envoyé à Créno : les parcours restent sur l'appareil (localStorage « creno-mes-parcours »).
   var MES_CLE = "creno-mes-parcours", MES_MAX = 20, MES_POINTS = 40;
   function mesLire() { try { var v = JSON.parse(localStorage.getItem(MES_CLE) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  // boucle dessinée sans abonnement, mise de côté quand l'élève touche « Garder » : elle revient toute seule une fois abonné
+  var MES_ATTENTE = "creno-parcours-attente";
+  function attenteLire() { try { var x = JSON.parse(localStorage.getItem(MES_ATTENTE) || "null"); return x && x.dep && x.pts && x.pts.length ? x : null; } catch (e) { return null; } }
+  function attenteEcrire(x) { try { if (x) localStorage.setItem(MES_ATTENTE, JSON.stringify(x)); else localStorage.removeItem(MES_ATTENTE); return true; } catch (e) { return false; } }
   function mesEcrire(l) { try { localStorage.setItem(MES_CLE, JSON.stringify(l)); return true; } catch (e) { return false; } }
   function nomLibre(x) { return x.nom || "Depuis " + (x.ville || x.label) + " : " + (x.p.titre || ""); }
   // « Mes parcours », sur les deux pages : ceux d'examen (bleu) et ceux pour apprendre à conduire (vert), jamais mélangés
@@ -6791,22 +6796,72 @@
     function donnees(dep, ps) { return { carte: { origine: dep, depart: [0, 0] }, parcours: ps || [], zone: [], titreDepart: "Ton point de départ et d'arrivée", couleurVar: "--libre" }; }
     function fermerVue() { tour++; if (vue) { vue.detruire(); vue = null; } }
 
-    // même règle que les parcours d'examen : ouvert à tous, ou réservé à l'abonnement (site.json parcours_gratuits)
+    // Ouvert à tous (site.json parcours_gratuits), abonné, ou ESSAI (30 décembre 2026, choix de William) : sans abonnement, on
+    // dessine sa boucle sur la carte (points, durée, kilomètres, nombre de panneaux) ; la garder, voir les panneaux et le GPS : Pack complet.
+    var modeEssai = false;
+    function verifierAcces() { return callFnCompte("compte", { action: "parcours" }); }
     if (sec.getAttribute("data-gratuit") === "1") ouvrir();
+    else if (!auth.session()) { modeEssai = true; ouvrir(); }
     else {
-      etatEl.textContent = auth.session() ? "Vérification de ton accès…" : "";
-      callFnCompte("compte", { action: "parcours" }).then(function () { etatEl.textContent = ""; ouvrir(); }).catch(function (e) {
-        if (e.status && e.status !== 401 && e.status !== 402) { setStatus(etatEl, false, e.message); return; }
+      etatEl.textContent = "Vérification de ton accès…";
+      verifierAcces().catch(function (e) {
+        modeEssai = true;
+        return e.status === 401 || e.status === 402 ? "" : "Ton abonnement n'a pas pu être vérifié : " + e.message;
+      }).then(function (souci) {
         etatEl.textContent = "";
-        $("#mp-verrou").hidden = false;
+        ouvrir();
+        if (modeEssai && souci) setStatus(etatEl, false, souci);
       });
     }
     function ouvrir() {
       app.hidden = false;
-      majMesListes();
-      var mien = queryParam("mien"), x = mien && mesLire().filter(function (y) { return y.id === mien; })[0];
+      $("#mp-essai").hidden = !modeEssai;
+      var mien = queryParam("mien"), gardes = mesLire(), x = mien && gardes.filter(function (y) { return y.id === mien; })[0];
       if (mien && history.replaceState) history.replaceState(null, "", location.pathname);
+      if (modeEssai) {
+        listeEl.innerHTML = !gardes.length ? "" : '<p class="note">' + (gardes.length > 1 ? "Tes " + gardes.length + " parcours gardés sont toujours sur cet appareil : tu les retrouves" :
+          "Ton parcours gardé est toujours sur cet appareil : tu le retrouves") + " avec le Pack complet.</p>";
+        return;
+      }
+      majMesListes();
+      var att = attenteLire();
       if (x) setTimeout(function () { montrer(x); }, 0);
+      else if (att) setTimeout(function () {
+        champ.value = att.label || "";
+        commencer(att);
+        setStatus(etatEl, true, "Ta boucle t'attendait : touche « Garder ce parcours » pour l'enregistrer et lancer le GPS.");
+      }, 0);
+    }
+    // « Garder » ou « GPS » sans abonnement : la boucle est mise de côté, puis on explique ce que le Pack complet ouvre
+    function proposer(quoi) {
+      var c = cree;
+      attenteEcrire({ dep: c.dep, label: c.label, ville: c.ville, pts: c.pts, sansAutoroute: !!c.sansAutoroute, nom: $("#mp-nom").value.trim() });
+      var montrerOffre = function () {
+        var z = $(".mp-offre", zone);
+        if (!z || c !== cree) return;
+        z.innerHTML = '<div class="apercu-verrou"><span class="av-ico">' + cadenasParcours(24) + '</span><div><h3 tabindex="-1">' +
+          (quoi === "gps" ? "Le GPS est dans le Pack complet" : "Garde ta boucle avec le Pack complet") + "</h3>" +
+          "<p>Avec l'abonnement, tu enregistres tes parcours, tu vois tous les panneaux sur la carte, et le GPS te guide à la voix rue par rue. Les parcours d'examen et le guide du candidat libre sont compris.</p>" +
+          "<p><strong>" + esc(sec.getAttribute("data-prix")) + " par mois, sans engagement.</strong> Ta boucle reste sur cet appareil : tu la retrouves ici après.</p>" +
+          '<p class="perso-boutons"><a class="btn btn-signal" href="' + esc(link("pack-candidat-libre/")) + '?formule=parcours#acheter">Prendre le Pack complet</a> ' +
+          (auth.session() ? "" : '<a class="btn btn-ghost" href="' + esc(lienCompte("pack-candidat-libre/mon-parcours/")) + '">Je suis déjà abonné</a>') + "</p></div></div>";
+        var h = $("h3", z);
+        h.focus({ preventScroll: true });
+        z.scrollIntoView({ block: "center", behavior: reduit ? "auto" : "smooth" });
+      };
+      if (!auth.session()) { montrerOffre(); return; }
+      // abonné entre-temps (paiement dans un autre onglet) : on ouvre tout sans recharger la page
+      dire(null, "Vérification de ton accès…");
+      verifierAcces().then(function () {
+        if (c !== cree) return;
+        modeEssai = false;
+        $("#mp-essai").hidden = true;
+        majMesListes();
+        garder();
+      }).catch(function (e) {
+        if (c !== cree) return;
+        if (e.status === 401 || e.status === 402) { dire(null, ""); montrerOffre(); } else dire(false, e.message);
+      });
     }
 
     // ---- le départ : adresse (Base Adresse Nationale) ou position
@@ -6893,7 +6948,9 @@
         '<button type="button" class="btn btn-ghost" data-mp="effacer" disabled>Tout effacer</button></div>' +
         '<label class="mp-case"><input type="checkbox" data-mp-autoroute' + (cree.sansAutoroute ? " checked" : "") + "> Éviter les autoroutes</label>" +
         '<div class="field"><label for="mp-nom">Donne-lui un nom (si tu veux)</label><input id="mp-nom" type="text" maxlength="60" autocomplete="off" placeholder="Ma boucle du dimanche" value="' + esc(cree.nom || "") + '"></div>' +
-        '<button type="button" class="btn btn-signal" data-mp="garder" disabled>Garder ce parcours</button></div>';
+        (modeEssai ? '<div class="perso-boutons"><button type="button" class="btn btn-signal" data-mp="garder" disabled>' + cadenasParcours(18) + ' Garder ce parcours</button>' +
+          '<button type="button" class="btn btn-ghost" data-mp="gps" disabled>' + cadenasParcours(18) + ' Démarrer le GPS</button></div><div class="mp-offre" aria-live="polite"></div>'
+          : '<button type="button" class="btn btn-signal" data-mp="garder" disabled>Garder ce parcours</button>') + "</div>";
       chargerLeaflet().then(function (L) {
         if (ici !== tour) return;
         vue = vueLeaflet(L, $(".parcours-map", zone), donnees(cree.dep), []);
@@ -6903,7 +6960,7 @@
           cree.pts.push([Math.round(x), Math.round(y)]);
           recalculer(true);
         });
-        brancherSecteur(ici);
+        if (!modeEssai) brancherSecteur(ici);
         maj();
         if (cree.pts.length) recalculer();
       }).catch(function () { if (ici === tour) setStatus(etatEl, false, "La carte ne s'affiche pas. Vérifie ton réseau, puis recharge la page."); });
@@ -6931,13 +6988,18 @@
       direPanneaux("Recherche des panneaux de ton parcours…");
       completerParcours(c.dep, p, false).then(function () {
         if (c !== cree || c.p !== p || !vue) return;
-        vue.signaux(p);
         $(".mp-puces", zone).innerHTML = pucesParcours(p);
+        if (modeEssai) {
+          direPanneaux($(".mp-puces", zone).textContent.trim() ? "C'est ce que tu vas croiser. Avec le Pack complet, tu les vois sur la carte et le GPS te les annonce à la voix." :
+            "Avec le Pack complet, tu vois les panneaux sur la carte et le GPS te guide à la voix.");
+          return;
+        }
+        vue.signaux(p);
         direPanneaux("Sur ton parcours. Zoome pour voir aussi les priorités, les passages piétons et les limitations.");
       }).catch(function (e) {
         if (window.console) console.warn("Panneaux :", e);
         if (c !== cree || c.p !== p) return;
-        direPanneaux(essai < 4 ? "Le serveur des panneaux est occupé : nouvel essai dans quelques secondes…" : "Les panneaux ne répondent pas pour l'instant. Garde ton parcours : ils s'ajouteront quand tu l'ouvriras.");
+        direPanneaux(essai < 4 ? "Le serveur des panneaux est occupé : nouvel essai dans quelques secondes…" : modeEssai ? "Les panneaux ne répondent pas pour l'instant." : "Les panneaux ne répondent pas pour l'instant. Garde ton parcours : ils s'ajouteront quand tu l'ouvriras.");
         if (essai < 4) setTimeout(function () { if (c === cree && c.p === p && !c.occupe) chercherPanneaux(c, p, essai + 1); }, 12000);
       });
     }
@@ -6948,7 +7010,7 @@
       vue.trace(cree.p ? { chemin: pointsDuTrace(cree.p.d), options: [], position: null } : null);
       $(".mp-compteur", zone).textContent = cree.p && cree.pts.length ? "Environ " + navDuree(cree.p.min * 60) + " · " + km.format(cree.p.km) + " km, retour compris" : "0 min · 0 km";
       $('[data-mp="annuler"]', zone).disabled = $('[data-mp="effacer"]', zone).disabled = !cree.pts.length || !!cree.occupe;
-      $('[data-mp="garder"]', zone).disabled = !cree.p || !!cree.calcul || !!cree.occupe;
+      $all('[data-mp="garder"], [data-mp="gps"]', zone).forEach(function (b) { b.disabled = !cree.p || !!cree.calcul || !!cree.occupe; });
     }
     function recalculer(ajout) {
       var c = cree, n = c.n = (c.n || 0) + 1;
@@ -7031,6 +7093,8 @@
         if (i < 0 && l.length >= MES_MAX) { dire(false, "Tu as déjà " + MES_MAX + " parcours : supprime-en un avant de garder celui-ci."); maj(); return; }
         if (i >= 0) l[i] = x; else l.push(x);
         if (!mesEcrire(l)) { dire(false, "Impossible de garder le parcours sur cet appareil (navigation privée, ou mémoire pleine)."); maj(); return; }
+        attenteEcrire(null);
+        etatEl.textContent = "";
         lister();
         montrer(x);
       });
@@ -7044,7 +7108,7 @@
       var a = b.getAttribute("data-mp");
       if (a === "annuler" && cree) { cree.pts.pop(); recalculer(); }
       else if (a === "effacer" && cree) { cree.pts = []; recalculer(); }
-      else if (a === "garder" && cree && cree.p) garder();
+      else if ((a === "garder" || a === "gps") && cree && cree.p) { if (modeEssai) proposer(a); else garder(); }
     });
 
     // ---- les parcours gardés

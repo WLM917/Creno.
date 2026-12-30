@@ -859,7 +859,11 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     de panneaux calculées par un robot et rangées dans Supabase. « Garder » : détour si sens interdit (corriger), sinon alerte « interdit » ; si OpenStreetMap ne
     répond pas, gardé avec l'avertissement « pas encore vérifiés ». localStorage « creno-mes-parcours » (20 au plus),
     rien n'est envoyé à Créno, pas de lien à partager (il contiendrait l'adresse). GPS = ouvrirNavigation avec lieu: LIEU_DEPART. Suit
-    l'interrupteur parcours_gratuits (contrôle côté navigateur seulement : aucune donnée de Créno dedans). Encadré obligatoire sur la page :
+    l'interrupteur parcours_gratuits (contrôle côté navigateur seulement : aucune donnée de Créno dedans). ESSAI GRATUIT quand c'est payant (30 décembre 2026,
+    22 h, choix de William : « laisse la map affichée, on peut déposer des points, mais enregistrer et le GPS, c'est payant ») : modeEssai d'initMonParcours,
+    sans abonnement on dessine sa boucle (durée, km, nombre de panneaux en puces) ; « Garder » et « Démarrer le GPS » ont un cadenas et ouvrent l'offre
+    (.mp-offre) ; panneaux pas dessinés sur la carte, parcours déjà gardés cachés (pas effacés). La boucle est mise de côté sur l'appareil
+    (localStorage « creno-parcours-attente ») et revient toute seule une fois abonné ; l'accès est revérifié à chaque clic sur « Garder ». Encadré obligatoire sur la page :
     jamais seul au volant ; candidat libre = double commande (fiche Service Public), la voiture d'un proche seulement en AAC / supervisée.
   - **MÊMES PANNEAUX PARTOUT** (30 décembre 2026, William : « parcours d'examen n'a pas tous les panneaux, le GPS d'apprendre à conduire n'en
     montre aucun ») : les parcours d'examen passent aussi par analyserTrace, fusionné avec ce que le robot avait trouvé (fusionnerPanneaux :

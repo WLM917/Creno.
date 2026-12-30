@@ -11,13 +11,12 @@
   <div class="lane" aria-hidden="true"></div>
 </div>
 <div class="wrap stack-lg page-pad">
-  <section class="block parcours-section" data-mon-parcours data-gratuit="{{parcours_gratuit}}" aria-label="Crée ton parcours pour apprendre à conduire">
+  <section class="block parcours-section" data-mon-parcours data-gratuit="{{parcours_gratuit}}" data-prix="{{prix_parcours}}" aria-label="Crée ton parcours pour apprendre à conduire">
     {{choix_parcours}}
     <p class="form-status" id="mp-etat" aria-live="polite"></p>
     <noscript><p class="note">Active JavaScript pour créer ton parcours.</p></noscript>
-    <div class="notice" id="mp-verrou" hidden>
-      <p><strong>Compris dans la formule Pack complet</strong> ({{prix_parcours}} par mois, sans engagement).</p>
-      <p><a class="btn btn-signal" href="{{root}}pack-candidat-libre/?formule=parcours#acheter">Débloquer les parcours</a> <a class="btn btn-ghost" href="{{root}}compte/?suite=pack-candidat-libre/mon-parcours/">Je suis déjà abonné</a></p>
+    <div class="notice" id="mp-essai" hidden>
+      <p><strong>Essaie gratuitement :</strong> choisis ton départ, touche la carte, et ta boucle se dessine. Pour la garder, voir les panneaux et lancer le GPS, il faut le Pack complet ({{prix_parcours}} par mois, sans engagement).</p>
     </div>
     <div id="mp-app" hidden>
       <div class="field centre-finder">

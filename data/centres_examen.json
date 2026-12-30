@@ -641,7 +641,8 @@
       "centres": [
         {
           "ville": "Digne-les-Bains",
-          "lieu": "Parking de la DDT, avenue Demontzey"
+          "lieu": "Parking de la DDT, avenue Demontzey",
+          "rayon": 8000
         },
         {
           "ville": "Manosque",
@@ -653,7 +654,8 @@
         },
         {
           "ville": "Forcalquier",
-          "lieu": "Antenne de la DDEA, avenue Thierry d'Argenlieu"
+          "lieu": "Antenne de la DDEA, avenue Thierry d'Argenlieu",
+          "rayon": 8000
         },
         {
           "ville": "Barcelonnette",
@@ -786,11 +788,13 @@
         },
         {
           "ville": "Vouziers",
-          "lieu": "Rue Bara (parking derrière la mairie)"
+          "lieu": "Rue Bara (parking derrière la mairie)",
+          "rayon": 8000
         },
         {
           "ville": "Revin",
-          "lieu": "Avenue Danton (parking de la gare SNCF)"
+          "lieu": "Avenue Danton (parking de la gare SNCF)",
+          "rayon": 8000
         },
         {
           "ville": "Givet",
@@ -826,7 +830,8 @@
       "centres": [
         {
           "ville": "Romilly-sur-Seine",
-          "lieu": "Pépinière d'entreprises, 32 rue Milford Haven"
+          "lieu": "Pépinière d'entreprises, 32 rue Milford Haven",
+          "rayon": 8000
         },
         {
           "ville": "Bar-sur-Aube",
@@ -906,11 +911,13 @@
         },
         {
           "ville": "Saint-Affrique",
-          "lieu": "Gare routière"
+          "lieu": "Gare routière",
+          "rayon": 8000
         },
         {
           "ville": "Espalion",
-          "lieu": "Place Pierre Frontin"
+          "lieu": "Place Pierre Frontin",
+          "rayon": 8000
         }
       ]
     },
@@ -934,7 +941,8 @@
               "poi",
               "Gare de Port-de-Bouc"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Gardanne",
@@ -1175,7 +1183,8 @@
         },
         {
           "ville": "Le Château-d'Oléron",
-          "lieu": "Port du Château"
+          "lieu": "Port du Château",
+          "rayon": 8000
         },
         {
           "ville": "Jonzac",
@@ -1239,7 +1248,8 @@
         },
         {
           "ville": "Aubigny-sur-Nère",
-          "lieu": "Centre socioculturel, mail Guichard, route d'Orléans"
+          "lieu": "Centre socioculturel, mail Guichard, route d'Orléans",
+          "rayon": 8000
         }
       ]
     },
@@ -1270,7 +1280,8 @@
         },
         {
           "ville": "Lubersac",
-          "lieu": "Salle polyvalente, rue du 8 Mai 1945"
+          "lieu": "Salle polyvalente, rue du 8 Mai 1945",
+          "rayon": 8000
         },
         {
           "ville": "Égletons",
@@ -1287,7 +1298,8 @@
       "centres": [
         {
           "ville": "Auxonne",
-          "lieu": "3 rue du Château"
+          "lieu": "3 rue du Château",
+          "rayon": 8000
         },
         {
           "ville": "Semur-en-Auxois",
@@ -1299,19 +1311,23 @@
         },
         {
           "ville": "Saulieu",
-          "lieu": "Espace Jean Bertin, 17 avenue de la Gare"
+          "lieu": "Espace Jean Bertin, 17 avenue de la Gare",
+          "rayon": 8000
         },
         {
           "ville": "Arnay-le-Duc",
-          "lieu": "Antenne du parc départemental, 7 rue du 11 Novembre 1918"
+          "lieu": "Antenne du parc départemental, 7 rue du 11 Novembre 1918",
+          "rayon": 8000
         },
         {
           "ville": "Châtillon-sur-Seine",
-          "lieu": "Antenne du conseil départemental, 23 boulevard Morizot"
+          "lieu": "Antenne du conseil départemental, 23 boulevard Morizot",
+          "rayon": 8000
         },
         {
           "ville": "Montbard",
-          "lieu": "2 rue du Champfleury"
+          "lieu": "2 rue du Champfleury",
+          "rayon": 8000
         },
         {
           "ville": "Dijon (Longvic)",
@@ -1476,11 +1492,13 @@
               "address",
               "rue de l'Helvétie Baume-les-Dames"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Maîche",
-          "lieu": "Place de l'Église"
+          "lieu": "Place de l'Église",
+          "rayon": 8000
         },
         {
           "ville": "Pontarlier",
@@ -1644,7 +1662,8 @@
         {
           "ville": "Janville-en-Beauce",
           "lieu": "Statue Colardeau, place d'Orléans",
-          "commune": "Janville"
+          "commune": "Janville",
+          "rayon": 8000
         },
         {
           "ville": "Nogent-le-Rotrou (Margon)",
@@ -1780,7 +1799,8 @@
               "address",
               "rue Masuetus Alessandri Porto-Vecchio"
             ]
-          ]
+          ],
+          "rayon": 8000
         }
       ]
     },
@@ -1812,7 +1832,8 @@
               "Mairie de Ghisonaccia"
             ]
           ],
-          "note": "« Hôtel de ville » dans l'annuaire."
+          "note": "« Hôtel de ville » dans l'annuaire.",
+          "rayon": 8000
         },
         {
           "ville": "Corte",
@@ -1963,7 +1984,8 @@
         },
         {
           "ville": "L'Isle-Jourdain",
-          "lieu": "Place de Compostelle"
+          "lieu": "Place de Compostelle",
+          "rayon": 8000
         },
         {
           "ville": "Eauze",
@@ -2092,7 +2114,8 @@
         },
         {
           "ville": "Saint-Pons-de-Thomières",
-          "lieu": "Place du Foirail"
+          "lieu": "Place du Foirail",
+          "rayon": 8000
         },
         {
           "ville": "Lunel",
@@ -2160,7 +2183,8 @@
         },
         {
           "ville": "Montfort-sur-Meu",
-          "lieu": "Parc municipal, 2 place Saint-Nicolas (proche du bâtiment SSIAD)"
+          "lieu": "Parc municipal, 2 place Saint-Nicolas (proche du bâtiment SSIAD)",
+          "rayon": 8000
         },
         {
           "ville": "Combourg",
@@ -2250,7 +2274,8 @@
               "Piscine Buzançais"
             ]
           ],
-          "precision": "Adresse de la piscine : « allée des Sports » d'après la page Piscine du site de la mairie (relevée par ChatGPT ; le site ne répondait pas pour Claude) ; « place Verdun » d'après les annuaires de piscines (guide-piscine.fr, piscineinfoservice.com). Départ approximatif."
+          "precision": "Adresse de la piscine : « allée des Sports » d'après la page Piscine du site de la mairie (relevée par ChatGPT ; le site ne répondait pas pour Claude) ; « place Verdun » d'après les annuaires de piscines (guide-piscine.fr, piscineinfoservice.com). Départ approximatif.",
+          "rayon": 8000
         },
         {
           "ville": "Valençay",
@@ -2260,7 +2285,8 @@
               "address",
               "La Gare Valençay"
             ]
-          ]
+          ],
+          "rayon": 8000
         }
       ]
     },
@@ -2352,19 +2378,23 @@
         },
         {
           "ville": "Salins-les-Bains",
-          "lieu": "Avenue Charles de Gaulle"
+          "lieu": "Avenue Charles de Gaulle",
+          "rayon": 8000
         },
         {
           "ville": "Saint-Claude",
-          "lieu": "Rue de Bonneville"
+          "lieu": "Rue de Bonneville",
+          "rayon": 8000
         },
         {
           "ville": "Champagnole",
-          "lieu": "DDT, 22 rue Gédéon David"
+          "lieu": "DDT, 22 rue Gédéon David",
+          "rayon": 8000
         },
         {
           "ville": "Morez (Hauts de Bienne)",
-          "lieu": "1 rue de l'Industrie"
+          "lieu": "1 rue de l'Industrie",
+          "rayon": 8000
         },
         {
           "ville": "Lons-le-Saunier (Perrigny)",
@@ -2440,7 +2470,8 @@
         },
         {
           "ville": "Salbris",
-          "lieu": "CRJS, impasse de la Cotonnerie"
+          "lieu": "CRJS, impasse de la Cotonnerie",
+          "rayon": 8000
         },
         {
           "ville": "Montrichard",
@@ -2501,7 +2532,8 @@
               "address",
               "avenue de la Guide Yssingeaux"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Langeac",
@@ -2716,7 +2748,8 @@
         {
           "ville": "Florac",
           "lieu": "Place de la Gare",
-          "note": "« Place de la gare SNCF » dans l'annuaire."
+          "note": "« Place de la gare SNCF » dans l'annuaire.",
+          "rayon": 8000
         }
       ]
     },
@@ -2836,7 +2869,8 @@
         },
         {
           "ville": "Sainte-Menehould",
-          "lieu": "Place de Guise"
+          "lieu": "Place de Guise",
+          "rayon": 8000
         },
         {
           "ville": "Sainte-Menehould (rue des Prés)",
@@ -2874,7 +2908,8 @@
         },
         {
           "ville": "Bourbonne-les-Bains",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "rayon": 8000
         }
       ]
     },
@@ -2970,7 +3005,8 @@
         {
           "ville": "Stenay",
           "lieu": "CoDeCom, 6 avenue de Verdun",
-          "note": "« 6D avenue de Verdun » dans l'annuaire."
+          "note": "« 6D avenue de Verdun » dans l'annuaire.",
+          "rayon": 8000
         }
       ]
     },
@@ -3028,7 +3064,8 @@
         },
         {
           "ville": "Château-Salins",
-          "lieu": "Place de la République"
+          "lieu": "Place de la République",
+          "rayon": 8000
         },
         {
           "ville": "Sarreguemines",
@@ -3036,7 +3073,8 @@
         },
         {
           "ville": "Boulay-Moselle",
-          "lieu": "Parking de la salle polyvalente, route de Bouzonville"
+          "lieu": "Parking de la salle polyvalente, route de Bouzonville",
+          "rayon": 8000
         },
         {
           "ville": "Bitche",
@@ -3047,7 +3085,8 @@
               "rue du Général Stuhl 57230 Bitche"
             ]
           ],
-          "precision": "Annuaire : « Centre culturel Cassin ». La ville situe l'Espace Cassin rue du Général Stuhl (ville-bitche.fr)."
+          "precision": "Annuaire : « Centre culturel Cassin ». La ville situe l'Espace Cassin rue du Général Stuhl (ville-bitche.fr).",
+          "rayon": 8000
         },
         {
           "ville": "Hagondange",
@@ -3129,7 +3168,8 @@
               "address",
               "6 rue des Granges Clamecy"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Corbigny",
@@ -3256,7 +3296,8 @@
         },
         {
           "ville": "Saint-Just-en-Chaussée",
-          "lieu": "Rue de Sarrail"
+          "lieu": "Rue de Sarrail",
+          "rayon": 8000
         },
         {
           "ville": "Margny-lès-Compiègne",
@@ -3469,7 +3510,8 @@
         },
         {
           "ville": "Ambert",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "rayon": 8000
         },
         {
           "ville": "Saint-Éloy-les-Mines",
@@ -3486,7 +3528,8 @@
         },
         {
           "ville": "Mauléon-Licharre",
-          "lieu": "Parking de la gare, place de la Résistance"
+          "lieu": "Parking de la gare, place de la Résistance",
+          "rayon": 8000
         },
         {
           "ville": "Saint-Jean-Pied-de-Port",
@@ -3642,7 +3685,8 @@
         },
         {
           "ville": "Schirmeck",
-          "lieu": "Place de la Gare"
+          "lieu": "Place de la Gare",
+          "rayon": 8000
         },
         {
           "ville": "Barr",
@@ -3698,7 +3742,8 @@
         },
         {
           "ville": "Altkirch",
-          "lieu": "Quartier Plessier"
+          "lieu": "Quartier Plessier",
+          "rayon": 8000
         },
         {
           "ville": "Guebwiller",
@@ -3713,7 +3758,8 @@
         },
         {
           "ville": "Sierentz",
-          "lieu": "Parking Hyper U, ZAC Hoell, 12 rue du Capitaine Dreyfus"
+          "lieu": "Parking Hyper U, ZAC Hoell, 12 rue du Capitaine Dreyfus",
+          "rayon": 8000
         },
         {
           "ville": "Thann",
@@ -3801,7 +3847,8 @@
         },
         {
           "ville": "Luxeuil-les-Bains",
-          "lieu": "Centre social Georges Taiclet, place du 8 Mai 1945"
+          "lieu": "Centre social Georges Taiclet, place du 8 Mai 1945",
+          "rayon": 8000
         },
         {
           "ville": "Héricourt",
@@ -3869,7 +3916,8 @@
         },
         {
           "ville": "Beaumont-sur-Sarthe",
-          "lieu": "Stade des Voves, avenue de Beaulieu"
+          "lieu": "Stade des Voves, avenue de Beaulieu",
+          "rayon": 8000
         },
         {
           "ville": "La Flèche",
@@ -3882,7 +3930,8 @@
         },
         {
           "ville": "La Ferté-Bernard",
-          "lieu": "Place du Général de Gaulle"
+          "lieu": "Place du Général de Gaulle",
+          "rayon": 8000
         },
         {
           "ville": "Château-du-Loir (Montval-sur-Loir)",
@@ -3890,7 +3939,8 @@
         },
         {
           "ville": "Mamers",
-          "lieu": "Espace culturel Saugonna, 4 rue de la Gare"
+          "lieu": "Espace culturel Saugonna, 4 rue de la Gare",
+          "rayon": 8000
         }
       ]
     },
@@ -4265,7 +4315,8 @@
         },
         {
           "ville": "Doullens",
-          "lieu": "18-20 rue Clemenceau"
+          "lieu": "18-20 rue Clemenceau",
+          "rayon": 8000
         }
       ]
     },
@@ -4688,11 +4739,13 @@
               "address",
               "24 rue de Lyon Avallon"
             ]
-          ]
+          ],
+          "rayon": 8000
         },
         {
           "ville": "Joigny",
-          "lieu": "Place Cassini"
+          "lieu": "Place Cassini",
+          "rayon": 8000
         }
       ]
     },

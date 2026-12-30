@@ -341,22 +341,29 @@
    "id": "04-digne-les-bains",
    "dep": "04",
    "ville": "Digne-les-Bains",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    38
+    48,
+    31,
+    43,
+    38,
+    42
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "04-forcalquier",
    "dep": "04",
    "ville": "Forcalquier",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    38,
-    33
+    36,
+    32,
+    32,
+    42,
+    36
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "04-manosque",
@@ -656,12 +663,15 @@
    "id": "08-revin",
    "dep": "08",
    "ville": "Revin",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    31,
-    32
+    39,
+    38,
+    38,
+    45,
+    40
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "08-sedan",
@@ -681,12 +691,15 @@
    "id": "08-vouziers",
    "dep": "08",
    "ville": "Vouziers",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
     31,
-    30
+    46,
+    32,
+    33,
+    32
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "09-foix",
@@ -748,11 +761,15 @@
    "id": "10-romilly-sur-seine",
    "dep": "10",
    "ville": "Romilly-sur-Seine",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    31
+    37,
+    34,
+    36,
+    45,
+    34
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "10-troyes",
@@ -856,14 +873,15 @@
    "id": "12-espalion",
    "dep": "12",
    "ville": "Espalion",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    40,
-    38,
+    42,
+    32,
+    36,
     34,
-    39
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "12-millau",
@@ -897,14 +915,15 @@
    "id": "12-saint-affrique",
    "dep": "12",
    "ville": "Saint-Affrique",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
+    35,
     37,
+    34,
     36,
-    43,
-    34
+    43
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "12-villefranche-de-rouergue",
@@ -1064,13 +1083,15 @@
    "id": "13-port-de-bouc",
    "dep": "13",
    "ville": "Port-de-Bouc",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    34,
-    32,
-    33
+    36,
+    35,
+    45,
+    41,
+    30
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "13-saint-remy-de-provence",
@@ -1426,13 +1447,15 @@
    "id": "17-le-chateau-d-oleron",
    "dep": "17",
    "ville": "Le Château-d'Oléron",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    31,
+    34,
     32,
-    33
+    34,
+    40,
+    30
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "17-rochefort",
@@ -1508,12 +1531,15 @@
    "id": "18-aubigny-sur-nere",
    "dep": "18",
    "ville": "Aubigny-sur-Nère",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    33,
+    34,
+    37,
+    34,
+    35,
     34
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "18-bourges",
@@ -1603,12 +1629,15 @@
    "id": "19-lubersac",
    "dep": "19",
    "ville": "Lubersac",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    31,
-    34
+    32,
+    32,
+    32,
+    33,
+    39
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "19-tulle",
@@ -1670,27 +1699,29 @@
    "id": "21-arnay-le-duc",
    "dep": "21",
    "ville": "Arnay-le-Duc",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    33,
-    36,
-    31,
-    34
+    30,
+    30,
+    34,
+    34,
+    32
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "21-auxonne",
    "dep": "21",
    "ville": "Auxonne",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    36,
-    30,
-    30,
-    33
+    41,
+    33,
+    34,
+    34,
+    30
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "21-beaune",
@@ -1710,12 +1741,15 @@
    "id": "21-chatillon-sur-seine",
    "dep": "21",
    "ville": "Châtillon-sur-Seine",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    30,
-    31
+    39,
+    37,
+    31,
+    35,
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "21-dijon",
@@ -1735,24 +1769,29 @@
    "id": "21-montbard",
    "dep": "21",
    "ville": "Montbard",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
+    33,
     31,
     35,
-    37,
-    33
+    38,
+    40
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "21-saulieu",
    "dep": "21",
    "ville": "Saulieu",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    32
+    40,
+    35,
+    33,
+    40,
+    36
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "21-semur-en-auxois",
@@ -2080,14 +2119,15 @@
    "id": "25-baume-les-dames",
    "dep": "25",
    "ville": "Baume-les-Dames",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    36,
-    32,
     31,
-    32
+    36,
+    38,
+    42,
+    31
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "25-besancon",
@@ -2121,12 +2161,15 @@
    "id": "25-maiche",
    "dep": "25",
    "ville": "Maîche",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    33,
-    30
+    39,
+    39,
+    34,
+    31,
+    53
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "25-morteau",
@@ -2412,12 +2455,15 @@
    "id": "28-janville-en-beauce",
    "dep": "28",
    "ville": "Janville-en-Beauce",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    32,
-    34
+    36,
+    37,
+    35,
+    38,
+    38
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "28-la-loupe",
@@ -2661,12 +2707,15 @@
    "id": "2A-porto-vecchio",
    "dep": "2A",
    "ville": "Porto-Vecchio",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    42,
-    32
+    35,
+    40,
+    34,
+    37,
+    45
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "2A-propriano",
@@ -2711,12 +2760,15 @@
    "id": "2B-ghisonaccia",
    "dep": "2B",
    "ville": "Ghisonaccia",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    40,
-    34
+    35,
+    37,
+    36,
+    32,
+    40
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "2B-l-ile-rousse",
@@ -3016,12 +3068,15 @@
    "id": "32-l-isle-jourdain",
    "dep": "32",
    "ville": "L'Isle-Jourdain",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    31,
-    34
+    37,
+    32,
+    32,
+    50,
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "32-mirande",
@@ -3349,13 +3404,15 @@
    "id": "34-saint-pons-de-thomieres",
    "dep": "34",
    "ville": "Saint-Pons-de-Thomières",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
     36,
-    31,
-    42
+    39,
+    48,
+    33,
+    38
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "34-sete",
@@ -3473,14 +3530,15 @@
    "id": "35-montfort-sur-meu",
    "dep": "35",
    "ville": "Montfort-sur-Meu",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    48,
     31,
-    39,
-    31
+    35,
+    31,
+    34,
+    32
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "35-redon",
@@ -3570,13 +3628,15 @@
    "id": "36-buzancais",
    "dep": "36",
    "ville": "Buzançais",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    45,
-    35,
-    30
+    32,
+    43,
+    38,
+    40,
+    43
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "36-chateauroux",
@@ -3652,14 +3712,15 @@
    "id": "36-valencay",
    "dep": "36",
    "ville": "Valençay",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    30,
-    34,
     37,
-    31
+    38,
+    40,
+    32,
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "37-amboise",
@@ -3861,13 +3922,15 @@
    "id": "39-champagnole",
    "dep": "39",
    "ville": "Champagnole",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    30,
     37,
-    31
+    33,
+    40,
+    31,
+    32
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "39-dole",
@@ -3901,35 +3964,43 @@
    "id": "39-morez",
    "dep": "39",
    "ville": "Morez (Hauts de Bienne)",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    38,
-    50,
-    32
+    30,
+    39,
+    52,
+    37,
+    41
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "39-saint-claude",
    "dep": "39",
    "ville": "Saint-Claude",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    34,
-    35
+    45,
+    40,
+    40,
+    33,
+    43
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "39-salins-les-bains",
    "dep": "39",
    "ville": "Salins-les-Bains",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    30,
-    31
+    43,
+    32,
+    32,
+    35,
+    33
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "40-dax",
@@ -4047,13 +4118,15 @@
    "id": "41-salbris",
    "dep": "41",
    "ville": "Salbris",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
     33,
-    32,
-    30
+    44,
+    40,
+    44,
+    41
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "41-vendome",
@@ -4185,13 +4258,15 @@
    "id": "43-yssingeaux",
    "dep": "43",
    "ville": "Yssingeaux",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    32,
     35,
-    33
+    34,
+    40,
+    34,
+    38
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "44-ancenis",
@@ -4519,13 +4594,15 @@
    "id": "48-florac",
    "dep": "48",
    "ville": "Florac",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    30,
-    34,
-    38
+    37,
+    35,
+    55,
+    40,
+    39
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "48-langogne",
@@ -4797,12 +4874,15 @@
    "id": "51-sainte-menehould",
    "dep": "51",
    "ville": "Sainte-Menehould",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
+    37,
+    37,
     34,
-    36
+    32,
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "51-sainte-menehould-2",
@@ -4864,11 +4944,15 @@
    "id": "52-bourbonne-les-bains",
    "dep": "52",
    "ville": "Bourbonne-les-Bains",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    32
+    36,
+    34,
+    35,
+    35,
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "52-chaumont",
@@ -5140,11 +5224,15 @@
    "id": "55-stenay",
    "dep": "55",
    "ville": "Stenay",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    32
+    37,
+    33,
+    37,
+    32,
+    36
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "56-auray",
@@ -5220,36 +5308,43 @@
    "id": "57-bitche",
    "dep": "57",
    "ville": "Bitche",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    32,
-    39,
+    37,
+    40,
+    36,
     31,
-    32
+    37
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "57-boulay-moselle",
    "dep": "57",
    "ville": "Boulay-Moselle",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    39,
-    39
+    37,
+    41,
+    34,
+    35,
+    31
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "57-chateau-salins",
    "dep": "57",
    "ville": "Château-Salins",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    33,
-    33
+    40,
+    39,
+    37,
+    37,
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "57-forbach",
@@ -5367,13 +5462,15 @@
    "id": "58-clamecy",
    "dep": "58",
    "ville": "Clamecy",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    35,
-    35,
-    31
+    31,
+    37,
+    32,
+    38,
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "58-corbigny",
@@ -5715,11 +5812,15 @@
    "id": "60-saint-just-en-chaussee",
    "dep": "60",
    "ville": "Saint-Just-en-Chaussée",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    30
+    36,
+    33,
+    31,
+    32,
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "61-alencon",
@@ -6019,14 +6120,15 @@
    "id": "63-ambert",
    "dep": "63",
    "ville": "Ambert",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    31,
-    42,
-    36,
-    34
+    44,
+    38,
+    38,
+    37,
+    36
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "63-billom",
@@ -6186,12 +6288,15 @@
    "id": "64-mauleon-licharre",
    "dep": "64",
    "ville": "Mauléon-Licharre",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    37,
-    35
+    33,
+    34,
+    41,
+    31,
+    49
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "64-oloron-sainte-marie",
@@ -6519,12 +6624,15 @@
    "id": "67-schirmeck",
    "dep": "67",
    "ville": "Schirmeck",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
+    41,
+    32,
+    52,
     37,
-    38
+    31
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "67-strasbourg",
@@ -6572,12 +6680,15 @@
    "id": "68-altkirch",
    "dep": "68",
    "ville": "Altkirch",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    34,
-    30
+    37,
+    52,
+    36,
+    31,
+    33
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "68-colmar",
@@ -6625,11 +6736,15 @@
    "id": "68-sierentz",
    "dep": "68",
    "ville": "Sierentz",
-   "nb": 1,
+   "nb": 5,
    "minutes": [
-    33
+    37,
+    35,
+    33,
+    40,
+    42
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "68-thann",
@@ -6817,13 +6932,15 @@
    "id": "70-luxeuil-les-bains",
    "dep": "70",
    "ville": "Luxeuil-les-Bains",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
-    32,
+    38,
+    52,
     34,
-    31
+    35,
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "70-vesoul",
@@ -6969,14 +7086,15 @@
    "id": "72-beaumont-sur-sarthe",
    "dep": "72",
    "ville": "Beaumont-sur-Sarthe",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    34,
-    30,
-    32,
-    32
+    38,
+    36,
+    36,
+    35,
+    31
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "72-chateau-du-loir",
@@ -6996,12 +7114,15 @@
    "id": "72-la-ferte-bernard",
    "dep": "72",
    "ville": "La Ferté-Bernard",
-   "nb": 2,
+   "nb": 5,
    "minutes": [
-    33,
-    32
+    45,
+    37,
+    48,
+    34,
+    41
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "72-la-fleche",
@@ -7049,14 +7170,15 @@
    "id": "72-mamers",
    "dep": "72",
    "ville": "Mamers",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    30,
-    33,
+    38,
+    39,
     32,
-    35
+    36,
+    33
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "72-sable-sur-sarthe",
@@ -7804,13 +7926,15 @@
    "id": "80-doullens",
    "dep": "80",
    "ville": "Doullens",
-   "nb": 3,
+   "nb": 5,
    "minutes": [
+    36,
+    37,
     34,
-    35,
-    35
+    33,
+    41
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "80-montdidier",
@@ -8684,27 +8808,29 @@
    "id": "89-avallon",
    "dep": "89",
    "ville": "Avallon",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    38,
     32,
-    30,
-    31
+    39,
+    36,
+    34,
+    34
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "89-joigny",
    "dep": "89",
    "ville": "Joigny",
-   "nb": 4,
+   "nb": 5,
    "minutes": [
-    37,
-    30,
-    32,
-    30
+    36,
+    35,
+    38,
+    31,
+    35
    ],
-   "date": "2026-12-29"
+   "date": "2026-12-30"
   },
   {
    "id": "89-sens",

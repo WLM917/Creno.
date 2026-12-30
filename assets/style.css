@@ -12,6 +12,7 @@
   --signal: #0A4F8F;         /* bleu des panneaux d'indication */
   --signal-ink: #FFFFFF;
   --signal-soft: #DCE6F1;
+  --signal-vert: #0B6B3A;    /* vert des panneaux de direction (grandes villes) */
   --link: #0A4F8F;
   --chantier: #F2B705;       /* jaune de signalisation temporaire */
   --chantier-ink: #1A1F25;
@@ -51,6 +52,7 @@
     --signal: #145CA3;
     --signal-ink: #FFFFFF;
     --signal-soft: #17283A;
+  --signal-vert: #14733F;
     --link: #8BBCF0;
     --chantier: #F2B705;
     --chantier-ink: #14171A;
@@ -76,6 +78,7 @@
   --signal: #145CA3;
   --signal-ink: #FFFFFF;
   --signal-soft: #17283A;
+  --signal-vert: #14733F;
   --link: #8BBCF0;
   --chantier: #F2B705;
   --chantier-ink: #14171A;
@@ -279,6 +282,16 @@ a { color: var(--link); text-underline-offset: 0.18em; }
   line-height: 1.3;
   margin-top: 0.2rem;
 }
+
+/* petits panneaux verts sous les bleus : code, alertes, coût du permis */
+.sign-vert {
+  display: block;
+  background: var(--signal-vert);
+  padding: 0.75rem 1rem 0.8rem;
+  box-shadow: inset 0 0 0 3px var(--signal-vert), inset 0 0 0 4.5px var(--signal-ink);
+}
+.sign-vert .sign-dest { display: block; font-size: 1.05rem; }
+.sign-vert .sign-sub { display: block; font-size: 0.85rem; }
 
 .lane {
   height: 8px;
@@ -876,7 +889,11 @@ input[type="checkbox"] { accent-color: var(--signal); width: 1.2rem; height: 1.2
 }
 
 @media (max-width: 760px) {
-  .gantry { grid-template-columns: minmax(0, 1fr); }
+  .gantry { gap: 0.6rem; }
+  .gantry .sign { grid-column: 1 / -1; }
+  .gantry .sign-vert { grid-column: auto; display: grid; grid-template-columns: 1fr; align-items: center; padding: 0.8rem 0.6rem; text-align: center; }
+  .gantry .sign-vert .sign-dest { font-size: 1rem; }
+  .gantry .sign-vert .sign-sub { display: none; }
   .rank-row {
     grid-template-columns: 2.6rem minmax(0, 1fr) minmax(0, 1fr) auto;
     grid-template-areas:

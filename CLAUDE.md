@@ -228,6 +228,9 @@ video/                            calques du logo (panneau, roue, logo entier, 1
 Pages générées (ne pas éditer) :
 index.html                        accueil (recherche de ville, poteau de direction vers les villes du 91, top 5 de Paris :
                                   site.json departement_accueil = 75 depuis le 3 décembre 2026, choix de William, « Paris est plus vendeur »)
+                                  Panneaux (30 décembre 2026, choix de William) : 3 bleus « autoroute » (auto-école, candidat libre, parcours
+                                  d'examen) et dessous 3 petits verts (.sign-vert, --signal-vert) : code sous auto-école, alertes sous candidat
+                                  libre, coût du permis sous parcours ; sur téléphone, les verts tiennent sur une ligne de 3 (sans sous-titre)
 auto-ecoles/                      liste des départements
 auto-ecoles/<nom>-<code>/         une page par département (102) : classement complet + filtres,
                                   raccourcis (↓ par ville / ↓ formulaire de prix) sous les filtres ; sous le titre de la liste des villes :

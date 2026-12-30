@@ -6617,10 +6617,11 @@
     };
     var sensRue = function (r) { return capDe(r.w.g[Math.max(0, r.i - 1)], r.w.g[Math.min(r.w.g.length - 1, r.i + 1)]); };
     // un stop, un cédez ou un feu est-il pour quelqu'un qui roule dans cette direction ?
-    var pour = function (n, cap) {
+    var pour = function (n, cap, rue) {
       var t = n.tags || {}, feu = t.highway === "traffic_signals", sens = (feu && t["traffic_signals:direction"]) || t.direction || "", ok = false, vu = false;
       (parNoeud[n.id] || []).forEach(function (r) {
         var e = ecartCap(cap, sensRue(r));
+        if (r.w.cl === "service" && r.w !== rue) return;  // stop d'une voie de parking à côté : pas pour nous
         if (e > 40 && e < 140) return;
         vu = true;
         var av = e <= 40;
@@ -6642,7 +6643,7 @@
       passages(p, 12).forEach(function (s) {
         var cap = rueA(s - 12).c, dessus = (parNoeud[id] || []).some(function (r) { var e = ecartCap(cap, sensRue(r)); return e <= 40 || e >= 140; });
         if (t === "pn" || t === "tram") { if (dessus) ajoute(t, s, p, PARCOURS_DIRE[t]); }
-        else if (t) { if (pour(n, cap)) ajoute(t, s, p, PARCOURS_DIRE[t]); }
+        else if (t) { if (pour(n, cap, rueA(s - 12).w)) ajoute(t, s, p, PARCOURS_DIRE[t]); }
         else if (g.highway === "crossing" && dessus && !/^(traffic_signals|unmarked|informal|no)$/.test(g.crossing || "") && g["crossing:signals"] !== "yes" && g["crossing:markings"] !== "no") ajoute("pietons", s, p, "", 1);
         if (dessus && /^(bump|hump|table|cushion|yes)$/.test(g.traffic_calming || "")) ajoute("ralentisseur", s, p, "", 1);
       });

@@ -2925,7 +2925,7 @@ button.pro-tab { appearance: none; border: 0; background: transparent; cursor: p
 .road .pack-onglets { margin: 0.2rem 0 1rem; }
 @media (max-width: 520px) {
   .pack-onglets { flex-wrap: nowrap; }
-  .pack-onglets a { font-size: var(--step--1); padding: 0.55rem 0.5rem; flex: 1 1 0; white-space: nowrap; }
+  .pack-onglets a { font-size: var(--step--1); line-height: 1.2; padding: 0.5rem 0.3rem; flex: 1 1 0; display: grid; place-items: center; }
 }
 
 /* ---------- Pack : les deux formules (28 décembre 2026) ---------- */
@@ -3106,3 +3106,35 @@ html.nav-ouverte, html.nav-ouverte body { overflow: hidden; }
 .nav-lien { padding: 0; border: 0; background: none; color: #9fd0ff; font: inherit; text-decoration: underline; cursor: pointer; }
 .nav-feuille-fermer { width: 100%; margin-top: 0.3rem; padding: 0.8rem 1rem; border: 1px solid #5b6570; border-radius: 12px;
   background: transparent; color: #fff; font: 700 1rem var(--font-body); cursor: pointer; }
+
+/* ---------- « Crée ton parcours » (30 décembre 2026) ---------- */
+#mp-position { justify-self: start; }
+#mp-zone:not(:empty) { margin-top: 1.2rem; scroll-margin-top: 0.5rem; }
+.mp-case { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 700; }
+.mp-case input { width: 1.3rem; height: 1.3rem; }
+.mp-titre:focus { outline: none; }
+.mp-actions { margin: 0.8rem 0; }
+#mp-liste h2 { margin-top: 1.6rem; }
+.mp-parcours { list-style: none; padding: 0; margin: 0.6rem 0 1.4rem; display: grid; gap: 0.6rem; }
+.mp-parcours li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.8rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius-field); background: var(--surface); }
+.mp-parcours li > div:first-child { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.mp-parcours .small { display: block; color: var(--muted); }
+[data-mon-parcours] .notice { font-weight: 400; }
+[data-mon-parcours] .notice .tips { margin: 0.6rem 0; }
+/* deux sortes de parcours : examen (bleu) et apprendre à conduire (vert) */
+:root { --libre: #1D6B3F; }
+.choix-parcours { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0 0 1.2rem; }
+.choix-parcours a { display: grid; gap: 0.25rem; align-content: start; padding: 0.8rem 0.9rem; border: 3px solid var(--cp); border-radius: var(--radius-sign); background: var(--surface); color: var(--ink); text-decoration: none; }
+.choix-parcours strong { font-family: var(--font-display); font-size: 1.1rem; line-height: 1.15; }
+.choix-parcours span { font-size: var(--step--1); line-height: 1.35; }
+.choix-parcours .cp-examen { --cp: #0A4F8F; }
+.choix-parcours .cp-libre { --cp: var(--libre); }
+.choix-parcours a[aria-current="page"] { background: var(--cp); color: #fff; }
+.choix-parcours a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.mp-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 4px; background: #0A4F8F; color: #fff; font: 800 0.95rem var(--font-display); }
+.mp-libre .mp-badge { background: var(--libre); }
+.mp-groupe h3 { margin: 1rem 0 0.4rem; }
+.mp-groupe .mp-parcours li { border-left: 6px solid #0A4F8F; }
+.mp-groupe.mp-libre .mp-parcours li { border-left-color: var(--libre); }
+.btn.btn-libre, [data-mon-parcours] #mp-zone .btn-signal { background: var(--libre); color: #fff; border-color: var(--libre); }
+[data-mes-parcours] h2 { margin-top: 1.6rem; }

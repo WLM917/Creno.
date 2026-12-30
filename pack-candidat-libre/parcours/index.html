@@ -62,7 +62,7 @@
 <div class="road road-slim">
   <div class="wrap road-inner">
     <nav class="crumbs crumbs-dark" aria-label="Fil d'Ariane"><ol><li><a href="../../">Accueil</a></li><li><a href="../../pack-candidat-libre/">Pack candidat libre</a></li><li><span aria-current="page">Parcours d&#x27;examen</span></li></ol></nav>
-    <nav class="code-onglets pack-onglets" aria-label="Le pack"><a href="../../pack-candidat-libre/">Le pack</a><a href="../../pack-candidat-libre/parcours/" aria-current="page">Parcours d&#x27;examen</a></nav>
+    <nav class="code-onglets pack-onglets" aria-label="Le pack"><a href="../../pack-candidat-libre/">Le pack</a><a href="../../pack-candidat-libre/parcours/" aria-current="page">Parcours d&#x27;examen</a><a href="../../pack-candidat-libre/mon-parcours/">Apprendre à conduire</a></nav>
     <div class="hero-main pc-hero">
       <p class="eyebrow eyebrow-clair">Nouveau · gratuit pour l'instant</p>
       <h1 class="hero-title" id="parcours-titre">Parcours d'examen&nbsp;: entraîne-toi autour de ton centre</h1>
@@ -74,7 +74,9 @@
 <div class="wrap stack-lg page-pad">
   <section class="block parcours-section" id="parcours" aria-labelledby="parcours-titre" data-parcours data-gratuit="1" data-defaut="91-etampes" data-prix-pack="24,99 € par mois" data-nb-centres="673">
     <p class="parcours-accroche">Le jour J, tu roules dans un quartier que tu connais déjà. Les giratoires, les stops et les priorités à droite autour de ton centre, tu les as déjà passés avec ton accompagnateur.</p>
-    <p>Pour chaque centre, 5 parcours qui partent du centre et y reviennent, d'au moins 30 minutes, comme l'épreuve (32 minutes, dont au moins 25 de conduite) : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite. Tu peux aussi tracer ton propre parcours, rue par rue, avec un bouton « Aide-moi » quand tu ne sais pas où passer.</p>
+    <p>Pour chaque centre, 5 parcours qui partent du centre et y reviennent, d'au moins 30 minutes, comme l'épreuve (32 minutes, dont au moins 25 de conduite) : les rues dans l'ordre, les giratoires avec le numéro de sortie, les feux, les stops, les insertions et les priorités à droite. Tu peux aussi créer ton parcours d'examen (environ 30 minutes), rue par rue, avec un bouton « Aide-moi » quand tu ne sais pas où passer.</p>
+
+    <nav class="choix-parcours" aria-label="Quel parcours veux-tu ?"><a class="cp-examen" href="../../pack-candidat-libre/parcours/" aria-current="page"><strong>Parcours d&#x27;examen</strong><span>Autour de ton centre, environ 30 min, comme le jour J</span></a><a class="cp-libre" href="../../pack-candidat-libre/mon-parcours/"><strong>Apprendre à conduire</strong><span>D&#x27;où tu veux, durée libre : 30 min, 1 h, 3 h</span></a></nav>
 
     <div class="parcours-app" id="parcours-app">
       <div class="field centre-finder">
@@ -94,6 +96,7 @@
       <p class="form-status" id="parcours-etat" aria-live="polite"></p>
       <noscript><p class="note">Active JavaScript pour voir le plan et les étapes.</p></noscript>
       <div id="parcours-zone"></div>
+      <div data-mes-parcours="examen"></div>
       <p class="small parcours-credits">Les panneaux sur la carte montrent la règle à appliquer à cet endroit, pas forcément un panneau vraiment posé : une priorité à droite, par exemple, n'a souvent aucun panneau. Dessins des panneaux : Roulex 45 et Gigillo83, <a href="https://commons.wikimedia.org/wiki/Category:SVG_road_signs_in_France" target="_blank" rel="noopener">Wikimedia Commons</a>, licence <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.fr" target="_blank" rel="noopener">CC BY-SA</a> (<a href="../../code/fiches/panneaux/#credits">détail</a>).</p>
     </div>
 

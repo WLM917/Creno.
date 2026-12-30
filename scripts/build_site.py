@@ -146,7 +146,8 @@ ONGLETS_CODE = [("code/cours/", "Le cours complet", "cours"), ("code/fiches/", "
 # les sous-onglets des annonces (28 décembre 2026, demande de William : « l'endroit des demandes des élèves est caché »)
 ONGLETS_ANNONCES = [("annonces/", "Offres des pros", "offres"), ("annonces/demandes/", "Demandes des élèves", "demandes")]
 # les deux sous-onglets du pack (28 décembre 2026, demande de William : la page était trop longue)
-ONGLETS_PACK = [("pack-candidat-libre/", "Le pack", "formules"), ("pack-candidat-libre/parcours/", "Parcours d'examen", "parcours")]
+ONGLETS_PACK = [("pack-candidat-libre/", "Le pack", "formules"), ("pack-candidat-libre/parcours/", "Parcours d'examen", "parcours"),
+                ("pack-candidat-libre/mon-parcours/", "Apprendre à conduire", "mon-parcours")]
 NAV = [
     ("auto-ecoles/", "Auto-écoles", "auto-ecoles"),
     ("code/", "Le code", "code"),
@@ -1680,6 +1681,14 @@ def build(out_dir=ROOT, explicit=False, only=None):
         liens = "".join(f'<a href="{L(p)}"{cur if k == actif else ""}>{esc(lbl)}</a>' for p, lbl, k in ONGLETS_PACK)
         return f'<nav class="code-onglets pack-onglets" aria-label="Le pack">{liens}</nav>'
 
+    def choix_parcours(L, actif):
+        """Les deux sortes de parcours côte à côte, pour ne jamais les confondre : examen (bleu) et apprendre à conduire (vert)."""
+        cartes = [("examen", "pack-candidat-libre/parcours/", "Parcours d'examen", "Autour de ton centre, environ 30 min, comme le jour J"),
+                  ("libre", "pack-candidat-libre/mon-parcours/", "Apprendre à conduire", "D'où tu veux, durée libre : 30 min, 1 h, 3 h")]
+        return ('<nav class="choix-parcours" aria-label="Quel parcours veux-tu ?">' + "".join(
+            f'<a class="cp-{k}" href="{L(p)}"{" aria-current=" + chr(34) + "page" + chr(34) if k == actif else ""}><strong>{esc(t)}</strong><span>{esc(d)}</span></a>'
+            for k, p, t, d in cartes) + "</nav>")
+
     def section_parcours(L):
         """Parcours d'examen sur la page du pack : ouverts à tous (parcours_gratuits) ou réservés aux acheteurs."""
         par_dep = {}
@@ -1725,7 +1734,7 @@ def build(out_dir=ROOT, explicit=False, only=None):
         defaut = next((c["id"] for c in tries if c["dep"] == DEP_DEFAUT), tries[0]["id"] if tries else "")
         nb_prets = fr_int(len(PARCOURS_CENTRES))
         return fill((TPL / "parcours-section.html").read_text(encoding="utf-8"), {
-            "root": L.root, "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
+            "root": L.root, "choix_parcours": choix_parcours(L, "examen"), "parcours_liste": liste, "parcours_recherche": recherche_json, "parcours_defaut": esc(defaut),
             "nb_centres_parcours": nb_prets, "prix_pack": esc(PRIX_PARCOURS + " par mois"),
             "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0",
             "parcours_badge": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen",
@@ -2497,6 +2506,21 @@ def build(out_dir=ROOT, explicit=False, only=None):
                          f"Entraîne-toi sur les rues autour de ton centre d'examen : {fr_int(len(PARCOURS_CENTRES))} centres, 5 parcours chacun, "
                          "giratoires, stops et priorités à droite, guidage à la voix. Aperçu gratuit, parcours complets avec l'abonnement, sans engagement.",
                          body, [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_pc])], "pack"), 0.8)
+
+        # « Crée ton parcours » (30 décembre 2026) : l'élève trace sa boucle depuis n'importe où, sans limite de durée (initMonParcours)
+        path = "pack-candidat-libre/mon-parcours/"
+        L = Links(depuis(path), explicit)
+        ariane_mp = [("Accueil", ""), ("Pack candidat libre", "pack-candidat-libre/"), ("Apprendre à conduire", None)]
+        body = fill((TPL / "mon-parcours.html").read_text(encoding="utf-8"), {
+            "root": L.root, "fil_ariane_clair": fil_ariane(L, ariane_mp, "crumbs-dark"), "pack_onglets": onglets_pack(L, "mon-parcours"), "choix_parcours": choix_parcours(L, "libre"),
+            "eyebrow": "Nouveau · gratuit pour l'instant" if PARCOURS_GRATUITS else "Pack + parcours d'examen",
+            "parcours_gratuit": "1" if PARCOURS_GRATUITS else "0", "prix_parcours": esc(PRIX_PARCOURS)})
+        if explicit:
+            body = re.sub(r'href="((?:\.\./)*[a-z0-9\-/]*/)"', lambda m: f'href="{m.group(1)}index.html"', body)
+        write(path, page(L, path, "pack", "Apprendre à conduire : crée ton parcours autour de chez toi | Créno",
+                         "Choisis ton point de départ, touche la carte là où tu veux passer : ton parcours d'entraînement à la conduite revient "
+                         "toujours chez toi, sans limite de durée, avec le GPS à la voix.",
+                         body, [jsonld_ariane([(n, h if h is not None else path) for n, h in ariane_mp])], "pack"), 0.8)
 
     # --- pages de confirmation (alertes, accès au pack) : pas dans Google
     for path, titre, etat, attente, retour, retour_txt in etats:

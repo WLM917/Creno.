@@ -840,6 +840,19 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
     2e sortie »), stops et cédez-le-passage seulement s'ils sont pour nous (direction OSM, ou on arrive par la rue la moins
     importante), priorité à droite = intersection de petites rues sans contrôle connu avec une rue qui arrive de la droite.
     Testé en local sur une ville synthétique (pas d'accès au réseau depuis le bac à sable).
+  - **DEUX SORTES DE PARCOURS À NE JAMAIS CONFONDRE** (30 décembre 2026, William) : « Parcours d'examen » (bleu, autour du centre, environ
+    30 min) et « Apprendre à conduire » (vert --libre, d'où l'on veut, durée libre). choix_parcours (build_site.py) en haut des deux pages,
+    « Mes parcours enregistrés » en deux groupes sur les deux pages (majMesListes, ?mien=<id> ouvre un parcours gardé).
+  - **« Apprendre à conduire »** (d'abord nommé « Crée ton parcours », 30 décembre 2026, demande de William : une personne loin de tout centre, ou chez ses grands-parents, crée
+    elle-même sa boucle, sans limite de durée, retour au départ) : 3e sous-onglet du pack, /pack-candidat-libre/mon-parcours/
+    (templates/mon-parcours.html, initMonParcours d'app.js). Départ = adresse (data.geopf.fr/geocodage) ou position ; chaque point touché
+    recalcule la boucle (calculerPerso + demanderBoucle, IGN bdtopo-osrm, paquets de 9 trajets, 40 points au plus, autoroutes évitées par
+    défaut avec constraints wayType). « Garder » : Overpass le long du tracé (osmLeLong : sens uniques, stops, cédez, feux, passages à niveau,
+    seulement ceux de notre sens : panneauxDuTrace), détour si sens interdit (corriger), sinon alerte « interdit » ; si OpenStreetMap ne
+    répond pas, gardé avec l'avertissement « pas vérifiés ». Priorités à droite non annoncées. localStorage « creno-mes-parcours » (20 au plus),
+    rien n'est envoyé à Créno, pas de lien à partager (il contiendrait l'adresse). GPS = ouvrirNavigation avec lieu: LIEU_DEPART. Suit
+    l'interrupteur parcours_gratuits (contrôle côté navigateur seulement : aucune donnée de Créno dedans). Encadré obligatoire sur la page :
+    jamais seul au volant ; candidat libre = double commande (fiche Service Public), la voiture d'un proche seulement en AAC / supervisée.
   - Honnêteté (règle 3) : « Ce ne sont pas les parcours de l'inspecteur » sur la page et dans le pack ; sources sur /methode/.
   - 25 décembre 2026 : 36 centres sur 39 en Île-de-France (≈ 3 parcours chacun, 30 à 120 Ko par centre). Sans adresse
     trouvable : Choisy-le-Roi (94, aucun lieu), Saint-Leu-la-Forêt (95, « Zone industrielle, parking à l'entrée du stade »).

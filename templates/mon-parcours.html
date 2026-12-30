@@ -1,0 +1,46 @@
+<div class="road road-slim">
+  <div class="wrap road-inner">
+    {{fil_ariane_clair}}
+    {{pack_onglets}}
+    <div class="hero-main pc-hero">
+      <p class="eyebrow eyebrow-clair">{{eyebrow}}</p>
+      <h1 class="hero-title">Crée ton parcours pour apprendre à conduire</h1>
+      <p class="hero-sub">Rien à voir avec l'examen : ici, tu roules pour t'habituer. Pars d'où tu es : chez toi, chez tes grands-parents, chez une amie. Tu choisis par où passer, et le parcours te ramène à ton départ. 30 minutes ou 3 heures, c'est toi qui décides.</p>
+    </div>
+  </div>
+  <div class="lane" aria-hidden="true"></div>
+</div>
+<div class="wrap stack-lg page-pad">
+  <section class="block parcours-section" data-mon-parcours data-gratuit="{{parcours_gratuit}}" aria-label="Crée ton parcours pour apprendre à conduire">
+    {{choix_parcours}}
+    <p class="form-status" id="mp-etat" aria-live="polite"></p>
+    <noscript><p class="note">Active JavaScript pour créer ton parcours.</p></noscript>
+    <div class="notice" id="mp-verrou" hidden>
+      <p><strong>Compris dans la formule Pack + parcours d'examen</strong> ({{prix_parcours}} par mois, sans engagement).</p>
+      <p><a class="btn btn-signal" href="{{root}}pack-candidat-libre/?formule=parcours#acheter">Débloquer les parcours</a> <a class="btn btn-ghost" href="{{root}}compte/?suite=pack-candidat-libre/mon-parcours/">Je suis déjà abonné</a></p>
+    </div>
+    <div id="mp-app" hidden>
+      <div class="field centre-finder">
+        <label for="mp-adresse">D'où pars-tu ?</label>
+        <div class="centre-boite">
+          <input id="mp-adresse" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Adresse ou ville, ex. Lardy"
+            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mp-choix">
+          <ul class="centre-liste" id="mp-choix" role="listbox" aria-label="Adresses trouvées" hidden></ul>
+        </div>
+        <button type="button" class="btn btn-ghost" id="mp-position">Partir de ma position</button>
+        <p class="centre-msg" id="mp-msg" role="status"></p>
+      </div>
+      <div id="mp-zone"></div>
+      <div id="mp-liste" data-mes-parcours="libre"></div>
+    </div>
+    <div class="notice">
+      <p><strong>Pas encore le permis ? Jamais seul au volant, et pas avec n'importe quelle voiture.</strong></p>
+      <ul class="tips">
+        <li><strong>En candidat libre :</strong> un accompagnateur à côté de toi, avec le permis B depuis au moins 5 ans, et une voiture assurée pour ça, avec double commande et panneau « Apprentissage ». La voiture normale d'un proche ne suffit pas. Garde ton livret d'apprentissage et ton attestation d'inscription avec toi.</li>
+        <li><strong>En conduite accompagnée ou supervisée :</strong> la voiture d'un proche convient, avec l'accord écrit de son assurance, ton accompagnateur et le disque à l'arrière.</li>
+      </ul>
+      <p class="small">Sources : fiches Service Public <a href="https://www.justice.fr/fiche/permis-conduire-categorie-b-candidat-libre" target="_blank" rel="noopener">candidat libre</a> et <a href="https://www.justice.fr/fiche/permis-conduire-conduite-supervisee-partir-18-ans" target="_blank" rel="noopener">conduite supervisée</a>.</p>
+    </div>
+    <p class="small">Tes parcours restent sur ton téléphone : Créno ne les reçoit pas (<a href="{{root}}confidentialite/#c-local">détail</a>). Adresses et itinéraires : Géoplateforme de l'IGN. Sens uniques, stops et feux : © les contributeurs d'OpenStreetMap, licence ODbL. Dessins des panneaux : <a href="{{root}}code/fiches/panneaux/#credits">crédits</a>.</p>
+  </section>
+</div>

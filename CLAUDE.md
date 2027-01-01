@@ -1065,6 +1065,10 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
 - Pro : relie son établissement (liens_pros, 5 au plus). William vérifie (« Comptes pros à vérifier »,
   bouton Valider) avant que le pro voie son rang (data/rangs), son badge, ses chiffres (stats_pro),
   son lien de rapport, ses réponses envoyées et son statut Créno Pro (partenaires.json / loueurs.json).
+- 1er janvier 2027 (demandes de William) : « Mes alertes » ne montre plus les départements arrêtés ; logo Créno en haut de tous les
+  e-mails (avecLogo dans les fonctions alertes, compte, pros, stats ; image assets/icone-creno-180.png : ne pas la supprimer), et e-mails de
+  connexion de Supabase en français avec le logo (étape 5 de brancher-supabase.yml). Le rond « C » à côté de l'expéditeur dans Gmail ne se
+  change pas depuis l'e-mail (BIMI + certificat payant).
 - Supprimer son compte efface tout de suite le compte, le profil, les liens, ses demandes et ses alertes.
 
 ## Moniteurs (/moniteurs/) et espace pros (/pro/)

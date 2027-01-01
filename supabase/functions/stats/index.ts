@@ -38,6 +38,11 @@ const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SEL = env("CRENO_SEL") || env("ALERTES_SEL") || SERVICE_KEY.slice(-16);
 const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
+// Logo en haut de chaque e-mail (image du site : rien à payer, rien en pièce jointe)
+const avecLogo = (html: string) =>
+  `<p style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:22px;font-weight:bold;color:#0A4F8F">` +
+  `<img src="${SITE_URL}/assets/icone-creno-180.png" width="48" height="48" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:10px">` +
+  `<span style="vertical-align:middle">Créno</span></p>${html}`;
 const MAX_CLICS_JOUR = 80; // au-delà, c'est un robot ou un abus : on ne compte plus cet appareil ce jour-là
 
 const CORS = {
@@ -375,7 +380,7 @@ async function mailAuteur(userId: string, sujet: string, html: string) {
   if (!u?.email) return false;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("ALERTES_EXPEDITEUR", "Créno <onboarding@resend.dev>"), to: u.email, subject: sujet, html }),
+    body: JSON.stringify({ from: env("ALERTES_EXPEDITEUR", "Créno <onboarding@resend.dev>"), to: u.email, subject: sujet, html: avecLogo(html) }),
   });
   if (!res.ok) console.error("Resend", res.status, await res.text());
   return res.ok;

@@ -64,6 +64,11 @@ const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
+// Logo en haut de chaque e-mail (image du site : rien à payer, rien en pièce jointe)
+const avecLogo = (html: string) =>
+  `<p style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:22px;font-weight:bold;color:#0A4F8F">` +
+  `<img src="${SITE_URL}/assets/icone-creno-180.png" width="48" height="48" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:10px">` +
+  `<span style="vertical-align:middle">Créno</span></p>${html}`;
 const MAX_LIENS = 5;
 // Même phrase secrète que la fonction stats : le compte d'un pro vérifié donne le lien de son rapport complet.
 const SEL = env("CRENO_SEL") || env("ALERTES_SEL") || SERVICE_KEY.slice(-16);
@@ -808,7 +813,7 @@ async function sendEmail(message: Record<string, unknown>) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: env("ALERTES_EXPEDITEUR", "Créno <onboarding@resend.dev>"), ...message }),
+    body: JSON.stringify({ from: env("ALERTES_EXPEDITEUR", "Créno <onboarding@resend.dev>"), ...message, html: avecLogo(String(message.html ?? "")) }),
   });
   if (!res.ok) console.error("Resend", res.status, await res.text());
   return res.ok;

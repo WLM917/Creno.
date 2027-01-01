@@ -39,6 +39,11 @@ const env = (k: string, d = "") => (Deno.env.get(k) ?? "").trim() || d;
 const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICE_KEY = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE_URL = env("SITE_URL", "https://creno-tan.vercel.app").replace(/\/$/, "");
+// Logo en haut de chaque e-mail (image du site : rien à payer, rien en pièce jointe)
+const avecLogo = (html: string) =>
+  `<p style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:22px;font-weight:bold;color:#0A4F8F">` +
+  `<img src="${SITE_URL}/assets/icone-creno-180.png" width="48" height="48" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:10px">` +
+  `<span style="vertical-align:middle">Créno</span></p>${html}`;
 const ESSAI_JOURS = Number(env("ALERTES_ESSAI_JOURS", "15")) || 15;
 const PASS_JOURS = Number(env("ALERTES_DUREE_JOURS", "30")) || 30; // ancien pass à paiement unique
 const RAPPEL_JOURS = 3; // le rappel part 3 jours avant la fin de l'essai
@@ -138,7 +143,7 @@ async function sendEmails(messages: Array<Record<string, unknown>>) {
   const ok = messages.map(() => false);
   if (!key || !messages.length) return ok;
   for (let i = 0; i < messages.length; i += 100) {
-    const batch = messages.slice(i, i + 100);
+    const batch = messages.slice(i, i + 100).map((m) => ({ ...m, html: avecLogo(String((m as { html?: unknown }).html ?? "")) }));
     const res = await fetch("https://api.resend.com/emails/batch", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },

@@ -819,16 +819,16 @@
       afficherDossier(j);
       // Mes alertes
       var za = $("#alertes-zone");
-      var al = j.alertes || [];
+      // Les départements qu'on ne suit plus ne s'affichent pas (demande de William, 1er janvier 2027)
+      var al = (j.alertes || []).filter(function (a) { return a.statut === "actif" || a.statut === "en_attente"; });
       za.innerHTML = al.length ? '<ul class="compte-liste">' + al.map(function (a) {
         var etat = a.statut === "actif" ? "Active" + (a.expire_le && (j.alertes_payantes || a.plan === "abonne") ? " jusqu'au " + jourTxt(a.expire_le) : "")
-          : a.statut === "en_attente" ? (j.emails ? "À confirmer : clique sur le lien reçu par e-mail" : "Enregistrée : les e-mails d'alerte arrivent bientôt. En attendant, les places signalées s'affichent ici.")
-          : "Arrêtée";
+          : j.emails ? "À confirmer : clique sur le lien reçu par e-mail" : "Enregistrée : les e-mails d'alerte arrivent bientôt. En attendant, les places signalées s'affichent ici.";
         return '<li><span class="dep-code">' + esc(a.departement) + "</span><span>" + esc(etat) + "</span>" +
           (a.arreter ? ' <a class="link-strong compte-arreter" href="' + esc(a.arreter) + '">Arrêter</a>' : "") + "</li>";
       }).join("") + "</ul>" : '<p>Tu ne suis aucun département pour l\'instant.</p>';
       var pack = !!(j.pack && j.pack.achete) || !!(j.abonnement && j.abonnement.actif);
-      var actives = al.filter(function (a) { return a.statut === "actif" || a.statut === "en_attente"; }).length;
+      var actives = al.length;
       za.innerHTML += '<a class="link-strong" href="' + esc(link("alertes/")) + '#suivre">' +
         (!actives ? "Suivre mon département" : pack ? "Suivre un autre département" : "Changer de département") + "</a>" +
         (actives && !pack ? '<p class="small">En gratuit, tu suis un département à la fois. Avec le <a href="' + esc(link("pack-candidat-libre/")) + '">Pack candidat libre</a>, autant que tu veux.</p>' : "");

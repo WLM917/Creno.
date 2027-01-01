@@ -188,6 +188,19 @@ jobs:
           if cle and "@" in adresse:
               c.update({"smtp_host": "smtp.resend.com", "smtp_port": "465", "smtp_user": "resend", "smtp_pass": cle,
                         "smtp_admin_email": adresse, "smtp_sender_name": "Créno"})
+              # E-mails de connexion en français, avec le logo (sinon : modèles anglais de Supabase)
+              def page(titre, texte, bouton):
+                  return ('<p style="margin:0 0 18px;font-family:Arial,sans-serif;font-size:22px;font-weight:bold;color:#0A4F8F">'
+                          '<img src="' + site + '/assets/icone-creno-180.png" width="48" height="48" alt="" style="vertical-align:middle;border:0;border-radius:9px;margin-right:10px">'
+                          '<span style="vertical-align:middle">Créno</span></p>'
+                          '<div style="font-family:Arial,sans-serif;color:#1A1F25;max-width:540px;line-height:1.5">'
+                          '<p style="font-size:20px;font-weight:bold;margin:0 0 12px">' + titre + '</p><p>' + texte + '</p>'
+                          '<p><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#0A4F8F;color:#fff;padding:12px 18px;border-radius:6px;text-decoration:none;font-weight:bold">' + bouton + '</a></p>'
+                          '<p style="color:#55606B;font-size:13px">Si ce n\'est pas toi, ignore cet e-mail : rien ne change.</p></div>')
+              c.update({"mailer_subjects_recovery": "Choisis un nouveau mot de passe Créno",
+                        "mailer_templates_recovery_content": page("Ton nouveau mot de passe", "Tu as demandé à changer le mot de passe de ton compte Créno. Clique sur le bouton pour en choisir un nouveau.", "Changer mon mot de passe"),
+                        "mailer_subjects_confirmation": "Confirme ton compte Créno",
+                        "mailer_templates_confirmation_content": page("Confirme ton compte", "Clique sur le bouton pour confirmer ton adresse e-mail et ouvrir ton compte Créno.", "Confirmer mon compte")})
           print(json.dumps(c))
           FIN
           rep="$RUNNER_TEMP/auth-reponse.json"

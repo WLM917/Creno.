@@ -2415,10 +2415,10 @@
       var st = $(".form-status", fo);
       if (!etat.code) { setStatus(st, false, "Ouvre d'abord le tableau de bord avec ton code."); return; }
       if (!fo.email.value.trim()) { setStatus(st, false, "Écris l'e-mail du compte."); return; }
-      var f = ($("input[name=formule]:checked", fo) || {}).value || "ddt";
+      var f = ($("input[name=formule]:checked", fo) || {}).value || "parcours";
       st.textContent = "Un instant…"; st.className = "form-status";
       callFn("stats", { action: "offrir", code: etat.code, email: fo.email.value.trim(), formule: f, retirer: retirer }).then(function (r) {
-        var nomF = r.formule === "examens" ? "les examens blancs du code" : r.formule === "pack" ? "le Pack candidat libre" : "le Pack candidat libre + DDT";
+        var nomF = r.formule === "examens" ? "les examens blancs du code" : r.formule === "parcours" ? "le Pack complet" : "le Pack candidat libre";
         var pro = r.type === "pro" ? " Attention : c'est un compte pro, il ne voit pas l'espace élève. Crée plutôt un compte élève." : "";
         setStatus(st, true, r.retire ? "C'est fait : l'accès offert est retiré." + pro
           : r.deja ? "Ce compte a déjà " + nomF + "." + pro
@@ -2429,69 +2429,6 @@
     if (fo) {
       fo.addEventListener("submit", function (ev) { ev.preventDefault(); offrir(false); });
       $("#offrir-retirer").addEventListener("click", function () { offrir(true); });
-    }
-
-    // Démarches des départements, réservées au pack (fonction stats, actions ddt_enregistrer / ddt_supprimer)
-    var fd = $("#ddt-admin-form");
-    var MODES_ADM = { formulaire: "Formulaire en ligne", email: "Demande par e-mail", dossier: "Sur dossier",
-      rdvpermis: "Directement sur RdvPermis", ferme: "Formulaire fermé" };
-    function listeDdt() {
-      var rows = (etat.j && etat.j.ddt) || [];
-      $("#adm-ddt-liste").innerHTML = rows.map(function (r) {
-        var f = r.fiche || {};
-        return '<tr><td class="cell-titre"><strong>' + esc(r.departement) + "</strong></td>" +
-          '<td data-label="Démarche">' + esc(MODES_ADM[f.mode] || f.mode || "") + (f.a_confirmer ? " · à confirmer" : "") + "</td>" +
-          '<td data-label="Vérifiée le">' + esc(f.verifie_le || "") + "</td>" +
-          '<td data-label="Actions"><div class="rap-actions"><button class="btn btn-small btn-ghost" type="button" data-ddt-modifier="' + esc(r.departement) + '">Modifier</button>' +
-          '<button class="btn btn-small btn-ghost" type="button" data-ddt-supprimer="' + esc(r.departement) + '">Supprimer</button></div></td></tr>';
-      }).join("") || '<tr><td colspan="4">Aucune démarche pour l\'instant.</td></tr>';
-    }
-    etat.apresChargement = listeDdt;
-    if (fd) {
-      $("#adm-ddt-liste").addEventListener("click", function (ev) {
-        var m = ev.target.closest && ev.target.closest("[data-ddt-modifier]");
-        var d = ev.target.closest && ev.target.closest("[data-ddt-supprimer]");
-        var rows = (etat.j && etat.j.ddt) || [];
-        if (m) {
-          var dep = m.getAttribute("data-ddt-modifier");
-          var r = rows.filter(function (x) { return x.departement === dep; })[0];
-          var f = (r && r.fiche) || {};
-          fd.departement.value = dep;
-          ["mode", "service", "resume", "lien", "lien_txt", "contact", "telephone", "source", "source_url", "verifie_le"].forEach(function (k) { fd[k].value = f[k] || ""; });
-          fd.conditions.value = (f.conditions || []).join("\n");
-          fd.pieces.value = (f.pieces || []).join("\n");
-          fd.a_confirmer.checked = !!f.a_confirmer;
-          $("#ddt-admin-titre").scrollIntoView({ block: "start" });
-        }
-        if (d && etat.code) {
-          var depS = d.getAttribute("data-ddt-supprimer");
-          d.disabled = true;
-          callFn("stats", { action: "ddt_supprimer", code: etat.code, departement: depS }).then(function () {
-            etat.j.ddt = rows.filter(function (x) { return x.departement !== depS; });
-            listeDdt();
-          }).catch(function (e) { d.disabled = false; alertStatus(d, e.message); });
-        }
-      });
-      fd.addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        var st = $(".form-status", fd), btn = $("button[type=submit]", fd);
-        if (!etat.code) { setStatus(st, false, "Ouvre d'abord le tableau de bord avec ton code."); return; }
-        var fiche = {};
-        ["mode", "service", "resume", "lien", "lien_txt", "contact", "telephone", "source", "source_url", "verifie_le", "conditions", "pieces"]
-          .forEach(function (k) { fiche[k] = fd[k].value.trim(); });
-        fiche.a_confirmer = fd.a_confirmer.checked;
-        btn.disabled = true; st.textContent = "Enregistrement…"; st.className = "form-status";
-        callFn("stats", { action: "ddt_enregistrer", code: etat.code, departement: fd.departement.value, fiche: fiche }).then(function (r) {
-          btn.disabled = false;
-          var rows = ((etat.j && etat.j.ddt) || []).filter(function (x) { return x.departement !== r.departement; });
-          rows.push({ departement: r.departement, fiche: r.fiche });
-          rows.sort(function (a, b) { return a.departement.localeCompare(b.departement, "fr", { numeric: true }); });
-          etat.j.ddt = rows;
-          listeDdt();
-          setStatus(st, true, "C'est enregistré : les acheteurs du pack + DDT voient la démarche du " + r.departement + " dans leur compte.");
-          fd.reset();
-        }).catch(function (e) { btn.disabled = false; setStatus(st, false, e.message); });
-      });
     }
 
     // Prévenir les abonnés d'un département (fonction alertes, action annonce)
@@ -2549,7 +2486,7 @@
           " · Voiture double commande : " + on(x.voiture_ok) + " · Appris avec des proches : " + on(x.appris_proches) + "</span>" +
           (x.autres_departements ? '<span class="sub">Prêt à aller aussi : ' + esc(x.autres_departements) + "</span>" : "") +
           (x.message ? '<span class="sub">« ' + esc(x.message) + " »</span>" : "") +
-          '<span class="sub">Envoie-lui par e-mail la démarche de sa DDT (rubrique « Démarches des départements »), le formulaire ou l\'e-mail à envoyer et la liste des papiers. Démarche inconnue : écris à sa DDT et envoie-lui un modèle de demande écrite. Puis clique « Envoyé ».</span>';
+          '<span class="sub">Envoie-lui par e-mail la démarche de sa DDT, le formulaire ou l\'e-mail à envoyer et la liste des papiers. Démarche inconnue : écris à sa DDT et envoie-lui un modèle de demande écrite. Puis clique « Envoyé ».</span>';
       }],
       ["liens", "Comptes pros à vérifier", "Valider", function (x) {
         var ae = String(x.pro_ref || "").indexOf("ae-") === 0;

@@ -570,10 +570,12 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   UNIQUE : un lien de paiement Stripe ne devient pas un abonnement, il faut un nouveau lien avec un prix récurrent) ne servent plus :
   à désactiver dans Stripe. Sans page de retour réglée dans Stripe, rien ne se perd : le compte retrouve l'achat (pack-) et
   l'abonnement (parcours-) chez Stripe tout seul.
+- **DDT retirée aussi du tableau de bord le 1er janvier 2027** (remarque de William) : plus de rubrique « Démarches des départements », de carte ni de choix
+  « Pack + DDT ». Les fiches restent dans Supabase (ddt_demarches) ; le compte d'un ancien acheteur + DDT les montre toujours, et sa demande arrive dans « À traiter ».
 - **Pack + DDT RETIRÉ DE LA VENTE le 28 décembre 2026** (choix de William : des heures de mails et d'appels pour 10 €, presque aucun
   département ne publie sa démarche). Une seule formule en vente : Pack candidat libre 14,99 €. À la place, on met en avant « repasser
   l'examen avec une auto-école » (/candidat-libre/demander-une-place/#auto-ecole -> /moniteurs/#demande, besoin presentation-examen).
-  Gardé pour d'éventuels acheteurs : compte (démarches, demande préparée), CGV, tableau de bord. lienPaiementPackDdt vidé. Ne pas
+  Gardé pour d'éventuels acheteurs : compte (démarches, demande préparée), CGV. lienPaiementPackDdt vidé. Ne pas
   promettre de délai ni vendre une place. Prochaine étape : accords avec des auto-écoles (91 d'abord), commission par élève inscrit.
 - Historique : **Deux formules depuis le 25 novembre 2026** (choix de William) : **Pack candidat libre** (`prix_pack`, 14,99 € :
   guide PDF + alertes sans limite de départements) et **Pack candidat libre + DDT** (`prix_pack_ddt`, 24,99 € :

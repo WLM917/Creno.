@@ -48,11 +48,11 @@ CONTACT = (CFG.get("email_contact") or "").strip()
 GSV = (CFG.get("google_site_verification") or "").strip()
 PRIX_PACK = CFG.get("prix_pack", "9,99 €")
 # Abonnement « Pack complet » (28 décembre 2026, choix de William) : par mois, sans engagement.
-PRIX_PARCOURS = CFG.get("prix_parcours", "24,99 €")
+PRIX_PARCOURS = CFG.get("prix_parcours", "19,90 €")
 
 
 def centimes(prix):
-    """« 24,99 € » -> 2499 (pour les fonctions serveur, qui refusent un paiement plus petit)."""
+    """« 19,90 € » -> 1990 (pour les fonctions serveur, qui refusent un paiement plus petit)."""
     m = re.search(r"(\d+)(?:[,.](\d{1,2}))?", str(prix))
     return int(m.group(1)) * 100 + int((m.group(2) or "0").ljust(2, "0")) if m else 0
 PRIX_PACK_DDT = CFG.get("prix_pack_ddt", "24,99 €")

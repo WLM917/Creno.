@@ -584,13 +584,13 @@ async function reglagesPros(): Promise<Reglages> {
       const res = { actif: j.paiement_au_contact === true, prix: Math.max(1, n(j.prix_contact_centimes) || 200),
         parcoursGratuits: j.parcours_gratuits === true,
         packCentimes: n(j.pack_centimes) || Number(env("PACK_MONTANT_CENTIMES", "999")) || 999,
-        parcoursCentimes: n(j.parcours_centimes) || 2499 };
+        parcoursCentimes: n(j.parcours_centimes) || 1990 };
       reglagesCache = { t: Date.now(), r: res };
       return res;
     }
   } catch (_) { /* site injoignable : éteint par défaut */ }
   return { actif: false, prix: 200, parcoursGratuits: false,
-    packCentimes: Number(env("PACK_MONTANT_CENTIMES", "999")) || 999, parcoursCentimes: 2499 };
+    packCentimes: Number(env("PACK_MONTANT_CENTIMES", "999")) || 999, parcoursCentimes: 1990 };
 }
 
 async function soldeContacts(uid: string) {

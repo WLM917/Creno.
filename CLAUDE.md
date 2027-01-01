@@ -542,6 +542,8 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   vide = lancement gratuit (les essais se prolongent tout seuls : 15 jours renouvelés par la tâche du jour, et le site
   n'affiche alors aucune date de fin, ni sur la confirmation ni dans le compte). `alertes_payantes` dans site.json
   doit être d'accord avec lui (textes du site), puis relancer build_site.py et pousser.
+- **Pack complet à 19,90 € PAR MOIS depuis le 1er janvier 2027** (choix de William ; avant : 24,99 €, aucun changement du reste). lienPackParcours VIDÉ
+  (« bientôt ») en attendant le nouveau lien Stripe récurrent à 19,90 € : l'ancien, …dZ608, prélevait 24,99 € ; à désactiver dans Stripe ensuite.
 - **LES DEUX FORMULES DU PACK (28 décembre 2026 au soir, choix de William, après discussion avec un ami : « les parcours, c'est
   complexe et utile longtemps, fais-les payer chaque mois »)** :
   1. **Pack candidat libre** (`prix_pack`, 9,99 €, une seule fois, lienPaiementPack, référence pack-<compte>) : le guide PDF + les

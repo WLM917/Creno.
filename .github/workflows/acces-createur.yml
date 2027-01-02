@@ -1,0 +1,45 @@
+# Ouvre tous les services payants (offerts) au compte Créno dont l'e-mail est ADMIN_EMAIL.
+# Lancement à la main : Actions -> « Accès créateur » -> Run workflow. L'e-mail n'est jamais affiché.
+name: Accès créateur
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ouvrir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Offrir le Pack complet et les examens blancs
+        env:
+          SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+          ADMIN_CODE: ${{ secrets.ADMIN_CODE }}
+          ADMIN_EMAIL: ${{ secrets.ADMIN_EMAIL }}
+        run: |
+          python3 - <<'FIN'
+          import json, os, re, urllib.request, urllib.error
+          p = re.sub(r"\s", "", os.environ.get("SUPABASE_PROJECT_ID", ""))
+          p = re.sub(r"^https?://", "", p).split(".supabase.co")[0].split("/project/")[-1].split("/")[0]
+          code, email = os.environ.get("ADMIN_CODE", "").strip(), os.environ.get("ADMIN_EMAIL", "").strip()
+          erreur, lignes = False, ["## Accès créateur"]
+          for formule in ("parcours", "examens"):
+              req = urllib.request.Request(f"https://{p}.supabase.co/functions/v1/stats", method="POST",
+                  data=json.dumps({"action": "offrir", "code": code, "email": email, "formule": formule}).encode(),
+                  headers={"Content-Type": "application/json", "User-Agent": "creno-createur"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      j = json.load(r)
+                  lignes.append(f"- ✅ {formule} : {'déjà ouvert' if j.get('deja') else 'ouvert'} (compte {j.get('type')})")
+              except urllib.error.HTTPError as e:
+                  erreur = True
+                  try: m = json.loads(e.read()).get("erreur", "")
+                  except Exception: m = ""
+                  lignes.append(f"- ❌ {formule} : réponse {e.code}, {m}")
+          print("\n".join(lignes))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              f.write("\n".join(lignes) + "\n")
+          raise SystemExit(1 if erreur else 0)
+          FIN

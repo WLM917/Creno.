@@ -2410,6 +2410,25 @@
         st.className = "form-status is-ok";
       }).catch(function (e) { bpdf.disabled = false; setStatus(st, false, e.message); });
     });
+    // « Mon accès créateur » : Pack complet + examens blancs offerts d'un coup au compte connecté sur cet appareil
+    if ($("#createur")) (function () {
+      var moi = auth.session(), stC = $("#createur-etat"), bs = [$("#createur-ouvrir"), $("#createur-fermer")];
+      $("#createur-compte").innerHTML = moi ? "Compte connecté : <strong>" + esc(moi.user.email) + "</strong>"
+        : 'Connecte-toi d\'abord à ton compte Créno : <a class="link-strong" href="' + esc(lienCompte("admin/#createur")) + '">me connecter</a>';
+      bs.forEach(function (b) { b.hidden = !moi; });
+      function tout(retirer) {
+        if (!etat.code) { setStatus(stC, false, "Ouvre d'abord le tableau de bord avec ton code."); return; }
+        function un(formule) { return callFn("stats", { action: "offrir", code: etat.code, email: moi.user.email, formule: formule, retirer: retirer }); }
+        bs.forEach(function (b) { b.disabled = true; });
+        stC.textContent = "Un instant…"; stC.className = "form-status";
+        un("parcours").then(function () { return un("examens"); }).then(function () {
+          setStatus(stC, true, retirer ? "C'est fait : ton compte voit le site comme un visiteur."
+            : "C'est fait : tout est ouvert sur ton compte, sans limite de temps. Recharge les pages déjà ouvertes.");
+        }).catch(function (e) { setStatus(stC, false, e.message); }).then(function () { bs.forEach(function (b) { b.disabled = false; }); });
+      }
+      bs[0].addEventListener("click", function () { tout(false); });
+      bs[1].addEventListener("click", function () { tout(true); });
+    })();
     var fo = $("#offrir-form");
     function offrir(retirer) {
       var st = $(".form-status", fo);

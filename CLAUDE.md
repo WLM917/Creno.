@@ -585,6 +585,9 @@ l'import le range dans `email`. Les liens vers les annuaires concurrents (vroomv
   Passer du Pack à + DDT : William envoie un lien Stripe de la différence avec client_reference_id=pack-<id du compte>
   et le retour après paiement vers /compte/#pack (la fonction compte retrouve le paiement chez Stripe).
   Démarches (ddt_demarches) et « Préparer ma demande de place » : formule + DDT seulement.
+- **« Mon accès créateur »** (2 janvier 2027, demande de William) : bouton du tableau de bord qui offre d'un coup Pack complet + examens blancs au
+  compte connecté sur l'appareil (2 appels à offrir), et « Revenir à la version visiteur ». Robot « Accès créateur » (acces-createur.yml) : même
+  chose pour le compte de ADMIN_EMAIL. Le site reste payant pour les visiteurs (parcours_gratuits: false) : pour filmer, plus besoin de l'interrupteur.
 - **Accès de créateur** (tableau de bord, « Les formules payantes ») : ce que contient chaque formule, bouton
   « Ouvrir le PDF du pack » (fonction stats, action pack_pdf, lien de 1 h) et « Voir le site comme un client » :
   action offrir { email, formule, retirer? } qui ajoute dans achats_pack une ligne session_id « offert-<uuid> »
